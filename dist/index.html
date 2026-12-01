@@ -408,6 +408,361 @@
                 </div>
 
 
+                
+                <!-- ==========================================================================
+                     法寶最新消息與營運公告公布欄 (FAPO Latest News & Announcements Bulletin Board)
+                     ========================================================================== -->
+                <style>
+                    .fapo-news-board {
+                        margin: 28px 0 32px 0;
+                        padding: 26px 28px;
+                        border-radius: 18px;
+                        background: linear-gradient(135deg, rgba(255, 253, 248, 0.96) 0%, rgba(248, 243, 232, 0.95) 100%);
+                        border: 1px solid rgba(166, 44, 34, 0.18);
+                        box-shadow: 0 10px 30px rgba(30, 24, 16, 0.06);
+                    }
+                    .fapo-news-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-end;
+                        flex-wrap: wrap;
+                        gap: 14px;
+                        padding-bottom: 16px;
+                        margin-bottom: 18px;
+                        border-bottom: 1.5px solid rgba(166, 44, 34, 0.14);
+                    }
+                    .fapo-news-kicker {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        background: linear-gradient(135deg, #a62c22 0%, #8b1e16 100%);
+                        color: #fff;
+                        font-size: 0.78rem;
+                        font-weight: 700;
+                        padding: 4px 12px;
+                        border-radius: 999px;
+                        letter-spacing: 0.04em;
+                        margin-bottom: 8px;
+                    }
+                    .fapo-news-title {
+                        font-size: 1.4rem;
+                        font-weight: 800;
+                        color: #1f2428;
+                        margin: 0;
+                        letter-spacing: 0.02em;
+                    }
+                    .fapo-news-filters {
+                        display: flex;
+                        flex-wrap: wrap;
+                        gap: 8px;
+                        align-items: center;
+                    }
+                    .fapo-news-filter-btn {
+                        background: #fff;
+                        color: #4b5563;
+                        border: 1px solid rgba(92, 75, 48, 0.22);
+                        padding: 6px 14px;
+                        border-radius: 999px;
+                        font-size: 0.82rem;
+                        font-weight: 700;
+                        cursor: pointer;
+                        transition: all 0.18s ease;
+                    }
+                    .fapo-news-filter-btn:hover {
+                        border-color: #a62c22;
+                        color: #a62c22;
+                    }
+                    .fapo-news-filter-btn.active {
+                        background: #a62c22;
+                        color: #fff;
+                        border-color: #a62c22;
+                        box-shadow: 0 3px 10px rgba(166, 44, 34, 0.22);
+                    }
+                    .fapo-news-list {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 10px;
+                    }
+                    .fapo-news-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 14px;
+                        padding: 14px 18px;
+                        background: #ffffff;
+                        border: 1px solid rgba(92, 75, 48, 0.12);
+                        border-radius: 12px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        text-align: left;
+                        width: 100%;
+                    }
+                    .fapo-news-item:hover {
+                        transform: translateY(-2px);
+                        border-color: rgba(166, 44, 34, 0.45);
+                        box-shadow: 0 6px 18px rgba(166, 44, 34, 0.08);
+                    }
+                    .fapo-news-item.is-pinned {
+                        background: linear-gradient(90deg, #fff8f6 0%, #ffffff 45%);
+                        border-left: 4px solid #a62c22;
+                    }
+                    .fapo-news-meta {
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                        flex-shrink: 0;
+                    }
+                    .fapo-news-date {
+                        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                        font-size: 0.84rem;
+                        font-weight: 700;
+                        color: #6b7280;
+                        min-width: 92px;
+                    }
+                    .fapo-news-cat {
+                        display: inline-flex;
+                        align-items: center;
+                        padding: 3px 10px;
+                        border-radius: 6px;
+                        font-size: 0.76rem;
+                        font-weight: 800;
+                        white-space: nowrap;
+                    }
+                    .fapo-news-cat.cat-important { background: #fee2e2; color: #b91c1c; }
+                    .fapo-news-cat.cat-stock { background: #e0f2fe; color: #0369a1; }
+                    .fapo-news-cat.cat-delivery { background: #dcfce7; color: #15803d; }
+                    .fapo-news-cat.cat-factory { background: #fef3c7; color: #b45309; }
+                    .fapo-news-cat.cat-default { background: #f3f4f6; color: #374151; }
+                    .fapo-news-pin-tag {
+                        background: #a62c22;
+                        color: #fff;
+                        font-size: 0.72rem;
+                        font-weight: 800;
+                        padding: 2px 7px;
+                        border-radius: 5px;
+                        margin-right: 6px;
+                        vertical-align: middle;
+                    }
+                    .fapo-news-main {
+                        flex: 1;
+                        min-width: 0;
+                    }
+                    .fapo-news-item-title {
+                        font-size: 0.98rem;
+                        font-weight: 800;
+                        color: #1f2937;
+                        margin: 0 0 3px 0;
+                        line-height: 1.45;
+                    }
+                    .fapo-news-item-excerpt {
+                        font-size: 0.83rem;
+                        color: #6b7280;
+                        margin: 0;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                    }
+                    .fapo-news-arrow {
+                        font-size: 0.82rem;
+                        font-weight: 700;
+                        color: #a62c22;
+                        white-space: nowrap;
+                        flex-shrink: 0;
+                    }
+                    .fapo-news-footer {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-top: 14px;
+                        flex-wrap: wrap;
+                        gap: 10px;
+                    }
+                    #newsDetailDialog {
+                        border: none;
+                        border-radius: 16px;
+                        padding: 0;
+                        max-width: 620px;
+                        width: calc(100% - 32px);
+                        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+                        background: #fffdf9;
+                        color: #1f2937;
+                    }
+                    #newsDetailDialog::backdrop {
+                        background: rgba(15, 23, 42, 0.55);
+                        backdrop-filter: blur(4px);
+                    }
+                    @media (max-width: 768px) {
+                        .fapo-news-board { padding: 18px 14px; }
+                        .fapo-news-item { flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; }
+                        .fapo-news-arrow { align-self: flex-end; }
+                        .fapo-news-item-excerpt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+                    }
+                </style>
+
+                <section class="fapo-news-board glass-card" id="newsBoardSection" aria-label="法寶最新消息公布欄">
+                    <div class="fapo-news-header">
+                        <div>
+                            <div class="fapo-news-kicker">📢 最新消息公布欄 · BULLETIN BOARD</div>
+                            <h3 class="fapo-news-title">法寶實業 · 最新公告與營運快訊</h3>
+                        </div>
+                        <div class="fapo-news-filters" id="fapoNewsFilters">
+                            <button type="button" class="fapo-news-filter-btn active" onclick="filterFapoNews('全部', this)">全部公告</button>
+                            <button type="button" class="fapo-news-filter-btn" onclick="filterFapoNews('重要公告', this)">重要公告</button>
+                            <button type="button" class="fapo-news-filter-btn" onclick="filterFapoNews('現貨新訊', this)">現貨新訊</button>
+                            <button type="button" class="fapo-news-filter-btn" onclick="filterFapoNews('配送通知', this)">配送通知</button>
+                            <button type="button" class="fapo-news-filter-btn" onclick="filterFapoNews('廠區動態', this)">廠區動態</button>
+                        </div>
+                    </div>
+
+                    <div class="fapo-news-list" id="fapoNewsList">
+                        <div style="text-align:center; padding:18px; color:#6b7280; font-size:0.9rem;">⏳ 正在載入最新公告...</div>
+                    </div>
+
+                    <div class="fapo-news-footer">
+                        <button type="button" id="fapoNewsToggleMoreBtn" class="fapo-news-filter-btn" style="display:none;" onclick="toggleFapoNewsMore()">展開更多公告 ▼</button>
+                        <span style="font-size:0.78rem; color:#6b7280; margin-left:auto;">💡 點擊任一公告可檢視完整內容 ｜ 管理員可至 <a href="/admin" style="color:#a62c22; font-weight:700; text-decoration:underline;">後台管理系統</a> 隨時發布更新</span>
+                    </div>
+                </section>
+
+                <dialog id="newsDetailDialog" aria-labelledby="newsModalTitle">
+                    <div style="background: linear-gradient(135deg, #1f2428 0%, #372a24 100%); color:#fff; padding:20px 24px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                                <span id="newsModalCat" class="fapo-news-cat cat-important">重要公告</span>
+                                <span id="newsModalDate" style="font-size:0.82rem; color:#cbd5e1; font-family:monospace;">2026-12-01</span>
+                            </div>
+                            <h3 id="newsModalTitle" style="margin:0; font-size:1.18rem; font-weight:800; line-height:1.45; color:#fff;"></h3>
+                        </div>
+                        <button type="button" onclick="document.getElementById('newsDetailDialog').close()" aria-label="關閉視窗" style="background:rgba(255,255,255,0.14); border:none; color:#fff; width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:1rem; flex-shrink:0;">✕</button>
+                    </div>
+                    <div style="padding:22px 24px;">
+                        <div id="newsModalContent" style="font-size:0.95rem; line-height:1.8; color:#374151; white-space:pre-wrap; word-break:break-word;"></div>
+                        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:22px; padding-top:16px; border-top:1px solid rgba(0,0,0,0.08); flex-wrap:wrap;">
+                            <a href="/#contact" onclick="document.getElementById('newsDetailDialog').close()" class="btn btn-primary" style="padding:8px 18px; font-size:0.88rem; border-radius:8px;">📞 立即線上詢價</a>
+                            <button type="button" onclick="document.getElementById('newsDetailDialog').close()" class="btn btn-secondary" style="padding:8px 18px; font-size:0.88rem; border-radius:8px; background:#fff; color:#374151; border:1px solid #d1d5db;">關閉</button>
+                        </div>
+                    </div>
+                </dialog>
+
+                <script>
+                    (function () {
+                        let _fapoNewsData = [];
+                        let _fapoNewsCat = '全部';
+                        let _fapoNewsExpanded = false;
+
+                        function catClass(cat) {
+                            if (cat === '重要公告') return 'cat-important';
+                            if (cat === '現貨新訊') return 'cat-stock';
+                            if (cat === '配送通知') return 'cat-delivery';
+                            if (cat === '廠區動態') return 'cat-factory';
+                            return 'cat-default';
+                        }
+
+                        function escHtml(s) {
+                            return String(s || '').replace(/[&<>"']/g, function (m) {
+                                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+                            });
+                        }
+
+                        function renderFapoNews() {
+                            const listEl = document.getElementById('fapoNewsList');
+                            const moreBtn = document.getElementById('fapoNewsToggleMoreBtn');
+                            if (!listEl) return;
+
+                            const filtered = _fapoNewsCat === '全部'
+                                ? _fapoNewsData
+                                : _fapoNewsData.filter(n => n.category === _fapoNewsCat);
+
+                            if (!filtered.length) {
+                                listEl.innerHTML = '<div style="text-align:center; padding:22px; color:#6b7280; font-size:0.9rem;">目前此分類尚無公告。</div>';
+                                if (moreBtn) moreBtn.style.display = 'none';
+                                return;
+                            }
+
+                            const limit = _fapoNewsExpanded ? filtered.length : 5;
+                            const visible = filtered.slice(0, limit);
+
+                            listEl.innerHTML = visible.map((item, idx) => {
+                                const excerpt = String(item.content || '').replace(/\n+/g, ' ').trim();
+                                const pinHtml = item.pinned ? '<span class="fapo-news-pin-tag">📌 置頂</span>' : '';
+                                return `
+                                    <button type="button" class="fapo-news-item ${item.pinned ? 'is-pinned' : ''}" onclick="openFapoNewsDetail('${escHtml(item.id)}')">
+                                        <div class="fapo-news-meta">
+                                            <span class="fapo-news-date">${escHtml(item.date)}</span>
+                                            <span class="fapo-news-cat ${catClass(item.category)}">${escHtml(item.category || '重要公告')}</span>
+                                        </div>
+                                        <div class="fapo-news-main">
+                                            <div class="fapo-news-item-title">${pinHtml}${escHtml(item.title)}</div>
+                                            <div class="fapo-news-item-excerpt">${escHtml(excerpt)}</div>
+                                        </div>
+                                        <span class="fapo-news-arrow">詳情 →</span>
+                                    </button>
+                                `;
+                            }).join('');
+
+                            if (moreBtn) {
+                                if (filtered.length > 5) {
+                                    moreBtn.style.display = 'inline-block';
+                                    moreBtn.textContent = _fapoNewsExpanded ? '收合部分公告 ▲' : `展開更多公告（共 ${filtered.length} 則）▼`;
+                                } else {
+                                    moreBtn.style.display = 'none';
+                                }
+                            }
+                        }
+
+                        window.filterFapoNews = function (cat, btnEl) {
+                            _fapoNewsCat = cat;
+                            _fapoNewsExpanded = false;
+                            document.querySelectorAll('#fapoNewsFilters .fapo-news-filter-btn').forEach(b => b.classList.remove('active'));
+                            if (btnEl) btnEl.classList.add('active');
+                            renderFapoNews();
+                        };
+
+                        window.toggleFapoNewsMore = function () {
+                            _fapoNewsExpanded = !_fapoNewsExpanded;
+                            renderFapoNews();
+                        };
+
+                        window.openFapoNewsDetail = function (id) {
+                            const item = _fapoNewsData.find(n => n.id === id);
+                            if (!item) return;
+                            const dlg = document.getElementById('newsDetailDialog');
+                            const catEl = document.getElementById('newsModalCat');
+                            catEl.className = 'fapo-news-cat ' + catClass(item.category);
+                            catEl.textContent = item.category || '重要公告';
+                            document.getElementById('newsModalDate').textContent = item.date || '';
+                            document.getElementById('newsModalTitle').textContent = (item.pinned ? '📌 ' : '') + (item.title || '');
+                            document.getElementById('newsModalContent').textContent = item.content || '';
+                            if (dlg && typeof dlg.showModal === 'function') {
+                                dlg.showModal();
+                            }
+                        };
+
+                        // Close dialog when clicking backdrop
+                        const dlgEl = document.getElementById('newsDetailDialog');
+                        if (dlgEl) {
+                            dlgEl.addEventListener('click', function (e) {
+                                const rect = dlgEl.getBoundingClientRect();
+                                const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+                                if (!inside) dlgEl.close();
+                            });
+                        }
+
+                        fetch('/api/news')
+                            .then(r => r.json())
+                            .then(res => {
+                                if (res && res.success && Array.isArray(res.news)) {
+                                    _fapoNewsData = res.news;
+                                    renderFapoNews();
+                                }
+                            })
+                            .catch(() => {
+                                const listEl = document.getElementById('fapoNewsList');
+                                if (listEl) listEl.innerHTML = '<div style="text-align:center; padding:16px; color:#6b7280; font-size:0.88rem;">暫無法取得最新公告，請稍後重試。</div>';
+                            });
+                    })();
+                </script>
+
+
                 <!-- ==========================================================================
                      視覺化材料斷面圖鑑 · 依形狀快速選料 (Visual Material Directory)
                      ========================================================================== -->

@@ -630,11 +630,58 @@
             .toast { left: 14px; right: 14px; bottom: 16px; text-align: center; }
         }
     </style>
+
+    <!-- Modern Web Guidance Standards: Dialogs, Focus-Visible, Container Queries -->
+    <style>
+    dialog.native-dialog {
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: inherit;
+        overscroll-behavior: contain;
+    }
+    dialog.native-dialog:not([open]) {
+        display: none;
+    }
+    dialog.native-dialog[open] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    dialog.native-dialog::backdrop {
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: blur(4px);
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+    :focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
+    }
+    .leads-table-container, .card {
+        container-type: inline-size;
+    }
+    </style>
+
 </head>
 <body>
 
 
     <script>
+        // 全域正式報價單開啟函式 (支援點擊快取與直接跳轉)
+        window.openQuotation = function(ticketId) {
+            if (!ticketId) return;
+            try {
+                if (typeof allInquiries !== 'undefined' && Array.isArray(allInquiries)) {
+                    const item = allInquiries.find(i => String(i.id).toUpperCase() === String(ticketId).toUpperCase());
+                    if (item) {
+                        sessionStorage.setItem('inquiry_' + ticketId, JSON.stringify(item));
+                        sessionStorage.setItem('current_inquiry', JSON.stringify(item));
+                    }
+                }
+            } catch(e) { console.warn('sessionStorage error:', e); }
+            window.open('/quotation.html?id=' + encodeURIComponent(ticketId), '_blank');
+        };
         function getAuthToken() {
             return sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
         }
@@ -687,7 +734,7 @@
             <form id="loginForm">
                 <div class="form-group">
                     <label for="adminPwd">管理員登入密碼</label>
-                    <input type="password" id="adminPwd" class="input-control" placeholder="請輸入管理密碼..." required autofocus>
+                    <input type="password" id="adminPwd" class="input-control" placeholder="請輸入管理密碼..." required autofocus autocomplete="current-password">
                 </div>
                 <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px; margin-top: 6px;">
                     🔐 登入詢價管理系統
@@ -766,6 +813,7 @@
             <button class="btn btn-outline btn-sm" onclick="testLineNotify()" id="btnTestLine" style="border-color:#06c755; color:#06c755; font-weight:700;">🟢 測試 LINE 即時推播</button>
             <button class="btn" onclick="fetchInquiries()">🔄 重新整理</button>
             <button class="btn" onclick="openSettingsModal()">⚙️ 雲端與通知設定</button>
+            <button class="btn" style="background:#0284c7; color:#ffffff; font-weight:800; border-radius:6px; box-shadow:0 2px 6px rgba(2,132,199,0.35); border:1px solid #0369a1;" onclick="switchAdminTab('leads')">📸 拓客留證截圖庫 (80家大廠)</button>
             <button class="btn btn-emerald" onclick="exportCsv()">📥 匯出 Excel (CSV)</button>
             <a href="/" class="btn">🏠 前台官網</a>
             <button class="btn btn-danger" onclick="logoutAdmin()">登出</button>
@@ -783,6 +831,15 @@
                 📦 現貨與模具規格資料庫 (CRUD 編輯庫)
                 <span class="badge-count" id="tabSpecsBadge">3,071</span>
             </button>
+            <button id="tabBtnNews" class="admin-tab-btn" onclick="switchAdminTab('news')">
+                📢 最新消息公布欄
+                <span class="badge-count" id="tabNewsBadge">0</span>
+            </button>
+            <button id="tabBtnLeads" class="admin-tab-btn" onclick="switchAdminTab('leads')">
+                🎯 B2B 獵線與多渠道推展 (Outbound Leads)
+                <span class="badge-count" id="tabLeadsBadge">0</span>
+            </button>
+
         </div>
 
         <!-- Panel 1: RFQ Inquiries CRM -->
@@ -989,7 +1046,7 @@
             <!-- Quick Reply Actions -->
             <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
                 <a id="mMailtoReply" href="#" class="btn btn-emerald btn-sm">✉️ 開啟郵件軟體回覆客戶報價</a>
-                <a id="mQuotationPdfBtn" href="#" target="_blank" class="btn btn-sm" style="background:#1e293b; color:#fff; display:inline-flex; align-items:center; gap:6px;">📄 產出正式報價單 (PDF / 列印)</a>
+                <a id="mQuotationPdfBtn" href="/quotation.html" target="_blank" onclick="if(window.openQuotation && activeTicketId){ window.openQuotation(activeTicketId); return false; }" class="btn btn-sm" style="background:#1e293b; color:#fff; display:inline-flex; align-items:center; gap:6px; text-decoration:none; cursor:pointer;">📄 產出正式報價單 (PDF / 列印)</a>
                 <button class="btn btn-sm" onclick="resendEmailCurrent()">📨 補寄內部通知信</button>
             </div>
 
@@ -1142,7 +1199,20 @@
                     </div>
                 </div>
 
-                <!-- Optional: Google Sheets or PostgreSQL -->
+                
+                <!-- MariaDB Auto Backup Section -->
+                <div class="form-group" style="margin-top: 14px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px;">
+                    <label style="font-weight:700; color:#1e293b; font-size:0.85rem;">📦 MariaDB 本地定時自動備份 (fapolu_db)</label>
+                    <div style="font-size:0.75rem; color:#64748b; margin-bottom:8px;">
+                        每日定時自動將 3,071 筆現貨模具、22 筆詢價單與所有商機完整打包 SQL，保留最新 14 天快照。
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                        <button type="button" id="btnBackupDb" class="btn btn-sm" style="background:#1e293b; color:#fff; cursor:pointer;" onclick="backupDatabaseNow()">📦 立即手動產出完整資料庫備份</button>
+                        <span id="backupStatusText" style="font-size:0.8rem; color:#059669; font-weight:600;"></span>
+                    </div>
+                </div>
+
+<!-- Optional: Google Sheets or PostgreSQL -->
                 <div class="form-group" style="margin-bottom: 4px;">
                     <label style="font-size:0.8rem;">選用備援：Google 試算表 Webhook 網址 (GOOGLE_SHEETS_WEBHOOK_URL)</label>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1240,7 +1310,11 @@
                 const data = await res.json();
                 if (!data.success) return;
 
-                allInquiries = data.items || [];
+                allInquiries = (data.items || []).sort((a, b) => {
+                    const ta = new Date((a.timestamp || a.created_at || a.createdAt || '').replace(/-/g, '/')).getTime() || 0;
+                    const tb = new Date((b.timestamp || b.created_at || b.createdAt || '').replace(/-/g, '/')).getTime() || 0;
+                    return tb - ta; // 依時間由新至舊排序
+                });
                 document.getElementById('statTotal').textContent = data.stats.total;
                 document.getElementById('statPending').textContent = data.stats.pending;
                 document.getElementById('statQuoting').textContent = data.stats.quoting;
@@ -1386,7 +1460,7 @@
                         <td onclick="event.stopPropagation()">
                             <div style="display:flex; gap:6px;">
                                 <button class="btn btn-sm" onclick="openDetailModal('${escapeHtml(item.id)}')">檢視 / 處理</button>
-                                <a class="btn btn-sm" href="/quotation/${encodeURIComponent(item.id)}" target="_blank" style="background:#1e293b; color:#ffffff; display:inline-flex; align-items:center;" title="產出正式報價單 (PDF)">📄 報價單</a>
+                                <a href="/quotation.html?id=${encodeURIComponent(item.id)}" target="_blank" onclick="window.openQuotation('${item.id}'); return false;" class="btn btn-sm" style="background:#1e293b; color:#ffffff; display:inline-flex; align-items:center; text-decoration:none; cursor:pointer;" title="產出正式報價單 (PDF)">📄 報價單</a>
                             </div>
                         </td>
                     </tr>
@@ -1406,7 +1480,7 @@
 
             const quotePdfBtn = document.getElementById('mQuotationPdfBtn');
             if (quotePdfBtn) {
-                quotePdfBtn.href = '/quotation/' + encodeURIComponent(item.id);
+                quotePdfBtn.href = '/quotation.html?id=' + encodeURIComponent(item.id);
             }
 
             const phoneEl = document.getElementById('mPhoneLink');
@@ -1614,7 +1688,30 @@
             }
         }
 
-        async function syncGithubNow() {
+        
+        async function backupDatabaseNow() {
+            const btn = document.getElementById('btnBackupDb');
+            const txt = document.getElementById('backupStatusText');
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在打包備份資料庫...';
+            try {
+                const res = await fetch('/api/admin/backup', { headers: getAuthHeader() });
+                const data = await res.json();
+                if (data.success) {
+                    txt.textContent = `✅ 備份成功！(${data.filename} · ${data.filesize})`;
+                    showToast(`✅ 資料庫備份成功！檔案：${data.filename} (${data.filesize})`);
+                } else {
+                    showToast('❌ 備份失敗：' + (data.error || '請稍後重試'));
+                }
+            } catch(e) {
+                showToast('❌ 備份連線異常：' + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '📦 立即手動產出完整資料庫備份';
+            }
+        }
+
+async function syncGithubNow() {
             const btn = document.getElementById('btnSyncGithub');
             const repoVal = document.getElementById('cfgGithubRepo').value.trim() || 'Albertyoung22/fapolu';
             const branchVal = document.getElementById('cfgGithubBranch').value.trim() || 'cloud-backup';
@@ -1785,21 +1882,38 @@ function doPost(e) {
             currentAdminTab = tab;
             const btnInq = document.getElementById('tabBtnInquiries');
             const btnSpecs = document.getElementById('tabBtnSpecs');
+            const btnLeads = document.getElementById('tabBtnLeads');
+            const btnNews = document.getElementById('tabBtnNews');
             const pnlInq = document.getElementById('panelInquiries');
             const pnlSpecs = document.getElementById('panelSpecs');
+            const pnlLeads = document.getElementById('panelLeads');
+            const pnlNews = document.getElementById('panelNews');
+
+            btnInq.classList.remove('active');
+            btnSpecs.classList.remove('active');
+            if (btnLeads) btnLeads.classList.remove('active');
+            if (btnNews) btnNews.classList.remove('active');
+
+            pnlInq.style.display = 'none';
+            pnlSpecs.style.display = 'none';
+            if (pnlLeads) pnlLeads.style.display = 'none';
+            if (pnlNews) pnlNews.style.display = 'none';
 
             if (tab === 'specs') {
-                btnInq.classList.remove('active');
                 btnSpecs.classList.add('active');
-                pnlInq.style.display = 'none';
                 pnlSpecs.style.display = 'block';
-                loadSpecsAdmin(specsCurrentPage);
+                loadSpecsAdmin(1);
+            } else if (tab === 'news') {
+                if (btnNews) btnNews.classList.add('active');
+                if (pnlNews) pnlNews.style.display = 'block';
+                loadNewsAdmin();
+            } else if (tab === 'leads') {
+                if (btnLeads) btnLeads.classList.add('active');
+                if (pnlLeads) pnlLeads.style.display = 'block';
+                loadLeads();
             } else {
-                btnSpecs.classList.remove('active');
                 btnInq.classList.add('active');
-                pnlSpecs.style.display = 'none';
                 pnlInq.style.display = 'block';
-                fetchInquiries();
             }
         }
 
@@ -1827,6 +1941,10 @@ function doPost(e) {
             if (nextP >= 1 && nextP <= specsTotalPages) {
                 loadSpecsAdmin(nextP);
             }
+        }
+
+        function loadSpecs() {
+            return loadSpecsAdmin(1);
         }
 
         async function loadSpecsAdmin(page = 1) {
@@ -2041,6 +2159,8 @@ function doPost(e) {
             if (token) {
                 showDashboard();
                 fetchInquiries();
+                loadSpecsAdmin(1);
+                loadLeads();
             } else {
                 showLogin();
             }
@@ -2073,6 +2193,954 @@ function doPost(e) {
 
 </div>
 
+
+        <!-- Panel 3: B2B Outbound Lead Hunter & Outreach CRM -->
+                
+        <!-- Panel: Latest News Bulletin Board CRUD -->
+        <div id="panelNews" style="display: none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; background:#fff; padding:18px 22px; border-radius:14px; border:1px solid rgba(92,75,48,0.15);">
+                <div>
+                    <h2 style="margin:0 0 4px 0; font-size:1.2rem; color:#1f2937;">📢 官網首頁「最新消息公布欄」管理</h2>
+                    <p style="margin:0; font-size:0.85rem; color:#6b7280;">在此新增、編輯、置頂或隱藏公告，儲存後官網首頁公布欄會即時同步更新。</p>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn" onclick="loadNewsAdmin()">🔄 重新整理</button>
+                    <button class="btn btn-emerald" onclick="openNewsModal()">＋ 發布新公告</button>
+                </div>
+            </div>
+
+            <div style="background:#fff; border-radius:14px; border:1px solid rgba(92,75,48,0.15); overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+                    <thead>
+                        <tr style="background:#f8f5ee; border-bottom:2px solid rgba(92,75,48,0.15); text-align:left;">
+                            <th style="padding:12px 14px; width:100px;">發布日期</th>
+                            <th style="padding:12px 14px; width:96px;">分類</th>
+                            <th style="padding:12px 14px;">公告標題與內容摘要</th>
+                            <th style="padding:12px 14px; width:90px;">狀態</th>
+                            <th style="padding:12px 14px; width:230px;">快速操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminNewsTableBody">
+                        <tr><td colspan="5" style="padding:28px; text-align:center; color:#6b7280;">載入中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- News Create / Edit Modal -->
+        <div id="newsEditModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+            <div style="background:#fff; border-radius:16px; max-width:600px; width:100%; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,0.3);">
+                <div style="background:#1f2428; color:#fff; padding:16px 22px; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 id="newsEditModalTitle" style="margin:0; font-size:1.1rem;">📢 發布最新公告</h3>
+                    <button onclick="closeNewsModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+                </div>
+                <div style="padding:20px 22px; display:flex; flex-direction:column; gap:14px;">
+                    <input type="hidden" id="newsEditId" value="">
+                    <div>
+                        <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:5px;">公告標題 *</label>
+                        <input type="text" id="newsEditTitle" placeholder="例如：清明連假配送與廠區休假公告" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:0.95rem;">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:5px;">公告分類</label>
+                            <select id="newsEditCategory" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:0.92rem;">
+                                <option value="重要公告">重要公告</option>
+                                <option value="現貨新訊">現貨新訊</option>
+                                <option value="配送通知">配送通知</option>
+                                <option value="廠區動態">廠區動態</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:5px;">發布日期</label>
+                            <input type="date" id="newsEditDate" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:0.92rem;">
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:20px; align-items:center; padding:6px 0;">
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:700; cursor:pointer;">
+                            <input type="checkbox" id="newsEditPinned"> 📌 置頂顯示於最上方
+                        </label>
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:700; cursor:pointer;">
+                            <input type="checkbox" id="newsEditPublished" checked> 👁️ 立即於官網首頁公開
+                        </label>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:5px;">詳細公告內容</label>
+                        <textarea id="newsEditContent" rows="6" placeholder="輸入詳細說明，支援換行..." style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:0.92rem; line-height:1.6;"></textarea>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+                        <button class="btn" onclick="closeNewsModal()">取消</button>
+                        <button class="btn btn-emerald" onclick="saveNewsItem()">💾 儲存並同步首頁</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="panelLeads" style="display: none;">
+            <!-- Autopilot Status Banner -->
+            <div class="cloud-banner" style="background: linear-gradient(135deg, rgba(30, 115, 60, 0.08) 0%, rgba(246, 241, 230, 0.6) 100%); border-left: 4px solid #1e733c; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 14px 18px; border-radius: 6px; border: 1px solid rgba(30, 115, 60, 0.2);">
+                <div>
+                    <div style="font-weight: 800; font-size: 1rem; color: #1e733c; display: flex; align-items: center; gap: 8px;">
+                        🤖 全面自動化客群獵線與推展巡航中 (Autopilot Active)
+                        <span style="background: #1e733c; color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px;">24H 雲端無人化守護</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: #4b5563; margin-top: 4px;">
+                        系統每日定時自動搜尋全台半導體、自動化機構、精密CNC加工與散熱模組企業，自動切入痛點撰寫專屬商務邀請函，並透過法寶官方郵件伺服器安全排程直發。
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button id="btnTriggerAutopilot" class="btn btn-sm" onclick="triggerAutopilotNow()" style="background: #1e733c; color: #fff; font-weight: 700; border: none; padding: 9px 18px; border-radius: 4px; cursor: pointer; box-shadow: 0 4px 12px rgba(30, 115, 60, 0.25);">
+                        ⚡ 立即執行自動巡航 (Run Autopilot Now)
+                    </button>
+                </div>
+            </div>
+            <!-- KPI Stats for Leads -->
+            <div class="stats-grid">
+                <div class="stat-card total" onclick="setLeadStatusFilter('all')">
+                    <div class="stat-label">🎯 探勘潛在企業總數</div>
+                    <div class="stat-value" id="statLeadsTotal">0</div>
+                </div>
+                <div class="stat-card pending" onclick="setLeadStatusFilter('discovered')">
+                    <div class="stat-label">🔍 待推展新名單</div>
+                    <div class="stat-value" id="statLeadsDiscovered">0</div>
+                </div>
+                <div class="stat-card processing" onclick="setLeadStatusFilter('email_sent')">
+                    <div class="stat-label">✉️ 已寄送專屬開發信</div>
+                    <div class="stat-value" id="statLeadsEmailed">0</div>
+                </div>
+                <div class="stat-card quoted" onclick="setLeadStatusFilter('social_contacted')">
+                    <div class="stat-label">💬 已社群私訊觸達</div>
+                    <div class="stat-value" id="statLeadsSocial">0</div>
+                </div>
+                <div class="stat-card closed" onclick="setLeadStatusFilter('replied')">
+                    <div class="stat-label">🤝 意向回覆 / 報價中</div>
+                    <div class="stat-value" id="statLeadsReplied">0</div>
+                </div>
+            </div>
+
+            <!-- Search, Industry Filter and Actions -->
+            <div class="filter-bar" style="margin-bottom: 16px; background: #fffdf8; padding: 14px 18px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                <input type="text" id="leadSearchInput" placeholder="🔍 搜尋公司名稱、電話、信箱、備註..." style="flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" oninput="renderLeadsTable()">
+                
+                <select id="leadIndustryFilter" style="padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" onchange="renderLeadsTable()">
+                    <option value="all">🌐 全部目標產業</option>
+                    <option value="semiconductor">🔬 半導體與真空設備</option>
+                    <option value="automation">🤖 自動化與機器人</option>
+                    <option value="precision_cnc">⚙️ 精密CNC車銑代工</option>
+                    <option value="electronics_thermal">⚡ 電子散熱與機構殼體</option>
+                    <option value="drone_aerospace">🚀 無人機與航太載具</option>
+                </select>
+
+                <select id="leadStatusSelect" style="padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" onchange="renderLeadsTable()">
+                    <option value="all">📋 全部狀態</option>
+                    <option value="discovered">🔍 待推展</option>
+                    <option value="email_sent">✉️ 已發信</option>
+                    <option value="social_contacted">💬 已社群私訊</option>
+                    <option value="replied">🤝 已回覆</option>
+                    <option value="won">🎉 成交</option>
+                </select>
+
+                <button class="btn btn-primary" onclick="openAddLeadModal()" style="background:var(--accent-cyan); color:#fff; padding:8px 16px; font-weight:700; border-radius:var(--radius-sm);">
+                    ➕ 新增潛在企業
+                </button>
+                <button class="btn" onclick="exportLeadsCsv()" style="border:1px solid var(--border-subtle); padding:8px 14px; font-weight:600; border-radius:var(--radius-sm); background:#fff;">
+                    📥 匯出名單 CSV
+                </button>
+            </div>
+
+            <!-- Leads Table -->
+            <div class="table-container" style="background:#fff; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
+                    <thead>
+                        <tr style="background:rgba(92, 75, 48, 0.06); border-bottom:1px solid var(--border-subtle);">
+                            <th style="padding:12px 14px;">編號</th>
+                            <th style="padding:12px 14px;">公司名稱</th>
+                            <th style="padding:12px 14px;">目標產業</th>
+                            <th style="padding:12px 14px;">聯絡方式 (Email / 電話)</th>
+                            <th style="padding:12px 14px;">社群渠道 (FB / IG / X)</th>
+                            <th style="padding:12px 14px;">狀態</th>
+                            <th style="padding:12px 14px; text-align:center;">多渠道推展動作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTableBody">
+                        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">正在載入潛在客群名單...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Outreach Modal (多渠道專屬文案預覽與發送彈窗) -->
+        <div id="modalLeadOutreach" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:300; align-items:center; justify-content:center;">
+            <div class="modal-content" style="background:#fffdf9; max-width:760px; width:92%; max-height:90vh; overflow-y:auto; border-radius:10px; padding:24px; border:1px solid rgba(148,102,31,0.25); box-shadow:0 12px 40px rgba(0,0,0,0.2);">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:12px; margin-bottom:16px;">
+                    <div>
+                        <h3 id="outreachModalTitle" style="color:var(--accent-cyan); margin:0; font-size:1.25rem;">專屬開發信與社群推展</h3>
+                        <span id="outreachModalSub" style="font-size:0.85rem; color:var(--text-muted);">目標企業與痛點方案</span>
+                    </div>
+                    <button type="button" onclick="closeOutreachModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+                </div>
+
+                <!-- Multi-Channel Selector Tabs -->
+                <div style="display:flex; gap:8px; margin-bottom:16px; border-bottom:1px solid var(--border-subtle); padding-bottom:8px; flex-wrap:wrap;">
+                    <button type="button" id="tabOutreachEmail" class="btn btn-sm" style="font-weight:700; background:rgba(166,44,34,0.1); color:var(--accent-cyan);" onclick="switchOutreachChannel('email')">📧 Email 正式開發信</button>
+                    <button type="button" id="tabOutreachMessenger" class="btn btn-sm" style="font-weight:700;" onclick="switchOutreachChannel('messenger')">💬 FB Messenger 直達私訊</button>
+                    <button type="button" id="tabOutreachWebsite" class="btn btn-sm" style="font-weight:700;" onclick="switchOutreachChannel('website')">🌐 官網線上表單留言</button>
+                    <button type="button" id="tabOutreachFB" class="btn btn-sm" style="font-weight:700;" onclick="switchOutreachChannel('fb')">📢 FB 最新貼文留言</button>
+                    <button type="button" id="tabOutreachX" class="btn btn-sm" style="font-weight:700;" onclick="switchOutreachChannel('x')">🐦 X / Twitter 短文</button>
+                </div>
+
+                <!-- 1. Email Channel View -->
+                <div id="channelViewEmail">
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">收件信箱：</label>
+                        <input type="text" id="outreachEmailTo" style="width:100%; padding:8px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.92rem; background:#fff;">
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">郵件主旨：</label>
+                        <input type="text" id="outreachEmailSubject" style="width:100%; padding:8px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.92rem; background:#fff;">
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">專屬痛點開發信內容 (已依該產業自動精算)：</label>
+                        <textarea id="outreachEmailBody" rows="11" style="width:100%; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.88rem; line-height:1.6; font-family:monospace; background:#fff;"></textarea>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.8rem; color:var(--text-muted);">✅ 經由 Google TLS SMTP 實體通道驗證直發，抵達率高</span>
+                        <div style="display:flex; gap:10px;">
+                            <button type="button" class="btn" onclick="closeOutreachModal()" style="border:1px solid var(--border-subtle); padding:8px 16px;">關閉</button>
+                            <button type="button" id="btnSendOutreachMail" class="btn btn-primary" onclick="sendOutreachEmailNow()" style="background:var(--accent-cyan); color:#fff; font-weight:700; padding:8px 20px;">
+                                🚀 立即透過法寶官方郵件伺服器寄出
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. FB Messenger Direct Channel View -->
+                <div id="channelViewMessenger" style="display:none;">
+                    <div style="background:rgba(8,102,255,0.06); border:1px solid rgba(8,102,255,0.2); border-radius:6px; padding:12px; margin-bottom:14px;">
+                        <div style="font-weight:700; color:#0866ff; font-size:0.92rem; margin-bottom:4px;">💬 Facebook Messenger 直達私訊 (m.me)</div>
+                        <div style="font-size:0.82rem; color:var(--text-muted);">
+                            系統已自動建立該企業的 Messenger 深度對話連結。點擊下方按鈕將<strong>自動複製 30 秒高轉化推展文案</strong>，並<strong>直接在瀏覽器彈出對方的 Messenger 專屬聊天室</strong>，只需 Ctrl+V 貼上即可秒送！
+                        </div>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Messenger 直達專屬連結：</label>
+                        <input type="text" id="outreachMessengerUrl" readonly style="width:100%; padding:8px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.92rem; background:#f5f5f5; color:#0866ff; font-weight:700;">
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Messenger 專屬 30 秒推展文案：</label>
+                        <textarea id="outreachMessengerBody" rows="8" style="width:100%; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.88rem; line-height:1.6; background:#fff;"></textarea>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.8rem; color:var(--text-muted);">點擊後將自動將客戶狀態標註為【已社群私訊】</span>
+                        <div style="display:flex; gap:10px;">
+                            <button type="button" class="btn" onclick="closeOutreachModal()" style="border:1px solid var(--border-subtle); padding:8px 16px;">關閉</button>
+                            <button type="button" class="btn btn-primary" onclick="openMessengerDirect()" style="background:#0866ff; color:#fff; font-weight:700; padding:8px 22px;">
+                                💬 複製文案並直達 Messenger 洽詢
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Official Website Contact Form Channel View -->
+                <div id="channelViewWebsite" style="display:none;">
+                    <div style="background:rgba(217,119,6,0.06); border:1px solid rgba(217,119,6,0.2); border-radius:6px; padding:12px; margin-bottom:14px;">
+                        <div style="font-weight:700; color:#d97706; font-size:0.92rem; margin-bottom:4px;">🌐 官網線上聯絡 / 詢價表單留言</div>
+                        <div style="font-size:0.82rem; color:var(--text-muted);">
+                            各大企業官網均有 Contact Us 聯絡表單。系統已自動探勘該公司官網聯絡頁面，並生成標準採購規格諮詢函，方便一鍵直達填表留言！
+                        </div>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">目標官網表單網址：</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="outreachContactFormUrl" style="flex:1; padding:8px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.92rem; background:#fff;">
+                            <a id="btnTestFormUrl" href="#" target="_blank" class="btn btn-sm" style="display:inline-flex; align-items:center; border:1px solid var(--border-subtle); text-decoration:none;">開啟頁面 ➔</a>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+                        <div>
+                            <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">法寶填表姓名 / 單位：</label>
+                            <input type="text" readonly value="法寶實業有限公司 業務推廣部 (周專員)" style="width:100%; padding:6px 10px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.85rem; background:#f9f9f9;">
+                        </div>
+                        <div>
+                            <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">回覆電話 / 信箱：</label>
+                            <input type="text" readonly value="(06) 253-8611 ｜ service@fapolu.com.tw" style="width:100%; padding:6px 10px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.85rem; background:#f9f9f9;">
+                        </div>
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">官網留言專屬內文 (含規格庫、免模具支援)：</label>
+                        <textarea id="outreachFormBody" rows="8" style="width:100%; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.88rem; line-height:1.6; background:#fff;"></textarea>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.8rem; color:var(--text-muted);">複製後將自動將客戶狀態標註為【已官網留言】</span>
+                        <div style="display:flex; gap:10px;">
+                            <button type="button" class="btn" onclick="closeOutreachModal()" style="border:1px solid var(--border-subtle); padding:8px 16px;">關閉</button>
+                            <button type="button" class="btn btn-primary" onclick="openContactFormDirect()" style="background:#d97706; color:#fff; font-weight:700; padding:8px 22px;">
+                                🌐 複製內容並前往官網表單留言
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. FB Post Comment Channel View -->
+                <div id="channelViewFB" style="display:none;">
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">企業社群粉專連結：</label>
+                        <div id="outreachSocialLinks" style="display:flex; gap:12px; font-size:0.9rem;"></div>
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">最新貼文互動/留言文案：</label>
+                        <textarea id="outreachSocialBody" rows="8" style="width:100%; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.88rem; line-height:1.6; background:#fff;"></textarea>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:0.8rem; color:var(--text-muted);">複製後將自動將客戶狀態標註為【已社群私訊】</span>
+                        <div style="display:flex; gap:10px;">
+                            <button type="button" class="btn" onclick="closeOutreachModal()" style="border:1px solid var(--border-subtle); padding:8px 16px;">關閉</button>
+                            <button type="button" class="btn btn-primary" onclick="copyAndOpenSocial()" style="background:#0866ff; color:#fff; font-weight:700; padding:8px 20px;">
+                                📢 複製留言並前往 FB 粉專
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. X Channel View -->
+                <div id="channelViewX" style="display:none;">
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block; font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:4px;">X / Twitter 簡短推文/私訊文案：</label>
+                        <textarea id="outreachXBody" rows="5" style="width:100%; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:4px; font-size:0.88rem; line-height:1.6; background:#fff;"></textarea>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end; gap:10px;">
+                        <button type="button" class="btn" onclick="closeOutreachModal()" style="border:1px solid var(--border-subtle); padding:8px 16px;">關閉</button>
+                        <button type="button" class="btn btn-primary" onclick="copyAndOpenX()" style="background:#000; color:#fff; font-weight:700; padding:8px 20px;">
+                            📋 複製並開啟 X / Twitter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        // B2B Lead Hunter Frontend Logic
+        let allLeads = [];
+        let currentLeadForOutreach = null;
+
+        
+        function triggerAutopilotNow() {
+            const btn = document.getElementById('btnTriggerAutopilot');
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在自動探勘客群與推展中...';
+            showToast('🚀 啟動全自動拓客巡航：正在搜尋新企業與排程發信...');
+
+            fetch('/cron_lead_autopilot.php?key=FapoluAutopilot2026')
+                .then(async r => {
+                    const text = await r.text();
+                    let res;
+                    try {
+                        res = JSON.parse(text);
+                    } catch(e) {
+                        throw new Error(`伺服器執行中或逾時 (${r.status})，請稍候刷新查看最新名單`);
+                    }
+                    return res;
+                })
+                .then(res => {
+                    btn.disabled = false;
+                    btn.textContent = '⚡ 立即執行自動巡航 (Run Autopilot Now)';
+                    if (res.success) {
+                        showToast(`🎉 巡航完成！新增 +${res.discovered_count} 家企業，自動發送 +${res.dispatched_count} 封專屬信件！`);
+                        loadLeads();
+                    } else {
+                        alert('巡航回應異常：' + (res.error || '請檢查授權密鑰'));
+                    }
+                })
+                .catch(err => {
+                    btn.disabled = false;
+                    btn.textContent = '⚡ 立即執行自動巡航 (Run Autopilot Now)';
+                    alert('巡航提示：' + err.message);
+                    loadLeads();
+                });
+        }
+
+        function loadLeads() {
+            fetch('/api_leads.php?action=list')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && Array.isArray(data.leads)) {
+                        allLeads = data.leads;
+                        document.getElementById('tabLeadsBadge').textContent = allLeads.length;
+                        renderLeadsTable();
+                        updateLeadsKpi();
+                    }
+                })
+                .catch(err => {
+                    console.error('Error loading leads:', err);
+                    showToast('⚠️ 載入名單失敗，請確認 api_leads.php 是否就緒');
+                });
+        }
+
+        function updateLeadsKpi() {
+            document.getElementById('statLeadsTotal').textContent = allLeads.length;
+            const discovered = allLeads.filter(l => l.status === 'discovered').length;
+            const emailed = allLeads.filter(l => l.status === 'email_sent').length;
+            const social = allLeads.filter(l => l.status === 'social_contacted').length;
+            const replied = allLeads.filter(l => l.status === 'replied' || l.status === 'won').length;
+
+            document.getElementById('statLeadsDiscovered').textContent = discovered;
+            document.getElementById('statLeadsEmailed').textContent = emailed;
+            document.getElementById('statLeadsSocial').textContent = social;
+            document.getElementById('statLeadsReplied').textContent = replied;
+        }
+
+        
+        let currentFapoProofUrl = '';
+
+        function copyFapoProofUrl() {
+            if (!currentFapoProofUrl) return;
+            navigator.clipboard.writeText(currentFapoProofUrl).then(() => {
+                alert('✅ 留證截圖直接連結已複製至剪貼簿！\n' + currentFapoProofUrl);
+            }).catch(() => {
+                prompt('請手動複製截圖直接連結：', currentFapoProofUrl);
+            });
+        }
+
+        function viewFapoProofModal(leadId, proofPath, companyName) {
+            const modal = document.getElementById('fapoProofModal');
+            const img = document.getElementById('fapoProofImg');
+            const title = document.getElementById('fapoProofTitle');
+            const sub = document.getElementById('fapoProofSubtitle');
+            const dlBtn = document.getElementById('fapoProofDownloadBtn');
+            const tabBtn = document.getElementById('fapoProofOpenTabBtn');
+            const linkA = document.getElementById('fapoProofDirectLinkA');
+            const epContainer = document.getElementById('fapoProofEndpointLinks');
+            
+            title.textContent = `🛡️ ${companyName} - 拓客推展留證憑證`;
+            sub.textContent = `系統編號：${leadId} · 認證投遞成功留底`;
+            
+            const actualPath = proofPath || `proofs/proof_email_${leadId}.png`;
+            const fullUrl = `https://www.fapolu.com.tw/${actualPath.replace(/^\/+/, '')}`;
+            currentFapoProofUrl = fullUrl;
+
+            img.src = actualPath;
+            dlBtn.href = actualPath;
+            tabBtn.href = fullUrl;
+            
+            if (linkA) {
+                linkA.href = fullUrl;
+                linkA.textContent = fullUrl;
+            }
+
+            // Find lead for direct endpoint links
+            const l = allLeads.find(x => x.id === leadId);
+            if (epContainer && l) {
+                const epLinks = [];
+                if (l.contact_form_url) epLinks.push(`<a href="${l.contact_form_url}" target="_blank" style="background:#fed7aa; color:#c2410c; padding:3px 10px; border-radius:6px; font-weight:700; font-size:0.78rem; text-decoration:none;">📝 企業表單直達</a>`);
+                if (l.website) epLinks.push(`<a href="${l.website}" target="_blank" style="background:#e2e8f0; color:#1e293b; padding:3px 10px; border-radius:6px; font-weight:700; font-size:0.78rem; text-decoration:none;">🌐 企業官網首頁</a>`);
+                if (l.email) epLinks.push(`<a href="mailto:${l.email}" style="background:#e0f2fe; color:#0369a1; padding:3px 10px; border-radius:6px; font-weight:700; font-size:0.78rem; text-decoration:none;">📧 官方信箱發信</a>`);
+                if (l.fb_url) epLinks.push(`<a href="${l.fb_url}" target="_blank" style="background:#dbeafe; color:#1d4ed8; padding:3px 10px; border-radius:6px; font-weight:700; font-size:0.78rem; text-decoration:none;">🔵 FB 粉絲專頁</a>`);
+                epContainer.innerHTML = epLinks.length ? epLinks.join('') : '<span style="color:#94a3b8; font-size:0.78rem;">暫無直接網址</span>';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeFapoProofModal() {
+            const modal = document.getElementById('fapoProofModal');
+            if (modal) modal.style.display = 'none';
+        }
+    
+        function renderLeadsTable() {
+            const tbody = document.getElementById('leadsTableBody');
+            const search = (document.getElementById('leadSearchInput').value || '').trim().toLowerCase();
+            const indFilter = document.getElementById('leadIndustryFilter').value;
+            const statusFilter = document.getElementById('leadStatusSelect').value;
+
+            let filtered = allLeads.filter(l => {
+                if (indFilter !== 'all' && l.industry_key !== indFilter) return false;
+                if (statusFilter !== 'all' && l.status !== statusFilter) return false;
+                if (search) {
+                    const str = `${l.company_name} ${l.email} ${l.phone} ${l.notes} ${l.industry_name}`.toLowerCase();
+                    if (!str.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">無符合條件的潛在企業名單</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(l => {
+                const statusBadges = {
+                    'discovered': '<span style="background:#f1f5f9; color:#475569; padding:3px 8px; border-radius:12px; font-size:0.78rem; font-weight:700;">🔍 待推展</span>',
+                    'email_sent': '<span style="background:#e0f2fe; color:#0369a1; padding:3px 8px; border-radius:12px; font-size:0.78rem; font-weight:700;">✉️ 已發信</span>',
+                    'social_contacted': '<span style="background:#fef3c7; color:#92400e; padding:3px 8px; border-radius:12px; font-size:0.78rem; font-weight:700;">💬 已社群私訊</span>',
+                    'messenger_sent': '<span style="background:#bfdbfe; color:#1e40af; padding:3px 8px; border-radius:12px; font-size:0.78rem; font-weight:700;">💬 已Messenger私訊</span>',
+                    'contact_form_submitted': '<span style="background:#fed7aa; color:#c2410c; padding:3px 8px; border-radius:12px; font-size:0.78rem; font-weight:700;">🌐 已官網留言</span>',
+                    'replied': '<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:12px; font-size:0.78rem; font-weight:700;">🤝 已回覆意向</span>',
+                    'won': '<span style="background:#f3e8ff; color:#7e22ce; padding:3px 8px; border-radius:12px; font-size:0.78rem; font-weight:700;">🎉 成交</span>'
+                };
+
+                const socialIcons = [];
+                if (l.fb_url) socialIcons.push(`<a href="${l.fb_url}" target="_blank" style="color:#0866ff; text-decoration:none; font-weight:700;" title="Facebook 粉專">🔵 FB</a>`);
+                if (l.messenger_url) socialIcons.push(`<a href="${l.messenger_url}" target="_blank" style="color:#0084ff; text-decoration:none; font-weight:700;" title="Facebook Messenger 直達對話">💬 私訊</a>`);
+                if (l.contact_form_url || l.website) socialIcons.push(`<a href="${l.contact_form_url || l.website}" target="_blank" style="color:#d97706; text-decoration:none; font-weight:700;" title="官網線上留言表單">📝 留言</a>`);
+                if (l.ig_url) socialIcons.push(`<a href="${l.ig_url}" target="_blank" style="color:#e1306c; text-decoration:none; font-weight:700;" title="Instagram">📸 IG</a>`);
+                if (l.x_url) socialIcons.push(`<a href="${l.x_url}" target="_blank" style="color:#000; text-decoration:none; font-weight:700;" title="X (Twitter)">✖️ X</a>`);
+                if (l.website) socialIcons.push(`<a href="${l.website}" target="_blank" style="color:#94661f; text-decoration:none; font-weight:700;" title="公司官網">🌐 官網</a>`);
+
+                return `
+                    <tr style="border-bottom:1px solid var(--border-subtle);">
+                        <td style="padding:12px 14px; color:var(--text-muted); font-size:0.8rem;">${l.id}</td>
+                        <td style="padding:12px 14px;">
+                            <strong style="color:var(--text-main); font-size:0.95rem;">${escapeHtml(l.company_name)}</strong>
+                            ${l.notes ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">📝 ${escapeHtml(l.notes)}</div>` : ''}
+                        </td>
+                        <td style="padding:12px 14px;">
+                            <span style="background:rgba(148,102,31,0.12); color:#94661f; padding:3px 8px; border-radius:4px; font-size:0.8rem; font-weight:700;">
+                                ${escapeHtml(l.industry_name || '精密製造')}
+                            </span>
+                        </td>
+                        <td style="padding:12px 14px;">
+                            <div>📧 <a href="mailto:${l.email}" style="color:var(--accent-cyan); text-decoration:none;">${escapeHtml(l.email || '未取得')}</a></div>
+                            ${l.phone ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">📞 ${escapeHtml(l.phone)}</div>` : ''}
+                        </td>
+                        <td style="padding:12px 14px;">
+                            <div style="display:flex; gap:8px;">${socialIcons.length ? socialIcons.join(' ') : '<span style="color:#94a3b8; font-size:0.8rem;">無社群</span>'}</div>
+                        </td>
+                        <td style="padding:12px 14px;">
+                            <select onchange="updateLeadStatus('${l.id}', this.value)" style="font-size:0.8rem; padding:3px 6px; border:1px solid var(--border-subtle); border-radius:4px; background:#fff;">
+                                <option value="discovered" ${l.status==='discovered'?'selected':''}>🔍 待推展</option>
+                                <option value="email_sent" ${l.status==='email_sent'?'selected':''}>✉️ 已發信</option>
+                                <option value="social_contacted" ${l.status==='social_contacted'?'selected':''}>💬 已社群私訊</option>
+                                <option value="replied" ${l.status==='replied'?'selected':''}>🤝 已回覆</option>
+                                <option value="won" ${l.status==='won'?'selected':''}>🎉 成交</option>
+                            </select>
+                        </td>
+                        <td style="padding:12px 14px; text-align:center;">
+                            <button class="btn btn-sm" onclick="openOutreachModal('${l.id}')" style="background:var(--accent-cyan); color:#fff; font-weight:700; border-radius:4px; padding:5px 12px; margin-right:4px;">
+                                🚀 推展推介
+                            </button>
+                            <div style="margin-top:6px; display:flex; flex-direction:column; gap:4px; align-items:center;">
+                                <button type="button" class="btn btn-sm" onclick="viewFapoProofModal('${l.id}', '${l.proof_screenshot || ''}', '${escapeHtml(l.company_name)}')" style="background:#0284c7; color:#fff; font-weight:800; font-size:0.75rem; padding:4px 10px; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 2px 4px rgba(2,132,199,0.25);" title="點擊彈出檢視高清留證截圖與細節">
+                                    📸 檢視留證截圖
+                                </button>
+                                <a href="https://www.fapolu.com.tw/${(l.proof_screenshot || 'proofs/proof_email_' + l.id + '.png').replace(/^\/+/, '')}" target="_blank" style="display:inline-flex; align-items:center; gap:3px; font-size:0.75rem; color:#0284c7; background:#f0f9ff; border:1px solid #bae6fd; padding:3px 8px; border-radius:6px; text-decoration:none; font-weight:700;" title="點擊直接在瀏覽器新分頁開啟留證截圖原圖">
+                                    🔗 直接開圖連結
+                                </a>
+                                ${l.contact_form_url ? `
+                                    <a href="${l.contact_form_url}" target="_blank" style="display:inline-flex; align-items:center; gap:3px; font-size:0.73rem; color:#c2410c; background:#fff7ed; border:1px solid #fed7aa; padding:2px 8px; border-radius:6px; text-decoration:none; font-weight:700;" title="直達該大廠線上聯絡表單頁面">
+                                        📝 直達企業表單
+                                    </a>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openOutreachModal(leadId) {
+            currentLeadForOutreach = allLeads.find(l => l.id === leadId);
+            if (!currentLeadForOutreach) return;
+
+            document.getElementById('outreachModalTitle').textContent = `推展法寶給：${currentLeadForOutreach.company_name}`;
+            document.getElementById('outreachModalSub').textContent = `目標產業：${currentLeadForOutreach.industry_name} ｜ 系統編號：${currentLeadForOutreach.id}`;
+
+            const pitches = currentLeadForOutreach.pitches || {};
+            document.getElementById('outreachEmailTo').value = currentLeadForOutreach.email || '';
+            document.getElementById('outreachEmailSubject').value = pitches.email_subject || `【材料採購與成本優化】法寶實業 · 提供${currentLeadForOutreach.company_name}高品質鋁合金原料支援`;
+            document.getElementById('outreachEmailBody').value = pitches.email_body || '';
+            document.getElementById('outreachSocialBody').value = pitches.social_pitch || '';
+            document.getElementById('outreachMessengerBody').value = pitches.social_pitch || '';
+            document.getElementById('outreachFormBody').value = pitches.website_form_message || '';
+            document.getElementById('outreachXBody').value = pitches.x_pitch || '';
+
+            // Messenger URL
+            let msgrUrl = currentLeadForOutreach.messenger_url || '';
+            if (!msgrUrl && currentLeadForOutreach.fb_url) {
+                let parts = currentLeadForOutreach.fb_url.replace(/\/$/, '').split('/');
+                let lastPart = parts[parts.length - 1];
+                if (lastPart) msgrUrl = `https://m.me/${lastPart}`;
+            }
+            document.getElementById('outreachMessengerUrl').value = msgrUrl || '（尚未探勘到 FB，可手動在 FB 搜尋）';
+
+            // Contact form URL
+            let formUrl = currentLeadForOutreach.contact_form_url || '';
+            if (!formUrl && currentLeadForOutreach.website) {
+                formUrl = currentLeadForOutreach.website.replace(/\/$/, '') + '/contact';
+            }
+            document.getElementById('outreachContactFormUrl').value = formUrl;
+            document.getElementById('btnTestFormUrl').href = formUrl || currentLeadForOutreach.website || '#';
+
+            // Social links
+            const socBox = document.getElementById('outreachSocialLinks');
+            const socLinks = [];
+            if (currentLeadForOutreach.fb_url) {
+                socLinks.push(`<a href="${currentLeadForOutreach.fb_url}" target="_blank" style="color:#0866ff; font-weight:700;">開啟 Facebook 粉專 ➔</a>`);
+            }
+            if (msgrUrl) {
+                socLinks.push(`<a href="${msgrUrl}" target="_blank" style="color:#0866ff; font-weight:700;">💬 Messenger 對話框 ➔</a>`);
+            }
+            if (currentLeadForOutreach.ig_url) {
+                socLinks.push(`<a href="${currentLeadForOutreach.ig_url}" target="_blank" style="color:#e1306c; font-weight:700;">開啟 Instagram ➔</a>`);
+            }
+            socBox.innerHTML = socLinks.length ? socLinks.join(' ｜ ') : '<span style="color:var(--text-muted);">尚未探勘到 FB 或 IG 網址，可直接搜尋公司粉專</span>';
+
+            switchOutreachChannel('email');
+            const modal = document.getElementById('modalLeadOutreach');
+            modal.style.display = 'flex';
+        }
+
+        function closeOutreachModal() {
+            document.getElementById('modalLeadOutreach').style.display = 'none';
+        }
+
+        function switchOutreachChannel(channel) {
+            document.getElementById('channelViewEmail').style.display = channel === 'email' ? 'block' : 'none';
+            document.getElementById('channelViewMessenger').style.display = channel === 'messenger' ? 'block' : 'none';
+            document.getElementById('channelViewWebsite').style.display = channel === 'website' ? 'block' : 'none';
+            document.getElementById('channelViewFB').style.display = channel === 'fb' ? 'block' : 'none';
+            document.getElementById('channelViewX').style.display = channel === 'x' ? 'block' : 'none';
+
+            const tabs = ['Email', 'Messenger', 'Website', 'FB', 'X'];
+            tabs.forEach(t => {
+                const btn = document.getElementById('tabOutreach' + t);
+                if (btn) {
+                    const isActive = channel.toLowerCase() === t.toLowerCase();
+                    btn.style.background = isActive ? 'rgba(166,44,34,0.1)' : 'none';
+                    btn.style.color = isActive ? 'var(--accent-cyan)' : 'inherit';
+                }
+            });
+        }
+
+        function sendOutreachEmailNow() {
+            if (!currentLeadForOutreach) return;
+            const btn = document.getElementById('btnSendOutreachMail');
+            btn.disabled = true;
+            btn.textContent = '⏳ 正在透過 Google TLS 伺服器發送中...';
+
+            const payload = {
+                action: 'send_email',
+                id: currentLeadForOutreach.id,
+                email: document.getElementById('outreachEmailTo').value.trim(),
+                subject: document.getElementById('outreachEmailSubject').value.trim(),
+                body: document.getElementById('outreachEmailBody').value.trim()
+            };
+
+            fetch('/api_leads.php?action=send_email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(async r => {
+                const text = await r.text();
+                let res;
+                try {
+                    res = JSON.parse(text);
+                } catch(e) {
+                    throw new Error(`主機回應代碼 ${r.status}：${text.substring(0, 100)}`);
+                }
+                return res;
+            })
+            .then(res => {
+                btn.disabled = false;
+                btn.textContent = '🚀 立即透過法寶官方郵件伺服器寄出';
+                if (res.success) {
+                    showToast('🎉 開發信已成功發送至客戶信箱！(Google TLS 驗證遞送)');
+                    closeOutreachModal();
+                    loadLeads();
+                } else {
+                    alert('發送失敗：' + (res.error || '主機郵件錯誤'));
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.textContent = '🚀 立即透過法寶官方郵件伺服器寄出';
+                alert('發信發生錯誤：' + err.message);
+            });
+        }
+
+        function openMessengerDirect() {
+            const body = document.getElementById('outreachMessengerBody').value;
+            const msgrUrl = document.getElementById('outreachMessengerUrl').value;
+            navigator.clipboard.writeText(body).then(() => {
+                showToast('💬 30 秒推展文案已複製至剪貼簿！已開啟 Messenger 對話框');
+                if (msgrUrl && msgrUrl.startsWith('http')) {
+                    window.open(msgrUrl, '_blank');
+                } else if (currentLeadForOutreach && currentLeadForOutreach.fb_url) {
+                    window.open(currentLeadForOutreach.fb_url, '_blank');
+                } else {
+                    alert('該企業尚未提供 FB 網址，文案已複製，可前往 Facebook 搜尋公司粉專。');
+                }
+                updateLeadStatus(currentLeadForOutreach.id, 'social_contacted');
+            });
+        }
+
+        function openContactFormDirect() {
+            const body = document.getElementById('outreachFormBody').value;
+            const formUrl = document.getElementById('outreachContactFormUrl').value;
+            navigator.clipboard.writeText(body).then(() => {
+                showToast('📋 官網規格洽詢內文已複製！已開啟客戶官網聯絡表單');
+                if (formUrl && formUrl.startsWith('http')) {
+                    window.open(formUrl, '_blank');
+                } else if (currentLeadForOutreach && currentLeadForOutreach.website) {
+                    window.open(currentLeadForOutreach.website, '_blank');
+                }
+                updateLeadStatus(currentLeadForOutreach.id, 'contact_form_submitted');
+            });
+        }
+
+        function copyAndOpenSocial() {
+            const body = document.getElementById('outreachSocialBody').value;
+            navigator.clipboard.writeText(body).then(() => {
+                showToast('📋 貼文留言文案已複製至剪貼簿！');
+                if (currentLeadForOutreach && currentLeadForOutreach.fb_url) {
+                    window.open(currentLeadForOutreach.fb_url, '_blank');
+                }
+                updateLeadStatus(currentLeadForOutreach.id, 'social_contacted');
+            });
+        }
+
+        function copyAndOpenX() {
+            const body = document.getElementById('outreachXBody').value;
+            navigator.clipboard.writeText(body).then(() => {
+                showToast('📋 X 文案已複製至剪貼簿！');
+                if (currentLeadForOutreach && currentLeadForOutreach.x_url) {
+                    window.open(currentLeadForOutreach.x_url, '_blank');
+                } else {
+                    window.open('https://twitter.com', '_blank');
+                }
+                updateLeadStatus(currentLeadForOutreach.id, 'social_contacted');
+            });
+        }
+
+        function updateLeadStatus(id, newStatus) {
+            fetch('/api_leads.php?action=update_status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, status: newStatus })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res.success) {
+                    showToast('✅ 狀態已更新');
+                    loadLeads();
+                }
+            });
+        }
+
+        function setLeadStatusFilter(status) {
+            document.getElementById('leadStatusSelect').value = status;
+            renderLeadsTable();
+        }
+
+        function exportLeadsCsv() {
+            if (!allLeads.length) return alert('名單為空');
+            let csv = '\uFEFF系統編號,公司名稱,產業類別,官方網站,聯絡信箱,聯絡電話,FB粉專,當前狀態,備註\n';
+            allLeads.forEach(l => {
+                csv += `"${l.id}","${l.company_name}","${l.industry_name}","${l.website}","${l.email}","${l.phone}","${l.fb_url}","${l.status}","${l.notes}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `法寶實業_B2B潛在客戶名單_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        
+        // =====================================================================
+        //  Latest News Bulletin Board Admin CRUD
+        // =====================================================================
+        let _adminNewsList = [];
+
+        async function loadNewsAdmin() {
+            const tbody = document.getElementById('adminNewsTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '<tr><td colspan="5" style="padding:24px; text-align:center; color:#6b7280;">⏳ 載入公告中...</td></tr>';
+            try {
+                const res = await fetch('/api/admin/news', { headers: getAuthHeader() });
+                if (res.status === 401) { showLogin(); return; }
+                const data = await res.json();
+                _adminNewsList = (data && Array.isArray(data.news)) ? data.news : [];
+                const badge = document.getElementById('tabNewsBadge');
+                if (badge) badge.textContent = _adminNewsList.length;
+
+                if (!_adminNewsList.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="padding:28px; text-align:center; color:#6b7280;">尚無公告，請點擊右上角「＋ 發布新公告」。</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = _adminNewsList.map(n => {
+                    const safeTitle = String(n.title || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+                    const safeContent = String(n.content || '').replace(/\n+/g, ' ').slice(0, 70).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+                    const pubBadge = n.published
+                        ? '<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:999px; font-size:0.78rem; font-weight:700;">顯示中</span>'
+                        : '<span style="background:#f3f4f6; color:#6b7280; padding:3px 8px; border-radius:999px; font-size:0.78rem; font-weight:700;">已隱藏</span>';
+                    const pinTag = n.pinned ? '<span style="background:#a62c22; color:#fff; font-size:0.72rem; padding:2px 6px; border-radius:4px; margin-right:6px;">📌 置頂</span>' : '';
+                    return `
+                        <tr style="border-bottom:1px solid rgba(92,75,48,0.1);">
+                            <td style="padding:12px 14px; font-family:monospace; color:#4b5563;">${n.date || ''}</td>
+                            <td style="padding:12px 14px;"><span style="background:#f1f5f9; padding:3px 8px; border-radius:6px; font-size:0.8rem; font-weight:700;">${n.category || '重要公告'}</span></td>
+                            <td style="padding:12px 14px;">
+                                <div style="font-weight:800; color:#111827; margin-bottom:2px;">${pinTag}${safeTitle}</div>
+                                <div style="font-size:0.8rem; color:#6b7280;">${safeContent}...</div>
+                            </td>
+                            <td style="padding:12px 14px;">${pubBadge}</td>
+                            <td style="padding:12px 14px;">
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <button class="btn btn-sm" onclick="toggleNewsFlag('${n.id}', 'pinned', ${!n.pinned})" title="置頂/取消置頂">${n.pinned ? '取消置頂' : '📌 置頂'}</button>
+                                    <button class="btn btn-sm" onclick="toggleNewsFlag('${n.id}', 'published', ${!n.published})" title="顯示/隱藏">${n.published ? '隱藏' : '公開'}</button>
+                                    <button class="btn btn-sm" onclick="openNewsModal('${n.id}')">✏️ 編輯</button>
+                                    <button class="btn btn-sm btn-danger" onclick="deleteNewsItem('${n.id}')">🗑️</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5" style="padding:24px; text-align:center; color:#dc2626;">載入失敗：' + e.message + '</td></tr>';
+            }
+        }
+
+        function openNewsModal(id) {
+            const modal = document.getElementById('newsEditModal');
+            const titleEl = document.getElementById('newsEditModalTitle');
+            if (id) {
+                const item = _adminNewsList.find(x => x.id === id);
+                if (!item) return;
+                titleEl.textContent = '✏️ 編輯最新公告';
+                document.getElementById('newsEditId').value = item.id;
+                document.getElementById('newsEditTitle').value = item.title || '';
+                document.getElementById('newsEditCategory').value = item.category || '重要公告';
+                document.getElementById('newsEditDate').value = item.date || new Date().toISOString().slice(0, 10);
+                document.getElementById('newsEditPinned').checked = !!item.pinned;
+                document.getElementById('newsEditPublished').checked = item.published !== false;
+                document.getElementById('newsEditContent').value = item.content || '';
+            } else {
+                titleEl.textContent = '📢 發布新公告';
+                document.getElementById('newsEditId').value = '';
+                document.getElementById('newsEditTitle').value = '';
+                document.getElementById('newsEditCategory').value = '重要公告';
+                document.getElementById('newsEditDate').value = new Date().toISOString().slice(0, 10);
+                document.getElementById('newsEditPinned').checked = false;
+                document.getElementById('newsEditPublished').checked = true;
+                document.getElementById('newsEditContent').value = '';
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeNewsModal() {
+            document.getElementById('newsEditModal').style.display = 'none';
+        }
+
+        async function saveNewsItem() {
+            const id = document.getElementById('newsEditId').value;
+            const payload = {
+                title: document.getElementById('newsEditTitle').value.trim(),
+                category: document.getElementById('newsEditCategory').value,
+                date: document.getElementById('newsEditDate').value,
+                pinned: document.getElementById('newsEditPinned').checked,
+                published: document.getElementById('newsEditPublished').checked,
+                content: document.getElementById('newsEditContent').value.trim()
+            };
+            if (!payload.title) {
+                alert('請輸入公告標題！');
+                return;
+            }
+            const url = id ? `/api/admin/news/${encodeURIComponent(id)}` : '/api/admin/news';
+            const method = id ? 'PUT' : 'POST';
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeader()),
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeNewsModal();
+                    loadNewsAdmin();
+                } else {
+                    alert('❌ 儲存失敗：' + (data.error || '未知錯誤'));
+                }
+            } catch (e) {
+                alert('❌ 連線異常：' + e.message);
+            }
+        }
+
+        async function toggleNewsFlag(id, field, val) {
+            try {
+                const payload = {};
+                payload[field] = val;
+                await fetch(`/api/admin/news/${encodeURIComponent(id)}`, {
+                    method: 'PUT',
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, getAuthHeader()),
+                    body: JSON.stringify(payload)
+                });
+                loadNewsAdmin();
+            } catch (e) {
+                alert('更新失敗：' + e.message);
+            }
+        }
+
+        async function deleteNewsItem(id) {
+            if (!confirm('確定要永久刪除這則公告嗎？')) return;
+            try {
+                await fetch(`/api/admin/news/${encodeURIComponent(id)}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeader()
+                });
+                loadNewsAdmin();
+            } catch (e) {
+                alert('刪除失敗：' + e.message);
+            }
+        }
+
+</script>
+
+
+    <!-- Modal: FAPO Outreach Proof Screenshot Viewer -->
+    <div id="fapoProofModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:99999; justify-content:center; align-items:center; padding:20px; backdrop-filter:blur(4px);">
+        <div style="background:#ffffff; border-radius:16px; max-width:960px; width:100%; max-height:92vh; display:flex; flex-direction:column; box-shadow:0 25px 50px -12px rgba(0,0,0,0.3); overflow:hidden;">
+            <div style="background:linear-gradient(135deg, #a62c22 0%, #7c1d1d 100%); color:#ffffff; padding:16px 24px; display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:1.4rem;">🛡️</span>
+                    <div>
+                        <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:#fff;" id="fapoProofTitle">法寶實業 · 拓客推展留證憑證</h3>
+                        <div style="font-size:0.78rem; opacity:0.9; color:#fecaca;" id="fapoProofSubtitle">自動化投遞憑據 ‧ 防偽雜湊存檔</div>
+                    </div>
+                </div>
+                <button type="button" onclick="closeFapoProofModal()" style="background:transparent; border:none; color:#fff; font-size:1.6rem; cursor:pointer; line-height:1;">&times;</button>
+            </div>
+            <div style="padding:20px; overflow-y:auto; flex:1; background:#f8fafc; text-align:center;">
+                <!-- Direct Links Bar -->
+                <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:14px 18px; margin-bottom:16px; text-align:left; font-size:0.86rem; box-shadow:0 2px 4px rgba(0,0,0,0.04);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:280px;">
+                            <span style="font-weight:700; color:#1e293b; white-space:nowrap;">📸 截圖直接網址：</span>
+                            <a id="fapoProofDirectLinkA" href="#" target="_blank" style="color:#0284c7; font-weight:700; text-decoration:underline; word-break:break-all;" title="點擊在新分頁開啟截圖"></a>
+                        </div>
+                        <button type="button" class="btn btn-sm" onclick="copyFapoProofUrl()" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; font-weight:700; padding:4px 12px; font-size:0.78rem; cursor:pointer; border-radius:6px;">📋 複製截圖連結</button>
+                    </div>
+                    <div id="fapoProofEndpointsRow" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:10px; border-top:1px dashed #e2e8f0;">
+                        <span style="font-weight:700; color:#475569; white-space:nowrap;">🎯 企業直達管道：</span>
+                        <div id="fapoProofEndpointLinks" style="display:inline-flex; gap:8px; flex-wrap:wrap;"></div>
+                    </div>
+                </div>
+                <img id="fapoProofImg" src="" alt="留證截圖" style="max-width:100%; height:auto; border-radius:12px; border:1px solid #cbd5e1; box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);">
+            </div>
+            <div style="padding:14px 24px; background:#fff; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                <div style="font-size:0.82rem; color:#64748b;" id="fapoProofNote">✔ 系統稽核留證已永久存檔至雲端伺服器 (103.144.33.167)</div>
+                <div style="display:flex; gap:10px;">
+                    <a id="fapoProofDownloadBtn" href="#" download class="btn btn-sm btn-primary" style="background:#a62c22; text-decoration:none; padding:7px 16px; font-weight:700;">📥 下載截圖 (PNG)</a>
+                    <a id="fapoProofOpenTabBtn" href="#" target="_blank" class="btn btn-sm btn-outline" style="text-decoration:none; padding:7px 16px;">🔗 新分頁檢視</a>
+                    <button type="button" class="btn btn-sm btn-outline" onclick="closeFapoProofModal()">關閉</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
 </body>
 </html>
 

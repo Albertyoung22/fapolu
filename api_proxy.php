@@ -51,6 +51,44 @@ if (!file_exists($ADMIN_CONFIG_FILE)) {
     @file_put_contents($ADMIN_CONFIG_FILE, json_encode($default_admin_cfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 }
 
+
+$NEWS_FILE = $DATA_DIR . '/news_board.json';
+if (!file_exists($NEWS_FILE)) {
+    $default_news = array(
+        array(
+            'id' => 'NEWS-20261201-01',
+            'title' => '法寶 24H AI 智慧客服升級上線！支援 LINE 傳送 PDF / CAD 圖檔秒速估價',
+            'category' => '重要公告',
+            'date' => '2026-12-01',
+            'content' => "法寶實業官方 LINE 24H 智慧客服全面升級完成！\n\n即日起，客戶可直接透過官網聊天室或官方 LINE 傳送材料尺寸、照片、手繪草圖或 PDF / CAD 工程圖檔，系統將即時建立詢價案號並同步通知北中南值班業務工程師，提供最迅速且精準的含運報價服務。\n\n歡迎多加利用，急件亦可直撥台中廠專線 (04) 2258-4931！",
+            'pinned' => true,
+            'published' => true,
+            'updated_at' => date('Y-m-d H:i:s')
+        ),
+        array(
+            'id' => 'NEWS-20261125-01',
+            'title' => '北中南三廠逾 3,000 噸常備現貨供應，2,557 項免開模鋁擠型即訂即切',
+            'category' => '現貨新訊',
+            'date' => '2026-11-25',
+            'content' => "法寶實業台北總部、台中西屯物流中心與台南雙廠區協同供應：\n\n• 航太級 7075-T651 預拉伸超硬板、6061-T6 精密鋁板／圓棒、5083 耐海水鋁板、日本進口鋁板與 MIC-6 超平治具板全規格充足在庫。\n• 廠內建置 2,557 項標準鋁擠型現成模具（免開模費），協助客戶省下數萬元開模成本與試模時間。\n• 每批出廠鋁材皆可檢附原廠材質證明書 (Mill Sheet / MTR) 及 RoHS / REACH 環保聲明。",
+            'pinned' => false,
+            'published' => true,
+            'updated_at' => date('Y-m-d H:i:s')
+        ),
+        array(
+            'id' => 'NEWS-20261118-01',
+            'title' => '自營物流車隊全台專車排趟配送，庫存現貨最快當日／隔日直達廠區',
+            'category' => '配送通知',
+            'date' => '2026-11-18',
+            'content' => "法寶實業擁有北、中、南自有專屬物流車隊，每日固定排定車趟涵蓋基隆、雙北、桃園、新竹科學園區、台中精密機械園區、彰化、台南科學園區及高雄屏東工業區。\n\n下單確認裁切尺寸後，常備料件最快當日或次日即可裝車直送貴司廠區，免去外包貨運碰撞風險，交期穩定可靠！",
+            'pinned' => false,
+            'published' => true,
+            'updated_at' => date('Y-m-d H:i:s')
+        )
+    );
+    @file_put_contents($NEWS_FILE, json_encode($default_news, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+}
+
 $SPECS_FILE = __DIR__ . '/static/data/inventory_specs.json';
 if (!file_exists($SPECS_FILE)) {
     $SPECS_FILE = __DIR__ . '/../static/data/inventory_specs.json';
@@ -885,6 +923,123 @@ if (preg_match('#^admin/specs/([0-9]+)$#', $route, $m)) {
         }
         save_json_data($SPECS_FILE, $new_specs);
         echo json_encode(array('success' => true, 'message' => '規格已成功自資料庫刪除'));
+        exit;
+    }
+}
+
+
+// ====================================================================
+// 5.5 NEWS / ANNOUNCEMENT BULLETIN BOARD (/api/news, /api/admin/news)
+// ====================================================================
+function sort_news_items($list) {
+    usort($list, function($a, $b) {
+        $pa = !empty($a['pinned']) ? 1 : 0;
+        $pb = !empty($b['pinned']) ? 1 : 0;
+        if ($pa !== $pb) return $pb - $pa;
+        $da = isset($a['date']) ? $a['date'] : '';
+        $db = isset($b['date']) ? $b['date'] : '';
+        if ($da !== $db) return strcmp($db, $da);
+        $ua = isset($a['updated_at']) ? $a['updated_at'] : '';
+        $ub = isset($b['updated_at']) ? $b['updated_at'] : '';
+        return strcmp($ub, $ua);
+    });
+    return $list;
+}
+
+// Public GET /api/news
+if ($route === 'news' && $method === 'GET') {
+    $all = get_json_data($NEWS_FILE);
+    $pub = array();
+    foreach ($all as $item) {
+        if (!isset($item['published']) || $item['published']) {
+            $pub[] = $item;
+        }
+    }
+    $pub = sort_news_items($pub);
+    echo json_encode(array('success' => true, 'news' => $pub, 'total' => count($pub)), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// Admin GET/POST /api/admin/news
+if ($route === 'admin/news') {
+    check_admin_auth();
+    if ($method === 'GET') {
+        $all = sort_news_items(get_json_data($NEWS_FILE));
+        echo json_encode(array('success' => true, 'news' => $all, 'total' => count($all)), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if ($method === 'POST') {
+        $title = isset($json_input['title']) ? trim($json_input['title']) : '';
+        if ($title === '') {
+            http_response_code(400);
+            echo json_encode(array('success' => false, 'error' => '請輸入公告標題'), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        $category = !empty($json_input['category']) ? trim($json_input['category']) : '重要公告';
+        $date = !empty($json_input['date']) ? trim($json_input['date']) : date('Y-m-d');
+        $content = isset($json_input['content']) ? trim($json_input['content']) : '';
+        $pinned = !empty($json_input['pinned']);
+        $published = isset($json_input['published']) ? (bool)$json_input['published'] : true;
+
+        $all = get_json_data($NEWS_FILE);
+        $new_item = array(
+            'id' => 'NEWS-' . date('YmdHis') . '-' . substr(md5(uniqid()), 0, 4),
+            'title' => $title,
+            'category' => $category,
+            'date' => $date,
+            'content' => $content,
+            'pinned' => $pinned,
+            'published' => $published,
+            'updated_at' => date('Y-m-d H:i:s')
+        );
+        array_unshift($all, $new_item);
+        save_json_data($NEWS_FILE, $all);
+        echo json_encode(array('success' => true, 'item' => $new_item, 'message' => '最新消息已發布！'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
+
+// Admin PUT/PATCH/DELETE /api/admin/news/<id>
+if (preg_match('#^admin/news/([^/]+)$#', $route, $m)) {
+    check_admin_auth();
+    $nid = $m[1];
+    $all = get_json_data($NEWS_FILE);
+
+    if ($method === 'PUT' || $method === 'PATCH' || $method === 'POST') {
+        $found = false;
+        foreach ($all as &$item) {
+            if (isset($item['id']) && $item['id'] === $nid) {
+                if (isset($json_input['title'])) $item['title'] = trim($json_input['title']);
+                if (isset($json_input['category'])) $item['category'] = trim($json_input['category']);
+                if (isset($json_input['date'])) $item['date'] = trim($json_input['date']);
+                if (isset($json_input['content'])) $item['content'] = trim($json_input['content']);
+                if (isset($json_input['pinned'])) $item['pinned'] = (bool)$json_input['pinned'];
+                if (isset($json_input['published'])) $item['published'] = (bool)$json_input['published'];
+                $item['updated_at'] = date('Y-m-d H:i:s');
+                $found = true;
+                break;
+            }
+        }
+        unset($item);
+        if ($found) {
+            save_json_data($NEWS_FILE, $all);
+            echo json_encode(array('success' => true, 'message' => '公告已更新！'), JSON_UNESCAPED_UNICODE);
+        } else {
+            http_response_code(404);
+            echo json_encode(array('success' => false, 'error' => '找不到該則公告'), JSON_UNESCAPED_UNICODE);
+        }
+        exit;
+    }
+
+    if ($method === 'DELETE') {
+        $new_list = array();
+        foreach ($all as $item) {
+            if (!isset($item['id']) || $item['id'] !== $nid) {
+                $new_list[] = $item;
+            }
+        }
+        save_json_data($NEWS_FILE, $new_list);
+        echo json_encode(array('success' => true, 'message' => '公告已刪除'), JSON_UNESCAPED_UNICODE);
         exit;
     }
 }
