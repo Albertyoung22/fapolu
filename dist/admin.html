@@ -1106,40 +1106,15 @@
                 }
             </style>
 
-            <div class="news-admin-hero">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; background:#fffdf9; padding:14px 20px; border-radius:14px; border:1px solid rgba(92,75,48,0.16); box-shadow:0 4px 12px rgba(30,24,16,0.04);">
                 <div>
-                    <div style="font-size:0.78rem; font-weight:700; color:#fbbf24; letter-spacing:0.06em; margin-bottom:4px;">📢 HOMEPAGE BULLETIN BOARD</div>
-                    <h2 style="margin:0 0 4px 0; font-size:1.3rem; font-weight:800; color:#fff;">官網首頁「最新消息公布欄」管理中心</h2>
-                    <p style="margin:0; font-size:0.86rem; color:#d6d3d1;">隨時發布新貨到港、休假配送與廠區動態，儲存後官網首頁即刻同步更新。</p>
+                    <h2 style="margin:0 0 2px 0; font-size:1.08rem; font-weight:800; color:#1f2428;">📢 官網首頁「最新消息公布欄」管理</h2>
+                    <p style="margin:0; font-size:0.82rem; color:#6b7280;">在此新增、編輯、置頂或隱藏公告，儲存後官網首頁即刻同步更新。</p>
                 </div>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <a href="/#newsBoardSection" target="_blank" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.25);">🌐 預覽首頁公布欄</a>
-                    <button class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.25);" onclick="loadNewsAdmin()">🔄 重新整理</button>
-                    <button class="btn btn-emerald" style="box-shadow:0 4px 14px rgba(16,185,129,0.35); font-weight:800;" onclick="openNewsModal()">＋ 發布新公告</button>
-                </div>
-            </div>
-
-            <div class="news-admin-kpis">
-                <div class="news-kpi-card">
-                    <div>
-                        <div class="news-kpi-label">總公告則數</div>
-                        <div class="news-kpi-num" id="newsKpiTotal">0</div>
-                    </div>
-                    <span style="font-size:1.8rem;">📰</span>
-                </div>
-                <div class="news-kpi-card">
-                    <div>
-                        <div class="news-kpi-label">首頁公開顯示中</div>
-                        <div class="news-kpi-num" id="newsKpiPublished" style="color:#15803d;">0</div>
-                    </div>
-                    <span style="font-size:1.8rem;">👁️</span>
-                </div>
-                <div class="news-kpi-card">
-                    <div>
-                        <div class="news-kpi-label">置頂精選公告</div>
-                        <div class="news-kpi-num" id="newsKpiPinned" style="color:#a62c22;">0</div>
-                    </div>
-                    <span style="font-size:1.8rem;">📌</span>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <a href="/#newsBoardSection" target="_blank" class="btn btn-sm">🌐 預覽首頁公布欄</a>
+                    <button class="btn btn-sm" onclick="loadNewsAdmin()">🔄 重新整理</button>
+                    <button class="btn btn-sm btn-emerald" style="font-weight:800;" onclick="openNewsModal()">＋ 發布新公告</button>
                 </div>
             </div>
 
