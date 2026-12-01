@@ -1137,6 +1137,99 @@
         </div>
 
 
+    
+        <div id="panelLeads" style="display: none;">
+            <!-- Autopilot Status Banner -->
+            <div class="cloud-banner" style="background: linear-gradient(135deg, rgba(30, 115, 60, 0.08) 0%, rgba(246, 241, 230, 0.6) 100%); border-left: 4px solid #1e733c; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 14px 18px; border-radius: 6px; border: 1px solid rgba(30, 115, 60, 0.2);">
+                <div>
+                    <div style="font-weight: 800; font-size: 1rem; color: #1e733c; display: flex; align-items: center; gap: 8px;">
+                        🤖 全面自動化客群獵線與推展巡航中 (Autopilot Active)
+                        <span style="background: #1e733c; color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px;">24H 雲端無人化守護</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: #4b5563; margin-top: 4px;">
+                        系統每日定時自動搜尋全台半導體、自動化機構、精密CNC加工與散熱模組企業，自動切入痛點撰寫專屬商務邀請函，並透過法寶官方郵件伺服器安全排程直發。
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button id="btnTriggerAutopilot" class="btn btn-sm" onclick="triggerAutopilotNow()" style="background: #1e733c; color: #fff; font-weight: 700; border: none; padding: 9px 18px; border-radius: 4px; cursor: pointer; box-shadow: 0 4px 12px rgba(30, 115, 60, 0.25);">
+                        ⚡ 立即執行自動巡航 (Run Autopilot Now)
+                    </button>
+                </div>
+            </div>
+            <!-- KPI Stats for Leads -->
+            <div class="stats-grid">
+                <div class="stat-card total" onclick="setLeadStatusFilter('all')">
+                    <div class="stat-label">🎯 探勘潛在企業總數</div>
+                    <div class="stat-value" id="statLeadsTotal">0</div>
+                </div>
+                <div class="stat-card pending" onclick="setLeadStatusFilter('discovered')">
+                    <div class="stat-label">🔍 待推展新名單</div>
+                    <div class="stat-value" id="statLeadsDiscovered">0</div>
+                </div>
+                <div class="stat-card processing" onclick="setLeadStatusFilter('email_sent')">
+                    <div class="stat-label">✉️ 已寄送專屬開發信</div>
+                    <div class="stat-value" id="statLeadsEmailed">0</div>
+                </div>
+                <div class="stat-card quoted" onclick="setLeadStatusFilter('social_contacted')">
+                    <div class="stat-label">💬 已社群私訊觸達</div>
+                    <div class="stat-value" id="statLeadsSocial">0</div>
+                </div>
+                <div class="stat-card closed" onclick="setLeadStatusFilter('replied')">
+                    <div class="stat-label">🤝 意向回覆 / 報價中</div>
+                    <div class="stat-value" id="statLeadsReplied">0</div>
+                </div>
+            </div>
+
+            <!-- Search, Industry Filter and Actions -->
+            <div class="filter-bar" style="margin-bottom: 16px; background: #fffdf8; padding: 14px 18px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                <input type="text" id="leadSearchInput" placeholder="🔍 搜尋公司名稱、電話、信箱、備註..." style="flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" oninput="renderLeadsTable()">
+                
+                <select id="leadIndustryFilter" style="padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" onchange="renderLeadsTable()">
+                    <option value="all">🌐 全部目標產業</option>
+                    <option value="semiconductor">🔬 半導體與真空設備</option>
+                    <option value="automation">🤖 自動化與機器人</option>
+                    <option value="precision_cnc">⚙️ 精密CNC車銑代工</option>
+                    <option value="electronics_thermal">⚡ 電子散熱與機構殼體</option>
+                    <option value="drone_aerospace">🚀 無人機與航太載具</option>
+                </select>
+
+                <select id="leadStatusSelect" style="padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" onchange="renderLeadsTable()">
+                    <option value="all">📋 全部狀態</option>
+                    <option value="discovered">🔍 待推展</option>
+                    <option value="email_sent">✉️ 已發信</option>
+                    <option value="social_contacted">💬 已社群私訊</option>
+                    <option value="replied">🤝 已回覆</option>
+                    <option value="won">🎉 成交</option>
+                </select>
+
+                <button class="btn btn-primary" onclick="openAddLeadModal()" style="background:var(--accent-cyan); color:#fff; padding:8px 16px; font-weight:700; border-radius:var(--radius-sm);">
+                    ➕ 新增潛在企業
+                </button>
+                <button class="btn" onclick="exportLeadsCsv()" style="border:1px solid var(--border-subtle); padding:8px 14px; font-weight:600; border-radius:var(--radius-sm); background:#fff;">
+                    📥 匯出名單 CSV
+                </button>
+            </div>
+
+            <!-- Leads Table -->
+            <div class="table-container" style="background:#fff; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
+                    <thead>
+                        <tr style="background:rgba(92, 75, 48, 0.06); border-bottom:1px solid var(--border-subtle);">
+                            <th style="padding:12px 14px;">編號</th>
+                            <th style="padding:12px 14px;">公司名稱</th>
+                            <th style="padding:12px 14px;">目標產業</th>
+                            <th style="padding:12px 14px;">聯絡方式 (Email / 電話)</th>
+                            <th style="padding:12px 14px;">社群渠道 (FB / IG / X)</th>
+                            <th style="padding:12px 14px;">狀態</th>
+                            <th style="padding:12px 14px; text-align:center;">多渠道推展動作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTableBody">
+                        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">正在載入潛在客群名單...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </main>
 
     <!-- =====================================================================
@@ -2384,98 +2477,7 @@ function doPost(e) {
             </div>
         </div>
 
-        <div id="panelLeads" style="display: none;">
-            <!-- Autopilot Status Banner -->
-            <div class="cloud-banner" style="background: linear-gradient(135deg, rgba(30, 115, 60, 0.08) 0%, rgba(246, 241, 230, 0.6) 100%); border-left: 4px solid #1e733c; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 14px 18px; border-radius: 6px; border: 1px solid rgba(30, 115, 60, 0.2);">
-                <div>
-                    <div style="font-weight: 800; font-size: 1rem; color: #1e733c; display: flex; align-items: center; gap: 8px;">
-                        🤖 全面自動化客群獵線與推展巡航中 (Autopilot Active)
-                        <span style="background: #1e733c; color: #fff; font-size: 0.72rem; padding: 2px 8px; border-radius: 10px;">24H 雲端無人化守護</span>
-                    </div>
-                    <div style="font-size: 0.85rem; color: #4b5563; margin-top: 4px;">
-                        系統每日定時自動搜尋全台半導體、自動化機構、精密CNC加工與散熱模組企業，自動切入痛點撰寫專屬商務邀請函，並透過法寶官方郵件伺服器安全排程直發。
-                    </div>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <button id="btnTriggerAutopilot" class="btn btn-sm" onclick="triggerAutopilotNow()" style="background: #1e733c; color: #fff; font-weight: 700; border: none; padding: 9px 18px; border-radius: 4px; cursor: pointer; box-shadow: 0 4px 12px rgba(30, 115, 60, 0.25);">
-                        ⚡ 立即執行自動巡航 (Run Autopilot Now)
-                    </button>
-                </div>
-            </div>
-            <!-- KPI Stats for Leads -->
-            <div class="stats-grid">
-                <div class="stat-card total" onclick="setLeadStatusFilter('all')">
-                    <div class="stat-label">🎯 探勘潛在企業總數</div>
-                    <div class="stat-value" id="statLeadsTotal">0</div>
-                </div>
-                <div class="stat-card pending" onclick="setLeadStatusFilter('discovered')">
-                    <div class="stat-label">🔍 待推展新名單</div>
-                    <div class="stat-value" id="statLeadsDiscovered">0</div>
-                </div>
-                <div class="stat-card processing" onclick="setLeadStatusFilter('email_sent')">
-                    <div class="stat-label">✉️ 已寄送專屬開發信</div>
-                    <div class="stat-value" id="statLeadsEmailed">0</div>
-                </div>
-                <div class="stat-card quoted" onclick="setLeadStatusFilter('social_contacted')">
-                    <div class="stat-label">💬 已社群私訊觸達</div>
-                    <div class="stat-value" id="statLeadsSocial">0</div>
-                </div>
-                <div class="stat-card closed" onclick="setLeadStatusFilter('replied')">
-                    <div class="stat-label">🤝 意向回覆 / 報價中</div>
-                    <div class="stat-value" id="statLeadsReplied">0</div>
-                </div>
-            </div>
-
-            <!-- Search, Industry Filter and Actions -->
-            <div class="filter-bar" style="margin-bottom: 16px; background: #fffdf8; padding: 14px 18px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-                <input type="text" id="leadSearchInput" placeholder="🔍 搜尋公司名稱、電話、信箱、備註..." style="flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" oninput="renderLeadsTable()">
-                
-                <select id="leadIndustryFilter" style="padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" onchange="renderLeadsTable()">
-                    <option value="all">🌐 全部目標產業</option>
-                    <option value="semiconductor">🔬 半導體與真空設備</option>
-                    <option value="automation">🤖 自動化與機器人</option>
-                    <option value="precision_cnc">⚙️ 精密CNC車銑代工</option>
-                    <option value="electronics_thermal">⚡ 電子散熱與機構殼體</option>
-                    <option value="drone_aerospace">🚀 無人機與航太載具</option>
-                </select>
-
-                <select id="leadStatusSelect" style="padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" onchange="renderLeadsTable()">
-                    <option value="all">📋 全部狀態</option>
-                    <option value="discovered">🔍 待推展</option>
-                    <option value="email_sent">✉️ 已發信</option>
-                    <option value="social_contacted">💬 已社群私訊</option>
-                    <option value="replied">🤝 已回覆</option>
-                    <option value="won">🎉 成交</option>
-                </select>
-
-                <button class="btn btn-primary" onclick="openAddLeadModal()" style="background:var(--accent-cyan); color:#fff; padding:8px 16px; font-weight:700; border-radius:var(--radius-sm);">
-                    ➕ 新增潛在企業
-                </button>
-                <button class="btn" onclick="exportLeadsCsv()" style="border:1px solid var(--border-subtle); padding:8px 14px; font-weight:600; border-radius:var(--radius-sm); background:#fff;">
-                    📥 匯出名單 CSV
-                </button>
-            </div>
-
-            <!-- Leads Table -->
-            <div class="table-container" style="background:#fff; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); overflow-x:auto;">
-                <table style="width:100%; border-collapse:collapse; text-align:left; font-size:0.9rem;">
-                    <thead>
-                        <tr style="background:rgba(92, 75, 48, 0.06); border-bottom:1px solid var(--border-subtle);">
-                            <th style="padding:12px 14px;">編號</th>
-                            <th style="padding:12px 14px;">公司名稱</th>
-                            <th style="padding:12px 14px;">目標產業</th>
-                            <th style="padding:12px 14px;">聯絡方式 (Email / 電話)</th>
-                            <th style="padding:12px 14px;">社群渠道 (FB / IG / X)</th>
-                            <th style="padding:12px 14px;">狀態</th>
-                            <th style="padding:12px 14px; text-align:center;">多渠道推展動作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="leadsTableBody">
-                        <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">正在載入潛在客群名單...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        
 
         <!-- Outreach Modal (多渠道專屬文案預覽與發送彈窗) -->
         <div id="modalLeadOutreach" class="modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:300; align-items:center; justify-content:center;">
