@@ -503,9 +503,10 @@
         .admin-tab-btn {
             background: none;
             border: none;
-            padding: 12px 24px;
-            font-size: 1.05rem;
+            padding: 11px 18px;
+            font-size: 0.96rem;
             font-weight: 800;
+            white-space: nowrap;
             color: var(--text-muted);
             cursor: pointer;
             border-radius: var(--radius-sm) var(--radius-sm) 0 0;
@@ -828,7 +829,7 @@
                 <span class="badge-count" id="tabInqBadge">0</span>
             </button>
             <button id="tabBtnSpecs" class="admin-tab-btn" onclick="switchAdminTab('specs')">
-                📦 現貨與模具規格資料庫 (CRUD 編輯庫)
+                📦 現貨與模具規格庫
                 <span class="badge-count" id="tabSpecsBadge">3,071</span>
             </button>
             <button id="tabBtnNews" class="admin-tab-btn" onclick="switchAdminTab('news')">
@@ -836,7 +837,7 @@
                 <span class="badge-count" id="tabNewsBadge">0</span>
             </button>
             <button id="tabBtnLeads" class="admin-tab-btn" onclick="switchAdminTab('leads')">
-                🎯 B2B 獵線與多渠道推展 (Outbound Leads)
+                🎯 B2B 獵線與推展
                 <span class="badge-count" id="tabLeadsBadge">0</span>
             </button>
 
@@ -2198,30 +2199,161 @@ function doPost(e) {
                 
         <!-- Panel: Latest News Bulletin Board CRUD -->
         <div id="panelNews" style="display: none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; background:#fff; padding:18px 22px; border-radius:14px; border:1px solid rgba(92,75,48,0.15);">
+            <style>
+                .news-admin-hero {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    flex-wrap: wrap;
+                    gap: 16px;
+                    padding: 22px 26px;
+                    border-radius: 16px;
+                    background: linear-gradient(135deg, #241e1a 0%, #3d2822 100%);
+                    color: #fff;
+                    box-shadow: 0 10px 28px rgba(36, 30, 26, 0.16);
+                    margin-bottom: 18px;
+                }
+                .news-admin-kpis {
+                    display: grid;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    gap: 14px;
+                    margin-bottom: 18px;
+                }
+                .news-kpi-card {
+                    background: #fffdf9;
+                    border: 1px solid rgba(92, 75, 48, 0.14);
+                    border-radius: 14px;
+                    padding: 16px 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    box-shadow: 0 4px 12px rgba(30, 24, 16, 0.04);
+                }
+                .news-kpi-label { font-size: 0.84rem; color: #6b7280; font-weight: 700; }
+                .news-kpi-num { font-size: 1.75rem; font-weight: 900; color: #1f2428; line-height: 1.1; }
+                .news-table-card {
+                    background: #ffffff;
+                    border-radius: 16px;
+                    border: 1px solid rgba(92, 75, 48, 0.16);
+                    box-shadow: 0 8px 24px rgba(30, 24, 16, 0.05);
+                    overflow-x: auto;
+                }
+                .news-admin-table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 0.92rem;
+                }
+                .news-admin-table thead tr {
+                    background: #f6f1e6;
+                    border-bottom: 2px solid rgba(166, 44, 34, 0.18);
+                    text-align: left;
+                }
+                .news-admin-table th {
+                    padding: 14px 16px;
+                    font-size: 0.84rem;
+                    font-weight: 800;
+                    color: #5c4b30;
+                    white-space: nowrap;
+                }
+                .news-admin-table tbody tr {
+                    border-bottom: 1px solid rgba(92, 75, 48, 0.1);
+                    transition: background 0.15s ease;
+                }
+                .news-admin-table tbody tr:hover {
+                    background: #fffaf5;
+                }
+                .news-admin-table td {
+                    padding: 16px;
+                    vertical-align: middle;
+                }
+                .news-cat-pill {
+                    display: inline-block;
+                    padding: 4px 11px;
+                    border-radius: 999px;
+                    font-size: 0.78rem;
+                    font-weight: 800;
+                    white-space: nowrap;
+                }
+                .news-cat-important { background: #fee2e2; color: #b91c1c; }
+                .news-cat-stock { background: #e0f2fe; color: #0369a1; }
+                .news-cat-delivery { background: #dcfce7; color: #15803d; }
+                .news-cat-factory { background: #fef3c7; color: #b45309; }
+                .news-act-group {
+                    display: inline-flex;
+                    gap: 6px;
+                    flex-wrap: nowrap;
+                    white-space: nowrap;
+                }
+                .news-act-btn {
+                    padding: 6px 10px;
+                    border-radius: 8px;
+                    font-size: 0.8rem;
+                    font-weight: 700;
+                    border: 1px solid #d1d5db;
+                    background: #fff;
+                    color: #374151;
+                    cursor: pointer;
+                    transition: all 0.15s ease;
+                }
+                .news-act-btn:hover { background: #f3f4f6; border-color: #9ca3af; }
+                .news-act-btn.pin-active { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+                .news-act-btn.edit-btn { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+                .news-act-btn.del-btn { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+                @media (max-width: 768px) {
+                    .news-admin-kpis { grid-template-columns: 1fr; }
+                }
+            </style>
+
+            <div class="news-admin-hero">
                 <div>
-                    <h2 style="margin:0 0 4px 0; font-size:1.2rem; color:#1f2937;">📢 官網首頁「最新消息公布欄」管理</h2>
-                    <p style="margin:0; font-size:0.85rem; color:#6b7280;">在此新增、編輯、置頂或隱藏公告，儲存後官網首頁公布欄會即時同步更新。</p>
+                    <div style="font-size:0.78rem; font-weight:700; color:#fbbf24; letter-spacing:0.06em; margin-bottom:4px;">📢 HOMEPAGE BULLETIN BOARD</div>
+                    <h2 style="margin:0 0 4px 0; font-size:1.3rem; font-weight:800; color:#fff;">官網首頁「最新消息公布欄」管理中心</h2>
+                    <p style="margin:0; font-size:0.86rem; color:#d6d3d1;">隨時發布新貨到港、休假配送與廠區動態，儲存後官網首頁即刻同步更新。</p>
                 </div>
-                <div style="display:flex; gap:10px;">
-                    <button class="btn" onclick="loadNewsAdmin()">🔄 重新整理</button>
-                    <button class="btn btn-emerald" onclick="openNewsModal()">＋ 發布新公告</button>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a href="/#newsBoardSection" target="_blank" class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.25);">🌐 預覽首頁公布欄</a>
+                    <button class="btn" style="background:rgba(255,255,255,0.12); color:#fff; border:1px solid rgba(255,255,255,0.25);" onclick="loadNewsAdmin()">🔄 重新整理</button>
+                    <button class="btn btn-emerald" style="box-shadow:0 4px 14px rgba(16,185,129,0.35); font-weight:800;" onclick="openNewsModal()">＋ 發布新公告</button>
                 </div>
             </div>
 
-            <div style="background:#fff; border-radius:14px; border:1px solid rgba(92,75,48,0.15); overflow-x:auto;">
-                <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
+            <div class="news-admin-kpis">
+                <div class="news-kpi-card">
+                    <div>
+                        <div class="news-kpi-label">總公告則數</div>
+                        <div class="news-kpi-num" id="newsKpiTotal">0</div>
+                    </div>
+                    <span style="font-size:1.8rem;">📰</span>
+                </div>
+                <div class="news-kpi-card">
+                    <div>
+                        <div class="news-kpi-label">首頁公開顯示中</div>
+                        <div class="news-kpi-num" id="newsKpiPublished" style="color:#15803d;">0</div>
+                    </div>
+                    <span style="font-size:1.8rem;">👁️</span>
+                </div>
+                <div class="news-kpi-card">
+                    <div>
+                        <div class="news-kpi-label">置頂精選公告</div>
+                        <div class="news-kpi-num" id="newsKpiPinned" style="color:#a62c22;">0</div>
+                    </div>
+                    <span style="font-size:1.8rem;">📌</span>
+                </div>
+            </div>
+
+            <div class="news-table-card">
+                <table class="news-admin-table">
                     <thead>
-                        <tr style="background:#f8f5ee; border-bottom:2px solid rgba(92,75,48,0.15); text-align:left;">
-                            <th style="padding:12px 14px; width:100px;">發布日期</th>
-                            <th style="padding:12px 14px; width:96px;">分類</th>
-                            <th style="padding:12px 14px;">公告標題與內容摘要</th>
-                            <th style="padding:12px 14px; width:90px;">狀態</th>
-                            <th style="padding:12px 14px; width:230px;">快速操作</th>
+                        <tr>
+                            <th style="width:128px;">發布日期</th>
+                            <th style="width:110px;">公告分類</th>
+                            <th>公告標題與內容摘要</th>
+                            <th style="width:96px; text-align:center;">狀態</th>
+                            <th style="width:280px; text-align:right;">快速操作</th>
                         </tr>
                     </thead>
                     <tbody id="adminNewsTableBody">
-                        <tr><td colspan="5" style="padding:28px; text-align:center; color:#6b7280;">載入中...</td></tr>
+                        <tr><td colspan="5" style="padding:32px; text-align:center; color:#6b7280;">載入中...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -2955,10 +3087,18 @@ function doPost(e) {
         // =====================================================================
         let _adminNewsList = [];
 
+        function getNewsCatClass(cat) {
+            if (cat === '重要公告') return 'news-cat-important';
+            if (cat === '現貨新訊') return 'news-cat-stock';
+            if (cat === '配送通知') return 'news-cat-delivery';
+            if (cat === '廠區動態') return 'news-cat-factory';
+            return 'news-cat-important';
+        }
+
         async function loadNewsAdmin() {
             const tbody = document.getElementById('adminNewsTableBody');
             if (!tbody) return;
-            tbody.innerHTML = '<tr><td colspan="5" style="padding:24px; text-align:center; color:#6b7280;">⏳ 載入公告中...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" style="padding:28px; text-align:center; color:#6b7280;">⏳ 載入公告中...</td></tr>';
             try {
                 const res = await fetch('/api/admin/news', { headers: getAuthHeader() });
                 if (res.status === 401) { showLogin(); return; }
@@ -2967,33 +3107,40 @@ function doPost(e) {
                 const badge = document.getElementById('tabNewsBadge');
                 if (badge) badge.textContent = _adminNewsList.length;
 
+                const elTotal = document.getElementById('newsKpiTotal');
+                const elPub = document.getElementById('newsKpiPublished');
+                const elPin = document.getElementById('newsKpiPinned');
+                if (elTotal) elTotal.textContent = _adminNewsList.length;
+                if (elPub) elPub.textContent = _adminNewsList.filter(x => x.published !== false).length;
+                if (elPin) elPin.textContent = _adminNewsList.filter(x => !!x.pinned).length;
+
                 if (!_adminNewsList.length) {
-                    tbody.innerHTML = '<tr><td colspan="5" style="padding:28px; text-align:center; color:#6b7280;">尚無公告，請點擊右上角「＋ 發布新公告」。</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" style="padding:36px; text-align:center; color:#6b7280;">尚無公告，請點擊右上角「＋ 發布新公告」。</td></tr>';
                     return;
                 }
 
                 tbody.innerHTML = _adminNewsList.map(n => {
                     const safeTitle = String(n.title || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-                    const safeContent = String(n.content || '').replace(/\n+/g, ' ').slice(0, 70).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-                    const pubBadge = n.published
-                        ? '<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:999px; font-size:0.78rem; font-weight:700;">顯示中</span>'
-                        : '<span style="background:#f3f4f6; color:#6b7280; padding:3px 8px; border-radius:999px; font-size:0.78rem; font-weight:700;">已隱藏</span>';
-                    const pinTag = n.pinned ? '<span style="background:#a62c22; color:#fff; font-size:0.72rem; padding:2px 6px; border-radius:4px; margin-right:6px;">📌 置頂</span>' : '';
+                    const safeContent = String(n.content || '').replace(/\n+/g, ' ').slice(0, 72).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+                    const pubBadge = n.published !== false
+                        ? '<span style="display:inline-block; background:#dcfce7; color:#15803d; padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:800; white-space:nowrap;">● 顯示中</span>'
+                        : '<span style="display:inline-block; background:#f3f4f6; color:#6b7280; padding:4px 10px; border-radius:999px; font-size:0.78rem; font-weight:800; white-space:nowrap;">○ 已隱藏</span>';
+                    const pinTag = n.pinned ? '<span style="display:inline-block; background:#a62c22; color:#fff; font-size:0.72rem; font-weight:800; padding:2px 7px; border-radius:5px; margin-right:7px; vertical-align:1px;">📌 置頂</span>' : '';
                     return `
-                        <tr style="border-bottom:1px solid rgba(92,75,48,0.1);">
-                            <td style="padding:12px 14px; font-family:monospace; color:#4b5563;">${n.date || ''}</td>
-                            <td style="padding:12px 14px;"><span style="background:#f1f5f9; padding:3px 8px; border-radius:6px; font-size:0.8rem; font-weight:700;">${n.category || '重要公告'}</span></td>
-                            <td style="padding:12px 14px;">
-                                <div style="font-weight:800; color:#111827; margin-bottom:2px;">${pinTag}${safeTitle}</div>
-                                <div style="font-size:0.8rem; color:#6b7280;">${safeContent}...</div>
+                        <tr>
+                            <td style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-weight:700; color:#4b5563; white-space:nowrap;">${n.date || ''}</td>
+                            <td><span class="news-cat-pill ${getNewsCatClass(n.category)}">${n.category || '重要公告'}</span></td>
+                            <td>
+                                <div style="font-weight:800; color:#111827; font-size:0.98rem; margin-bottom:4px; line-height:1.4;">${pinTag}${safeTitle}</div>
+                                <div style="font-size:0.82rem; color:#6b7280; line-height:1.45;">${safeContent}${String(n.content || '').length > 72 ? '...' : ''}</div>
                             </td>
-                            <td style="padding:12px 14px;">${pubBadge}</td>
-                            <td style="padding:12px 14px;">
-                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                    <button class="btn btn-sm" onclick="toggleNewsFlag('${n.id}', 'pinned', ${!n.pinned})" title="置頂/取消置頂">${n.pinned ? '取消置頂' : '📌 置頂'}</button>
-                                    <button class="btn btn-sm" onclick="toggleNewsFlag('${n.id}', 'published', ${!n.published})" title="顯示/隱藏">${n.published ? '隱藏' : '公開'}</button>
-                                    <button class="btn btn-sm" onclick="openNewsModal('${n.id}')">✏️ 編輯</button>
-                                    <button class="btn btn-sm btn-danger" onclick="deleteNewsItem('${n.id}')">🗑️</button>
+                            <td style="text-align:center;">${pubBadge}</td>
+                            <td style="text-align:right;">
+                                <div class="news-act-group">
+                                    <button class="news-act-btn ${n.pinned ? 'pin-active' : ''}" onclick="toggleNewsFlag('${n.id}', 'pinned', ${!n.pinned})">${n.pinned ? '取消置頂' : '📌 置頂'}</button>
+                                    <button class="news-act-btn" onclick="toggleNewsFlag('${n.id}', 'published', ${!(n.published !== false)})">${n.published !== false ? '隱藏' : '公開'}</button>
+                                    <button class="news-act-btn edit-btn" onclick="openNewsModal('${n.id}')">✏️ 編輯</button>
+                                    <button class="news-act-btn del-btn" onclick="deleteNewsItem('${n.id}')" title="刪除">🗑️</button>
                                 </div>
                             </td>
                         </tr>
