@@ -27,6 +27,10 @@ RewriteRule ^specs/item/([0-9]+)/?$ /spec_detail.php?id=$1 [L,QSA]
 RewriteRule ^specs/category/(.+)/?$ /spec_detail.php?category=$1 [L,QSA]
 RewriteRule ^specs/alloy/([a-zA-Z0-9_-]+)/?$ /spec_detail.php?alloy=$1 [L,QSA]
 
+# 2.4 程式化 SEO 鋁合金金屬技術百科全書 (FAPO Metal Encyclopedia)
+RewriteRule ^wiki(/.*)?$ https://www.fapolu.com.tw/ [R=301,L]
+RewriteRule ^wiki(/.*)?$ https://www.fapolu.com.tw/ [R=301,L]
+
 # 2.5 本機極速現貨規格 API：由本地 PHP 直接讀取 JSON，0ms 延遲永不逾時
 RewriteRule ^api/specs/?$ /api_specs.php [QSA,L]
 
@@ -41,6 +45,9 @@ RewriteRule ^(about|network|products|specs|machining|cases|tech|contact)/?$ /ind
 # 4.5 揚州數位轉型整合專屬介紹頁面
 RewriteRule ^yangtech/admin/?$ /yangtech_admin.html [L,QSA]
 RewriteRule ^(yangtech|partner)/?$ /yangtech.html [L,QSA]
+
+# 4.6 法寶鋁合金物理互動實驗室獨立專頁
+RewriteRule ^(lab|physics-lab)/?$ /physics_lab.html [L,QSA]
 
 # 4.8 報價單系統直連
 RewriteRule ^quotation/([^/]+)/?$ /quotation.html?id=$1 [L,QSA]

@@ -36,6 +36,7 @@ if (!empty($signature) && !empty($channel_secret)) {
     }
 }
 
+
 $data = json_decode($raw_body, true);
 if (!$data || empty($data['events'])) {
     echo json_encode(array('status' => 'ok', 'message' => 'LINE AI Webhook Ready'));
@@ -243,18 +244,21 @@ function save_appointment($uname, $user_id, $slot_text, $note = '')
 // ==========================================
 // LLM AI REASONING (Gemini 1.5 Flash 智慧中樞)
 // ==========================================
-function call_groq_ai_fast($prompt, $history, $cfg) {
+function call_groq_ai_fast($prompt, $history, $cfg)
+{
     $groq_key = !empty($cfg['groq_api_key']) ? $cfg['groq_api_key'] : '';
-    if (empty($groq_key)) return null;
+    if (empty($groq_key))
+        return null;
     $groq_model = !empty($cfg['groq_model']) ? $cfg['groq_model'] : 'qwen/qwen3.8-27b';
 
-    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠常備各類鋁合金與 2,557 項免開模擠型模具，持續引進日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
-         . "請用親切、務實、專業的繁體中文回答客戶的規格、尺寸、算重與加工問題（直接輸出答案，勿輸出思考過程標籤）。若客戶提供板材或圓棒尺寸可協助試算理論重量（鋁比重約 2.70，7075 約 2.81）。【重要誠實原則】不可承諾「保證有現貨」、「隔日必到貨」或「5分鐘內必報價」，務必說明庫存與裁切排程皆為動態作業，並引導客戶留下電話或傳送 PDF/圖檔留案，由業務專員於營業時間（週一至週五 08:30–17:30）依序核對庫存與回覆正式報價。";
+    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠常備各類鋁合金與 2,557 項標準斷面鋁擠型模具，持續引進日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
+        . "請用親切、務實、專業的繁體中文回答客戶的規格、尺寸、算重與加工問題（直接輸出答案，勿輸出思考過程標籤）。若客戶提供板材或圓棒尺寸可協助試算理論重量（鋁比重約 2.70，7075 約 2.81）。【重要誠實原則】不可承諾「保證有現貨」、「隔日必到貨」或「5分鐘內必報價」，務必說明庫存與裁切排程皆為動態作業，並引導客戶留下電話或傳送 PDF/圖檔留案，由業務專員於營業時間（週一至週五 08:30–17:30）依序核對庫存與回覆正式報價。";
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
         $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
-        if (!empty($h['text'])) $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
+        if (!empty($h['text']))
+            $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
     }
     $messages[] = array('role' => 'user', 'content' => $prompt);
 
@@ -277,23 +281,27 @@ function call_groq_ai_fast($prompt, $history, $cfg) {
         $j = json_decode($res, true);
         $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
         $txt = trim(preg_replace('/<think>[\s\S]*?<\/think>/i', '', $txt));
-        if ($txt !== '') return $txt;
+        if ($txt !== '')
+            return $txt;
     }
     return null;
 }
 
-function call_github_models_backup($prompt, $history, $cfg) {
+function call_github_models_backup($prompt, $history, $cfg)
+{
     $gh_token = !empty($cfg['github_models_token']) ? $cfg['github_models_token'] : '';
-    if (empty($gh_token)) return null;
+    if (empty($gh_token))
+        return null;
     $gh_model = !empty($cfg['github_models_model']) ? $cfg['github_models_model'] : 'openai/gpt-4o-mini';
 
-    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠 3,071+ 項現貨與 2,557 項免開模擠型，最新到港日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
-         . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務工程師 5 分鐘內精準報價。";
+    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠 3,071+ 項現貨與 2,557 項標準斷面鋁擠型，最新到港日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
+        . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務工程師 5 分鐘內精準報價。";
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
         $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
-        if (!empty($h['text'])) $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
+        if (!empty($h['text']))
+            $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
     }
     $messages[] = array('role' => 'user', 'content' => $prompt);
 
@@ -320,7 +328,8 @@ function call_github_models_backup($prompt, $history, $cfg) {
     if ($hc === 200 && !empty($res)) {
         $j = json_decode($res, true);
         $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
-        if ($txt !== '') return $txt;
+        if ($txt !== '')
+            return $txt;
     }
     return null;
 }
@@ -331,7 +340,7 @@ function call_gemini_ai($prompt, $history, $api_key)
 
     $system_instruction = "你是一位代表【法寶實業有限公司 (FAPO Enterprise)】的頂尖「資深金屬材料與高階 CNC 估價工程師」。
 "
-        . "法寶實業深耕台灣近 40 年，廠內常備 3,071+ 項規格現貨（6061、7075、5052、5083、板材、圓棒、厚壁無縫管）、2,500+ 組免模具擠型，並具備航太級五軸同動加工、大型龍門銑床、高精車銑複合加工與表面硬質陽極處理一貫化能量。
+        . "法寶實業深耕台灣近 40 年，廠內常備 3,071+ 項規格現貨（6061、7075、5052、5083、板材、圓棒、厚壁無縫管）、2,500+ 組標準斷面鋁擠型，並具備航太級五軸同動加工、大型龍門銑床、高精車銑複合加工與表面硬質陽極處理一貫化能量。
 
 "
         . "【重要核心原則 - 絕對禁止推託】：
@@ -356,7 +365,7 @@ function call_gemini_ai($prompt, $history, $api_key)
 "
         . "     3️⃣ 統計【整批總體初估金額區間】（以業界 6061 精密車銑含表面陽極之合理行情初估）。
 "
-        . "     4️⃣ 說明廠內現貨在庫、免開模、交期約 3~5 工作天，再親切詢問是否需要為其安排專員進一步核對圖面細節。
+        . "     4️⃣ 說明廠內現貨在庫、標準模具、交期約 3~5 工作天，再親切詢問是否需要為其安排專員進一步核對圖面細節。
 
 "
         . "2. 語氣熱情、專業、懂金屬加工與材料選型。繁體中文口語親切回覆。";
@@ -753,21 +762,21 @@ function smart_sales_state_machine($text, $uname, $history)
         );
     }
 
-    // 8. Mold Extrusion (開模/擠型/免模具/斷面/散熱片)
-    if (preg_match('/(開模|擠型|模具|免模具|斷面|散熱片|鋁擠)/u', $t)) {
+    // 8. Mold Extrusion (開模/擠型/標準模具/斷面/散熱片)
+    if (preg_match('/(開模|擠型|模具|標準模具|斷面|散熱片|鋁擠)/u', $t)) {
         return array(
             'action' => 'extrusion_molds',
             'reply' => "先進您好！提到鋁擠型，法寶擁有全台灣最傲人的擠型資料庫：
 
 "
-                . "✨ **全台最大 2,500+ 組「免開模」現成模具庫**：
+                . "✨ **全台最大 2,500+ 組「標準模具」現成模具庫**：
 "
                 . "• 常用之方管、扁條、角鋁、槽鋁、圓管與散熱片，均有現成模具在庫，**直接為您省下 3~5 萬元的開模費與 3 週等模期**！
 "
                 . "• 若需客製化特殊斷面，法寶工程團隊提供 2D/3D 圖面拆解、模流分析與快速打樣開模服務。
 
 "
-                . "請問您手邊有現成的斷面尺寸或圖面嗎？我立刻幫您比對 2,500 組現成免模具庫！"
+                . "請問您手邊有現成的斷面尺寸或圖面嗎？我立刻幫您比對 2,500 組現成標準模具庫！"
         );
     }
 
@@ -841,7 +850,7 @@ function smart_sales_state_machine($text, $uname, $history)
         'reply' => "收到 {$uname} 的訊息！了解！🤝
 
 "
-            . "我們法寶實業深耕台灣鋁合金材料供應近 40 年，廠內常備 3,071+ 項規格現貨與 2,500+ 組免模具擠型，並具備 CNC 五軸精密代料加工與陽極氧化一貫化技術！全台自營車隊快速配送到廠！
+            . "我們法寶實業深耕台灣鋁合金材料供應近 40 年，廠內常備 3,071+ 項規格現貨與 2,500+ 組標準斷面鋁擠型，並具備 CNC 五軸精密代料加工與陽極氧化一貫化技術！全台自營車隊快速配送到廠！
 
 "
             . "請問您手邊目前是在開發新專案，還是既有工件需要叫料？
