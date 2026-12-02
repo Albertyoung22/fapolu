@@ -1,0 +1,47 @@
+---
+trigger: always_on
+description: 法寶實業 (fapolu.com.tw) 官網、後台管理系統與 LINE 雙帳號 AI 客服專案核心架構與開發約定
+---
+
+# 法寶實業有限公司 (FAPO Enterprise) 專案核心規範與上下文
+
+## 1. 溝通與開發約定
+- **語言**：全程使用**繁體中文**回覆，精簡明確、重點條列。
+- **測試防驚慌規範（強制）**：凡對 LINE 發送任何測試訊息，**必須**加上醒目標示（例如 `⚠️【工程師系統檢測·請同仁勿驚慌】`、`工程測試` 標籤、以及「此為系統測試，非真實客戶詢價，請勿撥打電話或報價」警示框），避免業務同仁誤認為真實客戶訂單。
+- **資安與資料落地**：所有持久化資料 100% 儲存在戰國策主機（`https://www.fapolu.com.tw` 的 `httpdocs/data/` 目錄），不依賴 Render 免費版暫存；切勿將密碼或 API 金鑰直接寫入公開文件。
+- **同步習慣**：修改前端或後端檔案時，同步維護 `dist/` 與 `templates/`（或根目錄對應檔），透過既有 FTP 腳本部署至戰國策主機 `httpdocs/`，最後提交並推送至 GitHub `origin/main`。
+
+## 2. 系統與主機架構
+- **正式網域**：`https://www.fapolu.com.tw`（戰國策 Plesk / LiteSpeed 主機，網站根目錄 `httpdocs/`）。
+- **核心路由**（由 `dist/.htaccess` 控管）：
+  - `/` -> `index.html`（官網首頁，含首頁最新消息公布欄 `#newsBoardSection`、視覺找料、線上業務工程師 AI 聊天室）
+  - `/admin` -> `admin.html`（法寶詢價管理後台，共 4 個對齊於 `<main class="container">` 內的分頁：客戶詢價管理、現貨與模具規格庫、最新消息公布欄、B2B 獵線與推展）
+  - `/yangtech`、`/yangtech/admin` -> 揚州數位轉型專案介紹頁與後台（`yangtech_admin.html`、`api_yangtech.php`）
+  - `/api/*` -> 由 `api_proxy.php` 原生處理並讀寫 `httpdocs/data/*.json`
+
+## 3. 核心檔案地圖
+- **首頁與前端**：`dist/index.html`、`templates/index.html`、`dist/static/js/main.js`、`static/js/main.js`
+- **後台介面**：`dist/admin.html`、`templates/admin.html`、`dist/yangtech_admin.html`
+- **後端原生 PHP API**：
+  - `api_proxy.php` / `dist/api_proxy.php`：詢價單 (`/api/contact`)、管理登入登出 (`/api/admin/login`, `/api/admin/logout`)、詢價 CRUD (`/api/admin/inquiries`)、規格庫 CRUD (`/api/admin/specs`)、最新消息公布欄 (`/api/news`, `/api/admin/news` -> `data/news_board.json`)、LINE 測試推播 (`/api/admin/test-line`)。
+  - `dist/api_ai_consult.php` / `api_ai_consult.php`：官網右下角「法寶線上業務工程師」聊天室 API，支援規格查詢、留電話接單與**真人轉接（導流官方 LINE + 廣播警報給同仁）**。
+  - `dist/api_yangtech.php`：揚州專案諮詢與後台 API。
+- **LINE Webhook**：
+  - `line_ai_service_webhook.php` / `dist/line_ai_service_webhook.php`：對外 24H LINE AI 智慧客服（`@884klius`）。
+  - `line_webhook.php`：法寶實業官方 LINE Webhook（`@602jdoua`）。
+
+## 4. LINE 雙官方帳號分工（極重要）
+1. **對外 24H 智慧客服帳號：`法寶實業 · 24H 智慧客服 (@884klius)`**
+   - 設定檔位於伺服器 `httpdocs/line_ai_config.json`，Webhook 指向 `line_ai_service_webhook.php`。
+   - 專門與外部客戶 1 對 1 對話（使用 `reply` API，免費不扣推播額度），支援文字（Gemini AI）、語音、圖片及 **PDF/CAD 檔案（`msg_type === 'file'`）** 自動下載建案。
+   - **LiteSpeed 防斷線機制（不可移除）**：收到 LINE Webhook 後必須先透過 `ignore_user_abort(true)` + `Content-Length` + `litespeed_finish_request()` 於 0.1 秒內先回傳 `HTTP 200 {"status":"ok"}`，再於背景呼叫 Gemini AI 並以 `replyToken` 回覆，避免 LiteSpeed 因 LINE 短逾時而 `Abort request processing` 殺掉 PHP。
+   - **嚴禁**對 `@884klius` 呼叫 `broadcast`（因包含外部客戶）。
+2. **對內全員通報帳號：`法寶實業 (@602jdoua)`**
+   - 設定檔位於伺服器 `httpdocs/line_config.json`。
+   - **全通路統一匯流**：官網詢價單、官網 AI 聊天室留電／轉真人、揚州專案、以及 24H LINE 客服的客戶傳圖／傳 PDF／留電話／預約看料，**100% 統一透過 `@602jdoua` 的 `/v2/bot/message/broadcast` 發送精美 Flex Message 卡片**，確保所有加入 `@602jdoua` 的內部同仁同步收到通知。
+   - **Flex Message 注意事項**：LINE Flex 的 `text` 元件不支援 `width` 屬性，欄寬對齊須外包 `box (layout: vertical, width: 75px)`。
+
+## 5. UI 與文案關鍵紀錄
+- 官網 `#network` 倉儲區 A 型鋁擠型儲位為 **「三米直立式 A 型鋁擠型儲位」**（已從六米修正）。
+- 後台 `admin.html` 所有分頁面板（`panelInquiries`、`panelSpecs`、`panelNews`、`panelLeads`）皆須置於 `<main class="container">` 之內以保持左右留白與寬度完全一致；「最新消息公布欄」採簡潔米白工具列風格，不加深色橫幅與多餘 KPI 卡。
+- 官網首頁公布欄底部不顯示後台管理連結文字。
