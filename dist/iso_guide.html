@@ -343,6 +343,33 @@
         .ess-card h4 { font-size: 0.94rem; font-weight: 900; color: #9a3412; margin-bottom: 5px; }
         .ess-card p { font-size: 0.82rem; color: #57534e; }
 
+        .edge-tts-bar {
+            background: linear-gradient(135deg, #1f1b16, #312a22);
+            color: #fff;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: var(--shadow);
+        }
+        .edge-tts-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .edge-select {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.28);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            font-family: inherit;
+        }
+        .edge-select option { color: #1f1b16; background: #fff; }
+        #isoAudioPlayer { height: 34px; max-width: 280px; }
+
         .toast {
             position: fixed;
             bottom: 22px;
@@ -389,7 +416,7 @@
                 </div>
             </div>
             <div class="header-actions no-print">
-                <button type="button" id="btnSpeakGuide" class="btn btn-emerald" onclick="toggleVoiceReadout()">🎙️ 語音導讀重點</button>
+                <button type="button" id="btnSpeakGuide" class="btn btn-emerald" onclick="toggleVoiceReadout()">🎙️ Edge-TTS 語音導讀</button>
                 <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
                 <a href="/erp" class="btn btn-blue">🏭 開啟 ERP 主控台</a>
                 <a href="/erp-mobile" target="_blank" class="btn">📱 廠區行動版</a>
@@ -412,6 +439,26 @@
                 <div style="text-align:right; font-size:0.82rem; color:var(--muted);">
                     <div><strong>適用據點：</strong>台北總公司 ／ 台中廠 ／ 台南一廠・二廠</div>
                     <div><strong>文件性質：</strong>內部規劃與同仁培訓指引（尚未取得驗證前，對外不可宣稱已通過 ISO）</div>
+                </div>
+            </section>
+
+            <!-- Microsoft Edge Neural TTS Player Bar -->
+            <section class="edge-tts-bar no-print">
+                <div>
+                    <div style="font-weight:900; font-size:0.95rem;">🎙️ Microsoft Edge 神經網路語音導讀（台灣口音）</div>
+                    <div style="font-size:0.76rem; color:#d6cfc2;">預先以 Edge-TTS 合成，手機與電腦皆可即點即聽、拖拉進度條與調整語速</div>
+                </div>
+                <div class="edge-tts-controls">
+                    <select id="edgeVoiceSel" class="edge-select" onchange="switchEdgeVoice()">
+                        <option value="hsiaochen">曉臻（台灣知性女聲）</option>
+                        <option value="hsiaoyu">曉雨（台灣柔和女聲）</option>
+                    </select>
+                    <select id="edgeSpeedSel" class="edge-select" onchange="setEdgeSpeed()">
+                        <option value="1">1.0x 原速</option>
+                        <option value="1.15">1.15x 輕快</option>
+                        <option value="1.3">1.3x 速聽</option>
+                    </select>
+                    <audio id="isoAudioPlayer" controls preload="metadata" src="/static/audio/iso_guide_hsiaochen.mp3?v=20261203"></audio>
                 </div>
             </section>
 
@@ -761,47 +808,63 @@
             });
         }
 
-        let isSpeaking = false;
-        function toggleVoiceReadout() {
-            const btn = document.getElementById('btnSpeakGuide');
-            if (!('speechSynthesis' in window)) {
-                showToast('此瀏覽器不支援語音朗讀功能', true);
-                return;
-            }
-            if (isSpeaking || window.speechSynthesis.speaking) {
-                window.speechSynthesis.cancel();
-                isSpeaking = false;
-                btn.textContent = '🎙️ 語音導讀重點';
-                showToast('已停止語音導讀');
-                return;
-            }
-            const script = [
-                '各位法寶實業同仁好，這裡是 ISO 9001 系統輔助七大作法內部導讀。',
-                '第一，原廠材質證明 Mill Sheet 綁定批號雲端庫，進貨填寫爐號後，餘料裁切會自動繼承批號，確保百分之百可追溯。',
-                '第二，量測儀器校驗台帳與 LINE 到期預警，統一管理四廠區地磅、卡尺與分厘卡，到期前三十天自動提醒送校。',
-                '第三，電子化進料 IQC 與出貨 OQC 檢驗紀錄，倉管、師傅與司機用手機即可完成檢查與送達拍照簽收。',
-                '第四，客訴與異常矯正預防單，串聯退回折讓與未送達異常，留存原因分析與改善驗證。',
-                '第五，合格供應商與委外加工廠年度評鑑，依真實進貨與異常紀錄自動計分。',
-                '第六，機台 QR 保養點檢與人員訓練證照管理，手機掃碼即可完成日常保養紀錄。',
-                '第七，ISO 年度品質目標儀表板與管理審查報表，直接由 ERP 數據一鍵匯出。',
-                '最後提醒，系統無法取代的三件現場工作是：量具實體送校、倉庫五S分區劃線、以及同仁照日常系統流程誠實應對稽核。感謝聆聽！'
-            ].join(' ');
-            const u = new SpeechSynthesisUtterance(script);
-            u.lang = 'zh-TW';
-            u.rate = 1.0;
-            u.onend = () => {
-                isSpeaking = false;
-                btn.textContent = '🎙️ 語音導讀重點';
-            };
-            u.onerror = () => {
-                isSpeaking = false;
-                btn.textContent = '🎙️ 語音導讀重點';
-            };
-            isSpeaking = true;
-            btn.textContent = '⏹️ 停止語音導讀';
-            window.speechSynthesis.speak(u);
-            showToast('🎙️ 開始語音導讀 ISO 9001 七大系統作法...');
+        const EDGE_AUDIO_MAP = {
+            hsiaochen: '/static/audio/iso_guide_hsiaochen.mp3?v=20261203',
+            hsiaoyu: '/static/audio/iso_guide_hsiaoyu.mp3?v=20261203'
+        };
+
+        function getAudioEl() {
+            return document.getElementById('isoAudioPlayer');
         }
+
+        function syncSpeakBtn() {
+            const audio = getAudioEl();
+            const btn = document.getElementById('btnSpeakGuide');
+            if (!audio || !btn) return;
+            btn.textContent = (!audio.paused && !audio.ended) ? '⏸️ 暫停 Edge-TTS 導讀' : '🎙️ Edge-TTS 語音導讀';
+        }
+
+        function switchEdgeVoice() {
+            const audio = getAudioEl();
+            const key = document.getElementById('edgeVoiceSel').value || 'hsiaochen';
+            const wasPlaying = !audio.paused && !audio.ended;
+            audio.src = EDGE_AUDIO_MAP[key] || EDGE_AUDIO_MAP.hsiaochen;
+            audio.playbackRate = parseFloat(document.getElementById('edgeSpeedSel').value) || 1.0;
+            if (wasPlaying) {
+                audio.play().catch(() => {});
+            }
+            showToast('🎙️ 已切換 Edge-TTS 聲線：' + (key === 'hsiaoyu' ? '曉雨（柔和女聲）' : '曉臻（知性女聲）'));
+        }
+
+        function setEdgeSpeed() {
+            const audio = getAudioEl();
+            const rate = parseFloat(document.getElementById('edgeSpeedSel').value) || 1.0;
+            audio.playbackRate = rate;
+        }
+
+        function toggleVoiceReadout() {
+            const audio = getAudioEl();
+            if (!audio) return;
+            if (!audio.paused && !audio.ended) {
+                audio.pause();
+                showToast('已暫停 Edge-TTS 語音導讀');
+            } else {
+                audio.playbackRate = parseFloat(document.getElementById('edgeSpeedSel').value) || 1.0;
+                audio.play().then(() => {
+                    showToast('🎙️ 正在播放 Microsoft Edge-TTS 台灣神經語音導讀...');
+                }).catch(() => {
+                    showToast('請點擊上方音訊播放列開始播放', true);
+                });
+            }
+        }
+
+        (function bindAudioEvents() {
+            const audio = getAudioEl();
+            if (!audio) return;
+            audio.addEventListener('play', syncSpeakBtn);
+            audio.addEventListener('pause', syncSpeakBtn);
+            audio.addEventListener('ended', syncSpeakBtn);
+        })();
 
         verifyAndShow();
     </script>
