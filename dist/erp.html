@@ -1,0 +1,2764 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>法寶實業 · 金屬專屬進銷存 ERP（全三期完整版：庫存餘料 × 報價對帳 × 行動派工簽收）</title>
+    <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png?v=11.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f2eb;
+            --surface: #fffdf8;
+            --surface-2: #faf6ee;
+            --border: #e2dacb;
+            --text: #1f1b16;
+            --muted: #6b6154;
+            --cinnabar: #a62c22;
+            --cinnabar-dark: #841f17;
+            --emerald: #2d6a4f;
+            --blue: #2563eb;
+            --amber: #b45309;
+            --radius: 14px;
+            --shadow: 0 6px 22px rgba(64, 48, 24, 0.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.55;
+        }
+        /* Login Gate */
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 20% 20%, rgba(166,44,34,0.08), transparent 45%), var(--bg);
+        }
+        .login-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 34px 30px;
+            width: 100%;
+            max-width: 410px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .login-card img { width: 58px; height: 58px; margin-bottom: 12px; }
+        .login-card h1 { font-family: 'Noto Serif TC', serif; font-size: 1.38rem; margin-bottom: 6px; }
+        .login-card p { font-size: 0.86rem; color: var(--muted); margin-bottom: 20px; }
+
+        /* Top Header */
+        .erp-header {
+            background: rgba(255, 253, 248, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1.5px solid var(--border);
+            padding: 12px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .erp-brand { display: flex; align-items: center; gap: 12px; }
+        .erp-brand img { width: 42px; height: 42px; border-radius: 50%; }
+        .erp-brand h1 { font-family: 'Noto Serif TC', serif; font-size: 1.2rem; font-weight: 900; line-height: 1.2; }
+        .erp-brand span { font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+        .erp-header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        .btn {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            transition: all 0.18s ease;
+        }
+        .btn:hover { border-color: var(--cinnabar); color: var(--cinnabar); transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-dark)); color: #fff; border-color: transparent; }
+        .btn-primary:hover { color: #fff; box-shadow: 0 5px 14px rgba(166,44,34,0.28); }
+        .btn-emerald { background: linear-gradient(135deg, #2d6a4f, #1f513b); color: #fff; border-color: transparent; }
+        .btn-emerald:hover { color: #fff; box-shadow: 0 5px 14px rgba(45,106,79,0.28); }
+        .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border-color: transparent; }
+        .btn-blue:hover { color: #fff; }
+        .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+        .container { max-width: 1360px; margin: 0 auto; padding: 20px 22px 60px; }
+
+        /* KPI Strip */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3.5px;
+            background: var(--cinnabar);
+        }
+        .kpi-card.emerald::before { background: var(--emerald); }
+        .kpi-card.amber::before { background: var(--amber); }
+        .kpi-card.blue::before { background: var(--blue); }
+        .kpi-lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+        .kpi-val { font-size: 1.6rem; font-weight: 900; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+        .kpi-sub { font-size: 0.76rem; color: var(--muted); }
+
+        /* Warehouse Distribution Bar */
+        .wh-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.84rem;
+        }
+        .wh-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+        .wh-pill {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .wh-pill:hover, .wh-pill.active { background: var(--cinnabar); color: #fff; border-color: var(--cinnabar); }
+
+        /* Main ERP Tabs */
+        .erp-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            border-bottom: 1.5px solid var(--border);
+            margin-bottom: 18px;
+            padding-bottom: 2px;
+        }
+        .erp-tab {
+            flex: none;
+            appearance: none;
+            border: none;
+            background: transparent;
+            padding: 11px 18px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--muted);
+            cursor: pointer;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .erp-tab.active { color: var(--cinnabar); }
+        .erp-tab.active::after {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; bottom: -2px;
+            height: 3px;
+            background: var(--cinnabar);
+            border-radius: 3px 3px 0 0;
+        }
+        .badge {
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(166,44,34,0.1);
+            color: var(--cinnabar);
+            font-weight: 800;
+        }
+        .badge-green { background: rgba(45,106,79,0.12); color: var(--emerald); }
+        .badge-blue { background: rgba(37,99,235,0.12); color: var(--blue); }
+        .badge-amber { background: rgba(180,83,9,0.14); color: var(--amber); }
+
+        /* Card & Table */
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .input, .select {
+            padding: 9px 12px;
+            border: 1px solid #d5cbb8;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .input:focus, .select:focus { outline: 2px solid rgba(166,44,34,0.3); border-color: var(--cinnabar); }
+
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th {
+            background: var(--surface-2);
+            color: var(--muted);
+            font-weight: 800;
+            text-align: left;
+            padding: 11px 12px;
+            border-bottom: 1.5px solid var(--border);
+            white-space: nowrap;
+        }
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #eee7da;
+            vertical-align: middle;
+        }
+        tr:hover td { background: #fdfbf6; }
+        .num { font-variant-numeric: tabular-nums; font-weight: 800; }
+        .low-row td { background: #fff5f5 !important; }
+
+        /* Form Grid & Cutting Workbench */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+        }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        .field label { font-size: 0.8rem; font-weight: 800; color: var(--text); }
+        .cut-workbench {
+            display: grid;
+            grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.15fr);
+            gap: 22px;
+            align-items: start;
+        }
+        @media (max-width: 900px) { .cut-workbench { grid-template-columns: 1fr; } }
+
+        .cut-preview-box {
+            background: #fcfaf4;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+        }
+        .calc-preview-bar {
+            background: linear-gradient(135deg, rgba(45,106,79,0.08), rgba(255,253,248,0.96));
+            border: 1px solid rgba(45,106,79,0.3);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 14px 0;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.88rem;
+        }
+
+        /* Native Dialog Modal */
+        dialog.erp-dialog {
+            margin: auto;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 0;
+            width: min(500px, 94vw);
+            background: var(--surface);
+            box-shadow: 0 22px 60px rgba(0,0,0,0.28);
+        }
+        dialog.erp-dialog::backdrop { background: rgba(15, 23, 42, 0.58); backdrop-filter: blur(4px); }
+        .dlg-head {
+            padding: 16px 20px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dlg-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+        .dlg-foot { padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1f1b16;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+            z-index: 999;
+            display: none;
+            max-width: 420px;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Login Gate -->
+    <div id="erpLoginScreen" class="login-wrap hidden">
+        <div class="login-card">
+            <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+            <h1>法寶金屬進銷存 ERP</h1>
+            <p>全三期雲端完整版：多廠庫存餘料 × 報價月結對帳 × 現場派工與司機簽收<br>請輸入法寶後台管理密碼登入</p>
+            <div class="field" style="text-align: left; margin-bottom: 14px;">
+                <label for="erpLoginPwd">管理密碼</label>
+                <input type="password" id="erpLoginPwd" class="input" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') erpLogin()">
+            </div>
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="erpLogin()">🔐 登入金屬進銷存控制台</button>
+            <div id="erpLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Main ERP App -->
+    <div id="erpMainApp" class="hidden">
+        <header class="erp-header">
+            <div class="erp-brand">
+                <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+                <div>
+                    <h1>法寶實業 · 金屬專屬進銷存 ERP <span class="badge badge-green" style="vertical-align:middle;">全功能旗艦版 (對標鼎基)</span></h1>
+                    <span>多廠餘料 · 多工件共板排料 · CAD/DXF 附圖與鑽孔費 · 司機拍照簽收 · 401 營業稅與折讓</span>
+                </div>
+            </div>
+            <div class="erp-header-actions">
+                <a href="/erp-mobile" target="_blank" class="btn btn-blue">📱 廠區行動版</a>
+                <button type="button" class="btn" onclick="loadErpDashboard()">🔄 即時刷新</button>
+                <button type="button" class="btn btn-emerald" onclick="downloadErpCsv('inventory')">📥 匯出庫存 CSV</button>
+                <a href="/admin.html" class="btn">📋 回詢價後台</a>
+                <a href="/" class="btn">🏠 官網首頁</a>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-lbl">⚖️ 四廠常備＋餘料總重</div>
+                    <div class="kpi-val" id="kpiTotalTons">0.00 噸</div>
+                    <div class="kpi-sub" id="kpiTotalKgSub">共 0 kg ｜ 0 件</div>
+                </div>
+                <div class="kpi-card emerald">
+                    <div class="kpi-lbl">🧩 可用餘料倉庫存（優先變現）</div>
+                    <div class="kpi-val" id="kpiRemnantKg">0 kg</div>
+                    <div class="kpi-sub" id="kpiRemnantCount">共 0 筆裁切餘料待優先出貨</div>
+                </div>
+                <div class="kpi-card amber">
+                    <div class="kpi-lbl">⚠️ 低於安全水位警戒</div>
+                    <div class="kpi-val" id="kpiLowStock">0 項</div>
+                    <div class="kpi-sub">出貨觸發低水位自動推播 LINE 補貨</div>
+                </div>
+                <div class="kpi-card blue">
+                    <div class="kpi-lbl">💰 預估在庫材料總成本</div>
+                    <div class="kpi-val" id="kpiTotalValue">NT$ 0</div>
+                    <div class="kpi-sub" id="kpiUpdatedAt">即時雙軌存檔（JSON ＋ MariaDB）</div>
+                </div>
+                <div class="kpi-card emerald">
+                    <div class="kpi-lbl">📈 本月營收 / 預估毛利</div>
+                    <div class="kpi-val" id="kpiMonthProfit">NT$ 0</div>
+                    <div class="kpi-sub" id="kpiMonthRevSub">本月營收 NT$ 0 ｜ 毛利率 0%</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-lbl">💳 待收應收帳款 (AR)</div>
+                    <div class="kpi-val" id="kpiArUnpaid" style="color:var(--cinnabar);">NT$ 0</div>
+                    <div class="kpi-sub" id="kpiApUnpaidSub">應付未付 (AP)：NT$ 0</div>
+                </div>
+            </div>
+
+            <!-- 4-Warehouse Distribution Filter Bar -->
+            <div class="wh-bar">
+                <span style="font-weight:800; color:var(--text);">🏭 北中南四廠即時在庫重量分佈：</span>
+                <div class="wh-pills" id="whPills">
+                    <span class="wh-pill active" data-wh="ALL" onclick="setWhFilter('ALL', this)">全部廠區</span>
+                    <span class="wh-pill" data-wh="台北總倉" onclick="setWhFilter('台北總倉', this)">台北總倉 <b id="whKgTP">0 kg</b></span>
+                    <span class="wh-pill" data-wh="台中廠" onclick="setWhFilter('台中廠', this)">台中廠 <b id="whKgTC">0 kg</b></span>
+                    <span class="wh-pill" data-wh="台南一廠" onclick="setWhFilter('台南一廠', this)">台南一廠 <b id="whKgTN1">0 kg</b></span>
+                    <span class="wh-pill" data-wh="台南二廠" onclick="setWhFilter('台南二廠', this)">台南二廠 <b id="whKgTN2">0 kg</b></span>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="erp-tabs">
+                <button type="button" class="erp-tab active" data-tab="stock" onclick="switchErpTab('stock', this)">
+                    📦 多廠庫存台帳 <span class="badge" id="badgeStockCount">0</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="remnants" onclick="switchErpTab('remnants', this)">
+                    🧩 餘料專區（優先消化） <span class="badge badge-green" id="badgeRemCount">0</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="cut" onclick="switchErpTab('cut', this)">
+                    ✂️ 母板裁切 ＆ 餘料拆帳 <span class="badge badge-blue">視覺排料</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="purchase" onclick="switchErpTab('purchase', this)">
+                    📥 進貨入庫開單 <span class="badge badge-amber">雙單位過磅</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="ledger" onclick="switchErpTab('ledger', this)">
+                    📑 異動流水帳 <span class="badge" id="badgeTxnCount">0</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="quotes" onclick="switchErpTab('quotes', this)">
+                    📝 報價單 ➔ 轉銷貨 <span class="badge badge-blue" id="badgeQuoteCount">0</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="billing" onclick="switchErpTab('billing', this)">
+                    💳 月結應收/應付對帳 <span class="badge" id="badgeArCount">0</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="partners" onclick="switchErpTab('partners', this)">
+                    🤝 客戶/廠商 ＆ 歷史價 <span class="badge badge-green" id="badgePartnerCount">0</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="factory" onclick="switchErpTab('factory', this)">
+                    📲 廠區派工・QR標籤・鼎基匯入 <span class="badge badge-amber" id="badgeWoCount">0</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: Multi-Warehouse Stock Ledger -->
+            <section id="tabPanelStock" class="panel-card">
+                <div class="toolbar">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="stockSearch" class="input" style="min-width:240px;" placeholder="🔍 搜尋合金、尺寸、批號、儲位..." oninput="renderStockTable()">
+                        <select id="stockTypeFilter" class="select" onchange="renderStockTable()">
+                            <option value="all">全部類別（母料＋餘料）</option>
+                            <option value="mother">僅顯示常備母料</option>
+                            <option value="remnant">僅顯示裁切餘料</option>
+                            <option value="low">⚠️ 僅顯示低於安全庫存</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-primary" onclick="switchErpTab('purchase', document.querySelector('[data-tab=purchase]'))">＋ 新增進貨入庫</button>
+                        <button type="button" class="btn btn-blue" onclick="switchErpTab('cut', document.querySelector('[data-tab=cut]'))">✂️ 開立裁切餘料單</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>廠區 / 儲位</th>
+                                <th>合金牌號 / 類別</th>
+                                <th>斷面與尺寸 (mm)</th>
+                                <th>雙單位庫存（件數 ⇄ 總重）</th>
+                                <th>單件理論重</th>
+                                <th>原廠批號 (Heat No.)</th>
+                                <th>成本單價</th>
+                                <th>快捷作業</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 2: Remnant Warehouse Zone -->
+            <section id="tabPanelRemnants" class="panel-card hidden">
+                <div class="toolbar">
+                    <div>
+                        <h3 style="font-size:1.08rem; font-weight:900; color:var(--emerald);">🧩 可用餘料專區（母料裁切自動建檔 · 優先推薦出貨變現）</h3>
+                        <p style="font-size:0.82rem; color:var(--muted);">每筆餘料均完整繼承原母板之合金牌號、原廠批號（Mill Sheet）與儲位，避免倉庫餘料變黑帳！</p>
+                    </div>
+                    <button type="button" class="btn btn-blue" onclick="switchErpTab('cut', document.querySelector('[data-tab=cut]'))">✂️ 進行新母板裁切</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>餘料編號 / 儲位</th>
+                                <th>合金 / 形狀</th>
+                                <th>可用尺寸 (mm)</th>
+                                <th>重量 (kg)</th>
+                                <th>繼承批號 / 來源母料</th>
+                                <th>備註</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="remnantTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 3: Mother Plate/Bar Cutting & Auto Remnant Workbench -->
+            <section id="tabPanelCut" class="panel-card hidden">
+                <div style="margin-bottom:16px;">
+                    <h3 style="font-size:1.12rem; font-weight:900; color:var(--cinnabar);">✂️ 母板 2D 裁切 / 棒管 1D 鋸切 ➔ 自動扣母料 ＋ 餘料自動建檔入庫</h3>
+                    <p style="font-size:0.84rem; color:var(--muted);">挑選在庫母料並輸入客戶裁切尺寸，系統將即時繪製裁切示意圖、計算成品重量與餘料尺寸，確認後一次完成出貨扣帳與餘料入庫！</p>
+                </div>
+
+                <div class="cut-workbench">
+                    <!-- Left: Cut Order Form -->
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="field">
+                            <label for="cutMotherSelect">1. 選擇要開裁的在庫母料（支援母板、餘料二次裁切、圓棒、方管）</label>
+                            <select id="cutMotherSelect" class="select" onchange="onCutMotherChange()"></select>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field" id="cutWidthField">
+                                <label for="cutWidth">2. 成品裁切寬度 W (mm)</label>
+                                <input type="number" id="cutWidth" class="input" value="500" min="10" oninput="renderCutPreview()">
+                            </div>
+                            <div class="field">
+                                <label for="cutLength">3. 成品裁切長度 L (mm)</label>
+                                <input type="number" id="cutLength" class="input" value="600" min="10" oninput="renderCutPreview()">
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="cutQty">切出成品件數 (片/支)</label>
+                                <input type="number" id="cutQty" class="input" value="2" min="1" oninput="renderCutPreview()">
+                            </div>
+                            <div class="field">
+                                <label for="cutKerf">鋸縫損耗 Kerf (mm)</label>
+                                <input type="number" id="cutKerf" class="input" value="3" min="0" max="15" step="0.5" oninput="renderCutPreview()">
+                            </div>
+                        </div>
+
+                        <div class="form-grid" id="cutSplitModeRow">
+                            <div class="field">
+                                <label for="cutSplitMode">餘料保留切法（剪斷優先方向）</label>
+                                <select id="cutSplitMode" class="select" onchange="renderCutPreview()">
+                                    <option value="length_first">縱切優先（保留最大長條餘料板）</option>
+                                    <option value="width_first">橫切優先（保留全寬餘料板）</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="cutRemBin">餘料存放儲位編號</label>
+                                <input type="text" id="cutRemBin" class="input" placeholder="例：TC-REM-05">
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="cutCustomer">出貨客戶名稱</label>
+                                <input type="text" id="cutCustomer" class="input" value="高發精密工業">
+                            </div>
+                            <div class="field">
+                                <label for="cutSellPrice">成品售價 (NT$/kg)</label>
+                                <input type="number" id="cutSellPrice" class="input" value="195" min="0" oninput="renderCutPreview()">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="cutNote">工令備註（選填）</label>
+                            <input type="text" id="cutNote" class="input" placeholder="例如：CM3800 精密切斷、雙面貼膜保護">
+                        </div>
+
+                        <button type="button" class="btn btn-primary" style="justify-content:center; padding:12px; font-size:0.95rem;" onclick="submitCutOrder()">
+                            ✅ 確認開裁：扣減母料 ＋ 成品出貨 ＋ 餘料自動入庫
+                        </button>
+                    </div>
+
+                    <!-- Right: Real-Time Visual Cutting Diagram & Yield Report -->
+                    <div class="cut-preview-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                            <strong style="font-size:0.94rem;">📐 即時母料裁切 ＆ 餘料拆分預覽圖</strong>
+                            <span id="cutUtilBadge" class="badge badge-green">利用率 99%</span>
+                        </div>
+                        <div id="cutSvgContainer" style="width:100%; min-height:270px; display:flex; align-items:center; justify-content:center; background:#fff; border:1px solid #e5dfd2; border-radius:10px; padding:10px;"></div>
+                        <div id="cutMetricsSummary" style="margin-top:12px; font-size:0.84rem; line-height:1.7; color:var(--text);"></div>
+                    </div>
+                </div>
+
+                <!-- Phase 4 (DinGey succ_c04 Parity): Multi-Part 2D Nesting & Remnant Priority Matcher -->
+                <div style="margin-top:24px; border:1.5px solid rgba(37,99,235,0.28); border-radius:14px; padding:18px; background:linear-gradient(135deg, rgba(37,99,235,0.05), rgba(255,253,248,0.98));">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <div>
+                            <h4 style="font-size:1.02rem; font-weight:900; color:var(--blue);">🤖 多工件共板自動排料（2D Nesting）＆ 餘料優先擇材建議</h4>
+                            <p style="font-size:0.8rem; color:var(--muted);">加入多組不同尺寸工件，系統自動從現有庫存中「優先比對可用餘料」，其次擇選最佳母板並繪製共板排版圖，一鍵派發至現場鋸床！</p>
+                        </div>
+                        <button type="button" class="btn btn-sm" onclick="loadDemoNestParts()">✨ 載入示範多工件</button>
+                    </div>
+                    <div style="display:grid; grid-template-columns: minmax(290px, 1fr) minmax(360px, 1.25fr); gap:18px; align-items:start;">
+                        <div>
+                            <div class="form-grid" style="margin-bottom:8px;">
+                                <div class="field">
+                                    <label for="nestAlloy">篩選合金牌號</label>
+                                    <select id="nestAlloy" class="select">
+                                        <option value="ALL">全部厚板/餘料板</option>
+                                        <option value="6061-T651">6061-T651</option>
+                                        <option value="7075-T651">7075-T651</option>
+                                        <option value="5052-H32">5052-H32</option>
+                                        <option value="5083-H116">5083-H116</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="nestLabel">工件代號/圖號</label>
+                                    <input type="text" id="nestLabel" class="input" placeholder="例：P-01">
+                                </div>
+                            </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr 75px auto; gap:8px; align-items:end; margin-bottom:10px;">
+                                <div class="field"><label for="nestW">寬 W(mm)</label><input type="number" id="nestW" class="input" value="400" min="20"></div>
+                                <div class="field"><label for="nestL">長 L(mm)</label><input type="number" id="nestL" class="input" value="550" min="20"></div>
+                                <div class="field"><label for="nestQ">片數</label><input type="number" id="nestQ" class="input" value="2" min="1"></div>
+                                <button type="button" class="btn btn-blue" onclick="addNestPart()">＋ 加入</button>
+                            </div>
+                            <div id="nestPartsList" style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:8px 10px; min-height:60px; font-size:0.82rem; margin-bottom:10px;"></div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-primary" style="flex:1; justify-content:center;" onclick="runMultiPartNesting()">⚡ 自動共板排料 ＆ 餘料優先擇材</button>
+                                <button type="button" class="btn btn-emerald hidden" id="btnDispatchNestWo" onclick="dispatchNestWorkOrder()">📢 派發共板工令</button>
+                            </div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px;">
+                            <div id="nestResultHeader" style="font-size:0.84rem; font-weight:800; margin-bottom:8px; color:var(--text);">尚未執行共板排料，請由左側加入工件並點擊自動排料</div>
+                            <div id="nestSvgBox" style="min-height:210px; display:flex; align-items:center; justify-content:center; background:#faf8f3; border:1px dashed #d5cbb8; border-radius:8px; padding:8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: Purchase In Form (Dual-Unit Weight + Scale Variance) -->
+            <section id="tabPanelPurchase" class="panel-card hidden">
+                <h3 style="font-size:1.12rem; font-weight:900; margin-bottom:6px;">📥 進貨入庫單（自動換算理論雙單位重量 ＋ 實磅差異檢核）</h3>
+                <p style="font-size:0.84rem; color:var(--muted); margin-bottom:16px;">輸入尺寸與片/支數即可秒算理論重（kg）；若地磅實重有差異，填寫實際過磅重即可自動記錄磅差百分比。</p>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="inAlloy">合金牌號（自動帶入比重）</label>
+                        <select id="inAlloy" class="select" onchange="updatePurchaseCalc()">
+                            <option value="6061-T651|2.70">6061-T651 結構鋁 (2.70)</option>
+                            <option value="7075-T651|2.81">7075-T651 航太超硬鋁 (2.81)</option>
+                            <option value="5052-H32|2.68">5052-H32 耐蝕貼膜鋁 (2.68)</option>
+                            <option value="5083-H116|2.66">5083 船用鋁合金 (2.66)</option>
+                            <option value="1050-H14|2.71">1050-H14 工業純鋁 (2.71)</option>
+                            <option value="2024-T351|2.78">2024-T351 航太高強度鋁 (2.78)</option>
+                            <option value="SUS304|7.93">SUS304 不鏽鋼 (7.93)</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="inShape">斷面形狀</label>
+                        <select id="inShape" class="select" onchange="updatePurchaseCalc()">
+                            <option value="plate">🟦 平面厚板 / 貼膜鋁板</option>
+                            <option value="round_bar">⚪ 實心圓棒</option>
+                            <option value="rect_tube">🔲 中空方管 / 矩管</option>
+                            <option value="round_tube">⭕ 無縫圓管</option>
+                            <option value="square_bar">⬛ 實心四方條</option>
+                            <option value="hex_bar">⬡ 實心六角棒</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="inThick" id="inThickLbl">厚度 T / 外徑 D (mm)</label>
+                        <input type="number" id="inThick" class="input" value="20" min="0.5" step="0.5" oninput="updatePurchaseCalc()">
+                    </div>
+                    <div class="field" id="inWidthWrap">
+                        <label for="inWidth">寬度 W (mm)</label>
+                        <input type="number" id="inWidth" class="input" value="1250" min="1" oninput="updatePurchaseCalc()">
+                    </div>
+                    <div class="field" id="inWallWrap" style="display:none;">
+                        <label for="inWall">管壁厚度 t (mm)</label>
+                        <input type="number" id="inWall" class="input" value="4" min="0.5" step="0.5" oninput="updatePurchaseCalc()">
+                    </div>
+                    <div class="field">
+                        <label for="inLength">定尺長度 L (mm)</label>
+                        <input type="number" id="inLength" class="input" value="2500" min="10" oninput="updatePurchaseCalc()">
+                    </div>
+                    <div class="field">
+                        <label for="inQty">進貨件數 (片/支)</label>
+                        <input type="number" id="inQty" class="input" value="10" min="1" oninput="updatePurchaseCalc()">
+                    </div>
+                    <div class="field">
+                        <label for="inActualKg">實際過磅總重 kg（空白則採理論重）</label>
+                        <input type="number" id="inActualKg" class="input" placeholder="可選填地磅實重" step="0.1" oninput="updatePurchaseCalc()">
+                    </div>
+                    <div class="field">
+                        <label for="inWarehouse">入庫廠區</label>
+                        <select id="inWarehouse" class="select">
+                            <option value="台中廠">台中廠（西屯物流中心）</option>
+                            <option value="台北總倉">台北總倉</option>
+                            <option value="台南一廠">台南一廠（佳里倉）</option>
+                            <option value="台南二廠">台南二廠（麻豆新廠）</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="inBin">儲位料架編號</label>
+                        <input type="text" id="inBin" class="input" value="TC-A08" placeholder="例：TC-A08">
+                    </div>
+                    <div class="field">
+                        <label for="inHeatNo">原廠批號 / 爐號 (Heat No.)</label>
+                        <input type="text" id="inHeatNo" class="input" placeholder="自動生成或填寫原廠批號">
+                    </div>
+                    <div class="field">
+                        <label for="inSupplier">供應商 / 原廠</label>
+                        <input type="text" id="inSupplier" class="input" value="日本 UACJ 原廠">
+                    </div>
+                    <div class="field">
+                        <label for="inCost">進貨成本單價 (NT$/kg)</label>
+                        <input type="number" id="inCost" class="input" value="138" min="0" oninput="updatePurchaseCalc()">
+                    </div>
+                    <div class="field">
+                        <label for="inSafety">安全庫存警戒水位 (件)</label>
+                        <input type="number" id="inSafety" class="input" value="5" min="0">
+                    </div>
+                </div>
+
+                <div class="calc-preview-bar" id="inCalcBar">
+                    <div>單件理論重：<strong id="inUnitKg">168.75 kg</strong></div>
+                    <div>本批理論總重：<strong id="inTheoTotalKg">1,687.50 kg</strong></div>
+                    <div>過磅差異：<strong id="inDiffPct">0.0%（一致）</strong></div>
+                    <div>預估進貨金額：<strong style="color:var(--cinnabar);" id="inTotalCost">NT$ 232,875</strong></div>
+                </div>
+
+                <div class="field" style="margin-bottom:14px;">
+                    <label for="inNote">入庫備註</label>
+                    <input type="text" id="inNote" class="input" placeholder="例如：附 Mill Sheet、表面貼膜完好">
+                </div>
+
+                <button type="button" class="btn btn-emerald" style="padding:12px 24px; font-size:0.95rem;" onclick="submitPurchaseIn()">
+                    📥 確認進貨入庫並寫入台帳
+                </button>
+            </section>
+
+            <!-- TAB 5: Transaction Audit Ledger -->
+            <section id="tabPanelLedger" class="panel-card hidden">
+                <div class="toolbar">
+                    <div>
+                        <h3 style="font-size:1.08rem; font-weight:900;">📑 進出貨・裁切餘料・跨廠調撥 完整流水帳</h3>
+                        <p style="font-size:0.82rem; color:var(--muted);">每筆異動完整記錄時間、廠區、雙單位重量、金額毛利與原廠批號追溯</p>
+                    </div>
+                    <button type="button" class="btn btn-emerald" onclick="downloadErpCsv('transactions')">📥 匯出流水帳 CSV</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>單號 / 時間</th>
+                                <th>異動類型</th>
+                                <th>廠區</th>
+                                <th>合金 / 規格摘要</th>
+                                <th>數量變動</th>
+                                <th>重量 (kg)</th>
+                                <th>金額 (NT$)</th>
+                                <th>廠商 / 客戶</th>
+                                <th>批號 / 備註</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledgerTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 6 (Phase 2): Formal Quotes -> 1-Click Convert to Sales Order -->
+            <section id="tabPanelQuotes" class="panel-card hidden">
+                <div style="margin-bottom:16px;">
+                    <h3 style="font-size:1.12rem; font-weight:900; color:var(--blue);">📝 正式報價單開立 ＋ 歷史成交價速查 ➔ 一鍵轉銷貨出貨單</h3>
+                    <p style="font-size:0.84rem; color:var(--muted);">選取客戶立即帶出歷史成交價參考，支援多品項報價、5% 營業稅與毛利即時預估；客戶確認後按「⚡ 一鍵轉銷貨」自動扣庫存並入帳！</p>
+                </div>
+
+                <div class="cut-workbench" style="margin-bottom:24px;">
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="qtCustomerSelect">1. 選擇報價客戶（自動帶出歷史成交價）</label>
+                                <select id="qtCustomerSelect" class="select" onchange="loadQuoteCustomerHistory()"></select>
+                            </div>
+                            <div class="field">
+                                <label for="qtPaymentTerms">付款條件</label>
+                                <select id="qtPaymentTerms" class="select">
+                                    <option value="月結 30 天">月結 30 天</option>
+                                    <option value="月結 60 天">月結 60 天</option>
+                                    <option value="貨到付款">貨到付款</option>
+                                    <option value="現金 / 匯款後出貨">現金 / 匯款後出貨</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:12px;">
+                            <div style="font-size:0.82rem; font-weight:800; margin-bottom:8px;">2. 加入報價材料明細（支援中厚板 CAD/DXF 附圖、三種重量與鑽孔計價）</div>
+                            <div class="form-grid" style="margin-bottom:8px;">
+                                <div class="field" style="grid-column: 1 / -1;">
+                                    <select id="qtStockPicker" class="select" onchange="onQtStockPick()"></select>
+                                </div>
+                                <div class="field">
+                                    <label for="qtPickQty">數量 (件)</label>
+                                    <input type="number" id="qtPickQty" class="input" value="2" min="1">
+                                </div>
+                                <div class="field">
+                                    <label for="qtPickPrice">報價單價 (NT$/kg)</label>
+                                    <input type="number" id="qtPickPrice" class="input" value="188" min="0">
+                                </div>
+                                <div class="field">
+                                    <label for="qtDrawingNo">客戶圖號 (可反查歷史價)</label>
+                                    <input type="text" id="qtDrawingNo" class="input" placeholder="例：DWG-A2026-01">
+                                </div>
+                                <div class="field">
+                                    <label for="qtHoleCount">每片鑽孔數 (孔)</label>
+                                    <input type="number" id="qtHoleCount" class="input" value="0" min="0">
+                                </div>
+                                <div class="field">
+                                    <label for="qtHolePrice">鑽孔費 (元/孔)</label>
+                                    <input type="number" id="qtHolePrice" class="input" value="35" min="0">
+                                </div>
+                                <div class="field">
+                                    <label for="qtShapeFactor">外形重係數 (1=矩形, 0.785=圓)</label>
+                                    <input type="number" id="qtShapeFactor" class="input" value="1" min="0.2" max="1" step="0.05">
+                                </div>
+                            </div>
+                            <div style="background:#fff; border:1px dashed #c8bca6; border-radius:8px; padding:9px 10px; margin-bottom:10px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                    <label style="font-size:0.78rem; font-weight:800; color:var(--blue);">📐 附加 CAD 圖檔（支援直接匯入 .DXF 自動算孔數與外框，或上傳 PNG/JPG 工程圖）：</label>
+                                    <input type="file" id="qtDrawingFile" accept=".dxf,image/png,image/jpeg,image/webp,image/svg+xml" style="font-size:0.78rem;" onchange="handleQuoteDrawingUpload(event)">
+                                </div>
+                                <div id="qtDrawingPreviewBar" class="hidden" style="margin-top:8px; display:flex; align-items:center; gap:10px; font-size:0.78rem;">
+                                    <img id="qtDrawingThumb" alt="圖檔預覽" style="height:56px; border:1px solid var(--border); border-radius:4px; background:#fff; padding:2px;">
+                                    <div id="qtDrawingMeta" style="color:var(--emerald); font-weight:700;"></div>
+                                    <button type="button" class="btn btn-sm" onclick="clearPendingQuoteDrawing()">移除附圖</button>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-blue btn-sm" onclick="addQuoteDraftLine()">＋ 加入報價明細（自動計入鑽孔加工費）</button>
+                        </div>
+
+                        <div id="qtDraftLinesBox" style="border:1px solid var(--border); border-radius:10px; padding:10px; background:#fff; min-height:70px; font-size:0.84rem;"></div>
+
+                        <div class="field">
+                            <label for="qtNote">報價條款與備註</label>
+                            <input type="text" id="qtNote" class="input" value="報價有效期限 14 天，含原廠材質證明 (Mill Sheet)，實重以出貨過磅為準。">
+                        </div>
+
+                        <button type="button" class="btn btn-primary" style="justify-content:center; padding:12px;" onclick="submitCreateQuote()">
+                            💾 儲存正式報價單（可立即列印 PDF / 一鍵轉銷貨）
+                        </button>
+                    </div>
+
+                    <!-- Right: Instant Historical Price Reference (by Customer OR Drawing No.) -->
+                    <div class="cut-preview-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <strong style="font-size:0.94rem;">💰 歷史成交價速查（依客戶 ／ 依圖號反查）</strong>
+                            <span class="badge badge-amber" id="qtHistCustBadge">全部客戶</span>
+                        </div>
+                        <div style="display:flex; gap:6px; margin-bottom:10px;">
+                            <input type="text" id="qtHistDrawingSearch" class="input" style="flex:1; padding:6px 10px; font-size:0.82rem;" placeholder="🔍 輸入圖號 (Drawing No.) 或規格反查歷史價..." oninput="loadQuoteCustomerHistory()">
+                            <button type="button" class="btn btn-sm" onclick="document.getElementById('qtHistDrawingSearch').value=''; loadQuoteCustomerHistory();">清除</button>
+                        </div>
+                        <div id="qtHistoryBox" style="font-size:0.82rem; color:var(--muted); min-height:190px;">選取客戶或輸入圖號自動顯示歷史成交紀錄...</div>
+                    </div>
+                </div>
+
+                <h4 style="font-size:0.98rem; font-weight:900; margin-bottom:10px;">📋 報價單紀錄（可直接印 PDF 或 ⚡ 一鍵轉銷貨單）</h4>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>報價單號 / 日期</th>
+                                <th>客戶名稱</th>
+                                <th>報價品項摘要</th>
+                                <th>未稅 / 含稅總額</th>
+                                <th>預估毛利</th>
+                                <th>狀態</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="quotesTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 7 (Phase 2 + Phase 4): Monthly AR/AP Billing, Invoices, Credit Notes & 401 Tax Summary -->
+            <section id="tabPanelBilling" class="panel-card hidden">
+                <!-- Phase 4 (DinGey pro_02 Parity): 401 Bi-Monthly Tax Summary Bar -->
+                <div style="background:linear-gradient(135deg, rgba(166,44,34,0.06), rgba(255,253,248,0.98)); border:1.5px solid rgba(166,44,34,0.25); border-radius:12px; padding:14px 16px; margin-bottom:16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <strong style="font-size:0.96rem; color:var(--cinnabar);">🧾 營業稅 401 申報彙總 ＆ 進銷項折讓試算（對標鼎基財會稅務）</strong>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="downloadErpCsv('tax401')">📥 匯出 401 進銷項發票與折讓申報 CSV</button>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px; font-size:0.82rem;">
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+                            <div style="color:var(--muted); font-weight:700;">銷項未稅 / 銷項稅額</div>
+                            <div class="num" id="taxSalesSum" style="font-size:0.95rem; margin-top:2px;">$0 / $0</div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+                            <div style="color:var(--muted); font-weight:700;">銷貨退回／折讓（扣稅）</div>
+                            <div class="num" id="taxSalesAllow" style="font-size:0.95rem; color:var(--amber); margin-top:2px;">-$0 / -$0</div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+                            <div style="color:var(--muted); font-weight:700;">進項未稅 / 可扣抵進項稅額</div>
+                            <div class="num" id="taxPurchSum" style="font-size:0.95rem; color:var(--emerald); margin-top:2px;">$0 / $0</div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+                            <div style="color:var(--muted); font-weight:700;">預估應納（或留抵）營業稅</div>
+                            <div class="num" id="taxNetDue" style="font-size:1.05rem; color:var(--cinnabar); margin-top:2px;">NT$ 0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toolbar">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <select id="billKind" class="select" onchange="renderBillingTable()">
+                            <option value="ar">📥 應收帳款 (AR) · 客戶銷貨請款與毛利</option>
+                            <option value="ap">📤 應付帳款 (AP) · 供應商進貨貨款</option>
+                        </select>
+                        <select id="billPartnerFilter" class="select" onchange="renderBillingTable()">
+                            <option value="">全部往來對象</option>
+                        </select>
+                        <input type="month" id="billMonthFilter" class="input" onchange="renderBillingTable()">
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" onclick="openMonthlyStatementPrint()">🧾 列印月結對帳單 PDF</button>
+                        <button type="button" class="btn btn-emerald" onclick="downloadErpCsv('ar')">📥 匯出應收 CSV</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>單號 / 日期 / 發票字軌</th>
+                                <th>往來對象 (統編)</th>
+                                <th>品項規格與重量</th>
+                                <th>未稅 / 稅5% / 含稅總額</th>
+                                <th>預估毛利</th>
+                                <th>收付款 ＆ 司機配送</th>
+                                <th>單據・發票・折讓核銷</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billingTableBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Credit Notes / Return Allowances Sub-table -->
+                <div id="creditNotesWrap" class="hidden" style="margin-top:20px; border-top:1.5px solid var(--border); padding-top:14px;">
+                    <h4 style="font-size:0.95rem; font-weight:900; margin-bottom:8px; color:var(--amber);">↩️ 已開立退回／折讓證明單明細（自動扣減 401 營業稅）</h4>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>折讓單號 / 日期</th><th>類型 / 原單號</th><th>往來對象</th><th>原發票號碼</th><th>折讓未稅 / 稅額 / 含稅</th><th>折讓原因</th></tr>
+                            </thead>
+                            <tbody id="creditNotesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 8 (Phase 2): Customers & Suppliers Master + Global Price Search -->
+            <section id="tabPanelPartners" class="panel-card hidden">
+                <div class="toolbar">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <select id="partnerRoleFilter" class="select" onchange="renderPartnersTable()">
+                            <option value="all">全部對象（客戶＋供應商）</option>
+                            <option value="customer">僅顯示客戶檔</option>
+                            <option value="supplier">僅顯示供應商檔</option>
+                        </select>
+                        <input type="text" id="partnerSearch" class="input" placeholder="🔍 搜尋公司名、統編、聯絡人..." oninput="renderPartnersTable()">
+                    </div>
+                    <button type="button" class="btn btn-emerald" onclick="openPartnerModal()">＋ 新增客戶 / 供應商</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>類型 / 編號</th>
+                                <th>公司名稱 / 統一編號</th>
+                                <th>聯絡人 / 電話</th>
+                                <th>付款條件 / 額度</th>
+                                <th>地址與備註</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="partnersTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 9 (Phase 3): Shop-Floor Kanban, QR Rack Labels, Mobile App & DinGey CSV Import -->
+            <section id="tabPanelFactory" class="panel-card hidden">
+                <!-- Part A: Mobile Workbench & QR Rack Label Printing -->
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap:16px; margin-bottom:22px;">
+                    <div style="background:linear-gradient(135deg, rgba(37,99,235,0.08), rgba(255,253,248,0.96)); border:1.5px solid rgba(37,99,235,0.28); border-radius:14px; padding:18px; display:flex; justify-content:space-between; align-items:center; gap:14px;">
+                        <div>
+                            <div style="font-size:1.05rem; font-weight:900; color:#1d4ed8; margin-bottom:4px;">📱 廠區手機／平板行動工作站</div>
+                            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+                                倉管掃 QR 儲位盤點 · 現場師傅鋸切看板回報 · 專車司機送貨手寫電子簽收（自動隱藏價格 ＋ GPS 留證）
+                            </p>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <a href="/erp-mobile" target="_blank" class="btn btn-blue">🚀 開啟行動工作站 (/erp-mobile)</a>
+                            </div>
+                        </div>
+                        <div style="text-align:center; flex-shrink:0;">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&margin=4&data=https%3A%2F%2Fwww.fapolu.com.tw%2Ferp-mobile" width="88" height="88" alt="行動版 QR" style="border-radius:8px; border:1px solid var(--border); background:#fff;">
+                            <div style="font-size:0.7rem; color:var(--muted); font-weight:700;">手機掃碼即開</div>
+                        </div>
+                    </div>
+
+                    <div style="background:linear-gradient(135deg, rgba(45,106,79,0.08), rgba(255,253,248,0.96)); border:1.5px solid rgba(45,106,79,0.28); border-radius:14px; padding:18px;">
+                        <div style="font-size:1.05rem; font-weight:900; color:var(--emerald); margin-bottom:4px;">🏷️ 倉庫料架 QR Code 標籤紙列印 (A4)</div>
+                        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+                            一鍵產生各廠區在庫儲位 QR 標籤（含牌號、規格、原廠批號），列印張貼於料架後，倉管手機掃碼直接定位盤點！
+                        </p>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            <select id="qrPrintWh" class="select">
+                                <option value="ALL">全部四廠區</option>
+                                <option value="台北總倉">台北總倉</option>
+                                <option value="台中廠">台中廠</option>
+                                <option value="台南一廠">台南一廠</option>
+                                <option value="台南二廠">台南二廠</option>
+                            </select>
+                            <button type="button" class="btn btn-emerald" onclick="openQrLabelsPrint()">🖨️ 產生 A4 儲位 QR 標籤</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Part B: Shop-Floor Sawing Work Order Dispatcher -->
+                <div style="border:1.5px solid var(--border); border-radius:14px; padding:18px; background:var(--surface-2); margin-bottom:22px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <h3 style="font-size:1.02rem; font-weight:900;">🪚 現場鋸切派工看板（與廠區平板 /erp-mobile 即時連動）</h3>
+                        <span class="badge badge-amber">待裁切 ➔ 裁切中 ➔ 完工待出貨</span>
+                    </div>
+                    <div class="form-grid" style="margin-bottom:12px;">
+                        <div class="field">
+                            <label for="woWh">派工廠區</label>
+                            <select id="woWh" class="select">
+                                <option value="台中廠">台中廠</option>
+                                <option value="台南二廠">台南二廠</option>
+                                <option value="台北總倉">台北總倉</option>
+                                <option value="台南一廠">台南一廠</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="woMachine">指定機台</label>
+                            <select id="woMachine" class="select">
+                                <option value="CM3800 大型裁板機">CM3800 大型裁板機</option>
+                                <option value="精密立式帶鋸機 #1">精密立式帶鋸機 #1</option>
+                                <option value="自動圓鋸切斷機 #2">自動圓鋸切斷機 #2</option>
+                                <option value="高速 CNC 鋁板精切機">高速 CNC 鋁板精切機</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="woCustomer">客戶名稱</label>
+                            <input type="text" id="woCustomer" class="input" placeholder="例：上銀精密機械">
+                        </div>
+                        <div class="field">
+                            <label for="woPriority">急迫度</label>
+                            <select id="woPriority" class="select">
+                                <option value="一般">一般排程</option>
+                                <option value="急件">🔥 急件優先</option>
+                                <option value="當日專車">🚚 當日專車出貨</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="woAlloy">合金牌號</label>
+                            <input type="text" id="woAlloy" class="input" value="6061-T651">
+                        </div>
+                        <div class="field">
+                            <label for="woMotherBin">取料儲位</label>
+                            <input type="text" id="woMotherBin" class="input" placeholder="例：TC-A01">
+                        </div>
+                        <div class="field">
+                            <label for="woMotherSpec">母料規格</label>
+                            <input type="text" id="woMotherSpec" class="input" placeholder="例：厚板 25×1250×2500">
+                        </div>
+                        <div class="field">
+                            <label for="woInstruction">裁切指示（尺寸 × 片數）</label>
+                            <input type="text" id="woInstruction" class="input" placeholder="例：切 500×600 × 4片，餘料入 REM-TC01">
+                        </div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+                        <button type="button" class="btn btn-primary" onclick="submitCreateWorkOrder()">📢 派發鋸切工令至現場看板</button>
+                    </div>
+                    <div class="table-wrap" style="background:#fff; border-radius:10px; border:1px solid var(--border);">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>工令編號 / 時間</th>
+                                    <th>廠區 / 機台</th>
+                                    <th>客戶 / 急迫度</th>
+                                    <th>合金 / 取料儲位</th>
+                                    <th>裁切指示</th>
+                                    <th>狀態 / 師傅</th>
+                                    <th>現場回報操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="woTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Part C: DinGey / Excel CSV Bulk Inventory Import & Demo Reset -->
+                <div style="border:1.5px solid var(--border); border-radius:14px; padding:18px; background:#fff;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <div>
+                            <h3 style="font-size:1.02rem; font-weight:900;">📊 鼎基 / Excel CSV 批次匯入開帳 ＆ 測試資料切換</h3>
+                            <p style="font-size:0.82rem; color:var(--muted);">從鼎基資訊或 Excel 匯出現有庫存表，套用標準欄位即可一次建立全部真實庫存（系統自動依合金比重計算雙單位重量）。</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-blue" onclick="downloadCsvTemplate()">📄 下載標準開帳 CSV 範本</button>
+                            <button type="button" class="btn" style="color:#a62c22; border-color:rgba(166,44,34,0.4);" onclick="resetDemoData('clear_all')">🧹 清空示範資料（歸零開帳）</button>
+                            <button type="button" class="btn" onclick="resetDemoData('restore_demo')">♻️ 還原示範資料</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; padding:14px; background:var(--surface-2); border-radius:10px; border:1px dashed #c8bca6; margin-bottom:12px;">
+                        <input type="file" id="csvImportFile" accept=".csv,text/csv" class="input" onchange="handleCsvFileUpload(event)">
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; font-weight:700; cursor:pointer;">
+                            <input type="checkbox" id="csvReplaceDemo">
+                            匯入前先清空現有示範庫存（正式上線請勾選）
+                        </label>
+                        <button type="button" id="btnSubmitCsvImport" class="btn btn-emerald" disabled onclick="submitBulkCsvImport()">📤 確認批次匯入真實庫存</button>
+                    </div>
+                    <div id="csvPreviewWrap" class="hidden">
+                        <div id="csvPreviewSummary" style="font-size:0.84rem; font-weight:800; color:var(--emerald); margin-bottom:8px;"></div>
+                        <div class="table-wrap" style="max-height:240px; overflow-y:auto; border:1px solid var(--border); border-radius:8px;">
+                            <table>
+                                <thead>
+                                    <tr><th>合金</th><th>形狀</th><th>厚/外徑</th><th>寬</th><th>長</th><th>壁厚</th><th>件數</th><th>廠區</th><th>儲位</th><th>批號</th><th>成本/kg</th></tr>
+                                </thead>
+                                <tbody id="csvPreviewBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Sales Out -->
+    <dialog id="salesModal" class="erp-dialog">
+        <div class="dlg-head">
+            <strong>📤 銷貨出貨扣帳</strong>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('salesModal').close()">✕</button>
+        </div>
+        <div class="dlg-body">
+            <div id="salesItemInfo" style="background:var(--surface-2); padding:10px 12px; border-radius:8px; font-size:0.84rem; font-weight:700;"></div>
+            <input type="hidden" id="salesItemId">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="salesQty">出貨件數</label>
+                    <input type="number" id="salesQty" class="input" value="1" min="1">
+                </div>
+                <div class="field">
+                    <label for="salesWeight">實磅重 kg（空白采理論重）</label>
+                    <input type="number" id="salesWeight" class="input" step="0.1" placeholder="自動計算">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="salesCustomer">客戶名稱</label>
+                    <input type="text" id="salesCustomer" class="input" value="精密機械客戶">
+                </div>
+                <div class="field">
+                    <label for="salesPrice">出貨單價 (NT$/kg)</label>
+                    <input type="number" id="salesPrice" class="input" value="185" min="0">
+                </div>
+            </div>
+            <div class="field">
+                <label for="salesNote">出貨備註</label>
+                <input type="text" id="salesNote" class="input" placeholder="例：自營專車配送、隨貨附 Mill Sheet">
+            </div>
+        </div>
+        <div class="dlg-foot">
+            <button type="button" class="btn" onclick="document.getElementById('salesModal').close()">取消</button>
+            <button type="button" class="btn btn-primary" onclick="submitSalesOut()">確認出貨扣帳</button>
+        </div>
+    </dialog>
+
+    <!-- Modal: Transfer -->
+    <dialog id="transferModal" class="erp-dialog">
+        <div class="dlg-head">
+            <strong>🚚 北中南跨廠調撥</strong>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('transferModal').close()">✕</button>
+        </div>
+        <div class="dlg-body">
+            <div id="transferItemInfo" style="background:var(--surface-2); padding:10px 12px; border-radius:8px; font-size:0.84rem; font-weight:700;"></div>
+            <input type="hidden" id="transferItemId">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="transferTargetWh">調入目標廠區</label>
+                    <select id="transferTargetWh" class="select">
+                        <option value="台北總倉">台北總倉</option>
+                        <option value="台中廠">台中廠</option>
+                        <option value="台南一廠">台南一廠</option>
+                        <option value="台南二廠">台南二廠</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="transferTargetBin">目標儲位</label>
+                    <input type="text" id="transferTargetBin" class="input" value="IN-01">
+                </div>
+            </div>
+            <div class="field">
+                <label for="transferQty">調撥件數</label>
+                <input type="number" id="transferQty" class="input" value="1" min="1">
+            </div>
+        </div>
+        <div class="dlg-foot">
+            <button type="button" class="btn" onclick="document.getElementById('transferModal').close()">取消</button>
+            <button type="button" class="btn btn-blue" onclick="submitTransfer()">確認跨廠調撥</button>
+        </div>
+    </dialog>
+
+        <!-- Modal: Add / Edit Partner -->
+    <dialog id="partnerModal" class="erp-dialog">
+        <div class="dlg-head">
+            <strong id="partnerModalTitle">🤝 新增往來客戶 / 供應商</strong>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('partnerModal').close()">✕</button>
+        </div>
+        <div class="dlg-body">
+            <input type="hidden" id="pmId">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="pmRole">對象類型</label>
+                    <select id="pmRole" class="select">
+                        <option value="customer">客戶 (銷貨請款對象)</option>
+                        <option value="supplier">供應商 (進貨原廠/大廠)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="pmTaxId">統一編號</label>
+                    <input type="text" id="pmTaxId" class="input" placeholder="8碼統編">
+                </div>
+            </div>
+            <div class="field">
+                <label for="pmName">公司全銜</label>
+                <input type="text" id="pmName" class="input" placeholder="例：〇〇精密工業股份有限公司">
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="pmContact">聯絡窗口</label>
+                    <input type="text" id="pmContact" class="input" placeholder="例：陳經理">
+                </div>
+                <div class="field">
+                    <label for="pmPhone">聯絡電話</label>
+                    <input type="text" id="pmPhone" class="input" placeholder="例：04-2358-XXXX">
+                </div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="pmTerms">結帳付款條件</label>
+                    <select id="pmTerms" class="select">
+                        <option value="月結 30 天">月結 30 天</option>
+                        <option value="月結 60 天">月結 60 天</option>
+                        <option value="貨到付款">貨到付款</option>
+                        <option value="現金 / 匯款後出貨">現金 / 匯款後出貨</option>
+                        <option value="T/T 匯款">T/T 匯款</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="pmCredit">授信額度 (NT$)</label>
+                    <input type="number" id="pmCredit" class="input" value="500000" min="0" step="50000">
+                </div>
+            </div>
+            <div class="field">
+                <label for="pmAddress">送貨 / 公司地址</label>
+                <input type="text" id="pmAddress" class="input">
+            </div>
+            <div class="field">
+                <label for="pmNote">備註（慣用料號、加工習慣）</label>
+                <input type="text" id="pmNote" class="input">
+            </div>
+        </div>
+        <div class="dlg-foot">
+            <button type="button" class="btn" onclick="document.getElementById('partnerModal').close()">取消</button>
+            <button type="button" class="btn btn-emerald" onclick="submitSavePartner()">💾 儲存檔案</button>
+        </div>
+    </dialog>
+
+    <!-- Phase 4 Modal: Invoice Registration (進銷項發票字軌登錄) -->
+    <dialog id="invoiceModal" class="erp-dialog">
+        <div class="dlg-head">
+            <strong>🧾 登錄統一發票字軌號碼</strong>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('invoiceModal').close()">✕</button>
+        </div>
+        <div class="dlg-body">
+            <div id="invModalInfo" style="background:var(--surface-2); padding:10px 12px; border-radius:8px; font-size:0.84rem; font-weight:700;"></div>
+            <input type="hidden" id="invKind">
+            <input type="hidden" id="invOrderId">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="invNoInput">發票字軌號碼 (10碼)</label>
+                    <input type="text" id="invNoInput" class="input" placeholder="例：AB-12345678">
+                </div>
+                <div class="field">
+                    <label for="invDateInput">開立日期</label>
+                    <input type="date" id="invDateInput" class="input">
+                </div>
+            </div>
+            <div class="field">
+                <label for="invTypeInput">發票聯式</label>
+                <select id="invTypeInput" class="select">
+                    <option value="三聯式電子發票">三聯式電子發票 (格式 35/25)</option>
+                    <option value="三聯式手開發票">三聯式手開發票 (格式 31/21)</option>
+                    <option value="二聯式發票">二聯式發票 (格式 32)</option>
+                </select>
+            </div>
+        </div>
+        <div class="dlg-foot">
+            <button type="button" class="btn" onclick="document.getElementById('invoiceModal').close()">取消</button>
+            <button type="button" class="btn btn-primary" onclick="submitSaveInvoice()">💾 儲存發票號碼</button>
+        </div>
+    </dialog>
+
+    <!-- Phase 4 Modal: Credit Note / Return Allowance (銷貨退回／折讓單) -->
+    <dialog id="creditNoteModal" class="erp-dialog">
+        <div class="dlg-head">
+            <strong>↩️ 開立退回／折讓證明單（計入 401 營業稅）</strong>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('creditNoteModal').close()">✕</button>
+        </div>
+        <div class="dlg-body">
+            <div id="cnModalInfo" style="background:var(--surface-2); padding:10px 12px; border-radius:8px; font-size:0.84rem; font-weight:700;"></div>
+            <input type="hidden" id="cnKind">
+            <input type="hidden" id="cnOrderId">
+            <div class="field">
+                <label for="cnSubtotal">折讓未稅金額 (NT$，系統自動計算 5% 稅額)</label>
+                <input type="number" id="cnSubtotal" class="input" min="1" placeholder="例：2000">
+            </div>
+            <div class="field">
+                <label for="cnReason">退回或折讓原因</label>
+                <input type="text" id="cnReason" class="input" value="出貨磅差 / 尺寸公差折讓">
+            </div>
+        </div>
+        <div class="dlg-foot">
+            <button type="button" class="btn" onclick="document.getElementById('creditNoteModal').close()">取消</button>
+            <button type="button" class="btn btn-primary" onclick="submitCreditNote()">✅ 確認開立折讓單</button>
+        </div>
+    </dialog>
+
+    <div id="erpToast" class="toast"></div>
+
+    <script>
+        let ERP_DATA = { items: [], transactions: [], summary: {} };
+        let ACTIVE_WH = 'ALL';
+
+        function getToken() {
+            return sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_erp_token') || '';
+        }
+
+        function showToast(msg, isErr = false) {
+            const el = document.getElementById('erpToast');
+            el.textContent = msg;
+            el.style.background = isErr ? '#a62c22' : '#1f1b16';
+            el.style.display = 'block';
+            clearTimeout(el._t);
+            el._t = setTimeout(() => { el.style.display = 'none'; }, 4200);
+        }
+
+        async function apiCall(action, payload = null) {
+            const opts = {
+                method: payload ? 'POST' : 'GET',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() }
+            };
+            if (payload) opts.body = JSON.stringify(payload);
+            const resp = await fetch('/api_erp.php?action=' + encodeURIComponent(action), opts);
+            const data = await resp.json();
+            if (resp.status === 401 || data.auth_required) {
+                document.getElementById('erpMainApp').classList.add('hidden');
+                document.getElementById('erpLoginScreen').classList.remove('hidden');
+                return null;
+            }
+            return data;
+        }
+
+        async function erpLogin() {
+            const pw = document.getElementById('erpLoginPwd').value.trim();
+            const errEl = document.getElementById('erpLoginErr');
+            errEl.textContent = '';
+            const resp = await fetch('/api_erp.php?action=login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pw })
+            });
+            const data = await resp.json();
+            if (data.success && data.token) {
+                localStorage.setItem('fapo_erp_token', data.token);
+                sessionStorage.setItem('fapo_admin_token', data.token);
+                document.getElementById('erpLoginScreen').classList.add('hidden');
+                document.getElementById('erpMainApp').classList.remove('hidden');
+                loadErpDashboard();
+            } else {
+                errEl.textContent = data.message || '密碼錯誤';
+            }
+        }
+
+        function calcWeightClient(shape, thick, width, length, wall, density) {
+            const t = Math.max(0, +thick || 0), w = Math.max(0, +width || 0), l = Math.max(0, +length || 0), wt = Math.max(0, +wall || 0), d = Math.max(0.5, +density || 2.7);
+            let area = 0;
+            if (shape === 'plate') area = t * w;
+            else if (shape === 'round_bar') area = Math.PI * t * t / 4;
+            else if (shape === 'round_tube') { const id = Math.max(0, t - 2 * wt); area = Math.PI * (t * t - id * id) / 4; }
+            else if (shape === 'rect_tube') { area = Math.max(0, w * t - Math.max(0, w - 2 * wt) * Math.max(0, t - 2 * wt)); }
+            else if (shape === 'square_bar') area = t * t;
+            else if (shape === 'hex_bar') area = 0.8660254 * t * t;
+            return (area * l * d) / 1000000;
+        }
+
+        function fmtSpec(it) {
+            if (['round_bar', 'hex_bar', 'square_bar'].includes(it.shape)) return `${it.shape_label} Ø${it.thick} × L${it.length}`;
+            if (['rect_tube', 'round_tube'].includes(it.shape)) return `${it.shape_label} ${it.width}×${it.thick}×t${it.wall} × L${it.length}`;
+            return `${it.shape_label} ${it.thick}×${it.width}×${it.length}`;
+        }
+
+        async function loadErpDashboard() {
+            const data = await apiCall('dashboard');
+            if (!data || !data.success) return;
+            ERP_DATA = data;
+            document.getElementById('erpLoginScreen').classList.add('hidden');
+            document.getElementById('erpMainApp').classList.remove('hidden');
+
+            const s = data.summary;
+            document.getElementById('kpiTotalTons').textContent = `${s.total_tons.toFixed(2)} 噸`;
+            document.getElementById('kpiTotalKgSub').textContent = `共 ${s.total_kg.toLocaleString()} kg ｜ ${s.total_pcs.toLocaleString()} 件`;
+            document.getElementById('kpiRemnantKg').textContent = `${s.remnant_kg.toLocaleString()} kg`;
+            document.getElementById('kpiRemnantCount').textContent = `共 ${s.remnant_count} 塊可用餘料（保留批號）`;
+            document.getElementById('kpiLowStock').textContent = `${s.low_stock_count} 項`;
+            document.getElementById('kpiTotalValue').textContent = `NT$ ${s.total_value.toLocaleString()}`;
+            document.getElementById('kpiUpdatedAt').textContent = `同步時間：${data.updated_at}`;
+
+            const bw = s.by_warehouse || {};
+            document.getElementById('whKgTP').textContent = `${(bw['台北總倉'] || 0).toLocaleString()} kg`;
+            document.getElementById('whKgTC').textContent = `${(bw['台中廠'] || 0).toLocaleString()} kg`;
+            document.getElementById('whKgTN1').textContent = `${(bw['台南一廠'] || 0).toLocaleString()} kg`;
+            document.getElementById('whKgTN2').textContent = `${(bw['台南二廠'] || 0).toLocaleString()} kg`;
+
+            document.getElementById('badgeStockCount').textContent = data.items.length;
+            document.getElementById('badgeRemCount').textContent = data.items.filter(i => i.is_remnant && i.qty > 0).length;
+            document.getElementById('badgeTxnCount').textContent = data.transactions.length;
+            document.getElementById('kpiMonthProfit').textContent = `NT$ ${(s.month_profit || 0).toLocaleString()}`;
+            document.getElementById('kpiMonthRevSub').textContent = `本月營收 NT$ ${(s.month_revenue || 0).toLocaleString()} ｜ 毛利率 ${s.month_margin_pct || 0}%`;
+            document.getElementById('kpiArUnpaid').textContent = `NT$ ${(s.ar_unpaid || 0).toLocaleString()}`;
+            document.getElementById('kpiApUnpaidSub').textContent = `應付未付 (AP)：NT$ ${(s.ap_unpaid || 0).toLocaleString()}`;
+            document.getElementById('badgeQuoteCount').textContent = (data.quotes || []).length;
+            document.getElementById('badgeArCount').textContent = (data.sales_orders || []).filter(o => o.payment_status !== '已收款').length;
+            document.getElementById('badgePartnerCount').textContent = (data.partners || []).length;
+            const activeWo = (data.work_orders || []).filter(w => w.status !== '完工待出貨').length;
+            const woBadge = document.getElementById('badgeWoCount');
+            if (woBadge) woBadge.textContent = activeWo;
+            if (!document.getElementById('billMonthFilter').value) {
+                document.getElementById('billMonthFilter').value = new Date().toISOString().slice(0, 7);
+            }
+            initPhase2UI();
+            renderWorkOrdersTable();
+
+            renderStockTable();
+            renderRemnantTable();
+            populateCutSelect();
+            renderLedgerTable();
+            updatePurchaseCalc();
+        }
+
+        function setWhFilter(wh, el) {
+            ACTIVE_WH = wh;
+            document.querySelectorAll('#whPills .wh-pill').forEach(p => p.classList.remove('active'));
+            if (el) el.classList.add('active');
+            renderStockTable();
+            renderRemnantTable();
+        }
+
+        function switchErpTab(name, btn) {
+            document.querySelectorAll('.erp-tab').forEach(t => t.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory'].forEach(k => {
+                const p = document.getElementById('tabPanel' + k.charAt(0).toUpperCase() + k.slice(1));
+                if (p) p.classList.toggle('hidden', k !== name);
+            });
+            if (name === 'cut') renderCutPreview();
+        }
+
+        function renderStockTable() {
+            const q = (document.getElementById('stockSearch').value || '').trim().toLowerCase();
+            const tf = document.getElementById('stockTypeFilter').value;
+            const tbody = document.getElementById('stockTableBody');
+            const rows = ERP_DATA.items.filter(it => {
+                if (ACTIVE_WH !== 'ALL' && it.warehouse !== ACTIVE_WH) return false;
+                if (tf === 'mother' && it.is_remnant) return false;
+                if (tf === 'remnant' && !it.is_remnant) return false;
+                const isLow = !it.is_remnant && it.safety_qty > 0 && it.qty <= it.safety_qty;
+                if (tf === 'low' && !isLow) return false;
+                if (q) {
+                    const hay = `${it.id} ${it.alloy} ${it.shape_label} ${it.thick} ${it.width} ${it.length} ${it.bin_location} ${it.heat_no} ${it.supplier} ${it.note}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--muted);">查無符合條件的庫存料件</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.map(it => {
+                const isLow = !it.is_remnant && it.safety_qty > 0 && it.qty <= it.safety_qty;
+                const typeTag = it.is_remnant
+                    ? '<span class="badge badge-green">🧩 餘料</span>'
+                    : (isLow ? '<span class="badge">⚠️ 低庫存</span>' : '<span class="badge badge-blue">常備母料</span>');
+                return `
+                <tr class="${isLow ? 'low-row' : ''}">
+                    <td><strong>${it.warehouse}</strong><br><span style="font-size:0.76rem; color:var(--muted);">儲位 ${it.bin_location}</span></td>
+                    <td><strong>${it.alloy}</strong> ${typeTag}<br><span style="font-size:0.74rem; color:var(--muted);">${it.id}</span></td>
+                    <td><strong>${fmtSpec(it)}</strong><br><span style="font-size:0.74rem; color:var(--muted);">${it.note || it.supplier}</span></td>
+                    <td class="num">
+                        <span style="font-size:1rem; color:${isLow ? '#a62c22' : '#1f1b16'};">${it.qty} 件</span>
+                        <span style="color:var(--muted); font-weight:600;"> / </span>
+                        <span style="color:var(--emerald);">${Number(it.actual_weight_kg).toLocaleString()} kg</span>
+                        ${!it.is_remnant && it.safety_qty > 0 ? `<br><span style="font-size:0.72rem; color:${isLow ? '#a62c22' : 'var(--muted)'};">安全水位: ${it.safety_qty} 件</span>` : ''}
+                    </td>
+                    <td class="num">${it.unit_weight_kg} kg</td>
+                    <td><code style="background:var(--surface-2); padding:2px 6px; border-radius:5px; font-size:0.78rem;">${it.heat_no}</code></td>
+                    <td class="num">$${it.cost_per_kg}/kg</td>
+                    <td style="white-space:nowrap;">
+                        ${it.qty > 0 ? `
+                        <button type="button" class="btn btn-sm btn-blue" onclick="jumpToCut('${it.id}')">✂️ 裁切</button>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="openSalesModal('${it.id}')">📤 出貨</button>
+                        <button type="button" class="btn btn-sm" onclick="openTransferModal('${it.id}')">🚚 調撥</button>
+                        ` : `<button type="button" class="btn btn-sm" onclick="deleteZeroItem('${it.id}')">🗑️ 移除</button>`}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderRemnantTable() {
+            const tbody = document.getElementById('remnantTableBody');
+            const rows = ERP_DATA.items.filter(it => it.is_remnant && it.qty > 0 && (ACTIVE_WH === 'ALL' || it.warehouse === ACTIVE_WH));
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:28px; color:var(--muted);">目前尚無可用餘料，當您從「✂️ 母板裁切」開裁後餘料會自動出現在這裡！</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(it => `
+                <tr>
+                    <td><strong>${it.warehouse} · ${it.bin_location}</strong><br><span style="font-size:0.74rem; color:var(--muted);">${it.id}</span></td>
+                    <td><strong>${it.alloy}</strong><br><span class="badge badge-green">${it.shape_label}</span></td>
+                    <td class="num">${fmtSpec(it)}</td>
+                    <td class="num" style="color:var(--emerald); font-size:0.98rem;">${it.actual_weight_kg} kg</td>
+                    <td><code>${it.heat_no}</code><br><span style="font-size:0.74rem; color:var(--muted);">來源：${it.parent_id || '母料裁切'}</span></td>
+                    <td style="font-size:0.8rem; color:var(--muted);">${it.note || ''}</td>
+                    <td style="white-space:nowrap;">
+                        <button type="button" class="btn btn-sm btn-emerald" onclick="openSalesModal('${it.id}')">📤 優先出貨</button>
+                        <button type="button" class="btn btn-sm btn-blue" onclick="jumpToCut('${it.id}')">✂️ 二次裁切</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ====================================================================
+        // Mother Plate / Bar Cutting Visual Preview & Submit
+        // ====================================================================
+        function populateCutSelect() {
+            const sel = document.getElementById('cutMotherSelect');
+            const prev = sel.value;
+            const avail = ERP_DATA.items.filter(i => i.qty > 0);
+            sel.innerHTML = avail.map(i => `<option value="${i.id}">[${i.warehouse}/${i.bin_location}] ${i.is_remnant ? '🧩餘料 ' : ''}${i.alloy} ${fmtSpec(i)} (餘${i.qty}件 · ${i.unit_weight_kg}kg/件)</option>`).join('');
+            if (prev && avail.some(i => i.id === prev)) sel.value = prev;
+            onCutMotherChange();
+        }
+
+        function jumpToCut(itemId) {
+            switchErpTab('cut', document.querySelector('[data-tab="cut"]'));
+            document.getElementById('cutMotherSelect').value = itemId;
+            onCutMotherChange();
+        }
+
+        function onCutMotherChange() {
+            const id = document.getElementById('cutMotherSelect').value;
+            const m = ERP_DATA.items.find(i => i.id === id);
+            if (!m) return;
+            const isPlate = m.shape === 'plate';
+            document.getElementById('cutWidthField').style.display = isPlate ? 'flex' : 'none';
+            document.getElementById('cutSplitModeRow').style.display = isPlate ? 'grid' : 'none';
+            document.getElementById('cutRemBin').value = m.bin_location.includes('REM') ? m.bin_location : (m.bin_location.split('-')[0] + '-REM-01');
+            if (isPlate) {
+                document.getElementById('cutWidth').value = Math.min(500, Math.round(m.width * 0.4));
+                document.getElementById('cutLength').value = Math.min(600, Math.round(m.length * 0.35));
+            } else {
+                document.getElementById('cutLength').value = Math.min(500, Math.round(m.length * 0.25));
+            }
+            renderCutPreview();
+        }
+
+        function renderCutPreview() {
+            const id = document.getElementById('cutMotherSelect').value;
+            const m = ERP_DATA.items.find(i => i.id === id);
+            const box = document.getElementById('cutSvgContainer');
+            const sumEl = document.getElementById('cutMetricsSummary');
+            const utilBadge = document.getElementById('cutUtilBadge');
+            if (!m) { box.innerHTML = '<span style="color:var(--muted);">請先選擇母料</span>'; return; }
+
+            const cw = Math.max(1, +document.getElementById('cutWidth').value || 0);
+            const cl = Math.max(1, +document.getElementById('cutLength').value || 0);
+            const qty = Math.max(1, parseInt(document.getElementById('cutQty').value, 10) || 1);
+            const kerf = Math.max(0, +document.getElementById('cutKerf').value || 0);
+            const split = document.getElementById('cutSplitMode').value;
+            const sellPrice = Math.max(0, +document.getElementById('cutSellPrice').value || 0);
+
+            if (m.shape === 'plate') {
+                const maxCols = Math.max(1, Math.floor((m.width + kerf) / (cw + kerf)));
+                const maxRows = Math.max(1, Math.floor((m.length + kerf) / (cl + kerf)));
+                if (qty > maxCols * maxRows || cw > m.width || cl > m.length) {
+                    box.innerHTML = `<div style="color:#a62c22; font-weight:800; text-align:center; padding:30px;">⚠️ 尺寸或件數超出母板 (${m.width}×${m.length} mm)！<br>此母板最多可切出 ${cw <= m.width && cl <= m.length ? maxCols * maxRows : 0} 片</div>`;
+                    utilBadge.textContent = '超出範圍';
+                    sumEl.innerHTML = '';
+                    return;
+                }
+                const usedCols = Math.min(qty, maxCols);
+                const usedRows = Math.ceil(qty / usedCols);
+                const usedW = usedCols * cw + (usedCols - 1) * kerf;
+                const usedL = usedRows * cl + (usedRows - 1) * kerf;
+
+                const svgW = 460, svgH = 250, pad = 24;
+                // Draw length horizontally (X) and width vertically (Y) for crisp landscape aspect
+                const scale = Math.min((svgW - pad * 2) / m.length, (svgH - pad * 2) / m.width);
+                const drawL = m.length * scale, drawW = m.width * scale;
+                const ox = (svgW - drawL) / 2, oy = (svgH - drawW) / 2;
+
+                let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" style="max-height:260px;">`;
+                // Mother plate base (gray scrap background)
+                svg += `<rect x="${ox}" y="${oy}" width="${drawL}" height="${drawW}" fill="#e2e8f0" stroke="#334155" stroke-width="1.6" rx="3"/>`;
+
+                // Usable Remnant A & B rectangles
+                const remW = Math.max(0, m.width - usedW - kerf);
+                const remL = Math.max(0, m.length - usedL - kerf);
+                const rems = [];
+                if (split === 'width_first') {
+                    if (remL >= 50) rems.push({ x: usedL + kerf, y: 0, l: remL, w: m.width, tag: '餘料 A' });
+                    if (remW >= 50) rems.push({ x: 0, y: usedW + kerf, l: usedL, w: remW, tag: '餘料 B' });
+                } else {
+                    if (remW >= 50) rems.push({ x: 0, y: usedW + kerf, l: m.length, w: remW, tag: '餘料 A' });
+                    if (remL >= 50) rems.push({ x: usedL + kerf, y: 0, l: remL, w: usedW, tag: '餘料 B' });
+                }
+                let remKgTotal = 0;
+                rems.forEach(r => {
+                    const rk = calcWeightClient('plate', m.thick, r.w, r.l, 0, m.density);
+                    remKgTotal += rk;
+                    const rx = ox + r.x * scale, ry = oy + r.y * scale, rl = r.l * scale, rw = r.w * scale;
+                    svg += `<rect x="${rx}" y="${ry}" width="${rl}" height="${rw}" fill="#d1fae5" stroke="#059669" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+                    if (rl > 48 && rw > 22) {
+                        svg += `<text x="${rx + rl / 2}" y="${ry + rw / 2 + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#065f46">${r.tag} ${Math.round(r.w)}×${Math.round(r.l)} (${rk.toFixed(1)}kg)</text>`;
+                    }
+                });
+
+                // Cut Finished Pieces (Blue)
+                let placed = 0;
+                for (let r = 0; r < usedRows; r++) {
+                    for (let c = 0; c < usedCols; c++) {
+                        if (placed >= qty) break;
+                        const px = ox + r * (cl + kerf) * scale;
+                        const py = oy + c * (cw + kerf) * scale;
+                        const pl = cl * scale, pw = cw * scale;
+                        svg += `<rect x="${px}" y="${py}" width="${pl}" height="${pw}" fill="#2563eb" fill-opacity="0.86" stroke="#1e3a8a" stroke-width="1.2" rx="2"/>`;
+                        if (pl > 32 && pw > 16) {
+                            svg += `<text x="${px + pl / 2}" y="${py + pw / 2 + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">#${placed + 1}</text>`;
+                        }
+                        placed++;
+                    }
+                }
+                svg += `<text x="${svgW / 2}" y="${oy - 6}" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">母板 ${m.alloy} · 厚 ${m.thick} × 寬 ${m.width} × 長 ${m.length} mm（單重 ${m.unit_weight_kg} kg）</text>`;
+                svg += `</svg>`;
+                box.innerHTML = svg;
+
+                const finUnitKg = calcWeightClient('plate', m.thick, cw, cl, 0, m.density);
+                const finTotalKg = finUnitKg * qty;
+                const scrapKg = Math.max(0, m.unit_weight_kg - finTotalKg - remKgTotal);
+                const util = Math.min(100, ((finTotalKg + remKgTotal) / m.unit_weight_kg) * 100);
+                utilBadge.textContent = `綜合利用率 ${util.toFixed(1)}%`;
+                sumEl.innerHTML = `
+                    <div>🟦 <b>切出成品</b>：${cw}×${cl} mm × ${qty} 片 ＝ <b>${finTotalKg.toFixed(2)} kg</b>（預估銷貨額 <b style="color:var(--cinnabar);">NT$ ${Math.round(finTotalKg * sellPrice).toLocaleString()}</b>）</div>
+                    <div>🟩 <b>自動入庫餘料</b>：共 <b>${rems.length} 塊</b>（合計 <b>${remKgTotal.toFixed(2)} kg</b>，自動繼承批號 <code>${m.heat_no}</code>）</div>
+                    <div>⬜ <b>鋸縫 / 細碎料頭</b>：${scrapKg.toFixed(2)} kg</div>`;
+            } else {
+                // 1D Bar / Tube preview
+                const totalUsed = cl * qty + kerf * qty;
+                if (totalUsed > m.length) {
+                    box.innerHTML = `<div style="color:#a62c22; font-weight:800; text-align:center; padding:30px;">⚠️ 總切長 ${totalUsed} mm 超過母料長度 ${m.length} mm！</div>`;
+                    return;
+                }
+                const remL = Math.max(0, m.length - totalUsed);
+                const svgW = 460, svgH = 110, ox = 20, barW = 420, barH = 38, oy = 42;
+                const sc = barW / m.length;
+                let svg = `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%">`;
+                svg += `<rect x="${ox}" y="${oy}" width="${barW}" height="${barH}" fill="#e2e8f0" stroke="#334155" stroke-width="1.5" rx="6"/>`;
+                for (let i = 0; i < qty; i++) {
+                    const bx = ox + i * (cl + kerf) * sc;
+                    const bw = cl * sc;
+                    svg += `<rect x="${bx}" y="${oy}" width="${bw}" height="${barH}" fill="#2563eb" fill-opacity="0.88" stroke="#1e3a8a" rx="3"/>`;
+                }
+                if (remL >= 100) {
+                    const rx = ox + totalUsed * sc;
+                    const rw = remL * sc;
+                    svg += `<rect x="${rx}" y="${oy}" width="${rw}" height="${barH}" fill="#d1fae5" stroke="#059669" stroke-dasharray="4 3" rx="3"/>`;
+                    svg += `<text x="${rx + rw / 2}" y="${oy + 23}" text-anchor="middle" font-size="11" font-weight="800" fill="#065f46">餘料 L${Math.round(remL)}mm</text>`;
+                }
+                svg += `<text x="${svgW / 2}" y="24" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">${m.alloy} ${fmtSpec(m)}（單重 ${m.unit_weight_kg} kg）</text></svg>`;
+                box.innerHTML = svg;
+
+                const finTotalKg = calcWeightClient(m.shape, m.thick, m.width, cl, m.wall, m.density) * qty;
+                const remKg = remL >= 100 ? calcWeightClient(m.shape, m.thick, m.width, remL, m.wall, m.density) : 0;
+                const util = Math.min(100, ((finTotalKg + remKg) / m.unit_weight_kg) * 100);
+                utilBadge.textContent = `綜合利用率 ${util.toFixed(1)}%`;
+                sumEl.innerHTML = `
+                    <div>🟦 <b>切出成品</b>：L${cl}mm × ${qty} 支 ＝ <b>${finTotalKg.toFixed(2)} kg</b>（預估銷貨額 <b style="color:var(--cinnabar);">NT$ ${Math.round(finTotalKg * sellPrice).toLocaleString()}</b>）</div>
+                    <div>🟩 <b>餘料自動入庫</b>：${remL >= 100 ? `1 支 L${Math.round(remL)}mm（${remKg.toFixed(2)} kg，批號 ${m.heat_no}）` : '剩餘不足 100mm（計入料頭）'}</div>`;
+            }
+        }
+
+        async function submitCutOrder() {
+            const payload = {
+                item_id: document.getElementById('cutMotherSelect').value,
+                cut_width: +document.getElementById('cutWidth').value,
+                cut_length: +document.getElementById('cutLength').value,
+                cut_qty: parseInt(document.getElementById('cutQty').value, 10),
+                kerf_mm: +document.getElementById('cutKerf').value,
+                split_mode: document.getElementById('cutSplitMode').value,
+                remnant_bin: document.getElementById('cutRemBin').value.trim(),
+                customer: document.getElementById('cutCustomer').value.trim(),
+                sell_price: +document.getElementById('cutSellPrice').value,
+                note: document.getElementById('cutNote').value.trim()
+            };
+            const res = await apiCall('cut_remnant', payload);
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) {
+                await loadErpDashboard();
+                switchErpTab('remnants', document.querySelector('[data-tab="remnants"]'));
+            }
+        }
+
+        // ====================================================================
+        // Purchase In Calculator & Submit
+        // ====================================================================
+        function updatePurchaseCalc() {
+            const [alloy, densStr] = document.getElementById('inAlloy').value.split('|');
+            const shape = document.getElementById('inShape').value;
+            const showWidth = ['plate', 'rect_tube'].includes(shape);
+            const showWall = ['rect_tube', 'round_tube'].includes(shape);
+            document.getElementById('inWidthWrap').style.display = showWidth ? 'flex' : 'none';
+            document.getElementById('inWallWrap').style.display = showWall ? 'flex' : 'none';
+            document.getElementById('inThickLbl').textContent = shape === 'plate' ? '厚度 T (mm)' : (shape === 'rect_tube' ? '高度 H (mm)' : '外徑 / 邊寬 (mm)');
+
+            const thick = +document.getElementById('inThick').value || 0;
+            const width = showWidth ? (+document.getElementById('inWidth').value || 0) : thick;
+            const length = +document.getElementById('inLength').value || 0;
+            const wall = showWall ? (+document.getElementById('inWall').value || 0) : 0;
+            const qty = Math.max(1, parseInt(document.getElementById('inQty').value, 10) || 1);
+            const cost = +document.getElementById('inCost').value || 0;
+
+            const unitKg = calcWeightClient(shape, thick, width, length, wall, +densStr);
+            const theoTotal = unitKg * qty;
+            const actVal = +document.getElementById('inActualKg').value || 0;
+            const finalKg = actVal > 0 ? actVal : theoTotal;
+            const diff = theoTotal > 0 && actVal > 0 ? ((actVal - theoTotal) / theoTotal) * 100 : 0;
+
+            document.getElementById('inUnitKg').textContent = `${unitKg.toFixed(2)} kg`;
+            document.getElementById('inTheoTotalKg').textContent = `${theoTotal.toLocaleString(undefined, { maximumFractionDigits: 2 })} kg`;
+            document.getElementById('inDiffPct').textContent = actVal > 0 ? `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}%` : '採理論重';
+            document.getElementById('inTotalCost').textContent = `NT$ ${Math.round(finalKg * cost).toLocaleString()}`;
+        }
+
+        async function submitPurchaseIn() {
+            const [alloy, densStr] = document.getElementById('inAlloy').value.split('|');
+            const shape = document.getElementById('inShape').value;
+            const payload = {
+                alloy,
+                density: +densStr,
+                shape,
+                thick: +document.getElementById('inThick').value,
+                width: +document.getElementById('inWidth').value,
+                wall: +document.getElementById('inWall').value,
+                length: +document.getElementById('inLength').value,
+                qty: parseInt(document.getElementById('inQty').value, 10),
+                actual_weight_kg: +document.getElementById('inActualKg').value || 0,
+                warehouse: document.getElementById('inWarehouse').value,
+                bin_location: document.getElementById('inBin').value.trim(),
+                heat_no: document.getElementById('inHeatNo').value.trim(),
+                supplier: document.getElementById('inSupplier').value.trim(),
+                cost_per_kg: +document.getElementById('inCost').value,
+                safety_qty: parseInt(document.getElementById('inSafety').value, 10) || 0,
+                note: document.getElementById('inNote').value.trim()
+            };
+            const res = await apiCall('purchase_in', payload);
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) {
+                document.getElementById('inActualKg').value = '';
+                document.getElementById('inHeatNo').value = '';
+                document.getElementById('inNote').value = '';
+                await loadErpDashboard();
+                switchErpTab('stock', document.querySelector('[data-tab="stock"]'));
+            }
+        }
+
+        // ====================================================================
+        // Sales Out & Inter-Plant Transfer Modals
+        // ====================================================================
+        function openSalesModal(itemId) {
+            const it = ERP_DATA.items.find(i => i.id === itemId);
+            if (!it) return;
+            document.getElementById('salesItemId').value = itemId;
+            document.getElementById('salesItemInfo').textContent = `[${it.warehouse}/${it.bin_location}] ${it.alloy} ${fmtSpec(it)}｜庫存 ${it.qty} 件（單重 ${it.unit_weight_kg} kg）`;
+            document.getElementById('salesQty').max = it.qty;
+            document.getElementById('salesQty').value = 1;
+            document.getElementById('salesWeight').value = '';
+            document.getElementById('salesPrice').value = Math.round(it.cost_per_kg * 1.35);
+            document.getElementById('salesModal').showModal();
+        }
+
+        async function submitSalesOut() {
+            const payload = {
+                item_id: document.getElementById('salesItemId').value,
+                qty: parseInt(document.getElementById('salesQty').value, 10),
+                actual_weight_kg: +document.getElementById('salesWeight').value || 0,
+                customer: document.getElementById('salesCustomer').value.trim(),
+                sell_price: +document.getElementById('salesPrice').value,
+                note: document.getElementById('salesNote').value.trim()
+            };
+            const res = await apiCall('sales_out', payload);
+            if (!res) return;
+            document.getElementById('salesModal').close();
+            showToast(res.message, !res.success);
+            if (res.success) loadErpDashboard();
+        }
+
+        function openTransferModal(itemId) {
+            const it = ERP_DATA.items.find(i => i.id === itemId);
+            if (!it) return;
+            document.getElementById('transferItemId').value = itemId;
+            document.getElementById('transferItemInfo').textContent = `來源：${it.warehouse} [${it.bin_location}]｜${it.alloy} ${fmtSpec(it)}（餘 ${it.qty} 件）`;
+            document.getElementById('transferQty').max = it.qty;
+            document.getElementById('transferQty').value = 1;
+            document.getElementById('transferModal').showModal();
+        }
+
+        async function submitTransfer() {
+            const payload = {
+                item_id: document.getElementById('transferItemId').value,
+                target_warehouse: document.getElementById('transferTargetWh').value,
+                target_bin: document.getElementById('transferTargetBin').value.trim(),
+                qty: parseInt(document.getElementById('transferQty').value, 10)
+            };
+            const res = await apiCall('transfer', payload);
+            if (!res) return;
+            document.getElementById('transferModal').close();
+            showToast(res.message, !res.success);
+            if (res.success) loadErpDashboard();
+        }
+
+        async function deleteZeroItem(itemId) {
+            if (!confirm('確定刪除此筆歸零庫存紀錄？')) return;
+            const res = await apiCall('delete_item', { item_id: itemId });
+            if (res && res.success) {
+                showToast(res.message);
+                loadErpDashboard();
+            }
+        }
+
+        function renderLedgerTable() {
+            const tbody = document.getElementById('ledgerTableBody');
+            if (!ERP_DATA.transactions.length) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--muted);">尚無異動流水紀錄</td></tr>';
+                return;
+            }
+            tbody.innerHTML = ERP_DATA.transactions.map(t => {
+                const cls = t.type === 'purchase_in' ? 'badge-green' : (t.type === 'cut_remnant' ? 'badge-blue' : (t.type === 'transfer' ? 'badge-amber' : ''));
+                return `
+                <tr>
+                    <td><strong>${t.id}</strong><br><span style="font-size:0.74rem; color:var(--muted);">${t.time}</span></td>
+                    <td><span class="badge ${cls}">${t.type_label}</span></td>
+                    <td><strong>${t.warehouse}</strong></td>
+                    <td><strong>${t.alloy}</strong><br><span style="font-size:0.78rem; color:var(--muted);">${t.spec}</span></td>
+                    <td class="num">${t.qty_delta}</td>
+                    <td class="num">${Number(t.weight_kg).toLocaleString()} kg</td>
+                    <td class="num">$${Number(t.amount).toLocaleString()}</td>
+                    <td>${t.partner}</td>
+                    <td style="font-size:0.76rem; color:var(--muted);"><code>${t.heat_no || ''}</code><br>${t.note || ''}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function downloadErpCsv(kind) {
+            window.location.href = `/api_erp.php?action=export_csv&kind=${kind}&token=${encodeURIComponent(getToken())}`;
+        }
+
+
+        // ====================================================================
+        // PHASE 2 UI: Partners, Historical Prices, Formal Quotes & AR/AP Billing
+        // ====================================================================
+        let QT_DRAFT_LINES = [];
+
+        function initPhase2UI() {
+            const partners = ERP_DATA.partners || [];
+            const customers = partners.filter(p => p.role === 'customer');
+            const qtCust = document.getElementById('qtCustomerSelect');
+            if (qtCust) {
+                const prev = qtCust.value;
+                qtCust.innerHTML = customers.map(c => `<option value="${c.name}">${c.name}（${c.payment_terms}）</option>`).join('');
+                if (prev && customers.some(c => c.name === prev)) qtCust.value = prev;
+            }
+            const qtPicker = document.getElementById('qtStockPicker');
+            if (qtPicker) {
+                const avail = (ERP_DATA.items || []).filter(i => i.qty > 0);
+                qtPicker.innerHTML = avail.map(i => `<option value="${i.id}">[${i.warehouse}] ${i.is_remnant ? '🧩餘料 ' : ''}${i.alloy} ${fmtSpec(i)} (單重 ${i.unit_weight_kg}kg / 成本 $${i.cost_per_kg})</option>`).join('');
+                onQtStockPick();
+            }
+            const billPartner = document.getElementById('billPartnerFilter');
+            if (billPartner) {
+                const prev = billPartner.value;
+                billPartner.innerHTML = '<option value="">全部往來對象</option>' + partners.map(p => `<option value="${p.name}">[${p.role === 'customer' ? '客' : '廠'}] ${p.name}</option>`).join('');
+                if (prev) billPartner.value = prev;
+            }
+            renderQuoteDraftLines();
+            renderQuotesTable();
+            renderBillingTable();
+            renderPartnersTable();
+            loadQuoteCustomerHistory();
+        }
+
+        function onQtStockPick() {
+            const id = document.getElementById('qtStockPicker').value;
+            const it = (ERP_DATA.items || []).find(i => i.id === id);
+            if (it) document.getElementById('qtPickPrice').value = Math.round(it.cost_per_kg * 1.35);
+        }
+
+        async function loadQuoteCustomerHistory() {
+            const cust = document.getElementById('qtCustomerSelect').value || '';
+            const dwgQ = (document.getElementById('qtHistDrawingSearch')?.value || '').trim();
+            const badge = document.getElementById('qtHistCustBadge');
+            const box = document.getElementById('qtHistoryBox');
+            if (badge) badge.textContent = dwgQ ? `圖號：${dwgQ}` : (cust || '全部');
+            const qs = dwgQ
+                ? ('price_history&drawing_no=' + encodeURIComponent(dwgQ))
+                : ('price_history&customer=' + encodeURIComponent(cust));
+            const res = await apiCall(qs);
+            if (!res || !res.success) return;
+            const rows = res.history || [];
+            if (!rows.length) {
+                box.innerHTML = `<div style="padding:20px; text-align:center; color:var(--muted);">查無歷史銷貨成交紀錄（可清除圖號條件或依目前行情報價）。</div>`;
+                return;
+            }
+            box.innerHTML = rows.map(h => `
+                <div style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        ${h.drawing_url ? `<img src="${h.drawing_url}" alt="圖" style="width:44px; height:44px; object-fit:contain; border:1px solid var(--border); border-radius:4px; background:#fff;">` : ''}
+                        <div>
+                            <div style="font-weight:800; color:var(--text);">${h.alloy} · ${h.spec} ${h.drawing_no ? `<span class="badge badge-blue">圖號 ${h.drawing_no}</span>` : ''}</div>
+                            <div style="font-size:0.75rem; color:var(--muted);">${h.date} ｜ ${h.customer_name} ｜ ${h.weight_kg} kg${h.hole_count > 0 ? ` ｜ 鑽孔 ${h.hole_count}孔@$${h.hole_price}` : ''}</div>
+                        </div>
+                    </div>
+                    <div style="text-align:right; flex-shrink:0;">
+                        <div style="font-size:1rem; font-weight:900; color:var(--cinnabar);">$${h.unit_price}/kg</div>
+                        <button type="button" class="btn btn-sm" style="margin-top:3px;" onclick="document.getElementById('qtPickPrice').value=${h.unit_price}; ${h.drawing_no ? `document.getElementById('qtDrawingNo').value='${h.drawing_no}';` : ''} showToast('已帶入歷史單價 $${h.unit_price}/kg')">套用單價</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        let PENDING_QT_DRAWING_URL = '';
+
+        function addQuoteDraftLine() {
+            const id = document.getElementById('qtStockPicker').value;
+            const it = (ERP_DATA.items || []).find(i => i.id === id);
+            if (!it) return;
+            const qty = Math.max(1, parseInt(document.getElementById('qtPickQty').value, 10) || 1);
+            const price = Math.max(0, +document.getElementById('qtPickPrice').value || 0);
+            const dwgNo = (document.getElementById('qtDrawingNo')?.value || '').trim();
+            const holeCnt = Math.max(0, parseInt(document.getElementById('qtHoleCount')?.value, 10) || 0);
+            const holePrc = Math.max(0, +document.getElementById('qtHolePrice')?.value || 0);
+            const shapeFactor = Math.min(1, Math.max(0.2, +document.getElementById('qtShapeFactor')?.value || 1));
+
+            const outerKg = +(it.unit_weight_kg * qty).toFixed(2);
+            const shapeKg = +(outerKg * shapeFactor).toFixed(2);
+            const holeDeductKg = holeCnt > 0 ? +(holeCnt * qty * 0.04 * (it.thick / 20)).toFixed(2) : 0;
+            const netKg = Math.max(0.1, +(shapeKg - holeDeductKg).toFixed(2));
+            const machFee = Math.round(qty * holeCnt * holePrc);
+
+            QT_DRAFT_LINES.push({
+                item_id: it.id, alloy: it.alloy, spec: fmtSpec(it), qty,
+                outer_weight_kg: outerKg, shape_weight_kg: shapeKg, weight_kg: netKg,
+                unit_price: price, cost_per_kg: it.cost_per_kg,
+                drawing_no: dwgNo, drawing_url: PENDING_QT_DRAWING_URL,
+                hole_count: holeCnt, hole_price: holePrc, machining_fee: machFee,
+                subtotal: Math.round(netKg * price) + machFee
+            });
+            clearPendingQuoteDrawing();
+            if (document.getElementById('qtDrawingNo')) document.getElementById('qtDrawingNo').value = '';
+            if (document.getElementById('qtHoleCount')) document.getElementById('qtHoleCount').value = '0';
+            renderQuoteDraftLines();
+        }
+
+        function removeQuoteDraftLine(idx) {
+            QT_DRAFT_LINES.splice(idx, 1);
+            renderQuoteDraftLines();
+        }
+
+        function renderQuoteDraftLines() {
+            const box = document.getElementById('qtDraftLinesBox');
+            if (!QT_DRAFT_LINES.length) {
+                box.innerHTML = '<div style="text-align:center; padding:14px; color:var(--muted);">尚未加入報價明細，請由上方選取料件按「＋ 加入報價明細」</div>';
+                return;
+            }
+            const sub = QT_DRAFT_LINES.reduce((a, b) => a + b.subtotal, 0);
+            const cost = QT_DRAFT_LINES.reduce((a, b) => a + Math.round(b.weight_kg * b.cost_per_kg), 0);
+            const tax = Math.round(sub * 0.05);
+            const margin = sub > 0 ? (((sub - cost) / sub) * 100).toFixed(1) : '0.0';
+            box.innerHTML = QT_DRAFT_LINES.map((ln, i) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 4px; border-bottom:1px dashed #e5dfd2; gap:8px;">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        ${ln.drawing_url ? `<img src="${ln.drawing_url}" alt="附圖" style="width:42px; height:42px; object-fit:contain; border:1px solid var(--border); border-radius:4px; background:#fff;">` : ''}
+                        <div>
+                            <strong>${ln.alloy}</strong> ${ln.spec} × ${ln.qty}件 (實重 ${ln.weight_kg}kg) @ $${ln.unit_price}/kg
+                            ${ln.drawing_no ? `<span class="badge badge-blue">圖號 ${ln.drawing_no}</span>` : ''}
+                            ${ln.hole_count > 0 ? `<div style="font-size:0.75rem; color:var(--amber); font-weight:700;">🔩 鑽孔費：${ln.hole_count}孔×${ln.qty}片 @ $${ln.hole_price} = +$${ln.machining_fee.toLocaleString()}</div>` : ''}
+                            ${ln.outer_weight_kg !== ln.weight_kg ? `<div style="font-size:0.73rem; color:var(--muted);">三種重量：外矩形 ${ln.outer_weight_kg} / 外形 ${ln.shape_weight_kg} / 實重 ${ln.weight_kg} kg</div>` : ''}
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <strong>$${ln.subtotal.toLocaleString()}</strong>
+                        <button type="button" class="btn btn-sm" onclick="removeQuoteDraftLine(${i})">✕</button>
+                    </div>
+                </div>
+            `).join('') + `
+                <div style="display:flex; justify-content:space-between; padding-top:8px; font-weight:800; color:var(--text);">
+                    <span>預估毛利：NT$ ${(sub - cost).toLocaleString()} (${margin}%)</span>
+                    <span style="color:var(--cinnabar);">未稅 $${sub.toLocaleString()} ＋ 稅 $${tax.toLocaleString()} ＝ 含稅 NT$ ${(sub + tax).toLocaleString()}</span>
+                </div>`;
+        }
+
+        async function submitCreateQuote() {
+            if (!QT_DRAFT_LINES.length) { showToast('請先加入至少一筆報價材料明細', true); return; }
+            const payload = {
+                customer_name: document.getElementById('qtCustomerSelect').value,
+                payment_terms: document.getElementById('qtPaymentTerms').value,
+                note: document.getElementById('qtNote').value.trim(),
+                items: QT_DRAFT_LINES
+            };
+            const res = await apiCall('create_quote', payload);
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) {
+                QT_DRAFT_LINES = [];
+                await loadErpDashboard();
+            }
+        }
+
+        async function convertQuoteToSale(qtId) {
+            if (!confirm(`確定將報價單 ${qtId} 一鍵轉為正式銷貨出貨單？（系統將自動扣減庫存並計入本月應收帳款）`)) return;
+            const res = await apiCall('convert_quote', { quote_id: qtId });
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) await loadErpDashboard();
+        }
+
+        function renderQuotesTable() {
+            const tbody = document.getElementById('quotesTableBody');
+            const list = ERP_DATA.quotes || [];
+            if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">尚無報價單紀錄</td></tr>'; return; }
+            tbody.innerHTML = list.map(q => {
+                const done = q.status === '已確認轉銷貨';
+                const sum = (q.items || []).map(i => `${i.alloy} ${i.spec} (${i.weight_kg}kg)`).join('；');
+                return `
+                <tr>
+                    <td><strong>${q.id}</strong><br><span style="font-size:0.74rem; color:var(--muted);">${q.date} (效期至 ${q.valid_until})</span></td>
+                    <td><strong>${q.customer_name}</strong><br><span style="font-size:0.74rem; color:var(--muted);">${q.payment_terms}</span></td>
+                    <td style="font-size:0.8rem;">${sum}</td>
+                    <td class="num">$${Number(q.subtotal).toLocaleString()}<br><span style="color:var(--cinnabar);">含稅 $${Number(q.grand_total).toLocaleString()}</span></td>
+                    <td class="num" style="color:var(--emerald);">+$${Number(q.est_profit || 0).toLocaleString()}</td>
+                    <td><span class="badge ${done ? 'badge-green' : 'badge-amber'}">${q.status}</span>${q.converted_order_id ? `<br><small>${q.converted_order_id}</small>` : ''}</td>
+                    <td style="white-space:nowrap;">
+                        <a href="/erp_print.html?type=quote&id=${encodeURIComponent(q.id)}" target="_blank" class="btn btn-sm">📄 印報價單</a>
+                        ${!done ? `<button type="button" class="btn btn-sm btn-emerald" onclick="convertQuoteToSale('${q.id}')">⚡ 一鍵轉銷貨</button>` : `<a href="/erp_print.html?type=delivery&id=${encodeURIComponent(q.converted_order_id)}" target="_blank" class="btn btn-sm btn-blue">🚚 印出貨單</a>`}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderBillingTable() {
+            renderTax401AndCreditNotes();
+            const kind = document.getElementById('billKind').value;
+            const partner = document.getElementById('billPartnerFilter').value;
+            const month = document.getElementById('billMonthFilter').value;
+            const tbody = document.getElementById('billingTableBody');
+            const list = (kind === 'ar' ? (ERP_DATA.sales_orders || []) : (ERP_DATA.purchase_orders || [])).filter(o => {
+                const pName = kind === 'ar' ? o.customer_name : o.supplier_name;
+                if (partner && pName !== partner) return false;
+                if (month && o.billing_month && o.billing_month !== month) return false;
+                return true;
+            });
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:26px; color:var(--muted);">此條件下查無帳款單據</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(o => {
+                const isAr = kind === 'ar';
+                const pName = isAr ? o.customer_name : o.supplier_name;
+                const isPaid = o.payment_status === '已收款' || o.payment_status === '已付款';
+                const specSum = isAr ? (o.items || []).map(i => `${i.alloy} ${i.spec}${i.drawing_no ? ` [圖:${i.drawing_no}]` : ''} (${i.weight_kg}kg)`).join('；') : `${o.alloy} ${o.spec} (${o.weight_kg}kg)`;
+                const delSt = o.delivery_status || '待出車';
+                const delBadge = !isAr ? '' : (
+                    delSt === '已送達簽收'
+                        ? `<br><span class="badge badge-green" style="margin-top:3px;">✍️ 已簽收 (${o.signer_name || '客戶'})</span>${o.delivery_photo_url ? ` <a href="${o.delivery_photo_url}" target="_blank" title="檢視送達照片" style="font-size:0.75rem;">📸照片</a>` : ''}`
+                        : (delSt === '運送中' ? `<br><span class="badge badge-blue" style="margin-top:3px;">🚚 運送中</span>`
+                        : (delSt === '未送達回廠' ? `<br><span class="badge" style="margin-top:3px;">↩️ 未送達回廠</span>` : ''))
+                );
+                return `
+                <tr>
+                    <td>
+                        <strong>${o.id}</strong><br>
+                        <span style="font-size:0.74rem; color:var(--muted);">${o.date} (${o.billing_month})</span><br>
+                        ${o.invoice_no ? `<span class="badge badge-blue" style="margin-top:2px;">🧾 ${o.invoice_no}</span>` : `<small style="color:var(--muted);">尚未登錄發票</small>`}
+                    </td>
+                    <td><strong>${pName}</strong>${o.tax_id ? `<br><span style="font-size:0.74rem; color:var(--muted);">統編 ${o.tax_id}</span>` : ''}</td>
+                    <td style="font-size:0.8rem;">${specSum}</td>
+                    <td class="num">$${Number(o.subtotal).toLocaleString()} + $${Number(o.tax).toLocaleString()}<br><strong style="color:var(--cinnabar);">NT$ ${Number(o.grand_total).toLocaleString()}</strong></td>
+                    <td class="num" style="color:var(--emerald);">${isAr ? '+$' + Number(o.gross_profit || 0).toLocaleString() : '進貨成本'}</td>
+                    <td>
+                        <span class="badge ${isPaid ? 'badge-green' : ''}">${o.payment_status}</span>
+                        ${delBadge}
+                        ${o.paid_at ? `<br><small style="color:var(--muted);">${o.paid_at.slice(0,10)}</small>` : ''}
+                    </td>
+                    <td style="white-space:nowrap;">
+                        ${isAr ? `<a href="/erp_print.html?type=delivery&id=${encodeURIComponent(o.id)}" target="_blank" class="btn btn-sm btn-blue">🚚 附圖簽收單</a>` : ''}
+                        <button type="button" class="btn btn-sm" onclick="openInvoiceModal('${kind}', '${o.id}')">🧾 發票</button>
+                        <button type="button" class="btn btn-sm" onclick="openCreditNoteModal('${kind}', '${o.id}')">↩️ 折讓</button>
+                        <button type="button" class="btn btn-sm ${isPaid ? '' : 'btn-emerald'}" onclick="toggleBillPaid('${kind}', '${o.id}')">${isPaid ? '改回未結' : (isAr ? '✅ 已收' : '✅ 已付')}</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function toggleBillPaid(kind, orderId) {
+            const res = await apiCall('mark_paid', { kind, order_id: orderId });
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) loadErpDashboard();
+        }
+
+        function openMonthlyStatementPrint() {
+            const kind = document.getElementById('billKind').value;
+            const partner = document.getElementById('billPartnerFilter').value;
+            const month = document.getElementById('billMonthFilter').value || 'ALL';
+            window.open(`/erp_print.html?type=statement&kind=${kind}&partner=${encodeURIComponent(partner)}&month=${encodeURIComponent(month)}`, '_blank');
+        }
+
+        function renderPartnersTable() {
+            const role = document.getElementById('partnerRoleFilter').value;
+            const q = (document.getElementById('partnerSearch').value || '').trim().toLowerCase();
+            const tbody = document.getElementById('partnersTableBody');
+            const rows = (ERP_DATA.partners || []).filter(p => {
+                if (role !== 'all' && p.role !== role) return false;
+                if (q && !`${p.name} ${p.tax_id} ${p.contact} ${p.phone} ${p.note}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            if (!rows.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--muted);">查無往來對象資料</td></tr>'; return; }
+            tbody.innerHTML = rows.map(p => `
+                <tr>
+                    <td><span class="badge ${p.role === 'customer' ? 'badge-blue' : 'badge-amber'}">${p.role === 'customer' ? '客戶' : '供應商'}</span><br><small style="color:var(--muted);">${p.id}</small></td>
+                    <td><strong>${p.name}</strong><br><small style="color:var(--muted);">統編：${p.tax_id || '—'}</small></td>
+                    <td>${p.contact || '—'}<br><small>${p.phone || ''}</small></td>
+                    <td><strong>${p.payment_terms}</strong>${p.role === 'customer' ? `<br><small style="color:var(--muted);">額度 $${Number(p.credit_limit || 0).toLocaleString()}</small>` : ''}</td>
+                    <td style="font-size:0.8rem; color:var(--muted);">${p.address || ''}<br>${p.note || ''}</td>
+                    <td style="white-space:nowrap;">
+                        ${p.role === 'customer' ? `<button type="button" class="btn btn-sm btn-blue" onclick="quickQuoteForCustomer('${p.name}')">📝 開報價 / 查歷史價</button>` : ''}
+                        <button type="button" class="btn btn-sm" onclick="openPartnerModal('${p.id}')">✏️ 編輯</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function quickQuoteForCustomer(name) {
+            switchErpTab('quotes', document.querySelector('[data-tab="quotes"]'));
+            const sel = document.getElementById('qtCustomerSelect');
+            if (sel) { sel.value = name; loadQuoteCustomerHistory(); }
+        }
+
+        function openPartnerModal(pid = '') {
+            const p = pid ? (ERP_DATA.partners || []).find(x => x.id === pid) : null;
+            document.getElementById('partnerModalTitle').textContent = p ? '✏️ 編輯往來對象' : '🤝 新增往來客戶 / 供應商';
+            document.getElementById('pmId').value = p ? p.id : '';
+            document.getElementById('pmRole').value = p ? p.role : 'customer';
+            document.getElementById('pmName').value = p ? p.name : '';
+            document.getElementById('pmTaxId').value = p ? (p.tax_id || '') : '';
+            document.getElementById('pmContact').value = p ? (p.contact || '') : '';
+            document.getElementById('pmPhone').value = p ? (p.phone || '') : '';
+            document.getElementById('pmTerms').value = p ? (p.payment_terms || '月結 30 天') : '月結 30 天';
+            document.getElementById('pmCredit').value = p ? (p.credit_limit || 0) : 500000;
+            document.getElementById('pmAddress').value = p ? (p.address || '') : '';
+            document.getElementById('pmNote').value = p ? (p.note || '') : '';
+            document.getElementById('partnerModal').showModal();
+        }
+
+        async function submitSavePartner() {
+            const payload = {
+                id: document.getElementById('pmId').value,
+                role: document.getElementById('pmRole').value,
+                name: document.getElementById('pmName').value.trim(),
+                tax_id: document.getElementById('pmTaxId').value.trim(),
+                contact: document.getElementById('pmContact').value.trim(),
+                phone: document.getElementById('pmPhone').value.trim(),
+                payment_terms: document.getElementById('pmTerms').value,
+                credit_limit: parseInt(document.getElementById('pmCredit').value, 10) || 0,
+                address: document.getElementById('pmAddress').value.trim(),
+                note: document.getElementById('pmNote').value.trim()
+            };
+            const res = await apiCall('save_partner', payload);
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) {
+                document.getElementById('partnerModal').close();
+                loadErpDashboard();
+            }
+        }
+
+        // ====================================================================
+        // PHASE 3 UI: Sawing Kanban, QR Labels, DinGey/Excel CSV Bulk Import
+        // ====================================================================
+        let CSV_PARSED_ROWS = [];
+
+        function renderWorkOrdersTable() {
+            const tbody = document.getElementById('woTableBody');
+            if (!tbody) return;
+            const list = ERP_DATA.work_orders || [];
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">目前無鋸切工令，可於上方表單派發至現場看板</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(w => {
+                const stCls = w.status === '完工待出貨' ? 'badge-green' : (w.status === '裁切中' ? 'badge-blue' : 'badge-amber');
+                const prioHtml = w.priority && w.priority !== '一般' ? `<br><span class="badge">${w.priority}</span>` : '';
+                return `
+                <tr>
+                    <td><strong>${w.id}</strong><br><small style="color:var(--muted);">${(w.created_at || '').slice(5, 16)}</small></td>
+                    <td><strong>${w.warehouse}</strong><br><small style="color:var(--muted);">${w.machine || ''}</small></td>
+                    <td><strong>${w.customer_name}</strong>${prioHtml}</td>
+                    <td><strong>${w.alloy}</strong><br><small style="color:var(--muted);">儲位 ${w.mother_bin || '—'} · ${w.mother_spec || ''}</small></td>
+                    <td style="font-weight:700; color:var(--text);">${w.cut_instruction}</td>
+                    <td><span class="badge ${stCls}">${w.status}</span>${w.operator ? `<br><small style="color:var(--muted);">師傅：${w.operator}</small>` : ''}</td>
+                    <td style="white-space:nowrap;">
+                        ${w.status === '待裁切' ? `<button type="button" class="btn btn-sm btn-blue" onclick="updateWorkOrderStatus('${w.id}','裁切中')">▶ 開始裁切</button>` : ''}
+                        ${w.status === '裁切中' ? `<button type="button" class="btn btn-sm btn-emerald" onclick="updateWorkOrderStatus('${w.id}','完工待出貨')">✅ 標記完工</button>` : ''}
+                        ${w.status === '完工待出貨' ? `<button type="button" class="btn btn-sm" onclick="updateWorkOrderStatus('${w.id}','待裁切')">↺ 重開</button>` : ''}
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function submitCreateWorkOrder() {
+            const payload = {
+                warehouse: document.getElementById('woWh').value,
+                machine: document.getElementById('woMachine').value,
+                customer_name: document.getElementById('woCustomer').value.trim() || '現場客戶',
+                priority: document.getElementById('woPriority').value,
+                alloy: document.getElementById('woAlloy').value.trim() || '6061-T651',
+                mother_bin: document.getElementById('woMotherBin').value.trim() || 'TC-A01',
+                mother_spec: document.getElementById('woMotherSpec').value.trim(),
+                cut_instruction: document.getElementById('woInstruction').value.trim()
+            };
+            if (!payload.cut_instruction) { showToast('請輸入裁切指示內容', true); return; }
+            const res = await apiCall('create_work_order', payload);
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) {
+                document.getElementById('woInstruction').value = '';
+                loadErpDashboard();
+            }
+        }
+
+        async function updateWorkOrderStatus(woId, status) {
+            const res = await apiCall('update_work_order', { id: woId, status, operator: '內勤/現場看板' });
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) loadErpDashboard();
+        }
+
+        function openQrLabelsPrint() {
+            const wh = document.getElementById('qrPrintWh').value || 'ALL';
+            window.open(`/erp_print.html?type=qr_labels&warehouse=${encodeURIComponent(wh)}`, '_blank');
+        }
+
+        function downloadCsvTemplate() {
+            const header = '合金牌號,形狀,厚或外徑mm,寬mm,長mm,壁厚mm,件數,廠區,儲位,原廠批號,成本元每公斤,安全庫存,備註';
+            const samples = [
+                '6061-T651,plate,25,1250,2500,0,15,台中廠,TC-A01,KA-2026-01,132,5,進口高平整厚板',
+                '7075-T651,plate,50,1220,2440,0,8,台南二廠,TN2-B02,AL-2026-08,215,3,航太級模具鋁板',
+                '6061-T6,round_bar,60,60,3000,0,25,台北總倉,TP-C05,TW-2026-12,126,10,抽拉實心圓棒'
+            ];
+            const csvText = '\uFEFF' + [header, ...samples].join('\r\n');
+            const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = '法寶ERP_鼎基庫存開帳匯入範本.csv';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('已下載標準 CSV 開帳範本，可用 Excel 填寫後上傳！');
+        }
+
+        function parseCsvLine(line) {
+            const out = [];
+            let cur = '', inQ = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+                    else inQ = !inQ;
+                } else if (ch === ',' && !inQ) {
+                    out.push(cur.trim()); cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+            out.push(cur.trim());
+            return out;
+        }
+
+        function mapShapeName(raw) {
+            const s = (raw || '').trim().toLowerCase();
+            if (['plate', '厚板', '鋁板', '平板', '母板'].includes(s)) return 'plate';
+            if (['round_bar', '圓棒', '鋁棒', '實心圓棒'].includes(s)) return 'round_bar';
+            if (['round_tube', '圓管', '鋁管'].includes(s)) return 'round_tube';
+            if (['rect_tube', '方管', '扁管', '矩形管'].includes(s)) return 'rect_tube';
+            if (['square_bar', '方棒', '四角棒'].includes(s)) return 'square_bar';
+            if (['hex_bar', '六角棒'].includes(s)) return 'hex_bar';
+            return 'plate';
+        }
+
+        function handleCsvFileUpload(evt) {
+            const file = evt.target.files && evt.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = String(e.target.result || '').replace(/^\uFEFF/, '');
+                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                if (lines.length < 2) { showToast('CSV 檔案內容不足（至少需標題列＋1筆資料）', true); return; }
+                const parsed = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = parseCsvLine(lines[i]);
+                    const thick = parseFloat(cols[2]) || 0;
+                    const length = parseFloat(cols[4]) || 0;
+                    if (thick <= 0 || length <= 0) continue;
+                    parsed.push({
+                        alloy: cols[0] || '6061-T651',
+                        shape: mapShapeName(cols[1]),
+                        thick,
+                        width: parseFloat(cols[3]) || thick,
+                        length,
+                        wall: parseFloat(cols[5]) || 0,
+                        qty: Math.max(1, parseInt(cols[6], 10) || 1),
+                        warehouse: cols[7] || '台中廠',
+                        bin_location: cols[8] || ('IMP-' + i),
+                        heat_no: cols[9] || '',
+                        cost_per_kg: parseFloat(cols[10]) || 135,
+                        safety_qty: parseInt(cols[11], 10) || 5,
+                        note: cols[12] || 'CSV 批次開帳'
+                    });
+                }
+                CSV_PARSED_ROWS = parsed;
+                const wrap = document.getElementById('csvPreviewWrap');
+                const btn = document.getElementById('btnSubmitCsvImport');
+                if (!parsed.length) {
+                    wrap.classList.add('hidden');
+                    btn.disabled = true;
+                    showToast('未能解析出有效尺寸列，請檢查 CSV 欄位格式', true);
+                    return;
+                }
+                document.getElementById('csvPreviewSummary').textContent = `✅ 已成功解析 ${parsed.length} 筆庫存品項（預覽前 30 筆）：`;
+                document.getElementById('csvPreviewBody').innerHTML = parsed.slice(0, 30).map(r => `
+                    <tr>
+                        <td><strong>${r.alloy}</strong></td><td>${r.shape}</td><td>${r.thick}</td><td>${r.width}</td>
+                        <td>${r.length}</td><td>${r.wall}</td><td class="num">${r.qty}</td><td>${r.warehouse}</td>
+                        <td>${r.bin_location}</td><td>${r.heat_no || '自動'}</td><td class="num">$${r.cost_per_kg}</td>
+                    </tr>`).join('');
+                wrap.classList.remove('hidden');
+                btn.disabled = false;
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        async function submitBulkCsvImport() {
+            if (!CSV_PARSED_ROWS.length) { showToast('請先選擇要匯入的 CSV 檔案', true); return; }
+            const replace = document.getElementById('csvReplaceDemo').checked;
+            if (replace && !confirm(`確定清空現有示範庫存，並正式匯入 ${CSV_PARSED_ROWS.length} 筆真實庫存嗎？`)) return;
+            const res = await apiCall('bulk_import', { rows: CSV_PARSED_ROWS, replace_existing: replace });
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) {
+                CSV_PARSED_ROWS = [];
+                document.getElementById('csvImportFile').value = '';
+                document.getElementById('csvPreviewWrap').classList.add('hidden');
+                document.getElementById('btnSubmitCsvImport').disabled = true;
+                await loadErpDashboard();
+                switchErpTab('stock', document.querySelector('[data-tab="stock"]'));
+            }
+        }
+
+        async function resetDemoData(mode) {
+            const msg = mode === 'clear_all'
+                ? '⚠️ 確定要「清空所有示範測試資料」（庫存、報價、銷貨單、工令、流水帳皆歸零，保留客戶與供應商主檔）以準備正式開帳嗎？'
+                : '確定要還原 7 筆示範測試庫存與範例帳單嗎？';
+            if (!confirm(msg)) return;
+            const res = await apiCall('reset_demo', { mode });
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) loadErpDashboard();
+        }
+
+        // ====================================================================
+        // PHASE 4 (DinGey Parity): Multi-Part 2D Nesting, CAD/DXF Parser, 401 Tax
+        // ====================================================================
+        let NEST_PARTS = [];
+        let LAST_NEST_PLAN = null;
+        const NEST_COLORS = ['#2563eb', '#2d6a4f', '#b45309', '#7c3aed', '#0891b2', '#be123c'];
+
+        function addNestPart() {
+            const w = Math.max(20, +document.getElementById('nestW').value || 0);
+            const l = Math.max(20, +document.getElementById('nestL').value || 0);
+            const q = Math.max(1, parseInt(document.getElementById('nestQ').value, 10) || 1);
+            const lbl = document.getElementById('nestLabel').value.trim() || ('P-' + (NEST_PARTS.length + 1));
+            NEST_PARTS.push({ label: lbl, w, l, qty: q, color: NEST_COLORS[NEST_PARTS.length % NEST_COLORS.length] });
+            document.getElementById('nestLabel').value = '';
+            renderNestPartsList();
+        }
+
+        function loadDemoNestParts() {
+            NEST_PARTS = [
+                { label: '底座板 A', w: 500, l: 600, qty: 2, color: NEST_COLORS[0] },
+                { label: '側撐板 B', w: 320, l: 750, qty: 2, color: NEST_COLORS[1] },
+                { label: '治具塊 C', w: 280, l: 380, qty: 3, color: NEST_COLORS[2] }
+            ];
+            renderNestPartsList();
+            runMultiPartNesting();
+        }
+
+        function removeNestPart(idx) {
+            NEST_PARTS.splice(idx, 1);
+            renderNestPartsList();
+        }
+
+        function renderNestPartsList() {
+            const box = document.getElementById('nestPartsList');
+            if (!box) return;
+            if (!NEST_PARTS.length) {
+                box.innerHTML = '<div style="color:var(--muted); text-align:center; padding:8px;">尚未加入共板工件（可按右上角「✨ 載入示範多工件」體驗）</div>';
+                return;
+            }
+            box.innerHTML = NEST_PARTS.map((p, i) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 2px; border-bottom:1px dashed #eee;">
+                    <span><span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:${p.color}; margin-right:6px;"></span><strong>${p.label}</strong>：${p.w} × ${p.l} mm × <b>${p.qty} 片</b></span>
+                    <button type="button" class="btn btn-sm" style="padding:2px 7px;" onclick="removeNestPart(${i})">✕</button>
+                </div>`).join('');
+        }
+
+        function tryShelfPack(sheetW, sheetL, expandedPieces, kerf = 3) {
+            const sorted = [...expandedPieces].sort((a, b) => Math.max(b.w, b.l) - Math.max(a.w, a.l));
+            const placements = [];
+            const shelves = [];
+            for (const pc of sorted) {
+                let placed = false;
+                const orientations = [{ w: pc.w, l: pc.l, rot: false }, { w: pc.l, l: pc.w, rot: true }];
+                for (const sh of shelves) {
+                    for (const o of orientations) {
+                        if (o.l <= sh.h + 0.01 && sh.x + o.w <= sheetW + 0.01) {
+                            placements.push({ ...pc, x: sh.x, y: sh.y, pw: o.w, pl: o.l, rot: o.rot });
+                            sh.x += o.w + kerf;
+                            placed = true; break;
+                        }
+                    }
+                    if (placed) break;
+                }
+                if (!placed) {
+                    const nextY = shelves.length ? shelves[shelves.length - 1].y + shelves[shelves.length - 1].h + kerf : 0;
+                    for (const o of orientations) {
+                        if (o.w <= sheetW + 0.01 && nextY + o.l <= sheetL + 0.01) {
+                            shelves.push({ y: nextY, h: o.l, x: o.w + kerf });
+                            placements.push({ ...pc, x: 0, y: nextY, pw: o.w, pl: o.l, rot: o.rot });
+                            placed = true; break;
+                        }
+                    }
+                }
+                if (!placed) return null;
+            }
+            const usedArea = placements.reduce((s, p) => s + p.pw * p.pl, 0);
+            const sheetArea = sheetW * sheetL;
+            return { placements, utilPct: +((usedArea / sheetArea) * 100).toFixed(1) };
+        }
+
+        function runMultiPartNesting() {
+            if (!NEST_PARTS.length) { showToast('請先加入至少一組裁切工件', true); return; }
+            const alloyFilter = document.getElementById('nestAlloy').value;
+            const pieces = [];
+            NEST_PARTS.forEach(p => { for (let i = 0; i < p.qty; i++) pieces.push({ ...p }); });
+
+            const candidates = (ERP_DATA.items || []).filter(it =>
+                it.shape === 'plate' && it.qty > 0 && (alloyFilter === 'ALL' || it.alloy === alloyFilter)
+            );
+            // DinGey Priority: Remnants first, then smallest area sheet that fits all pieces!
+            candidates.sort((a, b) => (b.is_remnant - a.is_remnant) || (a.width * a.length - b.width * b.length));
+
+            let best = null;
+            for (const c of candidates) {
+                const pack = tryShelfPack(c.width, c.length, pieces, 3);
+                if (pack) { best = { sheet: c, pack }; break; }
+            }
+            const hdr = document.getElementById('nestResultHeader');
+            const svgBox = document.getElementById('nestSvgBox');
+            const btnWo = document.getElementById('btnDispatchNestWo');
+            if (!best) {
+                hdr.innerHTML = `<span style="color:var(--cinnabar);">⚠️ 目前篩選條件下無單張在庫厚板/餘料可容納全部 ${pieces.length} 片工件，建議減少片數或分兩張板開裁。</span>`;
+                svgBox.innerHTML = '';
+                btnWo.classList.add('hidden');
+                LAST_NEST_PLAN = null;
+                return;
+            }
+            LAST_NEST_PLAN = best;
+            const s = best.sheet;
+            const vbW = 540, vbH = Math.max(190, Math.round(540 * (s.width / s.length)));
+            const sx = vbW / s.length, sy = vbH / s.width;
+            // Draw length horizontally (X = y in packer, Y = x in packer) for crisp landscape view
+            const rects = best.pack.placements.map(p => {
+                const rx = p.y * sx, ry = p.x * sy, rw = p.pl * sx, rh = p.pw * sy;
+                return `<g>
+                    <rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${p.color}" fill-opacity="0.86" stroke="#fff" stroke-width="1.5" rx="3"/>
+                    <text x="${(rx + rw / 2).toFixed(1)}" y="${(ry + rh / 2 + 4).toFixed(1)}" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">${p.label} (${p.pw}×${p.pl})</text>
+                </g>`;
+            }).join('');
+
+            hdr.innerHTML = `✅ 最佳擇材建議：<span class="badge ${s.is_remnant ? 'badge-green' : 'badge-blue'}">${s.is_remnant ? '🧩 優先消化餘料' : '常備母板'}</span>
+                <strong>${s.warehouse} [${s.bin_location}] ${s.alloy} ${s.thick}×${s.width}×${s.length} mm</strong> ｜ 共板排入 <b>${pieces.length} 片</b> ｜ 淨利用率 <strong style="color:var(--emerald);">${best.pack.utilPct}%</strong>`;
+            svgBox.innerHTML = `<svg viewBox="0 0 ${vbW} ${vbH}" style="width:100%; max-height:260px; background:#e2e8f0; border:2px solid #1f1b16; border-radius:6px;">
+                <rect x="0" y="0" width="${vbW}" height="${vbH}" fill="#f1f5f9"/>
+                ${rects}
+            </svg>`;
+            btnWo.classList.remove('hidden');
+        }
+
+        async function dispatchNestWorkOrder() {
+            if (!LAST_NEST_PLAN) return;
+            const s = LAST_NEST_PLAN.sheet;
+            const desc = NEST_PARTS.map(p => `${p.label}(${p.w}×${p.l}×${p.qty}片)`).join(' ＋ ') + ` [共板利用率 ${LAST_NEST_PLAN.pack.utilPct}%]`;
+            const res = await apiCall('create_work_order', {
+                warehouse: s.warehouse, machine: 'CM3800 大型裁板機',
+                customer_name: document.getElementById('cutCustomer')?.value || '共板排料專案',
+                alloy: s.alloy, mother_bin: s.bin_location,
+                mother_spec: `${s.shape_label} ${s.thick}×${s.width}×${s.length}`,
+                cut_instruction: '共板排版：' + desc, priority: '急件'
+            });
+            if (res) { showToast(res.message, !res.success); if (res.success) loadErpDashboard(); }
+        }
+
+        // --- CAD / DXF Drawing Parser & Uploader (DinGey ind_01_07 Parity) ---
+        function parseDxfText(dxfText) {
+            const rawLines = dxfText.split(/\r?\n/);
+            const pairs = [];
+            for (let i = 0; i + 1 < rawLines.length; i += 2) {
+                pairs.push([rawLines[i].trim(), rawLines[i + 1].trim()]);
+            }
+            const lines = [], circles = [], polyPts = [];
+            let i = 0;
+            while (i < pairs.length) {
+                const [code, val] = pairs[i];
+                if (code === '0' && val === 'LINE') {
+                    const e = {}; i++;
+                    while (i < pairs.length && pairs[i][0] !== '0') {
+                        const [c, v] = pairs[i];
+                        if (c === '10') e.x1 = +v; else if (c === '20') e.y1 = +v;
+                        else if (c === '11') e.x2 = +v; else if (c === '21') e.y2 = +v;
+                        i++;
+                    }
+                    if (isFinite(e.x1) && isFinite(e.x2)) lines.push(e);
+                    continue;
+                }
+                if (code === '0' && val === 'CIRCLE') {
+                    const e = {}; i++;
+                    while (i < pairs.length && pairs[i][0] !== '0') {
+                        const [c, v] = pairs[i];
+                        if (c === '10') e.cx = +v; else if (c === '20') e.cy = +v; else if (c === '40') e.r = +v;
+                        i++;
+                    }
+                    if (isFinite(e.cx) && isFinite(e.r)) circles.push(e);
+                    continue;
+                }
+                if (code === '0' && val === 'LWPOLYLINE') {
+                    const pts = []; let curX = null; i++;
+                    while (i < pairs.length && pairs[i][0] !== '0') {
+                        const [c, v] = pairs[i];
+                        if (c === '10') curX = +v;
+                        else if (c === '20' && curX !== null) { pts.push([curX, +v]); curX = null; }
+                        i++;
+                    }
+                    if (pts.length >= 2) polyPts.push(pts);
+                    continue;
+                }
+                i++;
+            }
+            const xs = [], ys = [];
+            lines.forEach(l => { xs.push(l.x1, l.x2); ys.push(l.y1, l.y2); });
+            circles.forEach(c => { xs.push(c.cx - c.r, c.cx + c.r); ys.push(c.cy - c.r, c.cy + c.r); });
+            polyPts.forEach(ps => ps.forEach(p => { xs.push(p[0]); ys.push(p[1]); }));
+            if (!xs.length) return null;
+            const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+            const w = Math.max(1, maxX - minX), h = Math.max(1, maxY - minY);
+            const pad = Math.max(w, h) * 0.08;
+            const svgElems = [];
+            lines.forEach(l => svgElems.push(`<line x1="${l.x1}" y1="${-l.y1}" x2="${l.x2}" y2="${-l.y2}" stroke="#1d4ed8" stroke-width="${Math.max(1, w / 160)}"/>`));
+            polyPts.forEach(ps => {
+                const d = ps.map((p, idx) => `${idx ? 'L' : 'M'}${p[0]},${-p[1]}`).join(' ') + ' Z';
+                svgElems.push(`<path d="${d}" fill="rgba(37,99,235,0.08)" stroke="#1d4ed8" stroke-width="${Math.max(1, w / 140)}"/>`);
+            });
+            circles.forEach(c => svgElems.push(`<circle cx="${c.cx}" cy="${-c.cy}" r="${c.r}" fill="rgba(166,44,34,0.12)" stroke="#a62c22" stroke-width="${Math.max(1, w / 160)}"/>`));
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX - pad} ${-maxY - pad} ${w + pad * 2} ${h + pad * 2}" width="320" height="220" style="background:#fff;">${svgElems.join('')}</svg>`;
+            return { bboxW: Math.round(w), bboxH: Math.round(h), holeCount: circles.length, svgDataUrl: 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg))) };
+        }
+
+        async function handleQuoteDrawingUpload(evt) {
+            const file = evt.target.files && evt.target.files[0];
+            if (!file) return;
+            const baseName = file.name.replace(/\.[^.]+$/, '');
+            if (!document.getElementById('qtDrawingNo').value.trim()) {
+                document.getElementById('qtDrawingNo').value = baseName;
+            }
+            const dwgNo = document.getElementById('qtDrawingNo').value.trim() || baseName;
+
+            if (/\.dxf$/i.test(file.name)) {
+                const text = await file.text();
+                const parsed = parseDxfText(text);
+                if (!parsed) { showToast('DXF 圖檔未偵測到 LINE/POLYLINE/CIRCLE 幾何圖元', true); return; }
+                if (parsed.holeCount > 0) document.getElementById('qtHoleCount').value = parsed.holeCount;
+                const up = await apiCall('upload_drawing', { data_url: parsed.svgDataUrl, drawing_no: dwgNo });
+                if (up && up.success) {
+                    PENDING_QT_DRAWING_URL = up.url;
+                    document.getElementById('qtDrawingThumb').src = up.url;
+                    document.getElementById('qtDrawingMeta').textContent = `✅ DXF 解析成功！外框 ${parsed.bboxW}×${parsed.bboxH} mm ｜ 自動偵測 ${parsed.holeCount} 個圓孔`;
+                    document.getElementById('qtDrawingPreviewBar').classList.remove('hidden');
+                    showToast(up.message);
+                }
+            } else {
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    const img = new Image();
+                    img.onload = async function() {
+                        const maxS = 720;
+                        let w = img.width, h = img.height;
+                        if (w > maxS || h > maxS) { const r = Math.min(maxS / w, maxS / h); w = Math.round(w * r); h = Math.round(h * r); }
+                        const c = document.createElement('canvas'); c.width = w; c.height = h;
+                        c.getContext('2d').drawImage(img, 0, 0, w, h);
+                        const dataUrl = c.toDataURL('image/jpeg', 0.8);
+                        const up = await apiCall('upload_drawing', { data_url: dataUrl, drawing_no: dwgNo });
+                        if (up && up.success) {
+                            PENDING_QT_DRAWING_URL = up.url;
+                            document.getElementById('qtDrawingThumb').src = up.url;
+                            document.getElementById('qtDrawingMeta').textContent = `✅ 工程圖檔已歸檔（圖號 ${dwgNo}），列印報價單／出貨單時將自動 Show 圖`;
+                            document.getElementById('qtDrawingPreviewBar').classList.remove('hidden');
+                            showToast(up.message);
+                        }
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearPendingQuoteDrawing() {
+            PENDING_QT_DRAWING_URL = '';
+            const f = document.getElementById('qtDrawingFile'); if (f) f.value = '';
+            const bar = document.getElementById('qtDrawingPreviewBar'); if (bar) bar.classList.add('hidden');
+        }
+
+        // --- Invoice Registration, Credit Notes & 401 Tax Summary (DinGey pro_02 Parity) ---
+        function renderTax401AndCreditNotes() {
+            const t = (ERP_DATA.summary && ERP_DATA.summary.tax401) || {};
+            const elSales = document.getElementById('taxSalesSum');
+            if (elSales) {
+                elSales.textContent = `$${Number(t.sales_net || 0).toLocaleString()} / 稅 $${Number(t.sales_tax || 0).toLocaleString()}`;
+                document.getElementById('taxSalesAllow').textContent = `-$${Number(t.sales_allow_net || 0).toLocaleString()} / 稅 -$${Number(t.sales_allow_tax || 0).toLocaleString()}`;
+                document.getElementById('taxPurchSum').textContent = `$${Number(t.purch_net || 0).toLocaleString()} / 稅 $${Number(t.purch_tax || 0).toLocaleString()}`;
+                const due = Number(t.net_tax_due || 0);
+                document.getElementById('taxNetDue').textContent = due >= 0 ? `應納 NT$ ${due.toLocaleString()}` : `留抵 NT$ ${Math.abs(due).toLocaleString()}`;
+            }
+            const cns = ERP_DATA.credit_notes || [];
+            const wrap = document.getElementById('creditNotesWrap');
+            const body = document.getElementById('creditNotesBody');
+            if (wrap && body) {
+                wrap.classList.toggle('hidden', cns.length === 0);
+                body.innerHTML = cns.map(c => `
+                    <tr>
+                        <td><strong>${c.id}</strong><br><small style="color:var(--muted);">${c.date}</small></td>
+                        <td><span class="badge ${c.kind === 'ar' ? '' : 'badge-green'}">${c.kind === 'ar' ? '銷貨折讓 (33)' : '進貨折讓 (23)'}</span><br><small>${c.order_id}</small></td>
+                        <td><strong>${c.partner_name}</strong></td>
+                        <td><code>${c.invoice_no || '—'}</code></td>
+                        <td class="num" style="color:var(--cinnabar);">-$${Number(c.subtotal).toLocaleString()} / 稅 -$${Number(c.tax).toLocaleString()} (含稅 -$${Number(c.grand_total).toLocaleString()})</td>
+                        <td>${c.reason}</td>
+                    </tr>`).join('');
+            }
+        }
+
+        function openInvoiceModal(kind, orderId) {
+            const list = kind === 'ar' ? (ERP_DATA.sales_orders || []) : (ERP_DATA.purchase_orders || []);
+            const o = list.find(x => x.id === orderId);
+            if (!o) return;
+            document.getElementById('invKind').value = kind;
+            document.getElementById('invOrderId').value = orderId;
+            document.getElementById('invModalInfo').textContent = `${kind === 'ar' ? '銷項' : '進項'}單號：${o.id} ｜ ${kind === 'ar' ? o.customer_name : o.supplier_name} ｜ 含稅 NT$${Number(o.grand_total).toLocaleString()}`;
+            document.getElementById('invNoInput').value = o.invoice_no || '';
+            document.getElementById('invDateInput').value = o.invoice_date || o.date || new Date().toISOString().slice(0, 10);
+            document.getElementById('invTypeInput').value = o.invoice_type || '三聯式電子發票';
+            document.getElementById('invoiceModal').showModal();
+        }
+
+        async function submitSaveInvoice() {
+            const res = await apiCall('save_invoice', {
+                kind: document.getElementById('invKind').value,
+                order_id: document.getElementById('invOrderId').value,
+                invoice_no: document.getElementById('invNoInput').value.trim(),
+                invoice_date: document.getElementById('invDateInput').value,
+                invoice_type: document.getElementById('invTypeInput').value
+            });
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) { document.getElementById('invoiceModal').close(); loadErpDashboard(); }
+        }
+
+        function openCreditNoteModal(kind, orderId) {
+            const list = kind === 'ar' ? (ERP_DATA.sales_orders || []) : (ERP_DATA.purchase_orders || []);
+            const o = list.find(x => x.id === orderId);
+            if (!o) return;
+            document.getElementById('cnKind').value = kind;
+            document.getElementById('cnOrderId').value = orderId;
+            document.getElementById('cnModalInfo').textContent = `針對原單 ${o.id}（${kind === 'ar' ? o.customer_name : o.supplier_name}，原未稅 $${Number(o.subtotal).toLocaleString()}）開立折讓單`;
+            document.getElementById('cnSubtotal').value = '';
+            document.getElementById('creditNoteModal').showModal();
+        }
+
+        async function submitCreditNote() {
+            const res = await apiCall('create_credit_note', {
+                kind: document.getElementById('cnKind').value,
+                order_id: document.getElementById('cnOrderId').value,
+                subtotal: +document.getElementById('cnSubtotal').value || 0,
+                reason: document.getElementById('cnReason').value.trim()
+            });
+            if (!res) return;
+            showToast(res.message, !res.success);
+            if (res.success) { document.getElementById('creditNoteModal').close(); loadErpDashboard(); }
+        }
+
+        renderNestPartsList();
+
+        // Boot
+        if (getToken()) {
+            loadErpDashboard();
+        } else {
+            document.getElementById('erpLoginScreen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

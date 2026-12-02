@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /erp
+Disallow: /erp.html
+Disallow: /erp-mobile
+Disallow: /erp_mobile.html
+Disallow: /erp-print
+Disallow: /erp_print.html
+Disallow: /yangtech_admin.html
+Disallow: /api/
+Disallow: /data/
+
+Sitemap: https://www.fapolu.com.tw/sitemap.xml
