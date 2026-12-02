@@ -7,6 +7,8 @@ Disallow: /erp-mobile
 Disallow: /erp_mobile.html
 Disallow: /erp-print
 Disallow: /erp_print.html
+Disallow: /iso-guide
+Disallow: /iso_guide.html
 Disallow: /yangtech_admin.html
 Disallow: /api/
 Disallow: /data/

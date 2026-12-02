@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>法寶實業內部專頁 · ISO 9001 系統輔助 7 大作法與同仁導入指引</title>
+    <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png?v=11.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f2eb;
+            --surface: #fffdf8;
+            --surface-2: #faf6ee;
+            --border: #e2dacb;
+            --text: #1f1b16;
+            --muted: #645a4e;
+            --cinnabar: #a62c22;
+            --cinnabar-dark: #841f17;
+            --emerald: #2d6a4f;
+            --blue: #2563eb;
+            --amber: #b45309;
+            --radius: 14px;
+            --shadow: 0 6px 22px rgba(64, 48, 24, 0.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.65;
+        }
+        .hidden { display: none !important; }
+
+        /* Login Gate */
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 20% 20%, rgba(166,44,34,0.08), transparent 45%), var(--bg);
+        }
+        .login-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 34px 30px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .login-card img { width: 58px; height: 58px; margin-bottom: 12px; }
+        .login-card h1 { font-family: 'Noto Serif TC', serif; font-size: 1.36rem; margin-bottom: 6px; }
+        .login-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+        .login-input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid #d5cbb8;
+            border-radius: 9px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-family: inherit;
+        }
+
+        /* Sticky Header */
+        .iso-header {
+            background: rgba(255, 253, 248, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1.5px solid var(--border);
+            padding: 12px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { width: 42px; height: 42px; border-radius: 50%; }
+        .brand h1 { font-family: 'Noto Serif TC', serif; font-size: 1.18rem; font-weight: 900; line-height: 1.25; }
+        .brand small { display: block; font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        .btn {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            transition: all 0.16s ease;
+        }
+        .btn:hover { border-color: var(--cinnabar); color: var(--cinnabar); transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-dark)); color: #fff; border-color: transparent; }
+        .btn-primary:hover { color: #fff; box-shadow: 0 5px 14px rgba(166,44,34,0.28); }
+        .btn-emerald { background: linear-gradient(135deg, #2d6a4f, #1f513b); color: #fff; border-color: transparent; }
+        .btn-emerald:hover { color: #fff; }
+        .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border-color: transparent; }
+        .btn-blue:hover { color: #fff; }
+
+        .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+
+        /* Notice Banner */
+        .internal-banner {
+            background: linear-gradient(135deg, rgba(166,44,34,0.08), rgba(255,253,248,0.96));
+            border: 1.5px solid rgba(166,44,34,0.28);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        .internal-banner h2 {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.4rem;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .internal-banner p { font-size: 0.9rem; color: var(--muted); max-width: 780px; }
+        .internal-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--cinnabar);
+            color: #fff;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        /* KPI Row */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3.5px; background: var(--cinnabar); }
+        .kpi-card.emerald::before { background: var(--emerald); }
+        .kpi-card.blue::before { background: var(--blue); }
+        .kpi-card.amber::before { background: var(--amber); }
+        .kpi-lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+        .kpi-val { font-size: 1.48rem; font-weight: 900; margin: 4px 0 2px; color: var(--text); }
+        .kpi-sub { font-size: 0.76rem; color: var(--muted); }
+
+        /* Section Title & Role Filter */
+        .sec-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 26px 0 14px;
+        }
+        .sec-head h3 { font-family: 'Noto Serif TC', serif; font-size: 1.24rem; color: var(--text); }
+        .sec-head p { font-size: 0.84rem; color: var(--muted); }
+        .role-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .role-chip {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .role-chip:hover { border-color: var(--cinnabar); color: var(--cinnabar); }
+        .role-chip.active { background: var(--cinnabar); color: #fff; border-color: var(--cinnabar); }
+
+        /* 7 Core Practice Cards */
+        .practice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 16px;
+        }
+        .p-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .p-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(64,48,24,0.11); }
+        .p-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .p-num {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--cinnabar);
+            color: #fff;
+            font-weight: 900;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .p-title-wrap { flex: 1; }
+        .p-title { font-size: 1.04rem; font-weight: 900; color: var(--text); line-height: 1.35; }
+        .p-clause {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: rgba(37,99,235,0.1);
+            color: var(--blue);
+        }
+        .status-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .st-ready { background: rgba(45,106,79,0.14); color: var(--emerald); }
+        .st-partial { background: rgba(180,83,9,0.14); color: var(--amber); }
+        .st-plan { background: rgba(100,90,78,0.14); color: var(--muted); }
+        .p-desc { font-size: 0.86rem; color: var(--text); }
+        .p-detail {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 0.81rem;
+            color: var(--muted);
+        }
+        .p-detail strong { color: var(--text); }
+        .p-foot {
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.76rem;
+            color: var(--muted);
+        }
+
+        /* 3 Tiers & Shop-Floor Essentials */
+        .panel {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+            margin-top: 18px;
+        }
+        .tier-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .tier-box {
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .tier-box.highlight { border-color: var(--emerald); background: linear-gradient(135deg, rgba(45,106,79,0.07), #fffdf8); }
+        .tier-box h4 { font-size: 0.98rem; font-weight: 900; margin-bottom: 6px; }
+        .tier-box ul { padding-left: 18px; font-size: 0.83rem; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
+
+        .qa-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .qa-item {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--emerald);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .qa-q { font-size: 0.88rem; font-weight: 900; color: var(--cinnabar); margin-bottom: 6px; }
+        .qa-a { font-size: 0.83rem; color: var(--text); }
+
+        .essential-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .ess-card {
+            background: #fff7ed;
+            border: 1.5px solid #fed7aa;
+            border-radius: 12px;
+            padding: 15px 16px;
+        }
+        .ess-card h4 { font-size: 0.94rem; font-weight: 900; color: #9a3412; margin-bottom: 5px; }
+        .ess-card p { font-size: 0.82rem; color: #57534e; }
+
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background: #1f1b16;
+            color: #fff;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            z-index: 999;
+            display: none;
+        }
+
+        @media print {
+            body { background: #fff; }
+            .iso-header, .role-bar, .no-print { display: none !important; }
+            .container { padding: 0; max-width: 100%; }
+            .p-card, .panel, .kpi-card { box-shadow: none; break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Internal Staff Login Gate (shares token with /admin and /erp) -->
+    <div id="isoLoginScreen" class="login-wrap hidden">
+        <div class="login-card">
+            <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+            <h1>🏅 ISO 9001 內部導入指引專頁</h1>
+            <p>本頁面為法寶實業內部同仁作業規劃與教育訓練專用<br>請輸入法寶後台管理密碼登入檢視</p>
+            <input type="password" id="isoPwd" class="login-input" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doIsoLogin()">
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="doIsoLogin()">🔐 登入內部專頁</button>
+            <div id="isoLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Main Internal Guide -->
+    <div id="isoMainApp" class="hidden">
+        <header class="iso-header">
+            <div class="brand">
+                <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+                <div>
+                    <h1>法寶實業 · ISO 9001 系統輔助 7 大作法</h1>
+                    <small>內部同仁專屬導入指引（非對外公開頁 · 已禁止搜尋引擎收錄）</small>
+                </div>
+            </div>
+            <div class="header-actions no-print">
+                <button type="button" id="btnSpeakGuide" class="btn btn-emerald" onclick="toggleVoiceReadout()">🎙️ 語音導讀重點</button>
+                <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
+                <a href="/erp" class="btn btn-blue">🏭 開啟 ERP 主控台</a>
+                <a href="/erp-mobile" target="_blank" class="btn">📱 廠區行動版</a>
+                <a href="/admin.html" class="btn">📋 回詢價後台</a>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Internal Purpose Banner -->
+            <section class="internal-banner">
+                <div>
+                    <span class="internal-pill">🔒 法寶內部同仁專用 · ISO 9001:2015 導入藍圖</span>
+                    <h2>用現有雲端 ERP 幫公司省下 75%～80% 紙本稽核負擔</h2>
+                    <p>
+                        ISO 9001 的核心不是「寫一堆沒人看的紙本表單」，而是「<strong>說、寫、做一致，而且每批材料都查得到紀錄</strong>」。
+                        法寶目前自建的雲端 ERP（<code>/erp</code> ＋ <code>/erp-mobile</code> ＋ 內部 LINE 通報 <code>@602jdoua</code>）
+                        已涵蓋大多數進銷存與追溯骨幹，同仁只要照日常系統流程操作，就能自然累積稽核證據。
+                    </p>
+                </div>
+                <div style="text-align:right; font-size:0.82rem; color:var(--muted);">
+                    <div><strong>適用據點：</strong>台北總公司 ／ 台中廠 ／ 台南一廠・二廠</div>
+                    <div><strong>文件性質：</strong>內部規劃與同仁培訓指引（尚未取得驗證前，對外不可宣稱已通過 ISO）</div>
+                </div>
+            </section>
+
+            <!-- Summary KPIs -->
+            <section class="kpi-grid">
+                <div class="kpi-card emerald">
+                    <div class="kpi-lbl">⚙️ 系統可自動化輔助比例</div>
+                    <div class="kpi-val">75% ～ 80%</div>
+                    <div class="kpi-sub">日常進出貨、批號、檢驗、異常與 KPI 紀錄自動留痕</div>
+                </div>
+                <div class="kpi-card blue">
+                    <div class="kpi-lbl">📋 對應 ISO 9001 系統作法</div>
+                    <div class="kpi-val">7 大核心模組</div>
+                    <div class="kpi-sub">涵蓋條文 6.2、7.1、7.2、8.4、8.5、8.6、8.7、9.3、10.2</div>
+                </div>
+                <div class="kpi-card amber">
+                    <div class="kpi-lbl">⏱️ 累積真實紀錄最低門檻</div>
+                    <div class="kpi-val">至少 3 個月</div>
+                    <div class="kpi-sub">整體規劃到第三方驗證拿證約需 4 ～ 6 個月</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-lbl">🏭 現場仍須實體配合事項</div>
+                    <div class="kpi-val">3 大現場基石</div>
+                    <div class="kpi-sub">量具送 TAF 外校、倉庫 5S 分區劃線、同仁口頭應對</div>
+                </div>
+            </section>
+
+            <!-- Section 1: 7 System-Assisted Practices -->
+            <div class="sec-head">
+                <div>
+                    <h3>一、系統可以直接幫法寶完成的 7 大作法（對應 ISO 9001:2015 條文）</h3>
+                    <p>可依您的工作崗位篩選，快速了解自己每天用系統時，如何順手完成 ISO 稽核要求：</p>
+                </div>
+            </div>
+
+            <div class="role-bar no-print" id="roleFilterBar">
+                <button type="button" class="role-chip active" data-role="all" onclick="filterByRole('all', this)">👥 全部同仁（7 大作法）</button>
+                <button type="button" class="role-chip" data-role="warehouse" onclick="filterByRole('warehouse', this)">📦 倉管與現場師傅</button>
+                <button type="button" class="role-chip" data-role="sales" onclick="filterByRole('sales', this)">💼 業務與生管內勤</button>
+                <button type="button" class="role-chip" data-role="driver" onclick="filterByRole('driver', this)">🚚 專車司機</button>
+                <button type="button" class="role-chip" data-role="mgmt" onclick="filterByRole('mgmt', this)">👔 管理層與品保窗口</button>
+            </div>
+
+            <section class="practice-grid" id="practiceGrid">
+                <!-- Practice 1 -->
+                <article class="p-card" data-roles="warehouse sales mgmt">
+                    <div class="p-top">
+                        <span class="p-num">1</span>
+                        <div class="p-title-wrap">
+                            <div class="p-title">原廠材質證明（Mill Sheet）綁定批號雲端庫</div>
+                            <span class="p-clause">ISO 9001 · 8.5.2 識別與追溯</span>
+                        </div>
+                        <span class="status-tag st-ready">ERP 已就緒 80%</span>
+                    </div>
+                    <p class="p-desc">
+                        進貨填寫原廠爐號（Heat No.）時直接上傳原廠 Mill Sheet（PDF／圖片）；後續母板裁切產生的所有<strong>餘料自動繼承原批號與材質證明</strong>，出貨單一鍵即可調出給客戶與稽核員。
+                    </p>
+                    <div class="p-detail">
+                        <strong>法寶目前進度：</strong>ERP 進貨台帳、餘料拆帳與出貨單已完整保留 <code>Heat No.</code> 追溯鏈，再補上「批號綁定 Mill Sheet PDF 上傳」即可達 100%。
+                    </div>
+                    <div class="p-foot">
+                        <span>負責：倉管進料 ／ 業務出貨</span>
+                        <a href="/erp" class="btn" style="padding:4px 10px; font-size:0.76rem;">前往 ERP 庫存台帳 ➔</a>
+                    </div>
+                </article>
+
+                <!-- Practice 2 -->
+                <article class="p-card" data-roles="warehouse mgmt">
+                    <div class="p-top">
+                        <span class="p-num">2</span>
+                        <div class="p-title-wrap">
+                            <div class="p-title">量測儀器校驗台帳 ＋ LINE 自動到期預警</div>
+                            <span class="p-clause">ISO 9001 · 7.1.5 監督與量測資源</span>
+                        </div>
+                        <span class="status-tag st-plan">規劃新增模組</span>
+                    </div>
+                    <p class="p-desc">
+                        統一造冊管控台北、台中、台南四廠區的<strong>電子地磅、游標卡尺、分厘卡、捲尺</strong>（編號、廠區、TAF 校正報告 PDF、下次校驗日）；到期前 30 天自動透過 <code>@602jdoua</code> 推播 LINE 提醒送校。
+                    </p>
+                    <div class="p-detail">
+                        <strong>為何最重要：</strong>「量具過期未校驗」是傳統金屬廠 ISO 稽核最常被開缺失的項目，系統自動提醒可徹底杜絕遺忘。
+                    </div>
+                    <div class="p-foot">
+                        <span>負責：各廠倉管 ／ 品保窗口</span>
+                        <span style="font-weight:700; color:var(--amber);">預計整合 LINE @602jdoua</span>
+                    </div>
+                </article>
+
+                <!-- Practice 3 -->
+                <article class="p-card" data-roles="warehouse driver">
+                    <div class="p-top">
+                        <span class="p-num">3</span>
+                        <div class="p-title-wrap">
+                            <div class="p-title">電子化 IQC（進料）＆ OQC（出貨）檢驗紀錄</div>
+                            <span class="p-clause">ISO 9001 · 8.6 產品與服務放行</span>
+                        </div>
+                        <span class="status-tag st-partial">部分功能已上線</span>
+                    </div>
+                    <p class="p-desc">
+                        倉管收料與師傅鋸切完工時，直接用手機 <code>/erp-mobile</code> 勾選檢驗項（牌號核對、保護貼膜、實測尺寸與磅差），自動寫入<strong>檢驗人＋時間戳記＋合格放行</strong>；不合格自動標紅移入隔離區。
+                    </p>
+                    <div class="p-detail">
+                        <strong>法寶目前進度：</strong>已有進貨磅差檢核、現場鋸切完工報工、以及司機送達現場拍照＋客戶電子簽收留證；補上簡易檢驗勾選單即完整。
+                    </div>
+                    <div class="p-foot">
+                        <span>負責：倉管 ／ 鋸床師傅 ／ 司機</span>
+                        <a href="/erp-mobile" target="_blank" class="btn" style="padding:4px 10px; font-size:0.76rem;">開啟廠區行動版 ➔</a>
+                    </div>
+                </article>
+
+                <!-- Practice 4 -->
+                <article class="p-card" data-roles="sales warehouse driver mgmt">
+                    <div class="p-top">
+                        <span class="p-num">4</span>
+                        <div class="p-title-wrap">
+                            <div class="p-title">客訴／異常矯正預防單（CAR / 8D）</div>
+                            <span class="p-clause">ISO 9001 · 8.7 不合格輸出 ／ 10.2 矯正措施</span>
+                        </div>
+                        <span class="status-tag st-partial">已具折讓與異常回報</span>
+                    </div>
+                    <p class="p-desc">
+                        凡發生切錯尺寸、刮傷、退貨折讓或司機回報「未送達異常」，系統可一鍵連帶開立異常矯正單，留存<strong>原因分析 ➔ 暫時圍堵 ➔ 預防再發對策 ➔ 結案驗證</strong>，並列印標準 A4 稽核表單。
+                    </p>
+                    <div class="p-detail">
+                        <strong>法寶目前進度：</strong>ERP 已具備「銷貨退回／折讓證明單」與司機「未送達回廠原因回報」，串接異常結案欄位即可符合 10.2 條文。
+                    </div>
+                    <div class="p-foot">
+                        <span>負責：業務 ／ 品保 ／ 廠長</span>
+                        <a href="/erp" class="btn" style="padding:4px 10px; font-size:0.76rem;">前往帳款與折讓 ➔</a>
+                    </div>
+                </article>
+
+                <!-- Practice 5 -->
+                <article class="p-card" data-roles="sales mgmt">
+                    <div class="p-top">
+                        <span class="p-num">5</span>
+                        <div class="p-title-wrap">
+                            <div class="p-title">合格供應商 ＆ 委外加工廠年度評鑑</div>
+                            <span class="p-clause">ISO 9001 · 8.4 外部提供過程控制</span>
+                        </div>
+                        <span class="status-tag st-partial">已有供應商主檔</span>
+                    </div>
+                    <p class="p-desc">
+                        串聯現有供應商主檔、年度進貨筆數與進貨折讓／異常紀錄，系統自動計算各上游鋁廠與委外加工配合廠（銑床、車床、陽極等）的<strong>交期與品質評分</strong>，年底一鍵產出「合格供應商年度評鑑表 PDF」。
+                    </p>
+                    <div class="p-detail">
+                        <strong>稽核重點：</strong>法寶有材料委外加工整合服務，稽核員必查「如何確保委外加工廠的品質」，年度評鑑表就是最直接的證據。
+                    </div>
+                    <div class="p-foot">
+                        <span>負責：採購 ／ 業務主管</span>
+                        <a href="/erp" class="btn" style="padding:4px 10px; font-size:0.76rem;">檢視供應商主檔 ➔</a>
+                    </div>
+                </article>
+
+                <!-- Practice 6 -->
+                <article class="p-card" data-roles="warehouse mgmt">
+                    <div class="p-top">
+                        <span class="p-num">6</span>
+                        <div class="p-title-wrap">
+                            <div class="p-title">機台 QR 保養點檢 ＆ 人員訓練／證照管理</div>
+                            <span class="p-clause">ISO 9001 · 7.1.3 基礎設施 ／ 7.2 能力</span>
+                        </div>
+                        <span class="status-tag st-plan">規劃新增模組</span>
+                    </div>
+                    <p class="p-desc">
+                        在裁板機、帶鋸機、天車貼上機台 QR Code，師傅手機掃碼 10 秒完成日／月保養勾選；同步建檔員工新進訓練、在職教育紀錄與<strong>天車操作證照到期提醒</strong>（亦可搭配多語系語音 SOP 訓練）。
+                    </p>
+                    <div class="p-detail">
+                        <strong>現場效益：</strong>免去紙本點檢表弄髒遺失，稽核員抽問機台保養或新人訓練時，點開手機或電腦立即調出全年紀錄。
+                    </div>
+                    <div class="p-foot">
+                        <span>負責：現場師傅 ／ 廠務行政</span>
+                        <span style="font-weight:700; color:var(--blue);">延伸自現有 QR 儲位掃碼機制</span>
+                    </div>
+                </article>
+
+                <!-- Practice 7 -->
+                <article class="p-card" data-roles="mgmt sales">
+                    <div class="p-top">
+                        <span class="p-num">7</span>
+                        <div class="p-title-wrap">
+                            <div class="p-title">ISO 品質目標儀表板 ＋ 管審會議一鍵報表</div>
+                            <span class="p-clause">ISO 9001 · 6.2 品質目標 ／ 9.3 管理審查</span>
+                        </div>
+                        <span class="status-tag st-partial">ERP 數據已集中</span>
+                    </div>
+                    <p class="p-desc">
+                        系統直接抓 ERP 真實數據自動統計年度品質 KPI（出貨準確率、退貨折讓率、異常結案率、庫存盤點正確率），每年召開管理審查會議時一鍵匯出<strong>「年度品質績效與管理審查報告 PDF」</strong>。
+                    </p>
+                    <div class="p-detail">
+                        <strong>省時亮點：</strong>主管不用年底手動拿 Excel 拼報表，所有數據與趨勢圖皆直接源自日常真實進出貨與異常紀錄。
+                    </div>
+                    <div class="p-foot">
+                        <span>負責：總經理 ／ 管理代表</span>
+                        <a href="/erp" class="btn" style="padding:4px 10px; font-size:0.76rem;">檢視 ERP 營運 KPI ➔</a>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Section 2: 3 Implementation Depths -->
+            <section class="panel">
+                <h3 style="font-family:'Noto Serif TC',serif; font-size:1.18rem;">二、系統建置三階段路線建議（循序漸進、不增加現場負擔）</h3>
+                <p style="font-size:0.84rem; color:var(--muted); margin-top:3px;">可視公司導入時程與人力，從方案 A 開始快速累積 3 個月稽核紀錄，再逐步升級：</p>
+                <div class="tier-grid">
+                    <div class="tier-box highlight">
+                        <h4>🥇 方案 A：輕量合規版（推薦首步）</h4>
+                        <ul>
+                            <li>在 <code>/erp</code> 新增「🏅 ISO 品保中心」分頁。</li>
+                            <li>含最核心 4 項：<strong>Mill Sheet 批號歸檔、量具校驗到期台帳、IQC/OQC 簡易檢驗單、異常矯正單 (CAR)</strong>。</li>
+                            <li>快速上線，立刻開始累積 3 個月真實紀錄。</li>
+                        </ul>
+                    </div>
+                    <div class="tier-box">
+                        <h4>🥈 方案 B：完整無紙化稽核版</h4>
+                        <ul>
+                            <li>包含方案 A 全部功能。</li>
+                            <li>擴充手機端 <code>/erp-mobile</code> 機台 QR 保養點檢 ＆ 現場量測拍照。</li>
+                            <li>啟用 LINE <code>@602jdoua</code> 30 天到期自動推播 ＋ 供應商評分 ＋ 年度管審 PDF。</li>
+                        </ul>
+                    </div>
+                    <div class="tier-box">
+                        <h4>🥉 方案 C：文件管制中心（DCC）協作版</h4>
+                        <ul>
+                            <li>包含方案 B 全部功能。</li>
+                            <li>新增「📚 ISO 四階文件管制庫」，集中管理品質手冊、各部門 SOP、版次與發行紀錄。</li>
+                            <li>稽核當天一台電腦即可展示全廠品保體系。</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: 3 Physical Shop-Floor Must-Haves -->
+            <section class="panel">
+                <h3 style="font-family:'Noto Serif TC',serif; font-size:1.18rem;">三、系統無法取代、各廠區現場必做的 3 件實體工作</h3>
+                <p style="font-size:0.84rem; color:var(--muted); margin-top:3px;">軟體能搞定 80% 紀錄，但第三方驗證機構進廠實地稽核時，仍會親眼檢查以下 3 件事：</p>
+                <div class="essential-list">
+                    <div class="ess-card">
+                        <h4>1️⃣ 實體量具定期送 TAF 校驗</h4>
+                        <p>廠內電子地磅、游標卡尺、分厘卡、捲尺必須實際送 TAF 認可實驗室校正，並於量具本體貼上「校驗合格標籤（含下次校正日）」。</p>
+                    </div>
+                    <div class="ess-card">
+                        <h4>2️⃣ 倉庫 5S 實體劃線與隔離區</h4>
+                        <p>廠區地面須清楚標示「待檢區／合格在庫區／餘料區／不合格退貨隔離區」，料架可直接張貼 ERP 批次列印的 A4 儲位 QR 標籤。</p>
+                    </div>
+                    <div class="ess-card">
+                        <h4>3️⃣ 現場同仁口頭應對一致</h4>
+                        <p>稽核員會隨機抽問倉管、鋸床師傅或業務日常作業流程，大家不需背條文，只要照著平常在系統上實際做的方式誠實回答即可。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 4: Auditor Q&A Cheat Sheet for Colleagues -->
+            <section class="panel">
+                <h3 style="font-family:'Noto Serif TC',serif; font-size:1.18rem;">四、給內部同仁的「稽核員現場抽問」速查 Q&amp;A</h3>
+                <p style="font-size:0.84rem; color:var(--muted); margin-top:3px;">稽核時不用緊張，記住核心口訣：「<strong>照系統做、查得到紀錄、異常不隱瞞</strong>」：</p>
+                <div class="qa-grid">
+                    <div class="qa-item">
+                        <div class="qa-q">Q1（問倉管／師傅）：這塊裁切下來的餘料，怎麼知道它是什麼材質跟哪一批進的？</div>
+                        <div class="qa-a"><strong>標準應對：</strong>開 ERP 餘料專區或掃料架 QR 標籤展示，說明系統在母板裁切拆帳時會<strong>自動繼承母板的合金牌號與原廠批號（Heat No.）</strong>，並印儲位標籤張貼。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">Q2（問師傅／倉管）：如果發現切錯尺寸或板材有刮傷，怎麼處理？</div>
+                        <div class="qa-a"><strong>標準應對：</strong>立即將該料件移至實體「不合格隔離區」避免誤出，通知主管／業務，並在系統留下異常紀錄與後續處理方式（重切、改作小尺寸餘料或報廢）。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">Q3（問業務）：客戶臨時要求改尺寸或急件，你們怎麼確保現場不會切錯？</div>
+                        <div class="qa-a"><strong>標準應對：</strong>依正式報價單轉銷貨單與現場鋸切派工看板（<code>/erp-mobile</code>）傳達最新尺寸與附圖，任何變更都以系統最新工令與客戶確認紀錄為準，不靠口頭傳話。</div>
+                    </div>
+                    <div class="qa-item">
+                        <div class="qa-q">Q4（問司機）：怎麼證明貨有確實完好交到客戶手上？</div>
+                        <div class="qa-a"><strong>標準應對：</strong>出貨單上印有專屬 QR Code，出車掃碼登記、送達時請客戶在手機 <code>/erp-mobile</code> 手寫簽收並視需要拍照留證，簽收影像與時間會直接回傳留存在 ERP 出貨單上。</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="isoToast" class="toast"></div>
+
+    <script>
+        function getToken() {
+            return sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_erp_token') || '';
+        }
+
+        function showToast(msg, isErr = false) {
+            const el = document.getElementById('isoToast');
+            el.textContent = msg;
+            el.style.background = isErr ? '#a62c22' : '#1f1b16';
+            el.style.display = 'block';
+            clearTimeout(el._t);
+            el._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+        }
+
+        async function verifyAndShow() {
+            const tok = getToken();
+            if (!tok) {
+                document.getElementById('isoLoginScreen').classList.remove('hidden');
+                return;
+            }
+            try {
+                const r = await fetch('/api_erp.php?action=dashboard', {
+                    headers: { 'Authorization': 'Bearer ' + tok }
+                });
+                const d = await r.json();
+                if (r.status === 401 || d.auth_required || !d.success) {
+                    document.getElementById('isoLoginScreen').classList.remove('hidden');
+                    return;
+                }
+                document.getElementById('isoLoginScreen').classList.add('hidden');
+                document.getElementById('isoMainApp').classList.remove('hidden');
+            } catch (e) {
+                document.getElementById('isoLoginScreen').classList.remove('hidden');
+            }
+        }
+
+        async function doIsoLogin() {
+            const pw = document.getElementById('isoPwd').value.trim();
+            const err = document.getElementById('isoLoginErr');
+            err.textContent = '';
+            try {
+                const r = await fetch('/api_erp.php?action=login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                const d = await r.json();
+                if (d.success && d.token) {
+                    localStorage.setItem('fapo_erp_token', d.token);
+                    sessionStorage.setItem('fapo_admin_token', d.token);
+                    document.getElementById('isoLoginScreen').classList.add('hidden');
+                    document.getElementById('isoMainApp').classList.remove('hidden');
+                } else {
+                    err.textContent = d.message || '管理密碼錯誤';
+                }
+            } catch (e) {
+                err.textContent = '連線失敗，請稍後再試';
+            }
+        }
+
+        function filterByRole(role, btn) {
+            document.querySelectorAll('#roleFilterBar .role-chip').forEach(c => c.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('#practiceGrid .p-card').forEach(card => {
+                const roles = (card.dataset.roles || '').split(/\s+/);
+                const match = role === 'all' || roles.includes(role);
+                card.classList.toggle('hidden', !match);
+            });
+        }
+
+        let isSpeaking = false;
+        function toggleVoiceReadout() {
+            const btn = document.getElementById('btnSpeakGuide');
+            if (!('speechSynthesis' in window)) {
+                showToast('此瀏覽器不支援語音朗讀功能', true);
+                return;
+            }
+            if (isSpeaking || window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+                btn.textContent = '🎙️ 語音導讀重點';
+                showToast('已停止語音導讀');
+                return;
+            }
+            const script = [
+                '各位法寶實業同仁好，這裡是 ISO 9001 系統輔助七大作法內部導讀。',
+                '第一，原廠材質證明 Mill Sheet 綁定批號雲端庫，進貨填寫爐號後，餘料裁切會自動繼承批號，確保百分之百可追溯。',
+                '第二，量測儀器校驗台帳與 LINE 到期預警，統一管理四廠區地磅、卡尺與分厘卡，到期前三十天自動提醒送校。',
+                '第三，電子化進料 IQC 與出貨 OQC 檢驗紀錄，倉管、師傅與司機用手機即可完成檢查與送達拍照簽收。',
+                '第四，客訴與異常矯正預防單，串聯退回折讓與未送達異常，留存原因分析與改善驗證。',
+                '第五，合格供應商與委外加工廠年度評鑑，依真實進貨與異常紀錄自動計分。',
+                '第六，機台 QR 保養點檢與人員訓練證照管理，手機掃碼即可完成日常保養紀錄。',
+                '第七，ISO 年度品質目標儀表板與管理審查報表，直接由 ERP 數據一鍵匯出。',
+                '最後提醒，系統無法取代的三件現場工作是：量具實體送校、倉庫五S分區劃線、以及同仁照日常系統流程誠實應對稽核。感謝聆聽！'
+            ].join(' ');
+            const u = new SpeechSynthesisUtterance(script);
+            u.lang = 'zh-TW';
+            u.rate = 1.0;
+            u.onend = () => {
+                isSpeaking = false;
+                btn.textContent = '🎙️ 語音導讀重點';
+            };
+            u.onerror = () => {
+                isSpeaking = false;
+                btn.textContent = '🎙️ 語音導讀重點';
+            };
+            isSpeaking = true;
+            btn.textContent = '⏹️ 停止語音導讀';
+            window.speechSynthesis.speak(u);
+            showToast('🎙️ 開始語音導讀 ISO 9001 七大系統作法...');
+        }
+
+        verifyAndShow();
+    </script>
+</body>
+</html>

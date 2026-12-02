@@ -22,6 +22,7 @@ description: 法寶實業 (fapolu.com.tw) 官網、後台管理系統與 LINE �
   - `/` -> `index.html`（官網首頁，含首頁最新消息公布欄 `#newsBoardSection`、視覺找料、線上業務工程師 AI 聊天室）
   - `/admin` -> `admin.html`（法寶詢價管理後台，含客戶詢價管理、現貨與模具規格庫、最新消息公布欄、B2B 獵線與推展，以及直連 `/erp` 按鈕）
   - `/erp`、`/erp-mobile`、`/erp-print` -> 雲端金屬專屬進銷存 ERP v4.0 全四期對標鼎基套件（`dist/erp.html`、`dist/erp_mobile.html`、`dist/erp_print.html`、`dist/api_erp.php`；資料落地於 `httpdocs/data/erp_store.json` + MariaDB `erp_snapshots` + `data/drawings/` + `data/pod_photos/`；禁止搜尋引擎收錄於 `robots.txt`）
+  - `/iso-guide` -> `dist/iso_guide.html`（法寶內部同仁專用 ISO 9001 系統輔助 7 大作法導入指引專頁，含密碼登入門檻、`noindex`、`robots.txt` 禁止收錄、角色篩選、語音導讀與稽核 Q&A）
   - `/yangtech`、`/yangtech/admin` -> 揚州數位轉型專案介紹頁與後台（`yangtech_admin.html`、`api_yangtech.php`）
   - `/api/*` -> 由 `api_proxy.php` 原生處理並讀寫 `httpdocs/data/*.json`
 
