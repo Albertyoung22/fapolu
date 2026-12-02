@@ -1537,7 +1537,7 @@ function formatSpecNote(note, group, lang) {
     if (note.includes('人字壓花')) return isEn ? 'Herringbone' : isJa ? '杉綾模様' : '헤링본 패턴';
     if (note.includes('六角花')) return isEn ? 'Hex Tread' : isJa ? '六角花縞板' : '육각형 무늬판';
     if (note.includes('鑽石壓花')) return isEn ? 'Diamond Tread' : isJa ? 'ダイヤ目' : '다이아몬드 무늬';
-    if (note.includes('免開模')) return isEn ? 'Tooling Ready' : isJa ? '金型代無料' : '보유 금형';
+    if (note.includes('免開模') || note.includes('標準斷面')) return isEn ? 'Standard Profile' : isJa ? '標準押出断面' : '표준 압출 단면';
     if (note.includes('A料正T6')) return isEn ? 'Prime T6 Stock' : isJa ? 'A級 T6在庫' : 'A급 정품 T6';
     if (note.includes('B料正T6')) return isEn ? 'Grade B T6' : isJa ? 'B級 T6' : 'B급 T6';
     if (note.includes('貼膜板')) return isEn ? 'Masked Plate' : isJa ? '保護フィルム付' : '필름 부착재';
@@ -1559,7 +1559,7 @@ function updateSpecsCatSelectOptions(lang) {
     if (optgroups.length >= 3) {
         optgroups[0].label = isEn ? '📦 In-Stock Aluminum Plate Specifications' : isJa ? '📦 アルミ合金板 常備在庫規格表' : isKo ? '📦 알루미늄 판재 상시 재고 규격표' : '📦 鋁合金板常備現貨規格表';
         optgroups[1].label = isEn ? '📦 In-Stock Aluminum Extrusion Specifications' : isJa ? '📦 アルミ押出形材 常備在庫規格表' : isKo ? '📦 알루미늄 압출재 상시 재고 규격표' : '📦 鋁擠型常備現貨規格表';
-        optgroups[2].label = isEn ? '📐 Active Extrusion Molds (Free Tooling Fee)' : isJa ? '📐 保有押出金型スペック表（金型代無料）' : isKo ? '📐 보유 압출 금형 규격표 (금형비 면제)' : '📐 現有模具規格表（免開模費）';
+        optgroups[2].label = isEn ? '📐 Standard Extrusion Profile Catalog' : isJa ? '📐 標準アルミ押出断面スペック表' : isKo ? '📐 표준 알루미늄 압출 단면 규격표' : '📐 鋁擠型標準斷面模具規格表';
     }
 
     sel.querySelectorAll('option').forEach(opt => {
@@ -1997,7 +1997,7 @@ window.quickFilterExtrusion = function (filterCat) {
             explorerCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }, 60);
-    showToast(`📐 已切換至「${filterCat}」免開模規格表`);
+    showToast(`📐 已切換至「${filterCat}」標準斷面規格表`);
 };
 
 window.quickFilterAlloy = function (alloyCode) {
