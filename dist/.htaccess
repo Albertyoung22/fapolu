@@ -53,8 +53,11 @@ RewriteRule ^(lab|physics-lab)/?$ /physics_lab.html [L,QSA]
 RewriteRule ^quotation/([^/]+)/?$ /quotation.html?id=$1 [L,QSA]
 RewriteRule ^quotation/?$ /quotation.html [L,QSA]
 
-# 5. 業務後台直連戰國策專屬管理中心 (支援多種路徑防瀏覽器301快取)
+# 5. 業務後台與進銷存 ERP 系統直連 (支援多種路徑防瀏覽器301快取)
 RewriteRule ^(admin|crm|manage|backend)/?$ /admin.html [L,QSA]
+RewriteRule ^erp/?$ /erp.html [L,QSA]
+RewriteRule ^erp-mobile/?$ /erp_mobile.html [L,QSA]
+RewriteRule ^erp-print/?$ /erp_print.html [L,QSA]
 
 # 6. Gzip / 靜態資源快取加速
 <IfModule mod_expires.c>
