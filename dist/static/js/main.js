@@ -905,6 +905,8 @@ function initAudioTour() {
     });
 
     audioTourState.audio.addEventListener('play', () => {
+        stopCardAudio();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         audioTourState.isPlaying = true;
         updatePlayButtonUI();
         if (StudioBgmEngine.bgmEnabled && StudioBgmEngine.currentTrack !== 'off') {
@@ -999,6 +1001,7 @@ function stopCardAudio() {
 function selectChapter(index, autoPlay = false) {
     if (autoPlay) window.openAudioDock();
     if (index < 0 || index >= audioTourState.chapters.length) return;
+    _cardTtsReqSeq++;
     stopCardAudio();
     audioTourState.currentChapter = index;
     const ch = audioTourState.chapters[index];
@@ -1277,12 +1280,17 @@ window.getLocalizedSpeech = function (text, lang) {
 };
 
 // On-demand dynamic TTS read-aloud for cards
+let _cardTtsReqSeq = 0;
 window.readAloudText = function (text, btnElement) {
     if (!text) return;
 
+    const myReqId = ++_cardTtsReqSeq;
     clearChimeTimer();
     stopCardAudio();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    audioTourState.audio.pause();
+    audioTourState.isPlaying = false;
+    updatePlayButtonUI();
     audioTourState.lastCardText = text;
     audioTourState.lastCardBtn = btnElement || null;
 
@@ -1331,10 +1339,13 @@ window.readAloudText = function (text, btnElement) {
         .then(({ ok, data }) => {
             clearTimeout(timeoutId);
             restoreBtn();
+            if (myReqId !== _cardTtsReqSeq) return;
             if (!ok || !data.url) {
                 speakWithBrowserTTS(text);
                 return;
             }
+            stopCardAudio();
+            audioTourState.audio.pause();
             const primaryAudioUrl = data.url.startsWith('http') ? data.url : data.url;
             const speechAudio = new Audio(primaryAudioUrl);
             speechAudio.playbackRate = audioTourState.speed || 1.0;

@@ -905,6 +905,8 @@ function initAudioTour() {
     });
 
     audioTourState.audio.addEventListener('play', () => {
+        stopCardAudio();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         audioTourState.isPlaying = true;
         updatePlayButtonUI();
         if (StudioBgmEngine.bgmEnabled && StudioBgmEngine.currentTrack !== 'off') {
@@ -999,6 +1001,7 @@ function stopCardAudio() {
 function selectChapter(index, autoPlay = false) {
     if (autoPlay) window.openAudioDock();
     if (index < 0 || index >= audioTourState.chapters.length) return;
+    _cardTtsReqSeq++;
     stopCardAudio();
     audioTourState.currentChapter = index;
     const ch = audioTourState.chapters[index];
@@ -1277,12 +1280,17 @@ window.getLocalizedSpeech = function (text, lang) {
 };
 
 // On-demand dynamic TTS read-aloud for cards
+let _cardTtsReqSeq = 0;
 window.readAloudText = function (text, btnElement) {
     if (!text) return;
 
+    const myReqId = ++_cardTtsReqSeq;
     clearChimeTimer();
     stopCardAudio();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    audioTourState.audio.pause();
+    audioTourState.isPlaying = false;
+    updatePlayButtonUI();
     audioTourState.lastCardText = text;
     audioTourState.lastCardBtn = btnElement || null;
 
@@ -1314,11 +1322,11 @@ window.readAloudText = function (text, btnElement) {
     const curLang = window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW';
     const speechText = window.getLocalizedSpeech(text, curLang);
     let voice = audioTourState.voice;
-    if (!voice || (curLang === 'en' && !voice.startsWith('en-')) || (curLang === 'ja' && !voice.startsWith('ja-')) || (curLang === 'ko' && !voice.startsWith('ko-')) || (curLang === 'zh-TW' && !voice.startsWith('zh-') && !voice.startsWith('zen-'))) {
+    if (!voice || (curLang === 'en' && !voice.startsWith('en-')) || (curLang === 'ja' && !voice.startsWith('ja-')) || (curLang === 'ko' && !voice.startsWith('ko-')) || (curLang === 'zh-TW' && !voice.startsWith('zh-'))) {
         if (curLang === 'en') voice = 'en-US-JennyNeural';
         else if (curLang === 'ja') voice = 'ja-JP-NanamiNeural';
         else if (curLang === 'ko') voice = 'ko-KR-SunHiNeural';
-        else voice = 'zen-male';
+        else voice = 'zh-TW-HsiaoChenNeural';
         audioTourState.voice = voice;
     }
     const url = `/api/tts?text=${encodeURIComponent(speechText)}&voice=${encodeURIComponent(voice)}`;
@@ -1331,11 +1339,15 @@ window.readAloudText = function (text, btnElement) {
         .then(({ ok, data }) => {
             clearTimeout(timeoutId);
             restoreBtn();
+            if (myReqId !== _cardTtsReqSeq) return;
             if (!ok || !data.url) {
                 speakWithBrowserTTS(text);
                 return;
             }
-            const speechAudio = new Audio(data.url);
+            stopCardAudio();
+            audioTourState.audio.pause();
+            const primaryAudioUrl = data.url.startsWith('http') ? data.url : data.url;
+            const speechAudio = new Audio(primaryAudioUrl);
             speechAudio.playbackRate = audioTourState.speed || 1.0;
             audioTourState.cardAudio = speechAudio;
             speechAudio.addEventListener('play', () => {
@@ -1371,9 +1383,19 @@ window.readAloudText = function (text, btnElement) {
                     if (eq) eq.classList.remove('playing');
                 }
             });
+            let hasTriedCloudFallback = false;
             speechAudio.addEventListener('error', () => {
-                audioTourState.cardAudio = null;
-                speakWithBrowserTTS(text);
+                if (!hasTriedCloudFallback && data.url && !data.url.startsWith('http')) {
+                    hasTriedCloudFallback = true;
+                    speechAudio.src = 'https://fapolu-io9w.onrender.com' + data.url;
+                    speechAudio.play().catch(() => {
+                        audioTourState.cardAudio = null;
+                        speakWithBrowserTTS(text);
+                    });
+                } else {
+                    audioTourState.cardAudio = null;
+                    speakWithBrowserTTS(text);
+                }
             });
             const p = speechAudio.play();
             if (p && typeof p.then === 'function') {
@@ -1961,12 +1983,21 @@ window.openImageLightbox = function (src, caption) {
     if (!modal || !img) return;
     img.src = src;
     if (cap) cap.textContent = caption || '';
-    modal.classList.add('open');
+    if (typeof modal.showModal === 'function') {
+        try { if (!modal.open) modal.showModal(); } catch (e) { modal.classList.add('open'); }
+    } else {
+        modal.classList.add('open');
+    }
 };
 
 window.closeImageLightbox = function () {
     const modal = document.getElementById('imageLightboxModal');
-    if (modal) modal.classList.remove('open');
+    if (modal) {
+        if (typeof modal.close === 'function' && modal.open) {
+            try { modal.close(); } catch (e) { modal.classList.remove('open'); }
+        }
+        modal.classList.remove('open');
+    }
 };
 
 document.addEventListener('keydown', (e) => {
@@ -2680,10 +2711,32 @@ function formatAiMarkdown(text) {
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
+        .replace(/^###\s+(.+)$/gm, '<div style="font-weight:800;color:#991b1b;font-size:0.95rem;margin:8px 0 4px 0;">$1</div>')
+        .replace(/^[-•]\s+(.+)$/gm, '<div style="padding-left:12px;text-indent:-10px;margin:2px 0;">• $1</div>')
+        .replace(/\[(.*?)\]\((https?:\/\/[^\s\)]+|\/[^\s\)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px;color:#b91c1c;background:#fff1f2;padding:3px 9px;border-radius:6px;border:1px solid #fecdd3;font-weight:700;text-decoration:none;margin:3px 0;box-shadow:0 1px 2px rgba(0,0,0,0.05);">📋 $1 ↗</a>')
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/`([^`]+)`/g, '<code style="background:rgba(182,59,46,0.1);color:var(--accent-cinnabar);padding:1px 5px;border-radius:4px;font-weight:700;">$1</code>')
         .replace(/\n/g, '<br>');
 }
+
+window.toggleAiChatExpand = function () {
+    const w = document.getElementById('aiChatWidget');
+    const b = document.getElementById('aiExpandBtn');
+    if (!w) return;
+    const expanded = w.classList.toggle('ai-expanded');
+    if (b) b.textContent = expanded ? '🗗' : '⛶';
+};
+
+window.resetAiChatConversation = function () {
+    const box = document.getElementById('aiChatMessages');
+    window.fapoChatHistory = [];
+    try { sessionStorage.removeItem('fapo_chat_history'); } catch (e) {}
+    if (box) {
+        const firstMsg = box.querySelector('.ai-msg-bot');
+        box.innerHTML = '';
+        if (firstMsg) box.appendChild(firstMsg);
+    }
+};
 
 window.sendAiQuickPrompt = function (promptText) {
     if (promptText.includes('LINE') || promptText.includes('開啟 LINE')) {
@@ -2714,6 +2767,23 @@ window.focusAiPhoneInput = function () {
     }
 };
 
+// Initialize multi-turn conversation memory & session ID
+if (!window.fapoChatHistory) {
+    try {
+        window.fapoChatHistory = JSON.parse(sessionStorage.getItem('fapo_chat_history') || '[]');
+    } catch (e) {
+        window.fapoChatHistory = [];
+    }
+}
+if (!window.fapoChatSessionId) {
+    try {
+        window.fapoChatSessionId = sessionStorage.getItem('fapo_chat_sid') || ('SES-' + Date.now().toString(36) + '-' + Math.random().toString(36).substr(2, 5));
+        sessionStorage.setItem('fapo_chat_sid', window.fapoChatSessionId);
+    } catch (e) {
+        window.fapoChatSessionId = 'SES-' + Date.now();
+    }
+}
+
 window.sendAiChatMessage = function (retryText) {
     const inp = document.getElementById('aiChatInput');
     const box = document.getElementById('aiChatMessages');
@@ -2723,8 +2793,18 @@ window.sendAiChatMessage = function (retryText) {
     if (!text) return;
     if (inp && typeof retryText !== 'string') inp.value = '';
 
-    // Only append user bubble if this isn't an automated retry
+    // Record user turn in multi-turn history
     if (typeof retryText !== 'string') {
+        window.fapoChatHistory.push({
+            role: 'user',
+            content: text,
+            timestamp: new Date().toISOString()
+        });
+        if (window.fapoChatHistory.length > 20) {
+            window.fapoChatHistory = window.fapoChatHistory.slice(-20);
+        }
+        try { sessionStorage.setItem('fapo_chat_history', JSON.stringify(window.fapoChatHistory)); } catch (e) {}
+
         const userDiv = document.createElement('div');
         userDiv.className = 'ai-msg ai-msg-user';
         userDiv.innerHTML = `<div class="ai-msg-bubble">${formatAiMarkdown(text)}</div>`;
@@ -2742,10 +2822,15 @@ window.sendAiChatMessage = function (retryText) {
     const currentLang = window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW';
 
     function doFetch(attemptsLeft) {
-        fetch('/api/ai/chat', {
+        fetch('/api_ai_consult.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message: text, lang: currentLang })
+            body: JSON.stringify({
+                message: text,
+                history: window.fapoChatHistory,
+                session_id: window.fapoChatSessionId,
+                lang: currentLang
+            })
         })
             .then(r => {
                 if (!r.ok) {
@@ -2756,6 +2841,19 @@ window.sendAiChatMessage = function (retryText) {
                 return r.json();
             })
             .then(data => {
+                // Record assistant turn in multi-turn history
+                if (data && data.reply) {
+                    window.fapoChatHistory.push({
+                        role: 'assistant',
+                        content: data.reply,
+                        timestamp: new Date().toISOString()
+                    });
+                    if (window.fapoChatHistory.length > 20) {
+                        window.fapoChatHistory = window.fapoChatHistory.slice(-20);
+                    }
+                    try { sessionStorage.setItem('fapo_chat_history', JSON.stringify(window.fapoChatHistory)); } catch (e) {}
+                }
+
                 let html = `<div class="ai-msg-bubble">${formatAiMarkdown(data.reply || '')}`;
 
                 // Render Aluminum Weight Calculator Card if present
@@ -2782,6 +2880,48 @@ window.sendAiChatMessage = function (retryText) {
                 const nowTimeStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
                 const engTag = data.ai_engine === 'groq' ? '<span class="ai-engine-pill">⚡ AI 極速分析</span>' : (data.ai_engine === 'gemini' ? '<span class="ai-engine-pill">✨ AI 智慧分析</span>' : '');
                 html += `<div class="ai-msg-time"><span>${nowTimeStr}</span>${engTag}</div>`;
+
+                                // Dynamic interactive recommendation chips
+                if (data.chips && data.chips.length > 0) {
+                    html += `<div class="ai-interactive-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">`;
+                    data.chips.forEach(c => {
+                        const safeC = c.replace(/'/g, "\\'");
+                        const isQuotation = c.includes('估價') || c.includes('contact') || c.includes('線上估價');
+                        const isLine = c.includes('LINE');
+                        let btnStyle;
+                        if (isLine) {
+                            btnStyle = "background:linear-gradient(135deg, #06c755 0%, #059669 100%);color:#ffffff;border:none;padding:5px 13px;border-radius:12px;font-size:0.75rem;cursor:pointer;font-weight:700;box-shadow:0 2px 6px rgba(6,199,85,0.3);transition:all 0.15s;";
+                        } else if (isQuotation) {
+                            btnStyle = "background:linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);color:#ffffff;border:none;padding:5px 12px;border-radius:12px;font-size:0.75rem;cursor:pointer;font-weight:700;box-shadow:0 2px 5px rgba(185,28,28,0.25);transition:all 0.15s;";
+                        } else {
+                            btnStyle = "background:#f8fafc;color:#1e293b;border:1px solid #cbd5e1;padding:4px 10px;border-radius:12px;font-size:0.75rem;cursor:pointer;transition:all 0.15s;";
+                        }
+                        html += `<button type="button" class="ai-spec-mini-btn" style="${btnStyle}" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1.0'" onclick="sendAiQuickPrompt('${safeC}')">${c}</button>`;
+                    });
+                    html += `</div>`;
+                }
+
+                // Render prominent LINE Handover Card if triggered
+                if (data.line_transfer) {
+                    const lineUrl = data.line_oa_url || 'https://line.me/R/ti/p/@884klius';
+                    html += `
+                    <div class="ai-line-handover-box" style="margin-top:12px; padding:12px 14px; background:#f0fdf4; border:1.5px solid #22c55e; border-radius:10px; display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; align-items:center; gap:8px; font-weight:700; color:#15803d; font-size:0.92rem;">
+                            <span style="font-size:1.25rem;">🟢</span> 法寶 LINE 官方帳號 · 業務工程師在線
+                        </div>
+                        <div style="font-size:0.8rem; color:#166534; line-height:1.4;">
+                            值班業務手機端已同步就位！點擊下方按鈕即可開啟 LINE 1 對 1 即時洽詢、傳送圖面或詢價：
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:4px;">
+                            <a href="${lineUrl}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:1; min-width:170px; padding:8px 14px; background:#06c755; color:#ffffff; font-weight:700; border-radius:6px; text-decoration:none; box-shadow:0 2px 6px rgba(6,199,85,0.25); font-size:0.85rem;">
+                                💬 開啟 LINE 與專員對話
+                            </a>
+                            <button type="button" onclick="focusAiPhoneInput()" style="display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:8px 12px; background:#ffffff; color:#0f172a; font-weight:700; border:1px solid #cbd5e1; border-radius:6px; cursor:pointer; font-size:0.82rem;">
+                                📞 留下電話由專員致電
+                            </button>
+                        </div>
+                    </div>`;
+                }
 
                 if (data.specs && data.specs.length > 0) {
                     html += `<div class="ai-spec-cards">`;
@@ -2814,7 +2954,7 @@ window.sendAiChatMessage = function (retryText) {
                 `;
                 }
 
-                const voiceText = data.voice_script || (data.reply || '').replace(/[*`#|•📍✅📦🧮📋💡☎️]/g, '').replace(/\[.*?\]\(.*?\)/g, '').trim().substring(0, 300);
+                const voiceText = data.voice_script || (data.reply || '').replace(/[*`#|•📍✅📦🧮📋💡☎️🤝]/g, '').replace(/\[.*?\]\(.*?\)/g, '').trim().substring(0, 300);
                 const safeVoiceText = voiceText.replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/\n/g, ' ');
                 html += `
                 <div style="margin-top:8px;">
@@ -3677,7 +3817,7 @@ window.applyCpsatPreset = function (type) {
 
     stockInput.value = stock;
     kerfInput.value = kerf;
-    list.innerHTML = '';
+    list.replaceChildren();
     rows.forEach(r => window.addWbDemandRow(r.len, r.qty));
 
     // Automatically trigger calculation for real-time responsiveness
@@ -4049,3 +4189,95 @@ window.fillQuickMaterial = function (templateText, shapeName) {
     const name = shapeName || templateText.split(' ')[0] || '常用規格';
     window.addToInquiryCart(id, name, templateText);
 };
+
+
+/* ==========================================================================
+   Draggable AI Chat Widget Handler (Desktop Mouse & Touch Support)
+   ========================================================================== */
+(function initDraggableAiWidget() {
+    function setupDrag() {
+        const widget = document.getElementById('aiChatWidget');
+        if (!widget) return;
+        const header = widget.querySelector('.ai-widget-header');
+        if (!header) return;
+
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        let initialLeft = 0, initialTop = 0;
+
+        function onStart(e) {
+            // Ignore if clicked on close or reset buttons
+            if (e.target.closest('button')) return;
+
+            const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+
+            const rect = widget.getBoundingClientRect();
+            initialLeft = rect.left;
+            initialTop = rect.top;
+            startX = clientX;
+            startY = clientY;
+
+            widget.classList.add('is-dragged');
+            widget.style.left = initialLeft + 'px';
+            widget.style.top = initialTop + 'px';
+            widget.style.right = 'auto';
+            widget.style.bottom = 'auto';
+
+            isDragging = true;
+            header.style.cursor = 'grabbing';
+            document.body.style.userSelect = 'none';
+
+            window.addEventListener('mousemove', onMove, { passive: false });
+            window.addEventListener('mouseup', onEnd);
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        }
+
+        function onMove(e) {
+            if (!isDragging) return;
+            if (e.cancelable) e.preventDefault();
+
+            const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+
+            let newLeft = initialLeft + dx;
+            let newTop = initialTop + dy;
+
+            // Bounds protection (clamp to viewport with margin)
+            const margin = 8;
+            const maxLeft = window.innerWidth - widget.offsetWidth - margin;
+            const maxTop = window.innerHeight - widget.offsetHeight - margin;
+
+            newLeft = Math.max(margin, Math.min(newLeft, maxLeft));
+            newTop = Math.max(margin, Math.min(newTop, maxTop));
+
+            widget.style.left = newLeft + 'px';
+            widget.style.top = newTop + 'px';
+        }
+
+        function onEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            header.style.cursor = 'grab';
+            document.body.style.userSelect = '';
+
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onEnd);
+            window.removeEventListener('touchmove', onMove);
+            window.removeEventListener('touchend', onEnd);
+        }
+
+        header.addEventListener('mousedown', onStart);
+        header.addEventListener('touchstart', onStart, { passive: true });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupDrag);
+    } else {
+        setupDrag();
+    }
+})();

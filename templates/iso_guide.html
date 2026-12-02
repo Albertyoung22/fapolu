@@ -813,6 +813,14 @@
             hsiaoyu: '/static/audio/iso_guide_hsiaoyu.mp3?v=20261203'
         };
 
+        function killBrowserSpeech() {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            } catch (_) {}
+        }
+
         function getAudioEl() {
             return document.getElementById('isoAudioPlayer');
         }
@@ -825,14 +833,19 @@
         }
 
         function switchEdgeVoice() {
+            killBrowserSpeech();
             const audio = getAudioEl();
             const key = document.getElementById('edgeVoiceSel').value || 'hsiaochen';
             const wasPlaying = !audio.paused && !audio.ended;
+            audio.pause();
+            audio.currentTime = 0;
             audio.src = EDGE_AUDIO_MAP[key] || EDGE_AUDIO_MAP.hsiaochen;
+            audio.load();
             audio.playbackRate = parseFloat(document.getElementById('edgeSpeedSel').value) || 1.0;
             if (wasPlaying) {
                 audio.play().catch(() => {});
             }
+            syncSpeakBtn();
             showToast('🎙️ 已切換 Edge-TTS 聲線：' + (key === 'hsiaoyu' ? '曉雨（柔和女聲）' : '曉臻（知性女聲）'));
         }
 
@@ -843,6 +856,7 @@
         }
 
         function toggleVoiceReadout() {
+            killBrowserSpeech();
             const audio = getAudioEl();
             if (!audio) return;
             if (!audio.paused && !audio.ended) {
@@ -859,11 +873,16 @@
         }
 
         (function bindAudioEvents() {
+            killBrowserSpeech();
             const audio = getAudioEl();
             if (!audio) return;
-            audio.addEventListener('play', syncSpeakBtn);
+            audio.addEventListener('play', () => { killBrowserSpeech(); syncSpeakBtn(); });
             audio.addEventListener('pause', syncSpeakBtn);
             audio.addEventListener('ended', syncSpeakBtn);
+            window.addEventListener('beforeunload', () => {
+                killBrowserSpeech();
+                try { audio.pause(); } catch (_) {}
+            });
         })();
 
         verifyAndShow();
