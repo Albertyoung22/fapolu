@@ -981,20 +981,43 @@ function initAudioTour() {
     initAudioVisualizer();
 }
 
+function setCardBtnPlaying(btnElement, isPlaying) {
+    if (!btnElement) return;
+    if (isPlaying) {
+        if (!btnElement.dataset.origLabel) {
+            btnElement.dataset.origLabel = btnElement.innerHTML;
+        }
+        btnElement.disabled = false;
+        btnElement.classList.add('playing');
+        btnElement.innerHTML = '⏹️ 停止朗讀';
+    } else {
+        btnElement.classList.remove('playing');
+        btnElement.disabled = false;
+        if (btnElement.dataset.origLabel) {
+            btnElement.innerHTML = btnElement.dataset.origLabel;
+            delete btnElement.dataset.origLabel;
+        }
+        const eq = btnElement.querySelector('.audio-equalizer-bars');
+        if (eq) eq.classList.remove('playing');
+    }
+}
+
 function stopCardAudio() {
     if (audioTourState.cardAudio) {
-        audioTourState.cardAudio.pause();
-        audioTourState.cardAudio.currentTime = 0;
+        try {
+            audioTourState.cardAudio.pause();
+            audioTourState.cardAudio.currentTime = 0;
+            audioTourState.cardAudio.src = '';
+        } catch (_) {}
         audioTourState.cardAudio = null;
     }
-    if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-        window.speechSynthesis.cancel();
+    if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
     }
     audioTourState.isCardPlaying = false;
+    StudioBgmEngine.setDucking(false);
     document.querySelectorAll('.btn-read-tts.playing, .ai-bubble-audio-btn.playing').forEach(b => {
-        b.classList.remove('playing');
-        const eq = b.querySelector('.audio-equalizer-bars');
-        if (eq) eq.classList.remove('playing');
+        setCardBtnPlaying(b, false);
     });
 }
 
@@ -1195,9 +1218,10 @@ function initAudioVisualizer() {
 }
 
 // Browser-native speech fallback (used when the neural TTS server is unreachable)
-function speakWithBrowserTTS(text, onDone) {
+function speakWithBrowserTTS(text, onDone, btnElement) {
     if (!('speechSynthesis' in window)) {
         showToast("語音合成服務暫時無法使用，請稍後重試");
+        if (btnElement) setCardBtnPlaying(btnElement, false);
         if (onDone) onDone();
         return false;
     }
@@ -1215,19 +1239,26 @@ function speakWithBrowserTTS(text, onDone) {
         if (!pick && pool.length) pick = pool[0];
         if (pick) utter.voice = pick;
 
-        utter.onstart = () => { audioTourState.isCardPlaying = true; StudioBgmEngine.setDucking(true); };
+        if (btnElement) setCardBtnPlaying(btnElement, true);
+        utter.onstart = () => {
+            audioTourState.isCardPlaying = true;
+            StudioBgmEngine.setDucking(true);
+            if (btnElement) setCardBtnPlaying(btnElement, true);
+        };
         const finish = () => {
             audioTourState.isCardPlaying = false;
             StudioBgmEngine.setDucking(false);
+            if (btnElement) setCardBtnPlaying(btnElement, false);
             if (onDone) onDone();
         };
         utter.onend = finish;
         utter.onerror = finish;
         window.speechSynthesis.speak(utter);
-        showToast("🎙️ 正在為您朗讀內容（瀏覽器語音）...");
+        showToast("🎙️ 正在朗讀內容（再點一次按鈕即可停止）");
         return true;
     } catch (e) {
         console.error(e);
+        if (btnElement) setCardBtnPlaying(btnElement, false);
         if (onDone) onDone();
         return false;
     }
@@ -1279,6 +1310,79 @@ window.getLocalizedSpeech = function (text, lang) {
     return text;
 };
 
+// Pre-generated local Microsoft Edge-TTS MP3s for instant 0ms playback on /machining
+const STATIC_CARD_EDGE_TTS = [
+    ['銑床加工。', '/static/audio/cap_milling.mp3?v=20261203'],
+    ['車床加工。', '/static/audio/cap_lathe.mp3?v=20261203'],
+    ['沖床加工。', '/static/audio/cap_stamping.mp3?v=20261203'],
+    ['五軸加工。', '/static/audio/cap_five_axis.mp3?v=20261203'],
+    ['龍門銑床。', '/static/audio/cap_gantry.mp3?v=20261203'],
+    ['拋光拉絲處理。', '/static/audio/cap_polishing.mp3?v=20261203'],
+    ['陽極處理。', '/static/audio/cap_anodizing.mp3?v=20261203']
+];
+
+function playCardAudioUrl(audioUrl, text, btnElement, myReqId, allowCloudFallback) {
+    if (myReqId !== _cardTtsReqSeq) return;
+    stopCardAudio();
+    audioTourState.audio.pause();
+    audioTourState.isPlaying = false;
+    updatePlayButtonUI();
+
+    const speechAudio = new Audio(audioUrl);
+    speechAudio.playbackRate = audioTourState.speed || 1.0;
+    audioTourState.cardAudio = speechAudio;
+
+    let fallbackTriggered = false;
+    let cloudTried = false;
+
+    speechAudio.addEventListener('play', () => {
+        if (myReqId !== _cardTtsReqSeq) { try { speechAudio.pause(); } catch (_) {} return; }
+        if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (_) {}
+        audioTourState.isCardPlaying = true;
+        StudioBgmEngine.setDucking(true);
+        setCardBtnPlaying(btnElement, true);
+    });
+    const onStop = () => {
+        if (audioTourState.cardAudio === speechAudio) {
+            audioTourState.isCardPlaying = false;
+            StudioBgmEngine.setDucking(false);
+        }
+        setCardBtnPlaying(btnElement, false);
+    };
+    speechAudio.addEventListener('ended', onStop);
+    speechAudio.addEventListener('pause', onStop);
+    speechAudio.addEventListener('error', () => {
+        if (myReqId !== _cardTtsReqSeq || fallbackTriggered) return;
+        if (allowCloudFallback && !cloudTried && audioUrl && !audioUrl.startsWith('http')) {
+            cloudTried = true;
+            speechAudio.src = 'https://fapolu-io9w.onrender.com' + audioUrl;
+            speechAudio.play().catch(() => {
+                if (myReqId !== _cardTtsReqSeq || fallbackTriggered) return;
+                fallbackTriggered = true;
+                audioTourState.cardAudio = null;
+                speakWithBrowserTTS(text, null, btnElement);
+            });
+            return;
+        }
+        fallbackTriggered = true;
+        audioTourState.cardAudio = null;
+        speakWithBrowserTTS(text, null, btnElement);
+    });
+
+    const p = speechAudio.play();
+    if (p && typeof p.then === 'function') {
+        p.then(() => {
+            if (myReqId === _cardTtsReqSeq) showToast('🎙️ Edge-TTS 朗讀中（再按一次即可停止）');
+        }).catch(() => {
+            // Do NOT fire browser TTS if error handler already switched to cloud fallback or another request started
+            if (myReqId !== _cardTtsReqSeq || cloudTried || fallbackTriggered) return;
+            fallbackTriggered = true;
+            audioTourState.cardAudio = null;
+            speakWithBrowserTTS(text, null, btnElement);
+        });
+    }
+}
+
 // On-demand dynamic TTS read-aloud for cards
 let _cardTtsReqSeq = 0;
 window.readAloudText = function (text, btnElement) {
@@ -1288,7 +1392,6 @@ window.readAloudText = function (text, btnElement) {
     if (btnElement && btnElement.classList.contains('playing')) {
         _cardTtsReqSeq++;
         stopCardAudio();
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         showToast('⏹️ 已停止語音朗讀');
         return;
     }
@@ -1296,7 +1399,6 @@ window.readAloudText = function (text, btnElement) {
     const myReqId = ++_cardTtsReqSeq;
     clearChimeTimer();
     stopCardAudio();
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     audioTourState.audio.pause();
     audioTourState.isPlaying = false;
     updatePlayButtonUI();
@@ -1312,23 +1414,25 @@ window.readAloudText = function (text, btnElement) {
         StudioBgmEngine.startAmbient(true);
     }
 
-    const originalText = btnElement ? btnElement.innerHTML : '';
-    const restoreBtn = () => {
-        if (btnElement) {
-            btnElement.innerHTML = originalText;
-            btnElement.disabled = false;
+    const curLang = window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW';
+
+    // 1. Instant local pre-generated Edge-TTS MP3 for zh-TW machining cards (0ms, zero overlap!)
+    if (curLang === 'zh-TW') {
+        const hit = STATIC_CARD_EDGE_TTS.find(([prefix]) => text.startsWith(prefix));
+        if (hit) {
+            playCardAudioUrl(hit[1], text, btnElement, myReqId, false);
+            return;
         }
-    };
+    }
+
+    if (btnElement && !btnElement.dataset.origLabel) {
+        btnElement.dataset.origLabel = btnElement.innerHTML;
+    }
     if (btnElement) {
         btnElement.innerHTML = '⏳ 語音載入中...';
         btnElement.disabled = true;
     }
 
-    if (audioTourState.isPlaying) {
-        audioTourState.audio.pause();
-    }
-
-    const curLang = window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW';
     const speechText = window.getLocalizedSpeech(text, curLang);
     let voice = audioTourState.voice;
     if (!voice || (curLang === 'en' && !voice.startsWith('en-')) || (curLang === 'ja' && !voice.startsWith('ja-')) || (curLang === 'ko' && !voice.startsWith('ko-')) || (curLang === 'zh-TW' && !voice.startsWith('zh-'))) {
@@ -1341,86 +1445,29 @@ window.readAloudText = function (text, btnElement) {
     const url = `/api/tts?text=${encodeURIComponent(speechText)}&voice=${encodeURIComponent(voice)}`;
 
     const controller = ('AbortController' in window) ? new AbortController() : null;
-    const timeoutId = setTimeout(() => { if (controller) controller.abort(); }, 25000);
+    const timeoutId = setTimeout(() => { if (controller) controller.abort(); }, 12000);
 
     fetch(url, controller ? { signal: controller.signal } : {})
         .then(res => res.json().catch(() => ({})).then(data => ({ ok: res.ok, data })))
         .then(({ ok, data }) => {
             clearTimeout(timeoutId);
-            restoreBtn();
-            if (myReqId !== _cardTtsReqSeq) return;
-            if (!ok || !data.url) {
-                speakWithBrowserTTS(text);
+            if (myReqId !== _cardTtsReqSeq) {
+                setCardBtnPlaying(btnElement, false);
                 return;
             }
-            stopCardAudio();
-            audioTourState.audio.pause();
-            const primaryAudioUrl = data.url.startsWith('http') ? data.url : data.url;
-            const speechAudio = new Audio(primaryAudioUrl);
-            speechAudio.playbackRate = audioTourState.speed || 1.0;
-            audioTourState.cardAudio = speechAudio;
-            speechAudio.addEventListener('play', () => {
-                audioTourState.isCardPlaying = true;
-                StudioBgmEngine.setDucking(true);
-                if (btnElement) {
-                    btnElement.classList.add('playing');
-                    let eq = btnElement.querySelector('.audio-equalizer-bars');
-                    if (!eq) {
-                        eq = document.createElement('span');
-                        eq.className = 'audio-equalizer-bars';
-                        eq.innerHTML = '<span></span><span></span><span></span><span></span>';
-                        btnElement.appendChild(eq);
-                    }
-                    eq.classList.add('playing');
-                }
-            });
-            speechAudio.addEventListener('ended', () => {
-                audioTourState.isCardPlaying = false;
-                StudioBgmEngine.setDucking(false);
-                if (btnElement) {
-                    btnElement.classList.remove('playing');
-                    const eq = btnElement.querySelector('.audio-equalizer-bars');
-                    if (eq) eq.classList.remove('playing');
-                }
-            });
-            speechAudio.addEventListener('pause', () => {
-                audioTourState.isCardPlaying = false;
-                StudioBgmEngine.setDucking(false);
-                if (btnElement) {
-                    btnElement.classList.remove('playing');
-                    const eq = btnElement.querySelector('.audio-equalizer-bars');
-                    if (eq) eq.classList.remove('playing');
-                }
-            });
-            let hasTriedCloudFallback = false;
-            speechAudio.addEventListener('error', () => {
-                if (!hasTriedCloudFallback && data.url && !data.url.startsWith('http')) {
-                    hasTriedCloudFallback = true;
-                    speechAudio.src = 'https://fapolu-io9w.onrender.com' + data.url;
-                    speechAudio.play().catch(() => {
-                        audioTourState.cardAudio = null;
-                        speakWithBrowserTTS(text);
-                    });
-                } else {
-                    audioTourState.cardAudio = null;
-                    speakWithBrowserTTS(text);
-                }
-            });
-            const p = speechAudio.play();
-            if (p && typeof p.then === 'function') {
-                p.then(() => showToast("🎙️ 正在為您朗讀內容..."))
-                    .catch(err => {
-                        console.warn('Audio play rejected:', err);
-                        audioTourState.cardAudio = null;
-                        speakWithBrowserTTS(text);
-                    });
+            if (!ok || !data.url) {
+                speakWithBrowserTTS(speechText, null, btnElement);
+                return;
             }
+            playCardAudioUrl(data.url, speechText, btnElement, myReqId, true);
         })
-        .catch(err => {
+        .catch(() => {
             clearTimeout(timeoutId);
-            console.error(err);
-            restoreBtn();
-            speakWithBrowserTTS(text);
+            if (myReqId !== _cardTtsReqSeq) {
+                setCardBtnPlaying(btnElement, false);
+                return;
+            }
+            speakWithBrowserTTS(speechText, null, btnElement);
         });
 };
 
