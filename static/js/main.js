@@ -2595,7 +2595,7 @@ function formatAiMarkdown(text) {
 
 window.sendAiQuickPrompt = function (promptText) {
     if (promptText.includes('LINE') || promptText.includes('開啟 LINE')) {
-        window.open('https://line.me/R/ti/p/@602jdoua', '_blank');
+        window.open('https://line.me/R/ti/p/@884klius', '_blank');
         return;
     }
     if (promptText.includes('留下電話') || promptText.includes('留電話')) {
@@ -2643,7 +2643,7 @@ window.sendAiChatMessage = function (retryText) {
     // Append loading bubble
     const botDiv = document.createElement('div');
     botDiv.className = 'ai-msg ai-msg-bot';
-    botDiv.innerHTML = `<div class="ai-msg-bubble">⏳ 正在智慧檢索規格與計算最佳方案...</div>`;
+    botDiv.innerHTML = `<div class="ai-msg-bubble" style="display:flex;align-items:center;gap:10px;"><span class="ai-typing-dots"><span></span><span></span><span></span></span><span style="font-size:0.84rem;color:#64748b;font-weight:600;">業務工程師正在分析規格與算料...</span></div>`;
     box.appendChild(botDiv);
     box.scrollTop = box.scrollHeight;
 
@@ -2665,6 +2665,31 @@ window.sendAiChatMessage = function (retryText) {
             })
             .then(data => {
                 let html = `<div class="ai-msg-bubble">${formatAiMarkdown(data.reply || '')}`;
+
+                // Render Aluminum Weight Calculator Card if present
+                if (data.weight_card && data.weight_card.total_kg) {
+                    const wc = data.weight_card;
+                    const safeCartSpec = `${wc.alloy} ${wc.spec_text} × ${wc.qty}${wc.qty_unit}（理論總重約 ${wc.total_kg} kg）`.replace(/'/g, "\\'");
+                    html += `
+                    <div class="ai-weight-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <strong style="color:#92400e;font-size:0.88rem;">⚖️ 鋁材理論重量精算卡</strong>
+                            <span style="font-size:0.72rem;background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:999px;font-weight:700;">比重 ${wc.density}</span>
+                        </div>
+                        <div style="font-size:0.8rem;color:#57534e;margin-top:4px;">${wc.alloy} · ${wc.spec_text}</div>
+                        <div class="ai-weight-grid">
+                            <div class="ai-weight-cell"><small>單${wc.qty_unit}重</small><strong>${wc.unit_kg} kg</strong></div>
+                            <div class="ai-weight-cell"><small>需求數量</small><strong>${wc.qty} ${wc.qty_unit}</strong></div>
+                            <div class="ai-weight-cell" style="background:#fef3c7;"><small>預估總重</small><strong style="color:#a62c22;">${wc.total_kg} kg</strong></div>
+                        </div>
+                        <button type="button" onclick="if(window.addToInquiryCart){addToInquiryCart('ai_weight','${wc.alloy}','${safeCartSpec}',this);}else{window.open('/#contact','_blank');}" style="width:100%;padding:7px 12px;background:#b45309;color:#fff;border:none;border-radius:8px;font-size:0.8rem;font-weight:700;cursor:pointer;">🛒 一鍵帶入詢價單索取含運報價</button>
+                    </div>`;
+                }
+
+                // Timestamp + AI Engine Pill
+                const nowTimeStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+                const engTag = data.ai_engine === 'groq' ? '<span class="ai-engine-pill">⚡ AI 極速分析</span>' : (data.ai_engine === 'gemini' ? '<span class="ai-engine-pill">✨ AI 智慧分析</span>' : '');
+                html += `<div class="ai-msg-time"><span>${nowTimeStr}</span>${engTag}</div>`;
 
                 if (data.specs && data.specs.length > 0) {
                     html += `<div class="ai-spec-cards">`;

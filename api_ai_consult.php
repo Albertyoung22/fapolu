@@ -381,6 +381,223 @@ function notify_internal_staff_via_line($ticket_id, $contact_phone, $customer_na
     return true;
 }
 
+// ==========================================
+// 3.5 ALUMINUM WEIGHT CALCULATOR ENGINE (自動算重引擎)
+// ==========================================
+function calculate_aluminum_weight($text) {
+    $density = 2.70;
+    $alloy_label = '6061 / 5052 鋁合金';
+    if (preg_match('/7075/i', $text)) {
+        $density = 2.81; $alloy_label = '7075 航太超硬鋁';
+    } elseif (preg_match('/5083/i', $text)) {
+        $density = 2.66; $alloy_label = '5083 耐海水鋁板';
+    } elseif (preg_match('/2024/i', $text)) {
+        $density = 2.78; $alloy_label = '2024 航太高強鋁';
+    } elseif (preg_match('/5052|日本板|UACJ/iu', $text)) {
+        $density = 2.68; $alloy_label = '日本 UACJ 5052 鋁板';
+    } elseif (preg_match('/6061/i', $text)) {
+        $density = 2.70; $alloy_label = '6061-T6 精密鋁合金';
+    }
+
+    // Pattern A: Plate 3D dimensions (e.g. 12*500*350*50PC or 12x500x350 50片)
+    if (preg_match('/(\d+(?:\.\d+)?)\s*[*xX×]\s*(\d+(?:\.\d+)?)\s*[*xX×]\s*(\d+(?:\.\d+)?)(?:\s*[*xX×\s]\s*(\d+)\s*(?:pc|pcs|片|塊|件|張)?)?/iu', $text, $m)) {
+        $d1 = floatval($m[1]);
+        $d2 = floatval($m[2]);
+        $d3 = floatval($m[3]);
+        $qty = !empty($m[4]) ? intval($m[4]) : 1;
+        if ($qty <= 0) $qty = 1;
+        if ($qty === 1 && preg_match('/(\d+)\s*(?:pc|pcs|片|塊|件|張)/iu', $text, $qm)) {
+            $qty = max(1, intval($qm[1]));
+        }
+        if ($d1 > 0 && $d2 > 0 && $d3 > 0) {
+            $unit_kg = round(($d1 * $d2 * $d3 * $density) / 1000000.0, 2);
+            $total_kg = round($unit_kg * $qty, 2);
+            return array(
+                'shape' => '鋁板 / 塊料',
+                'alloy' => $alloy_label,
+                'density' => $density,
+                'spec_text' => "{$d1} × {$d2} × {$d3} mm",
+                'qty' => $qty,
+                'qty_unit' => '片',
+                'unit_kg' => $unit_kg,
+                'total_kg' => $total_kg
+            );
+        }
+    }
+
+    // Pattern B: Round Bar (e.g. Ø50*3000*10支 or 圓棒 50mm 長 1000mm 5支)
+    if (preg_match('/(?:Ø|φ|直徑|圓棒)\s*(\d+(?:\.\d+)?)\s*(?:mm)?\s*(?:[*xX×]|長|長度)?\s*(\d+(?:\.\d+)?)\s*(?:mm)?(?:\s*[*xX×\s]\s*(\d+)\s*(?:支|根|pc|pcs|件)?)?/iu', $text, $m)) {
+        $dia = floatval($m[1]);
+        $len = floatval($m[2]);
+        $qty = !empty($m[3]) ? intval($m[3]) : 1;
+        if ($qty === 1 && preg_match('/(\d+)\s*(?:支|根|pc|pcs|件)/iu', $text, $qm)) {
+            $qty = max(1, intval($qm[1]));
+        }
+        if ($dia > 0 && $len > 0) {
+            $radius = $dia / 2.0;
+            $unit_kg = round((M_PI * $radius * $radius * $len * $density) / 1000000.0, 2);
+            $total_kg = round($unit_kg * $qty, 2);
+            return array(
+                'shape' => '實心圓棒',
+                'alloy' => $alloy_label,
+                'density' => $density,
+                'spec_text' => "Ø{$dia} mm × 長 {$len} mm",
+                'qty' => $qty,
+                'qty_unit' => '支',
+                'unit_kg' => $unit_kg,
+                'total_kg' => $total_kg
+            );
+        }
+    }
+    return null;
+}
+
+// ==========================================
+// 3.6 DUAL-ENGINE SMART AI (Groq Ultra-Fast -> Gemini Backup)
+// ==========================================
+function call_website_smart_ai($user_msg, $history, $matched_specs, $weight_card) {
+    $ai_cfg_file = __DIR__ . '/line_ai_config.json';
+    if (!file_exists($ai_cfg_file)) $ai_cfg_file = __DIR__ . '/data/line_ai_config.json';
+    if (!file_exists($ai_cfg_file)) return array('reply' => null, 'engine' => '');
+
+    $ai_cfg = json_decode(@file_get_contents($ai_cfg_file), true);
+    $groq_key = !empty($ai_cfg['groq_api_key']) ? $ai_cfg['groq_api_key'] : '';
+    $groq_model = !empty($ai_cfg['groq_model']) ? $ai_cfg['groq_model'] : 'qwen/qwen3.8-27b';
+    $gemini_key = !empty($ai_cfg['gemini_api_key']) ? $ai_cfg['gemini_api_key'] : '';
+    $gemini_model = !empty($ai_cfg['gemini_model']) ? $ai_cfg['gemini_model'] : 'gemini-flash-lite-latest';
+
+    // Load latest 3 published announcements from news_board.json
+    $news_ctx = '';
+    $news_file = __DIR__ . '/data/news_board.json';
+    if (file_exists($news_file)) {
+        $news_arr = json_decode(@file_get_contents($news_file), true);
+        if (is_array($news_arr)) {
+            $cnt = 0;
+            foreach ($news_arr as $n) {
+                if (isset($n['published']) && !$n['published']) continue;
+                $news_ctx .= "- [{$n['date']}][{$n['category']}] {$n['title']}：" . mb_substr(str_replace("\n", " ", $n['content']), 0, 120, 'UTF-8') . "\n";
+                if (++$cnt >= 3) break;
+            }
+        }
+    }
+
+    $spec_ctx = '';
+    if (!empty($matched_specs)) {
+        $spec_ctx = "【系統剛檢索到的廠內相近現貨規格】：\n";
+        foreach (array_slice($matched_specs, 0, 4) as $sp) {
+            $spec_ctx .= "- {$sp['category']} | {$sp['material']} | {$sp['dimension']} ({$sp['size']})\n";
+        }
+    }
+
+    $weight_ctx = '';
+    if (!empty($weight_card)) {
+        $weight_ctx = "【系統已精算出的理論重量】：{$weight_card['alloy']} {$weight_card['spec_text']}，單{$weight_card['qty_unit']}約 {$weight_card['unit_kg']} kg，共 {$weight_card['qty']}{$weight_card['qty_unit']} 總重約 {$weight_card['total_kg']} kg（比重 {$weight_card['density']}）。請直接引用此精確重量向客戶說明，不要重算。\n";
+    }
+
+    $sys_prompt = "你是【法寶實業有限公司 (FAPO Enterprise)】官網的資深線上業務工程師（創立於 1986 年，深耕台灣近 40 年）。\n"
+                . "公司核心實力：\n"
+                . "- 北中南三大直營據點：台北總部 (02)2718-3134、台中物流中心 (04)2258-4931（大型裁板與現貨基地）、台南雙廠 (06)726-3666。自有車隊全台專車配送。\n"
+                . "- 廠內常備 3,071+ 項現貨規格：6061-T6/T651、7075-T651航太超硬預拉伸板、5083耐海水板、5052貼膜板（含日本 UACJ 原廠進口 4~25mm 貼膜鋁板）、2024、MIC-6 超平研磨治具板、花紋防滑板、2,557 項免開模鋁擠型、紅銅/黃銅/304不鏽鋼。\n"
+                . "- 加工能力：CM3800重切削裁板、數控定寸鋸切、CNC五軸、大型龍門銑床、雙面銑平、硬質陽極與表面處理一貫化，隨貨可附原廠材質證明書(MTR/Mill Sheet)。\n"
+                . (!empty($news_ctx) ? "\n【公司最新公告與新貨到港】：\n{$news_ctx}" : "")
+                . (!empty($spec_ctx) ? "\n{$spec_ctx}" : "")
+                . (!empty($weight_ctx) ? "\n{$weight_ctx}" : "")
+                . "\n【回覆規範】：\n"
+                . "1. 全程使用親切、專業、俐落的繁體中文，語氣像資深業務工程師，重點條列，控制在 150~260 字以內，直接輸出答案，不要輸出任何思考過程標籤。\n"
+                . "2. 不可亂報固定單價（鋁價隨 LME 牌價浮動），但要提供精準選料建議、重量分析、加工注意事項與交期說明。\n"
+                . "3. 結尾自然引導客戶「留下聯絡電話由業務 5 分鐘內回電報價」或「點擊下方開啟官方 LINE 傳圖估價」。";
+
+    // --- ENGINE 1: GROQ ULTRA-FAST (~0.35s) ---
+    if (!empty($groq_key)) {
+        $messages = array(array('role' => 'system', 'content' => $sys_prompt));
+        if (!empty($history) && is_array($history)) {
+            $recent = array_slice($history, -6);
+            foreach ($recent as $h) {
+                $r = (isset($h['role']) && $h['role'] === 'assistant') ? 'assistant' : 'user';
+                $t = isset($h['content']) ? trim($h['content']) : '';
+                if ($t !== '' && $t !== $user_msg) {
+                    $messages[] = array('role' => $r, 'content' => mb_substr($t, 0, 400, 'UTF-8'));
+                }
+            }
+        }
+        $messages[] = array('role' => 'user', 'content' => $user_msg);
+
+        $g_payload = array(
+            'model' => $groq_model,
+            'messages' => $messages,
+            'temperature' => 0.3,
+            'max_tokens' => 650
+        );
+        $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($g_payload, JSON_UNESCAPED_UNICODE));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $groq_key
+        ));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 8);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        $res = curl_exec($ch);
+        $hcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($hcode === 200 && !empty($res)) {
+            $j = json_decode($res, true);
+            $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
+            // Strip any <think>...</think> blocks if model emits them
+            $txt = trim(preg_replace('/<think>[\s\S]*?<\/think>/i', '', $txt));
+            if ($txt !== '') {
+                return array('reply' => $txt, 'engine' => 'groq');
+            }
+        }
+    }
+
+    // --- ENGINE 2: GEMINI BACKUP ---
+    if (!empty($gemini_key)) {
+        $contents = array();
+        if (!empty($history) && is_array($history)) {
+            $recent = array_slice($history, -6);
+            foreach ($recent as $h) {
+                $r = (isset($h['role']) && $h['role'] === 'assistant') ? 'model' : 'user';
+                $t = isset($h['content']) ? trim($h['content']) : '';
+                if ($t !== '' && $t !== $user_msg) {
+                    $contents[] = array('role' => $r, 'parts' => array(array('text' => mb_substr($t, 0, 400, 'UTF-8'))));
+                }
+            }
+        }
+        $contents[] = array('role' => 'user', 'parts' => array(array('text' => $user_msg)));
+
+        $payload = array(
+            'systemInstruction' => array('parts' => array(array('text' => $sys_prompt))),
+            'contents' => $contents,
+            'generationConfig' => array('temperature' => 0.35, 'maxOutputTokens' => 700)
+        );
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/{$gemini_model}:generateContent?key=" . urlencode($gemini_key);
+        $ch = curl_init($url);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 4);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        $res = curl_exec($ch);
+        $hcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($hcode === 200 && !empty($res)) {
+            $j = json_decode($res, true);
+            if (!empty($j['candidates'][0]['content']['parts'][0]['text'])) {
+                return array('reply' => trim($j['candidates'][0]['content']['parts'][0]['text']), 'engine' => 'gemini');
+            }
+        }
+    }
+
+    return array('reply' => null, 'engine' => '');
+}
+
 // 4. SEARCH 3,071 REAL INVENTORY SPECS
 // ==========================================
 // Extract search tokens ONLY from the current turn's message
@@ -480,37 +697,8 @@ if ($matched_index === -1 && !empty($detected_phone)) {
 }
 
 function sync_to_crm_lead($ticket_id, $company, $name, $phone, $mat_summary, $msg_history) {
-    $crm_file = __DIR__ . '/data/yangtech_leads.json';
-    $leads = file_exists($crm_file) ? (json_decode(@file_get_contents($crm_file), true) ?: array()) : array();
-    $found = false;
-    foreach ($leads as &$l) {
-        if ($l['id'] === $ticket_id || (!empty($phone) && !empty($l['phone']) && $l['phone'] === $phone)) {
-            if (!empty($name) && $name !== '官網訪客 (未留姓名)') $l['name'] = $name;
-            if (!empty($company) && $company !== '官網AI洽詢企業') $l['company'] = $company;
-            $l['service_type'] = '官網AI業務特助接單 (' . ($mat_summary ?: '材料/加工詢價') . ')';
-            $l['message'] = "【{$mat_summary}】\n" . mb_substr($msg_history, 0, 500, 'UTF-8');
-            $found = true;
-            break;
-        }
-    }
-    if (!$found) {
-        $new_lead = array(
-            'id' => $ticket_id,
-            'created_at' => date('Y-m-d H:i:s'),
-            'company' => (!empty($company) && $company !== '官網AI洽詢企業') ? $company : '官網線上訪客',
-            'name' => (!empty($name) && $name !== '官網訪客 (未留姓名)') ? $name : '線上訪客',
-            'phone' => $phone,
-            'email' => '線上即時諮詢',
-            'line_id' => '未填寫',
-            'service_type' => '官網AI業務特助接單 (' . ($mat_summary ?: '材料/加工詢價') . ')',
-            'budget' => '即時估價',
-            'message' => "【{$mat_summary}】\n" . mb_substr($msg_history, 0, 500, 'UTF-8'),
-            'status' => '新進洽詢',
-            'notes' => '來自官網 24H AI 業務特助即時自動轉單'
-        );
-        array_unshift($leads, $new_lead);
-    }
-    @file_put_contents($crm_file, json_encode($leads, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    // 🛡️ 法寶金屬詢價單獨立於 metal_inquiries.json / admin.html 管理，不再跨品牌混入揚州 yangtech_leads.json
+    return;
 }
 
 if ($matched_index !== -1) {
@@ -594,6 +782,9 @@ if (strpos($ctx, '7075') !== false) {
 }
 
 // -------------------------------------------------------------
+$weight_card = calculate_aluminum_weight($message);
+$ai_engine = '';
+
 // Priority 1: Lead capture / Phone provided
 // -------------------------------------------------------------
 if ($is_supplementary_update) {
@@ -850,18 +1041,46 @@ elseif (strpos($q, 'mic-6') !== false || strpos($q, 'mic6') !== false || strpos(
     $chips = array('📋 前往即時諮詢與快速估價', 'MIC-6 厚度 15mm', '直接留下電話報價');
 }
 // -------------------------------------------------------------
-// Priority 6: Fallback Default (smart domain introduction & LINE handover)
+// Priority 5.5: 日本板 / UACJ 5052 貼膜鋁板到貨專區
+// -------------------------------------------------------------
+elseif (preg_match('/(日本板|uacj|貼膜|日製|5052)/iu', $q)) {
+    $ai_res = call_website_smart_ai($message, $history, $matched_specs, $weight_card);
+    if (!empty($ai_res['reply'])) {
+        $reply = $ai_res['reply'];
+        $ai_engine = $ai_res['engine'];
+    } else {
+        $w_note = !empty($weight_card)
+            ? "\n⚖️ **系統已為您試算理論重量**：{$weight_card['spec_text']}，單{$weight_card['qty_unit']}約 **{$weight_card['unit_kg']} kg**，{$weight_card['qty']}{$weight_card['qty_unit']}總重約 **{$weight_card['total_kg']} kg**！\n"
+            : "";
+        $reply = "老闆/先進您好！🔥 **【新貨到港】日本 UACJ 原廠進口 5052 貼膜鋁板** 正強勢供應中！\n{$w_note}\n"
+               . "✨ **常備在庫厚度規格**：\n"
+               . "• **薄板類**：`4.0mm / 5.0mm / 6.0mm / 8.0mm`\n"
+               . "• **中厚板**：`10mm / 12mm / 15mm / 18mm / 20mm / 25mm`\n"
+               . "• 表面均附原廠保護膜、板型極平整，精密鈑金與電子機殼加工首選！\n\n"
+               . "👉 歡迎留下您的 **聯絡電話** 或點擊下方 **開啟 LINE 傳圖**，業務專員立即為您核對庫存與報價！";
+    }
+    $chips = array('📞 留下電話由專員報價', '🟢 開啟 LINE 官方帳號對談', '📋 前往即時諮詢與快速估價', '查詢台中廠電話');
+}
+// -------------------------------------------------------------
+// Priority 6: True Dual-Engine Smart AI (Groq Ultra-Fast + Gemini Backup)
 // -------------------------------------------------------------
 else {
-    $reply = "老闆/先進您好！歡迎洽詢法寶實業。🤝\n\n"
-           . "我是您的線上業務工程特助。此需求若較為特殊、需開模或專案評估，法寶業務工程師團隊隨時為您服務！\n\n"
-           . "1️⃣ **6061、7075、5083、2024 現貨板棒精密裁切**\n"
-           . "2️⃣ **2,557 項免開模鋁擠型斷面現貨在庫**\n"
-           . "3️⃣ **CNC 五軸、大型龍門銑床代料加工與陽極處理**\n\n"
-           . "👉 **想直接與真人業務工程師討論或傳圖？**\n請點擊下方 **【🟢 開啟 LINE 官方帳號對談】**，我們同仁將在 LINE 上即時為您服務！\n\n"
-           . "👉 或直接在下方輸入您的 **聯絡電話**，專員將於 5 分鐘內為您去電說明！";
-    $chips = array('🟢 開啟 LINE 官方帳號對談', '📞 留下電話由專員報價', '詢問 7075 超硬鋁板', '詢問 6061 精密鋁材');
-    $line_transfer = true;
+    $ai_res = call_website_smart_ai($message, $history, $matched_specs, $weight_card);
+    if (!empty($ai_res['reply'])) {
+        $reply = $ai_res['reply'];
+        $ai_engine = $ai_res['engine'];
+        $chips = array('📞 留下電話由專員報價', '🟢 開啟 LINE 官方帳號對談', '詢問 7075 超硬鋁板', '詢問日本 UACJ 5052 板');
+    } else {
+        $reply = "老闆/先進您好！歡迎洽詢法寶實業。🤝\n\n"
+               . "我是您的線上業務工程特助。此需求若較為特殊、需開模或專案評估，法寶業務工程師團隊隨時為您服務！\n\n"
+               . "1️⃣ **6061、7075、5083、日本 UACJ 5052 現貨板棒精密裁切**\n"
+               . "2️⃣ **2,557 項免開模鋁擠型斷面現貨在庫**\n"
+               . "3️⃣ **CNC 五軸、大型龍門銑床代料加工與陽極處理**\n\n"
+               . "👉 **想直接與真人業務工程師討論或傳圖？**\n請點擊下方 **【🟢 開啟 LINE 官方帳號對談】**，我們同仁將在 LINE 上即時為您服務！\n\n"
+               . "👉 或直接在下方輸入您的 **聯絡電話**，專員將於 5 分鐘內為您去電說明！";
+        $chips = array('🟢 開啟 LINE 官方帳號對談', '📞 留下電話由專員報價', '詢問 7075 超硬鋁板', '詢問 6061 精密鋁材');
+        $line_transfer = true;
+    }
 }
 
 echo json_encode(array(
@@ -874,5 +1093,7 @@ echo json_encode(array(
     'detected_phone' => $detected_phone,
     'is_lead_captured' => $is_lead_captured,
     'line_transfer' => !empty($line_transfer),
-    'line_oa_url' => 'https://line.me/R/ti/p/@602jdoua'
+    'line_oa_url' => 'https://line.me/R/ti/p/@884klius',
+    'weight_card' => $weight_card,
+    'ai_engine' => $ai_engine
 ), JSON_UNESCAPED_UNICODE);
