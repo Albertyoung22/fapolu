@@ -1,0 +1,22 @@
+{
+  "name": "法寶實業有限公司 | FAPO ENTERPRISE",
+  "short_name": "法寶實業",
+  "description": "創立於1986年，台灣領先鋁合金材料供應商：日本UACJ 5052貼膜鋁板、7075航太超硬板、6061精密板棒、2,557項免開模鋁擠型與CNC加工。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf6ee",
+  "theme_color": "#a62c22",
+  "lang": "zh-TW",
+  "icons": [
+    {
+      "src": "/static/img_crawled/fapo_logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/img_crawled/fapo_logo_hd.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
