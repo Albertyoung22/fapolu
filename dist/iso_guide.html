@@ -417,6 +417,7 @@
             </div>
             <div class="header-actions no-print">
                 <button type="button" id="btnSpeakGuide" class="btn btn-emerald" onclick="toggleVoiceReadout()">🎙️ Edge-TTS 語音導讀</button>
+                <button type="button" id="btnStopGuide" class="btn" style="color:#a62c22; border-color:rgba(166,44,34,0.4);" onclick="stopVoiceReadout()">⏹️ 停止</button>
                 <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
                 <a href="/erp" class="btn btn-blue">🏭 開啟 ERP 主控台</a>
                 <a href="/erp-mobile" target="_blank" class="btn">📱 廠區行動版</a>
@@ -458,6 +459,7 @@
                         <option value="1.15">1.15x 輕快</option>
                         <option value="1.3">1.3x 速聽</option>
                     </select>
+                    <button type="button" class="btn" style="background:rgba(166,44,34,0.9); color:#fff; border-color:transparent; padding:6px 11px;" onclick="stopVoiceReadout()">⏹️ 停止歸零</button>
                     <audio id="isoAudioPlayer" controls preload="metadata" src="/static/audio/iso_guide_hsiaochen.mp3?v=20261203"></audio>
                 </div>
             </section>
@@ -855,16 +857,29 @@
             audio.playbackRate = rate;
         }
 
+        function stopVoiceReadout() {
+            killBrowserSpeech();
+            const audio = getAudioEl();
+            if (audio) {
+                audio.pause();
+                try { audio.currentTime = 0; } catch (_) {}
+            }
+            syncSpeakBtn();
+            showToast('⏹️ 已完全停止語音導讀並歸零');
+        }
+
         function toggleVoiceReadout() {
             killBrowserSpeech();
             const audio = getAudioEl();
             if (!audio) return;
             if (!audio.paused && !audio.ended) {
                 audio.pause();
-                showToast('已暫停 Edge-TTS 語音導讀');
+                syncSpeakBtn();
+                showToast('⏸️ 已暫停 Edge-TTS 語音導讀');
             } else {
                 audio.playbackRate = parseFloat(document.getElementById('edgeSpeedSel').value) || 1.0;
                 audio.play().then(() => {
+                    syncSpeakBtn();
                     showToast('🎙️ 正在播放 Microsoft Edge-TTS 台灣神經語音導讀...');
                 }).catch(() => {
                     showToast('請點擊上方音訊播放列開始播放', true);

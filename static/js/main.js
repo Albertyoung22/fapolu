@@ -1284,6 +1284,15 @@ let _cardTtsReqSeq = 0;
 window.readAloudText = function (text, btnElement) {
     if (!text) return;
 
+    // Clicking the currently playing button again stops playback cleanly
+    if (btnElement && btnElement.classList.contains('playing')) {
+        _cardTtsReqSeq++;
+        stopCardAudio();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast('⏹️ 已停止語音朗讀');
+        return;
+    }
+
     const myReqId = ++_cardTtsReqSeq;
     clearChimeTimer();
     stopCardAudio();
