@@ -465,6 +465,8 @@ function call_website_smart_ai($user_msg, $history, $matched_specs, $weight_card
     $groq_model = !empty($ai_cfg['groq_model']) ? $ai_cfg['groq_model'] : 'qwen/qwen3.8-27b';
     $gemini_key = !empty($ai_cfg['gemini_api_key']) ? $ai_cfg['gemini_api_key'] : '';
     $gemini_model = !empty($ai_cfg['gemini_model']) ? $ai_cfg['gemini_model'] : 'gemini-flash-lite-latest';
+    $gh_token = !empty($ai_cfg['github_models_token']) ? $ai_cfg['github_models_token'] : '';
+    $gh_model = !empty($ai_cfg['github_models_model']) ? $ai_cfg['github_models_model'] : 'openai/gpt-4o-mini';
 
     // Load latest 3 published announcements from news_board.json
     $news_ctx = '';
@@ -554,7 +556,53 @@ function call_website_smart_ai($user_msg, $history, $matched_specs, $weight_card
         }
     }
 
-    // --- ENGINE 2: GEMINI BACKUP ---
+    // --- ENGINE 2: GITHUB MODELS (GPT-4o mini FREE BACKUP) ---
+    if (!empty($gh_token)) {
+        $gh_messages = array(array('role' => 'system', 'content' => $sys_prompt));
+        if (!empty($history) && is_array($history)) {
+            $recent = array_slice($history, -6);
+            foreach ($recent as $h) {
+                $r = (isset($h['role']) && $h['role'] === 'assistant') ? 'assistant' : 'user';
+                $t = isset($h['content']) ? trim($h['content']) : '';
+                if ($t !== '' && $t !== $user_msg) {
+                    $gh_messages[] = array('role' => $r, 'content' => mb_substr($t, 0, 400, 'UTF-8'));
+                }
+            }
+        }
+        $gh_messages[] = array('role' => 'user', 'content' => $user_msg);
+
+        $ch = curl_init('https://models.github.ai/inference/chat/completions');
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+            'model' => $gh_model,
+            'messages' => $gh_messages,
+            'temperature' => 0.3,
+            'max_tokens' => 650
+        ), JSON_UNESCAPED_UNICODE));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+            'Content-Type: application/json',
+            'Authorization: Bearer ' . $gh_token,
+            'Accept: application/vnd.github+json',
+            'X-GitHub-Api-Version: 2022-11-28'
+        ));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 9);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        $res = curl_exec($ch);
+        $hcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($hcode === 200 && !empty($res)) {
+            $j = json_decode($res, true);
+            $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
+            if ($txt !== '') {
+                return array('reply' => $txt, 'engine' => 'github-models');
+            }
+        }
+    }
+
+    // --- ENGINE 3: GEMINI BACKUP ---
     if (!empty($gemini_key)) {
         $contents = array();
         if (!empty($history) && is_array($history)) {

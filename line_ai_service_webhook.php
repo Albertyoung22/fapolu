@@ -282,6 +282,49 @@ function call_groq_ai_fast($prompt, $history, $cfg) {
     return null;
 }
 
+function call_github_models_backup($prompt, $history, $cfg) {
+    $gh_token = !empty($cfg['github_models_token']) ? $cfg['github_models_token'] : '';
+    if (empty($gh_token)) return null;
+    $gh_model = !empty($cfg['github_models_model']) ? $cfg['github_models_model'] : 'openai/gpt-4o-mini';
+
+    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠 3,071+ 項現貨與 2,557 項免開模擠型，最新到港日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
+         . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務工程師 5 分鐘內精準報價。";
+
+    $messages = array(array('role' => 'system', 'content' => $sys));
+    foreach (array_slice($history, -6) as $h) {
+        $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
+        if (!empty($h['text'])) $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
+    }
+    $messages[] = array('role' => 'user', 'content' => $prompt);
+
+    $ch = curl_init('https://models.github.ai/inference/chat/completions');
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+        'model' => $gh_model,
+        'messages' => $messages,
+        'temperature' => 0.3,
+        'max_tokens' => 800
+    ), JSON_UNESCAPED_UNICODE));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+        'Content-Type: application/json',
+        'Authorization: Bearer ' . $gh_token,
+        'Accept: application/vnd.github+json',
+        'X-GitHub-Api-Version: 2022-11-28'
+    ));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 9);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    $res = curl_exec($ch);
+    $hc = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($hc === 200 && !empty($res)) {
+        $j = json_decode($res, true);
+        $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
+        if ($txt !== '') return $txt;
+    }
+    return null;
+}
+
 function call_gemini_ai($prompt, $history, $api_key)
 {
     $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=" . urlencode($api_key);
@@ -1242,6 +1285,9 @@ foreach ($data['events'] as $event) {
             // Priority 2: Gemini Flash Lite AI
             if (empty($ai_reply) && !empty($cfg['groq_api_key'])) {
                 $ai_reply = call_groq_ai_fast($user_text, $history, $cfg);
+            }
+            if (empty($ai_reply) && !empty($cfg['github_models_token'])) {
+                $ai_reply = call_github_models_backup($user_text, $history, $cfg);
             }
             if (empty($ai_reply) && !empty($gemini_api_key)) {
                 $ai_reply = call_gemini_ai($user_text, $history, $gemini_api_key);
