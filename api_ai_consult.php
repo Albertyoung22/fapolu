@@ -826,6 +826,25 @@ elseif (preg_match('/(真人|找業務|專人|業務|客服|找人|人工|聯絡
     $chips = array('🟢 開啟 LINE 官方帳號對談', '📞 留下電話由專員報價', '查詢台中廠電話', '返回材料規格搜尋');
     $line_transfer = true;
 }
+// -------------------------------------------------------------
+// Priority 1.8: Comparative / Technical / Weight Queries -> Direct Groq+Gemini Smart AI
+// -------------------------------------------------------------
+elseif (
+    !empty() ||
+    count() >= 2 ||
+    preg_match('/(差在哪|差別|比較|折彎|彎折|焊接|抗拉|強度|硬度|公差|怎麼選|哪個好|哪種好|推薦|建議|為什麼|可以嗎|注意|比重|多重|重量)/u', )
+) {
+     = call_website_smart_ai(, , , );
+    if (!empty(['reply'])) {
+         = ['reply'];
+         = ['engine'];
+         = array('📞 留下電話由專員報價', '🟢 開啟 LINE 官方帳號對談', '📋 前往即時諮詢與快速估價', '詢問日本 UACJ 5052 板');
+    } else {
+         = '先進您好！針對您的選料與技術比較需求，歡迎直接留下聯絡電話或開啟官方 LINE，由法寶資深業務工程師一對一為您說明！';
+         = array('📞 留下電話由專員報價', '🟢 開啟 LINE 官方帳號對談', '查詢台中廠電話');
+         = true;
+    }
+}
 // Priority 2: Specific Branch Phone & Address Queries (Direct intent matching on current query)
 // -------------------------------------------------------------
 elseif (preg_match('/(估價|報價|詢價|價格|多少錢|上傳圖面|傳圖|圖面|怎麼買|contact|快速估價|即時諮詢|線上估價|填單)/u', $q)) {
