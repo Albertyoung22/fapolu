@@ -635,10 +635,14 @@ if ($route === 'admin/line-settings') {
     if ($method === 'GET') {
         $settings = fapo_get_line_notify_settings();
         $quota = fapo_get_line_quota_status();
+        $kf_file = $DATA_DIR . '/line_602_known_friends.json';
+        $kf_raw = file_exists($kf_file) ? (json_decode(@file_get_contents($kf_file), true) ?: array()) : array();
+        $known_friends = array_values($kf_raw);
         echo json_encode(array(
             'success' => true,
             'settings' => $settings,
-            'quota' => $quota
+            'quota' => $quota,
+            'known_friends' => $known_friends
         ), JSON_UNESCAPED_UNICODE);
         exit;
     }

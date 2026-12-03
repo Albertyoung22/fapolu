@@ -3296,7 +3296,11 @@ function doPost(e) {
                 <div>
                     <div style="font-weight:800; margin-bottom:6px; color:#1f1b16;">1️⃣ 固定接收通知管理員白名單（只推這幾位，極致省額度）</div>
                     <div style="font-size:0.78rem; color:#6b6154; margin-bottom:8px;">
-                        💡 取得新管理員 ID：請該同仁加入官方帳號並傳送 <code>#查詢ID</code>，即可複製 <code>U...</code> 代碼貼到下方新增。
+                        💡 新增管理員最簡單方法：請同仁加 <strong>@602jdoua（法寶實業）</strong> 並傳送 <code>#查詢ID</code>（或隨便傳個貼圖／數字），下方即會自動出現名字讓您一鍵設為管理員！
+                    </div>
+                    <div id="lineKnownFriendsBox" style="display:none; background:#f0fdf4; border:1px dashed #86efac; border-radius:9px; padding:9px 11px; margin-bottom:10px;">
+                        <div style="font-size:0.76rem; font-weight:800; color:#166534; margin-bottom:6px;">✨ 最近曾與 @602jdoua 互動的好友（點一下直接加入白名單）：</div>
+                        <div id="lineKnownFriendsChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
                     </div>
                     <div id="lineAdminListBox" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
                     <div style="display:grid; grid-template-columns:130px 1fr auto; gap:8px;">
@@ -3342,6 +3346,30 @@ function doPost(e) {
             document.getElementById('lineWhitelistModal').style.display = 'none';
         }
 
+        function renderLineKnownFriends(friends) {
+            const wrap = document.getElementById('lineKnownFriendsBox');
+            const chips = document.getElementById('lineKnownFriendsChips');
+            if (!wrap || !chips) return;
+            const candidates = (friends || []).filter(f => f.user_id && !LINE_WL_ADMINS.some(a => a.user_id === f.user_id));
+            if (!candidates.length) { wrap.style.display = 'none'; return; }
+            wrap.style.display = 'block';
+            chips.innerHTML = candidates.map(f => {
+                const safeName = String(f.name || 'LINE好友').replace(/'/g, '');
+                return `<button type="button" class="btn btn-sm" style="background:#fff; border:1px solid #2d6a4f; color:#2d6a4f; font-size:0.78rem; padding:4px 9px;" onclick="quickAddLineFriend('${safeName}', '${f.user_id}')">＋ 設「${safeName}」為管理員</button>`;
+            }).join('');
+        }
+
+        function quickAddLineFriend(name, uid) {
+            if (LINE_WL_ADMINS.some(a => a.user_id === uid)) return;
+            LINE_WL_ADMINS.push({ name, user_id: uid, enabled: true });
+            renderLineAdminList();
+            const wrap = document.getElementById('lineKnownFriendsBox');
+            if (wrap) {
+                const btns = Array.from(document.querySelectorAll('#lineKnownFriendsChips button')).filter(b => !b.getAttribute('onclick').includes(uid));
+                if (!btns.length) wrap.style.display = 'none';
+            }
+        }
+
         function renderLineAdminList() {
             const box = document.getElementById('lineAdminListBox');
             if (!box) return;
@@ -3357,6 +3385,16 @@ function doPost(e) {
                     <button type="button" class="btn btn-sm" style="color:#a62c22; padding:3px 8px;" onclick="LINE_WL_ADMINS.splice(${idx}, 1); renderLineAdminList();">移除</button>
                 </div>
             `).join('');
+        }
+
+        function quickPickKnownFriend(name, uid) {
+            if (!uid) return;
+            if (LINE_WL_ADMINS.some(a => a.user_id === uid)) {
+                alert(name + ' 已經在白名單中！');
+                return;
+            }
+            LINE_WL_ADMINS.push({ name: name || '管理員', user_id: uid, enabled: true });
+            renderLineAdminList();
         }
 
         function addLineWhitelistAdmin() {
@@ -3405,6 +3443,24 @@ function doPost(e) {
 
                 LINE_WL_ADMINS = Array.isArray(s.admins) ? JSON.parse(JSON.stringify(s.admins)) : [];
                 renderLineAdminList();
+
+                // Render 1-click known @602jdoua friends picker
+                const kfs = Array.isArray(d.known_friends) ? d.known_friends : [];
+                const kfWrap = document.getElementById('lineKnownFriendsBox');
+                const kfChips = document.getElementById('lineKnownFriendsChips');
+                if (kfWrap && kfChips) {
+                    if (kfs.length) {
+                        kfWrap.style.display = 'block';
+                        kfChips.innerHTML = kfs.map(f => {
+                            const safeName = String(f.name || '好友').replace(/['"<>&]/g, '');
+                            const safeUid = String(f.user_id || '').replace(/[^A-Za-z0-9_-]/g, '');
+                            return `<button type="button" class="btn btn-sm" style="background:#fff; border-color:#86efac; color:#166534; font-size:0.76rem; padding:4px 9px;" onclick="quickPickKnownFriend('${safeName}','${safeUid}')">＋ ${safeName}</button>`;
+                        }).join('');
+                    } else {
+                        kfWrap.style.display = 'none';
+                    }
+                }
+                renderLineKnownFriends(d.known_friends || []);
                 const cats = s.categories || {};
                 ['rfq', 'ai_lead', 'line_lead', 'yangtech', 'erp_low_stock'].forEach(k => {
                     const el = document.getElementById('lcat_' + k);

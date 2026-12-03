@@ -274,6 +274,20 @@ foreach ($data['events'] as $event) {
 
     $profile = !empty($user_id) ? get_user_profile($user_id) : array('displayName' => '貴賓');
 
+    // Auto-record @602jdoua friend (displayName + userId) so /admin whitelist can 1-click add
+    if (!empty($user_id)) {
+        $kf_dir = __DIR__ . '/data';
+        if (!is_dir($kf_dir)) @mkdir($kf_dir, 0755, true);
+        $kf_file = $kf_dir . '/line_602_known_friends.json';
+        $kf_list = file_exists($kf_file) ? (json_decode(@file_get_contents($kf_file), true) ?: array()) : array();
+        $kf_list[$user_id] = array(
+            'user_id' => $user_id,
+            'name' => !empty($profile['displayName']) ? $profile['displayName'] : '好友',
+            'last_seen' => date('Y-m-d H:i:s')
+        );
+        @file_put_contents($kf_file, json_encode($kf_list, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    }
+
     // EVENT: FOLLOW (New Friend Added)
     if ($type === 'follow') {
         $welcome_text = "您好！歡迎加入【法寶實業有限公司】官方 LINE！🌸\n\n"
@@ -366,7 +380,17 @@ foreach ($data['events'] as $event) {
 
         // Case B: Text received
         if ($msg_type === 'text') {
-            $user_text = isset($event['message']['text']) ? $event['message']['text'] : '';
+            $user_text = trim(isset($event['message']['text']) ? $event['message']['text'] : '');
+
+            // Quick Admin ID Query (Free Reply API — 0 quota cost!)
+            if (in_array($user_text, array('#查詢ID', '#myid', '查ID', '#登記管理員', '登記管理員'), true)) {
+                $dn = !empty($profile['displayName']) ? $profile['displayName'] : '同仁';
+                $id_msg = "👤 暱稱：{$dn}\n🔑 您在【法寶實業 @602jdoua】的 LINE User ID：\n{$user_id}\n\n"
+                        . "✅ 系統已自動將您的暱稱與 ID 記錄到法寶後台！\n"
+                        . "請主管登入後台（/admin）➔ 點「🔔 LINE 白名單與額度」，即可一鍵把您加入固定通知名單。";
+                reply_messages($reply_token, array(array('type' => 'text', 'text' => $id_msg)));
+                continue;
+            }
             
             // Skip processing if message is from admin itself to avoid loop
             if (in_array($user_id, $admin_ids) && (strpos($user_text, '⚡') === 0 || strpos($user_text, '🌸') === 0 || strpos($user_text, '🚨') === 0)) {
