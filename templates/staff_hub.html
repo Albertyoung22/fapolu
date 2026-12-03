@@ -436,9 +436,14 @@
                 <div id="casesGrid" class="card-grid"></div>
             </section>
 
-            <!-- TAB 5: Preserved AI Concept Visual Gallery -->
+            <!-- TAB 5: Preserved Visual Assets Gallery -->
             <section id="panelGallery" class="panel hidden">
-                <div class="warn-strip">🎨 封存視覺素材庫：保留原網站暫時下架之概念情境圖，供同仁製作內部簡報、教育訓練或未來活動企劃參考（點擊圖片放大，或直接下載原圖）。</div>
+                <div class="warn-strip">🎨 視覺素材與廠區圖庫：已標示每張圖片目前為「<strong>✅ 已上架官網</strong>（真實廠區／車隊實拍）」或「<strong>🔒 僅內部保留</strong>（AI 概念圖／備用角度）」，方便同仁下載用於簡報或檢視官網配圖。</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;" id="galleryFilters">
+                    <button type="button" class="btn btn-primary" onclick="setGalleryFilter('all', this)">全部圖片</button>
+                    <button type="button" class="btn" onclick="setGalleryFilter('public', this)">✅ 已上架官網（實拍）</button>
+                    <button type="button" class="btn" onclick="setGalleryFilter('internal', this)">🔒 僅內部保留</button>
+                </div>
                 <div id="galleryGrid" class="gal-grid"></div>
             </section>
         </main>
@@ -619,19 +624,56 @@
                 </article>`).join('');
         }
 
+        const PUBLIC_LIVE_IMGS = new Set([
+            'factory_admin_office.jpg', 'factory_gate_facade.jpg', 'factory_office_courtyard.jpg',
+            'factory_panoramic_campus.jpg', 'location_taipei_hq.jpg', 'location_taipei_hq_full.jpg',
+            'logistics_fleet_sunset.jpg', 'logistics_forklift_staging.jpg', 'logistics_truck_dispatch.jpg',
+            'logistics_truck_fleet.jpg', 'logistics_truck_fleet_side.jpg', 'logistics_truck_loading.jpg',
+            'machining_chequered_shear_action.jpg', 'machining_circular_saw_action.jpg',
+            'machining_cnc_bar_saw_jih_nc24l.jpg', 'machining_heavy_sawing_bay.jpg',
+            'machining_heavy_shear_chuan_yang.jpg', 'machining_large_saw_cm3800.jpg',
+            'machining_panel_saw_jih30la.jpg', 'machining_precision_plate_feed.jpg',
+            'machining_vacuum_lift_operation.jpg', 'warehouse_6061_racks.jpg',
+            'warehouse_7075_tubes_racks.jpg', 'warehouse_bundled_skids.jpg',
+            'warehouse_extrusions_vertical.jpg', 'warehouse_heavy_plates_stacked.jpg',
+            'warehouse_wood_pallets_plates.jpg'
+        ]);
+        let currentGalleryFilter = 'all';
+
+        function setGalleryFilter(mode, btn) {
+            currentGalleryFilter = mode;
+            document.querySelectorAll('#galleryFilters .btn').forEach(b => b.classList.remove('btn-primary'));
+            if (btn) btn.classList.add('btn-primary');
+            renderGallery();
+        }
+
         function renderGallery() {
-            const list = HUB_DATA.gallery || [];
-            document.getElementById('galleryGrid').innerHTML = list.map((g, i) => `
+            const all = HUB_DATA.gallery || [];
+            const list = all.map((g, i) => ({ g, i, isPublic: PUBLIC_LIVE_IMGS.has(g.name) })).filter(item => {
+                if (currentGalleryFilter === 'public') return item.isPublic;
+                if (currentGalleryFilter === 'internal') return !item.isPublic;
+                return true;
+            });
+            document.getElementById('galleryGrid').innerHTML = list.map(({ g, i, isPublic }) => {
+                const posStyle = g.name === 'location_taipei_hq_full.jpg' ? ' style="object-position: center 14%;"' : '';
+                const badgeHtml = isPublic
+                    ? '<span class="badge badge-green">✅ 已上架官網</span>'
+                    : '<span class="badge badge-amber">🔒 僅內部保留</span>';
+                return `
                 <div class="gal-card">
-                    <img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy" onclick="openImgLightbox(${i})">
+                    <img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy"${posStyle} onclick="openImgLightbox(${i})">
                     <div class="gal-meta">
-                        <strong style="color:var(--text);">${esc(g.alt)}</strong>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <strong style="color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(g.alt)}</strong>
+                            ${badgeHtml}
+                        </div>
                         <div style="display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:0.74rem;">
                             <span>${g.size_kb} KB</span>
                             <a href="${esc(g.src)}" download style="color:var(--blue); font-weight:700; text-decoration:none;">📥 下載原圖</a>
                         </div>
                     </div>
-                </div>`).join('');
+                </div>`;
+            }).join('');
         }
 
         function openImgLightbox(idx) {
