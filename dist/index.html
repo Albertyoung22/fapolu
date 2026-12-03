@@ -5153,6 +5153,11 @@
                         <h3 style="font-size: 1.4rem; font-weight:700; margin-bottom: 20px;"
                             data-i18n="contact.form_title">填寫需求估價單</h3>
                         <form id="quoteForm">
+                            <!-- Anti-Spam Honeypot & Load Timestamp (invisible to real visitors) -->
+                            <input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off" aria-hidden="true"
+                                style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">
+                            <input type="hidden" name="form_ts" id="quoteFormTs" value="">
+                            <script>(function(){var t=Date.now(),f=document.getElementById('quoteForm'),e=document.getElementById('quoteFormTs');if(e)e.value='0';if(f)f.addEventListener('submit',function(){if(e)e.value=String(Date.now()-t);},true);})();</script>
                             <!-- Anti-spam Honeypot (hidden from human visitors) -->
                             <input type="text" name="website_hp" id="website_hp" style="display:none !important;"
                                 tabindex="-1" autocomplete="off" aria-hidden="true">

@@ -5,6 +5,7 @@
 // ====================================================================
 
 @session_start();
+date_default_timezone_set('Asia/Taipei');
 @set_time_limit(90);
 @ini_set('max_execution_time', '90');
 header('Content-Type: application/json; charset=utf-8');
@@ -499,10 +500,58 @@ $json_input = json_decode($raw_input, true);
 if (!is_array($json_input)) $json_input = array();
 
 // ====================================================================
-// 1. PUBLIC ROUTE: SUBMIT RFQ INQUIRY (/api/contact)
+// 1. PUBLIC ROUTE: SUBMIT RFQ INQUIRY (/api/contact) + 4-LAYER ANTI-SPAM
 // ====================================================================
+function is_random_gibberish_spam($str) {
+    $s = trim((string)$str);
+    if ($s === '' || $s === '未填寫' || $s === '未填寫/個人' || $s === '未指定' || $s === '無補充需求') return false;
+    // If contains CJK (Chinese/Japanese/Korean) characters, not English random bot gibberish
+    if (preg_match('/[\x{4e00}-\x{9fff}\x{3040}-\x{30ff}\x{ac00}-\x{d7af}]/u', $s)) return false;
+    // Pure ASCII letters without spaces, length >= 10, with erratic mixed case transitions (>= 4 case switches)
+    if (preg_match('/^[A-Za-z]{10,}$/', $s)) {
+        $switches = 0;
+        $prev_upper = ctype_upper($s[0]);
+        for ($i = 1; $i < strlen($s); $i++) {
+            $cur_upper = ctype_upper($s[$i]);
+            if ($cur_upper !== $prev_upper) {
+                $switches++;
+                $prev_upper = $cur_upper;
+            }
+        }
+        if ($switches >= 4) return true;
+        // Also check unusually low vowel ratio for long single-token string
+        $vowels = preg_match_all('/[aeiouAEIOU]/', $s);
+        if (strlen($s) >= 12 && ($vowels / strlen($s)) < 0.18) return true;
+    }
+    return false;
+}
+
+function log_blocked_spam($reason, $data) {
+    global $DATA_DIR;
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'unknown';
+    $entry = date('Y-m-d H:i:s') . " | IP={$ip} | REASON={$reason} | CO=" . (isset($data['companyName']) ? $data['companyName'] : '') . " | EMAIL=" . (isset($data['contactEmail']) ? $data['contactEmail'] : '') . "\n";
+    @file_put_contents($DATA_DIR . '/spam_blocked.log', $entry, FILE_APPEND);
+}
+
 if ($route === 'contact' && $method === 'POST') {
     $data = !empty($_POST) ? $_POST : $json_input;
+
+    // Layer 1: Honeypot check (bots fill hidden field)
+    if (!empty($data['website_hp'])) {
+        log_blocked_spam('honeypot', $data);
+        echo json_encode(array('success' => true, 'message' => '感謝您的諮詢！', 'ticket_id' => 'REQ-OK'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // Layer 2: Form load time-trap (blocks direct POST bots & <2.5s instant auto-fill bots; clock-skew safe)
+    $form_ts = isset($data['form_ts']) ? floatval($data['form_ts']) : 0;
+    $elapsed_ms = ($form_ts > 1000000000000) ? (round(microtime(true) * 1000) - $form_ts) : $form_ts;
+    if ($form_ts <= 0 || $elapsed_ms < 2500) {
+        log_blocked_spam('time_trap_missing_or_too_fast', $data);
+        echo json_encode(array('success' => true, 'message' => '感謝您的諮詢！', 'ticket_id' => 'REQ-OK'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     $c_company = !empty($data['companyName']) ? trim($data['companyName']) : '未填寫/個人';
     $c_person = !empty($data['contactPerson']) ? trim($data['contactPerson']) : '未填寫';
     $c_phone = !empty($data['contactPhone']) ? trim($data['contactPhone']) : '未填寫';
@@ -512,6 +561,42 @@ if ($route === 'contact' && $method === 'POST') {
     $c_county = !empty($data['deliveryCounty']) ? trim($data['deliveryCounty']) : '未指定';
     $c_msg = !empty($data['inquiryMessage']) ? trim($data['inquiryMessage']) : '無補充需求';
     $c_drawing = !empty($data['drawingUrl']) ? trim($data['drawingUrl']) : '';
+
+    // Layer 3: Gibberish & dotted-Gmail bot detection
+    $gibberish_hits = 0;
+    foreach (array($c_company, $c_person, $c_mat, $c_msg) as $fld) {
+        if (is_random_gibberish_spam($fld)) $gibberish_hits++;
+    }
+    $dotted_gmail_bot = false;
+    if (preg_match('/^([^@]+)@gmail\.com$/i', $c_email, $gm)) {
+        if (substr_count($gm[1], '.') >= 3) $dotted_gmail_bot = true;
+    }
+    if ($gibberish_hits >= 2 || ($gibberish_hits >= 1 && $dotted_gmail_bot) || ($dotted_gmail_bot && preg_match('/LLC$/i', $c_company))) {
+        log_blocked_spam("gibberish_hits={$gibberish_hits}_dotted_gmail=" . ($dotted_gmail_bot ? '1' : '0'), $data);
+        echo json_encode(array('success' => true, 'message' => '感謝您的諮詢！', 'ticket_id' => 'REQ-OK'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // Layer 4: Per-IP rate limit (max 2 inquiries per 60s)
+    $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'unknown';
+    $rl_file = $DATA_DIR . '/contact_ratelimit.json';
+    $rl = get_json_data($rl_file);
+    $now_sec = time();
+    $recent_ts = array();
+    if (isset($rl[$ip]) && is_array($rl[$ip])) {
+        foreach ($rl[$ip] as $ts) {
+            if (($now_sec - intval($ts)) < 60) $recent_ts[] = intval($ts);
+        }
+    }
+    if (count($recent_ts) >= 2) {
+        log_blocked_spam('rate_limit', $data);
+        http_response_code(429);
+        echo json_encode(array('success' => false, 'error' => '送出過於頻繁，請稍候 1 分鐘再試。'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $recent_ts[] = $now_sec;
+    $rl[$ip] = $recent_ts;
+    save_json_data($rl_file, $rl);
 
     // Handle file upload
     if (isset($_FILES['drawing_file']) && !empty($_FILES['drawing_file']['name'])) {
