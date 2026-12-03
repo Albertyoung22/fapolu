@@ -31,8 +31,8 @@ description: 法寶實業 (fapolu.com.tw) 官網、後台管理系統與 LINE �
 - **首頁與前端**：`dist/index.html`、`templates/index.html`、`dist/static/js/main.js`、`static/js/main.js`
 - **後台介面**：`dist/admin.html`、`templates/admin.html`、`dist/yangtech_admin.html`
 - **金屬進銷存 ERP v4.0**（`.gitignore` 忽略 `dist/`，新增檔案時須 `git add -f`）：
-  - `dist/api_erp.php`：ERP 全四期 API（多廠雙單位庫存、2D/1D 裁切餘料、報價轉單、歷史價含圖號反查、CAD 圖檔上傳、司機出車/拍照簽收/未送達、發票字軌、退回折讓單、401 營業稅 CSV、鼎基 CSV 開帳匯入）。
-  - `dist/erp.html`：桌機主控台（9 分頁，含多工件 2D 共板 Nesting、DXF 前端解析與孔數加工費、401 彙總）。
+  - `dist/api_erp.php`：ERP 全五期 API（多廠雙單位庫存、2D/1D 裁切餘料、報價轉單、歷史價含圖號反查、CAD 圖檔上傳、司機出車/拍照簽收/未送達、發票字軌、退回折讓單、401 營業稅 CSV、鼎基 CSV 開帳匯入、Phase 5 `smart_analytics` ABC/ROP/EOQ/呆滯/LME 與 `ai_parse_rfq` AI 單據秒轉報價）。
+  - `dist/erp.html`：桌機主控台（10 分頁，含斷頭台 2D 裁切刀數工時精算、DXF 前端解析與孔數加工費、401 彙總、以及 Phase 5 `🧠 智慧引擎` 分頁）。
   - `dist/erp_mobile.html`：手機／平板現場工作站（QR 儲位掃碼盤點、鋸切派工看板、司機運送 APP 出車掃碼＋送達拍照＋手寫簽收＋未送達篩選）。
   - `dist/erp_print.html`：A4 正式表單 PDF 列印（附圖報價單、附 QR 與送達照片/電子簽名出貨單、月結對帳單、批次 A4 料架 QR 標籤紙）。
 - **後端原生 PHP API**：

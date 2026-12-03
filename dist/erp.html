@@ -443,6 +443,9 @@
                 <button type="button" class="erp-tab" data-tab="factory" onclick="switchErpTab('factory', this)">
                     📲 廠區派工・QR標籤・鼎基匯入 <span class="badge badge-amber" id="badgeWoCount">0</span>
                 </button>
+                <button type="button" class="erp-tab" data-tab="engines" onclick="switchErpTab('engines', this)">
+                    🧠 智慧引擎（AI報價・ABC補貨・LME） <span class="badge badge-green">v5.0</span>
+                </button>
             </div>
 
             <!-- TAB 1: Multi-Warehouse Stock Ledger -->
@@ -595,8 +598,8 @@
                 <div style="margin-top:24px; border:1.5px solid rgba(37,99,235,0.28); border-radius:14px; padding:18px; background:linear-gradient(135deg, rgba(37,99,235,0.05), rgba(255,253,248,0.98));">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
                         <div>
-                            <h4 style="font-size:1.02rem; font-weight:900; color:var(--blue);">🤖 多工件共板自動排料（2D Nesting）＆ 餘料優先擇材建議</h4>
-                            <p style="font-size:0.8rem; color:var(--muted);">加入多組不同尺寸工件，系統自動從現有庫存中「優先比對可用餘料」，其次擇選最佳母板並繪製共板排版圖，一鍵派發至現場鋸床！</p>
+                            <h4 style="font-size:1.02rem; font-weight:900; color:var(--blue);">🤖 斷頭台 2D 裁切排版引擎（Guillotine Nesting）× 刀數工時精算 × 餘料優先擇材</h4>
+                            <p style="font-size:0.8rem; color:var(--muted);">嚴格遵守鋁板鋸床「一刀切到底」物理約束，自動比較橫切／直切最優排法，繪製紅虛線鋸切路線、精算總刀數與加工費，並標示可入庫餘料塊！</p>
                         </div>
                         <button type="button" class="btn btn-sm" onclick="loadDemoNestParts()">✨ 載入示範多工件</button>
                     </div>
@@ -624,14 +627,20 @@
                                 <div class="field"><label for="nestQ">片數</label><input type="number" id="nestQ" class="input" value="2" min="1"></div>
                                 <button type="button" class="btn btn-blue" onclick="addNestPart()">＋ 加入</button>
                             </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                                <div class="field"><label for="nestFeePerCut">每刀鋸切工資 (NT$/刀)</label><input type="number" id="nestFeePerCut" class="input" value="120" min="0" step="10"></div>
+                                <div class="field"><label for="nestKerf">鋸路損耗 Kerf (mm)</label><input type="number" id="nestKerf" class="input" value="3" min="1" max="10"></div>
+                            </div>
                             <div id="nestPartsList" style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:8px 10px; min-height:60px; font-size:0.82rem; margin-bottom:10px;"></div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-primary" style="flex:1; justify-content:center;" onclick="runMultiPartNesting()">⚡ 自動共板排料 ＆ 餘料優先擇材</button>
+                                <button type="button" class="btn btn-primary" style="flex:1; justify-content:center;" onclick="runMultiPartNesting()">⚡ 斷頭台最佳排版 ＆ 刀數精算</button>
                                 <button type="button" class="btn btn-emerald hidden" id="btnDispatchNestWo" onclick="dispatchNestWorkOrder()">📢 派發共板工令</button>
+                                <button type="button" class="btn btn-blue hidden" id="btnNestToQuote" onclick="sendNestToQuote()">📝 帶入報價單</button>
                             </div>
                         </div>
                         <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px;">
                             <div id="nestResultHeader" style="font-size:0.84rem; font-weight:800; margin-bottom:8px; color:var(--text);">尚未執行共板排料，請由左側加入工件並點擊自動排料</div>
+                            <div id="nestMetricsBar" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; font-size:0.78rem;"></div>
                             <div id="nestSvgBox" style="min-height:210px; display:flex; align-items:center; justify-content:center; background:#faf8f3; border:1px dashed #d5cbb8; border-radius:8px; padding:8px;"></div>
                         </div>
                     </div>
@@ -1135,6 +1144,153 @@
                     </div>
                 </div>
             </section>
+
+            <!-- TAB 10 (Phase 5): Smart Decision & AI Engines Suite -->
+            <section id="tabPanelEngines" class="panel-card hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+                    <div>
+                        <h3 style="font-size:1.18rem; font-weight:900;">🧠 法寶進銷存智慧決策與 AI 引擎中心（Phase 5 · v5.0）</h3>
+                        <p style="font-size:0.83rem; color:var(--muted);">整合「AI 單據秒轉報價」、「ABC/ROP/EOQ 智慧補貨」、「呆滯餘料雷達」與「LME 動態毛利試算」；另可點擊「✂️ 母板裁切」使用升級版斷頭台 2D 刀數精算引擎。</p>
+                    </div>
+                    <button type="button" class="btn btn-blue" onclick="switchErpTab('cut', document.querySelector('[data-tab=&quot;cut&quot;]'))">📐 前往斷頭台 2D 裁切引擎 ➔</button>
+                </div>
+
+                <!-- ENGINE A: AI Text / Photo Inquiry -> Structured ERP Quote Draft -->
+                <div style="border:1.5px solid rgba(166,44,34,0.28); border-radius:14px; padding:18px; background:linear-gradient(135deg, rgba(166,44,34,0.045), rgba(255,253,248,0.98)); margin-bottom:22px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <div>
+                            <h4 style="font-size:1.04rem; font-weight:900; color:var(--cinnabar);">🤖 引擎一：AI 貼文字／傳料單照片 ➔ 秒轉 ERP 報價單引擎</h4>
+                            <p style="font-size:0.8rem; color:var(--muted);">直接貼上客戶 LINE／Email 詢價文字，或上傳手寫料單／Excel 截圖；系統自動辨識規格、算理論重、回查四廠現貨與可用餘料、套用歷史成交價，一鍵產生正式報價單！</p>
+                        </div>
+                        <button type="button" class="btn btn-sm" onclick="fillDemoAiRfq()">✨ 載入客戶 LINE 範例</button>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns: minmax(300px, 1fr) minmax(380px, 1.45fr); gap:16px; align-items:start;">
+                        <div>
+                            <textarea id="aiRfqText" class="input" rows="5" style="width:100%; resize:vertical; font-family:inherit; line-height:1.55;" placeholder="請貼上客戶 LINE / Email 詢價內容...&#10;例如：&#10;宏達精密王經理詢價 0912-345-678：&#10;1. 6061厚板 20x500x800 要 5 片&#10;2. 7075圓棒 φ50x1000 要 3 支&#10;3. 5052貼膜板 3x1220x2440 要 10 片"></textarea>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+                                <label class="btn btn-sm" style="cursor:pointer;">
+                                    📷 上傳料單照片 / 截圖
+                                    <input type="file" id="aiRfqImgInput" accept="image/*" style="display:none;" onchange="handleAiRfqImg(event)">
+                                </label>
+                                <span id="aiRfqImgStatus" style="font-size:0.78rem; color:var(--muted);">未附加圖片（純文字亦可直接辨識）</span>
+                                <button type="button" id="btnClearAiImg" class="btn btn-sm hidden" onclick="clearAiRfqImg()">✕ 清除圖片</button>
+                            </div>
+                            <div style="margin-top:10px; display:flex; gap:8px;">
+                                <button type="button" id="btnRunAiRfq" class="btn btn-primary" style="flex:1; justify-content:center; padding:10px;" onclick="runAiParseRfq()">⚡ AI 辨識規格 × 回查四廠現貨與歷史價</button>
+                            </div>
+                        </div>
+
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:12px; padding:12px;">
+                            <div id="aiRfqHeader" style="font-size:0.83rem; font-weight:800; color:var(--muted); margin-bottom:8px;">尚未執行辨識，請由左側貼上文字或上傳圖片</div>
+                            <div class="table-wrap" style="max-height:260px; overflow-y:auto;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>牌號／規格</th>
+                                            <th>件數</th>
+                                            <th>理論重</th>
+                                            <th>四廠現貨＆餘料</th>
+                                            <th>建議單價($/kg)</th>
+                                            <th>毛利%</th>
+                                            <th>小計</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="aiRfqResultBody">
+                                        <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:18px;">等待 AI 解析結果...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px;">
+                                <div id="aiRfqTotalLine" style="font-size:0.86rem; font-weight:900; color:var(--cinnabar);"></div>
+                                <button type="button" id="btnPushAiToQuote" class="btn btn-emerald hidden" onclick="pushAiRfqToQuoteDraft()">📋 一鍵帶入正式報價單 ➔</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENGINE B: ABC + ROP/EOQ + Dead Stock + LME Dynamic Pricing -->
+                <div style="border:1.5px solid rgba(45,106,79,0.28); border-radius:14px; padding:18px; background:linear-gradient(135deg, rgba(45,106,79,0.045), rgba(255,253,248,0.98));">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <div>
+                            <h4 style="font-size:1.04rem; font-weight:900; color:var(--emerald);">📊 引擎二：ABC 資金分級 × ROP/EOQ 安全補貨 × 呆滯餘料雷達 × LME 動態毛利模型</h4>
+                            <p style="font-size:0.8rem; color:var(--muted);">即時分析四廠庫存資金結構（Pareto 80/15/5）、依交期與服務水準算出再訂購點（ROP）與經濟補貨量（EOQ），並支援 LME 鋁價波動試算安全報價。</p>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-emerald btn-sm" onclick="loadSmartAnalytics()">🔄 重新計算模型</button>
+                            <button type="button" class="btn btn-sm" onclick="exportReorderCsv()">📥 匯出補貨建議 CSV</button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Model Parameter Controls -->
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
+                        <div class="field">
+                            <label for="engLeadDays">補貨交期 Lead Time (天)</label>
+                            <input type="number" id="engLeadDays" class="input" value="14" min="1" max="120" onchange="loadSmartAnalytics()">
+                        </div>
+                        <div class="field">
+                            <label for="engZScore">服務水準係數 (Z)</label>
+                            <select id="engZScore" class="select" onchange="loadSmartAnalytics()">
+                                <option value="1.28">90% (Z=1.28 省資金)</option>
+                                <option value="1.65" selected>95% (Z=1.65 標準推薦)</option>
+                                <option value="2.33">99% (Z=2.33 零缺貨)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="engDeadDays">呆滯警戒天數 (天)</label>
+                            <input type="number" id="engDeadDays" class="input" value="60" min="7" max="365" onchange="loadSmartAnalytics()">
+                        </div>
+                        <div class="field">
+                            <label for="engLmePct">LME 鋁價波動模擬 (%)</label>
+                            <input type="number" id="engLmePct" class="input" value="0" min="-30" max="60" step="1" onchange="loadSmartAnalytics()">
+                        </div>
+                        <div class="field">
+                            <label for="engTargetMargin">目標報價毛利率 (%)</label>
+                            <input type="number" id="engTargetMargin" class="input" value="28" min="5" max="60" step="1" onchange="loadSmartAnalytics()">
+                        </div>
+                    </div>
+
+                    <!-- Engine KPI Strip -->
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:14px;">
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+                            <div style="font-size:0.76rem; color:var(--muted); font-weight:700;">在庫總資金（成本估值）</div>
+                            <div id="engKpiCapital" style="font-size:1.3rem; font-weight:900; color:var(--text);">NT$ 0</div>
+                            <div id="engKpiSkus" style="font-size:0.75rem; color:var(--muted);">0 項在庫 SKU</div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+                            <div style="font-size:0.76rem; color:var(--muted); font-weight:700;">A 類主力資金集中度</div>
+                            <div id="engKpiAbc" style="font-size:1.3rem; font-weight:900; color:var(--blue);">0 項 / 0%</div>
+                            <div id="engKpiAbcSub" style="font-size:0.75rem; color:var(--muted);">Pareto 80/15/5 分布</div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+                            <div style="font-size:0.76rem; color:var(--muted); font-weight:700;">🔴 急需補貨 / 🟡 警戒</div>
+                            <div id="engKpiReorder" style="font-size:1.3rem; font-weight:900; color:var(--cinnabar);">0 / 0 項</div>
+                            <div style="font-size:0.75rem; color:var(--muted);">低於 ROP 再訂購點</div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+                            <div style="font-size:0.76rem; color:var(--muted); font-weight:700;">🧹 呆滯與待清餘料資金</div>
+                            <div id="engKpiDead" style="font-size:1.3rem; font-weight:900; color:var(--amber);">NT$ 0</div>
+                            <div id="engKpiDeadSub" style="font-size:0.75rem; color:var(--muted);">0 項達呆滯警戒</div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-view Switcher -->
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;" id="engSubTabs">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="switchEngineView('reorder', this)">🔴 ROP / EOQ 智慧補貨清單</button>
+                        <button type="button" class="btn btn-sm" onclick="switchEngineView('abc', this)">📊 ABC 資金分級 ＆ LME 動態定價</button>
+                        <button type="button" class="btn btn-sm" onclick="switchEngineView('dead', this)">🧹 呆滯庫存與老舊餘料出清雷達</button>
+                    </div>
+
+                    <div class="table-wrap" style="background:#fff; border:1px solid var(--border); border-radius:10px; max-height:360px; overflow-y:auto;">
+                        <table>
+                            <thead id="engTableHead"></thead>
+                            <tbody id="engTableBody">
+                                <tr><td style="text-align:center; padding:20px; color:var(--muted);">載入智慧庫存模型中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -1472,11 +1628,12 @@
         function switchErpTab(name, btn) {
             document.querySelectorAll('.erp-tab').forEach(t => t.classList.remove('active'));
             if (btn) btn.classList.add('active');
-            ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory'].forEach(k => {
+            ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines'].forEach(k => {
                 const p = document.getElementById('tabPanel' + k.charAt(0).toUpperCase() + k.slice(1));
                 if (p) p.classList.toggle('hidden', k !== name);
             });
             if (name === 'cut') renderCutPreview();
+            if (name === 'engines') loadSmartAnalytics();
         }
 
         function renderStockTable() {
@@ -2495,59 +2652,232 @@
             return { placements, utilPct: +((usedArea / sheetArea) * 100).toFixed(1) };
         }
 
+        // Upgraded Phase 5: True 2D Guillotine Straight-Cut Solver + Cut-Count & Offcut Engine
+        function tryGuillotinePack(sheetW, sheetL, pieces, kerf = 3, horizontalStrips = true) {
+            // When horizontalStrips=true, strips span full Length (sheetL) stacked along Width (sheetW).
+            // When horizontalStrips=false, we transpose (W <-> L), solve, and map coordinates back.
+            const W = horizontalStrips ? sheetW : sheetL;
+            const L = horizontalStrips ? sheetL : sheetW;
+            const sorted = [...pieces].sort((a, b) => Math.max(b.w, b.l) - Math.max(a.w, a.l) || (b.w * b.l) - (a.w * a.l));
+            const strips = []; // { xStart, bandW, curY, items: [] }
+
+            for (const p of sorted) {
+                let bestStrip = null, bestOrient = null, bestWaste = Infinity;
+                const orients = [
+                    { pw: p.w, pl: p.l },
+                    ...(p.w !== p.l ? [{ pw: p.l, pl: p.w }] : [])
+                ];
+                for (const st of strips) {
+                    for (const o of orients) {
+                        if (o.pw <= st.bandW && st.curY + o.pl <= L) {
+                            const waste = st.bandW - o.pw;
+                            if (waste < bestWaste) {
+                                bestWaste = waste; bestStrip = st; bestOrient = o;
+                            }
+                        }
+                    }
+                }
+                if (bestStrip && bestOrient) {
+                    bestStrip.items.push({ ...p, x: bestStrip.xStart, y: bestStrip.curY, pw: bestOrient.pw, pl: bestOrient.pl });
+                    bestStrip.curY += bestOrient.pl + kerf;
+                } else {
+                    const usedW = strips.reduce((acc, s) => acc + s.bandW + kerf, 0);
+                    // Pick orientation that minimizes new strip height while fitting L
+                    const valid = orients.filter(o => usedW + o.pw <= W && o.pl <= L);
+                    if (!valid.length) return null;
+                    valid.sort((a, b) => a.pw - b.pw);
+                    const pick = valid[0];
+                    const st = { xStart: usedW, bandW: pick.pw, curY: pick.pl + kerf, items: [] };
+                    st.items.push({ ...p, x: usedW, y: 0, pw: pick.pw, pl: pick.pl });
+                    strips.push(st);
+                }
+            }
+
+            const placements = [];
+            const cutLines = []; // { x1, y1, x2, y2, lenMm } in sheet (x=W, y=L) coords
+            let totalCutMm = 0;
+
+            strips.forEach((st, idx) => {
+                // Full-span primary guillotine rip cut separating strip
+                const ripX = st.xStart + st.bandW;
+                if (ripX < W - 2) {
+                    cutLines.push({ x1: ripX, y1: 0, x2: ripX, y2: L, lenMm: L, kind: 'rip' });
+                    totalCutMm += L;
+                }
+                st.items.forEach((it) => {
+                    placements.push(it);
+                    // Cross-cut across strip bandW
+                    const crossY = it.y + it.pl;
+                    if (crossY < L - 2) {
+                        cutLines.push({ x1: st.xStart, y1: crossY, x2: st.xStart + st.bandW, y2: crossY, lenMm: st.bandW, kind: 'cross' });
+                        totalCutMm += st.bandW;
+                    }
+                    // Trim cut if piece narrower than strip bandW
+                    if (it.pw < st.bandW - 2) {
+                        cutLines.push({ x1: it.xStart + it.pw, y1: it.y, x2: it.xStart + it.pw, y2: it.y + it.pl, lenMm: it.pl, kind: 'trim' });
+                        totalCutMm += it.pl;
+                    }
+                });
+            });
+
+            // Calculate main reusable offcut strip(s) >= 150x150mm
+            const offcuts = [];
+            const totalBandW = strips.reduce((acc, s) => acc + s.bandW + kerf, 0);
+            const remW = Math.floor(W - totalBandW);
+            if (remW >= 150 && L >= 150) {
+                offcuts.push({ x: totalBandW, y: 0, pw: remW, pl: L });
+            }
+            strips.forEach(st => {
+                const remL = Math.floor(L - st.curY);
+                if (st.bandW >= 150 && remL >= 200) {
+                    offcuts.push({ x: st.xStart, y: st.curY, pw: st.bandW, pl: remL });
+                }
+            });
+
+            // Transpose back if verticalStrips
+            const mapRect = r => horizontalStrips ? r : { ...r, x: r.y, y: r.x, pw: r.pl, pl: r.pw };
+            const mapLine = ln => horizontalStrips ? ln : { ...ln, x1: ln.y1, y1: ln.x1, x2: ln.y2, y2: ln.x2 };
+
+            const usedArea = placements.reduce((acc, p) => acc + p.pw * p.pl, 0);
+            const sheetArea = sheetW * sheetL;
+            return {
+                mode: horizontalStrips ? '縱向分條 (順長邊開料)' : '橫向分條 (順寬邊開料)',
+                placements: placements.map(mapRect),
+                cutLines: cutLines.map(mapLine),
+                offcuts: offcuts.map(mapRect),
+                totalCuts: cutLines.length,
+                totalCutM: +(totalCutMm / 1000).toFixed(2),
+                estMinutes: Math.max(2, Math.round(cutLines.length * 1.4 + (totalCutMm / 1000) * 1.2)),
+                utilPct: +((usedArea / sheetArea) * 100).toFixed(1)
+            };
+        }
+
         function runMultiPartNesting() {
             if (!NEST_PARTS.length) { showToast('請先加入至少一組裁切工件', true); return; }
             const alloyFilter = document.getElementById('nestAlloy').value;
+            const kerf = Math.max(1, +document.getElementById('nestKerf')?.value || 3);
+            const feePerCut = Math.max(0, +document.getElementById('nestFeePerCut')?.value || 120);
             const pieces = [];
             NEST_PARTS.forEach(p => { for (let i = 0; i < p.qty; i++) pieces.push({ ...p }); });
 
             const candidates = (ERP_DATA.items || []).filter(it =>
                 it.shape === 'plate' && it.qty > 0 && (alloyFilter === 'ALL' || it.alloy === alloyFilter)
             );
-            // DinGey Priority: Remnants first, then smallest area sheet that fits all pieces!
+            // Priority: Remnants first, then smallest area sheet that fits all pieces!
             candidates.sort((a, b) => (b.is_remnant - a.is_remnant) || (a.width * a.length - b.width * b.length));
 
             let best = null;
             for (const c of candidates) {
-                const pack = tryShelfPack(c.width, c.length, pieces, 3);
-                if (pack) { best = { sheet: c, pack }; break; }
+                const pH = tryGuillotinePack(c.width, c.length, pieces, kerf, true);
+                const pV = tryGuillotinePack(c.width, c.length, pieces, kerf, false);
+                let pack = null;
+                if (pH && pV) {
+                    // Prefer fewer cuts, then larger reusable offcut area
+                    pack = (pH.totalCuts <= pV.totalCuts) ? pH : pV;
+                } else {
+                    pack = pH || pV;
+                }
+                if (pack) { best = { sheet: c, pack, feePerCut }; break; }
             }
             const hdr = document.getElementById('nestResultHeader');
+            const mbar = document.getElementById('nestMetricsBar');
             const svgBox = document.getElementById('nestSvgBox');
             const btnWo = document.getElementById('btnDispatchNestWo');
+            const btnQt = document.getElementById('btnNestToQuote');
             if (!best) {
                 hdr.innerHTML = `<span style="color:var(--cinnabar);">⚠️ 目前篩選條件下無單張在庫厚板/餘料可容納全部 ${pieces.length} 片工件，建議減少片數或分兩張板開裁。</span>`;
+                if (mbar) mbar.classList.add('hidden');
                 svgBox.innerHTML = '';
                 btnWo.classList.add('hidden');
+                if (btnQt) btnQt.classList.add('hidden');
                 LAST_NEST_PLAN = null;
                 return;
             }
             LAST_NEST_PLAN = best;
             const s = best.sheet;
-            const vbW = 540, vbH = Math.max(190, Math.round(540 * (s.width / s.length)));
+            const pk = best.pack;
+            const totalCutFee = pk.totalCuts * feePerCut;
+            const dens = s.density || 2.71;
+            const offcutSummary = pk.offcuts.map(o => {
+                const kg = +((s.thick * o.pw * o.pl * dens) / 1000000).toFixed(1);
+                return `${o.pw}×${o.pl}mm (${kg}kg)`;
+            });
+
+            const vbW = 540, vbH = Math.max(195, Math.round(540 * (s.width / s.length)));
             const sx = vbW / s.length, sy = vbH / s.width;
-            // Draw length horizontally (X = y in packer, Y = x in packer) for crisp landscape view
-            const rects = best.pack.placements.map(p => {
+            // Draw length horizontally (X = y, Y = x)
+            const offcutRects = pk.offcuts.map(o => {
+                const rx = o.y * sx, ry = o.x * sy, rw = o.pl * sx, rh = o.pw * sy;
+                return `<g>
+                    <rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="rgba(45,106,79,0.16)" stroke="#2d6a4f" stroke-dasharray="4,3" stroke-width="1.2" rx="2"/>
+                    <text x="${(rx + rw / 2).toFixed(1)}" y="${(ry + rh / 2 + 4).toFixed(1)}" fill="#1f513b" font-size="10" font-weight="800" text-anchor="middle">餘料 ${o.pw}×${o.pl}</text>
+                </g>`;
+            }).join('');
+            const rects = pk.placements.map(p => {
                 const rx = p.y * sx, ry = p.x * sy, rw = p.pl * sx, rh = p.pw * sy;
                 return `<g>
                     <rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="${p.color}" fill-opacity="0.86" stroke="#fff" stroke-width="1.5" rx="3"/>
                     <text x="${(rx + rw / 2).toFixed(1)}" y="${(ry + rh / 2 + 4).toFixed(1)}" fill="#fff" font-size="11" font-weight="800" text-anchor="middle">${p.label} (${p.pw}×${p.pl})</text>
                 </g>`;
             }).join('');
+            const cutsSvg = pk.cutLines.map((ln, idx) => {
+                const x1 = ln.y1 * sx, y1 = ln.x1 * sy, x2 = ln.y2 * sx, y2 = ln.x2 * sy;
+                return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,3"/>`;
+            }).join('');
 
-            hdr.innerHTML = `✅ 最佳擇材建議：<span class="badge ${s.is_remnant ? 'badge-green' : 'badge-blue'}">${s.is_remnant ? '🧩 優先消化餘料' : '常備母板'}</span>
-                <strong>${s.warehouse} [${s.bin_location}] ${s.alloy} ${s.thick}×${s.width}×${s.length} mm</strong> ｜ 共板排入 <b>${pieces.length} 片</b> ｜ 淨利用率 <strong style="color:var(--emerald);">${best.pack.utilPct}%</strong>`;
-            svgBox.innerHTML = `<svg viewBox="0 0 ${vbW} ${vbH}" style="width:100%; max-height:260px; background:#e2e8f0; border:2px solid #1f1b16; border-radius:6px;">
+            hdr.innerHTML = `✅ 斷頭台最佳擇材：<span class="badge ${s.is_remnant ? 'badge-green' : 'badge-blue'}">${s.is_remnant ? '🧩 優先消化餘料' : '常備母板'}</span>
+                <strong>${s.warehouse} [${s.bin_location}] ${s.alloy} ${s.thick}×${s.width}×${s.length} mm</strong> ｜ ${pk.mode} ｜ 淨利用率 <strong style="color:var(--emerald);">${pk.utilPct}%</strong>`;
+            if (mbar) {
+                mbar.classList.remove('hidden');
+                mbar.innerHTML = `
+                    <span class="badge badge-red">✂️ 總鋸切：${pk.totalCuts} 刀（${pk.totalCutM} 公尺）</span>
+                    <span class="badge badge-amber">⏱️ 預估工時：約 ${pk.estMinutes} 分鐘</span>
+                    <span class="badge badge-blue">💰 裁切加工費：NT$ ${totalCutFee.toLocaleString()}</span>
+                    <span class="badge badge-green">🧩 可入庫餘料：${offcutSummary.length ? offcutSummary.join(' ＋ ') : '無大塊餘料'}</span>`;
+            }
+            svgBox.innerHTML = `<svg viewBox="0 0 ${vbW} ${vbH}" style="width:100%; max-height:270px; background:#e2e8f0; border:2px solid #1f1b16; border-radius:6px;">
                 <rect x="0" y="0" width="${vbW}" height="${vbH}" fill="#f1f5f9"/>
+                ${offcutRects}
                 ${rects}
+                ${cutsSvg}
             </svg>`;
             btnWo.classList.remove('hidden');
+            if (btnQt) btnQt.classList.remove('hidden');
+        }
+
+        function sendNestToQuote() {
+            if (!LAST_NEST_PLAN) return;
+            const s = LAST_NEST_PLAN.sheet;
+            const pk = LAST_NEST_PLAN.pack;
+            const cutFee = pk.totalCuts * (LAST_NEST_PLAN.feePerCut || 120);
+            const dens = s.density || 2.71;
+            const sellPrice = Math.round((s.cost_per_kg || 155) * 1.35);
+
+            NEST_PARTS.forEach((p, idx) => {
+                const unitKg = +((s.thick * p.w * p.l * dens) / 1000000).toFixed(2);
+                const netKg = +(unitKg * p.qty).toFixed(2);
+                const lineMachFee = idx === 0 ? cutFee : 0; // Attach total sheet saw-cut fee to first line
+                QT_DRAFT_LINES.push({
+                    item_id: s.id, alloy: s.alloy,
+                    spec: `共板裁切 ${s.thick}×${p.w}×${p.l} mm${idx === 0 ? ` (含共板 ${pk.totalCuts} 刀鋸切費)` : ''}`,
+                    qty: p.qty, outer_weight_kg: netKg, shape_weight_kg: netKg, weight_kg: netKg,
+                    unit_price: sellPrice, cost_per_kg: s.cost_per_kg || 155,
+                    drawing_no: p.label, drawing_url: '',
+                    hole_count: 0, hole_price: 0, machining_fee: lineMachFee,
+                    subtotal: Math.round(netKg * sellPrice) + lineMachFee
+                });
+            });
+            renderQuoteDraftLines();
+            switchErpTab('quotes', document.querySelector('[data-tab="quotes"]'));
+            showToast(`已將共板 ${NEST_PARTS.length} 組工件與 ${pk.totalCuts} 刀加工費（$${cutFee}）帶入報價單！`);
         }
 
         async function dispatchNestWorkOrder() {
             if (!LAST_NEST_PLAN) return;
             const s = LAST_NEST_PLAN.sheet;
-            const desc = NEST_PARTS.map(p => `${p.label}(${p.w}×${p.l}×${p.qty}片)`).join(' ＋ ') + ` [共板利用率 ${LAST_NEST_PLAN.pack.utilPct}%]`;
+            const pk = LAST_NEST_PLAN.pack;
+            const desc = NEST_PARTS.map(p => `${p.label}(${p.w}×${p.l}×${p.qty}片)`).join(' ＋ ')
+                + ` [斷頭台 ${pk.mode} · 共 ${pk.totalCuts} 刀 / ${pk.totalCutM}m · 利用率 ${pk.utilPct}%]`;
             const res = await apiCall('create_work_order', {
                 warehouse: s.warehouse, machine: 'CM3800 大型裁板機',
                 customer_name: document.getElementById('cutCustomer')?.value || '共板排料專案',
@@ -2751,6 +3081,244 @@
             if (!res) return;
             showToast(res.message, !res.success);
             if (res.success) { document.getElementById('creditNoteModal').close(); loadErpDashboard(); }
+        }
+
+        // ====================================================================
+        // PHASE 5: SMART DECISION & AI ENGINES (AI RFQ + ABC/ROP/EOQ + Dead Stock)
+        // ====================================================================
+        let AI_RFQ_IMG_B64 = '';
+        let AI_RFQ_IMG_MIME = 'image/jpeg';
+        let LAST_AI_RFQ = null;
+        let SMART_ANALYTICS_DATA = null;
+        let ACTIVE_ENG_VIEW = 'reorder';
+
+        function fillDemoAiRfq() {
+            document.getElementById('aiRfqText').value =
+                '台積協力廠 宏達精密工業 王經理 0912-345-678 急單詢價：\n' +
+                '1. 6061-T651 鋁厚板 25x500x800mm 要 4 片（圖號 DWG-A102）\n' +
+                '2. 7075-T651 航太圓棒 φ50x1000mm 要 3 支\n' +
+                '3. 5052-H32 日本貼膜板 3x1220x2440mm 要 8 片';
+            showToast('已載入範例詢價訊息，請按「AI 辨識規格」開始試算！');
+        }
+
+        function handleAiRfqImg(evt) {
+            const file = evt.target.files && evt.target.files[0];
+            if (!file) return;
+            if (file.size > 4.5 * 1024 * 1024) { showToast('圖片請小於 4.5MB', true); return; }
+            AI_RFQ_IMG_MIME = file.type || 'image/jpeg';
+            const reader = new FileReader();
+            reader.onload = () => {
+                AI_RFQ_IMG_B64 = reader.result;
+                document.getElementById('aiRfqImgStatus').textContent = `已附加：${file.name} (${Math.round(file.size / 1024)} KB)`;
+                document.getElementById('btnClearAiImg').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAiRfqImg() {
+            AI_RFQ_IMG_B64 = '';
+            document.getElementById('aiRfqImgInput').value = '';
+            document.getElementById('aiRfqImgStatus').textContent = '未附加圖片（純文字亦可直接辨識）';
+            document.getElementById('btnClearAiImg').classList.add('hidden');
+        }
+
+        async function runAiParseRfq() {
+            const text = (document.getElementById('aiRfqText').value || '').trim();
+            if (!text && !AI_RFQ_IMG_B64) { showToast('請貼上客戶文字或上傳料單照片', true); return; }
+            const btn = document.getElementById('btnRunAiRfq');
+            btn.disabled = true;
+            btn.textContent = '🤖 AI 解析與回查四廠庫存中...';
+            try {
+                const res = await apiCall('ai_parse_rfq', {
+                    text,
+                    image_base64: AI_RFQ_IMG_B64,
+                    image_mime: AI_RFQ_IMG_MIME
+                });
+                if (!res || !res.success) {
+                    showToast((res && res.message) || 'AI 解析失敗', true);
+                    return;
+                }
+                LAST_AI_RFQ = res;
+                renderAiRfqResult();
+                showToast(`辨識完成（${res.engine_used}）！共解析 ${res.items.length} 項規格並回查現貨！`);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '⚡ AI 辨識規格 × 回查四廠現貨與歷史價';
+            }
+        }
+
+        function renderAiRfqResult() {
+            if (!LAST_AI_RFQ) return;
+            const d = LAST_AI_RFQ;
+            const hdr = document.getElementById('aiRfqHeader');
+            const body = document.getElementById('aiRfqResultBody');
+            const totEl = document.getElementById('aiRfqTotalLine');
+            const pushBtn = document.getElementById('btnPushAiToQuote');
+
+            hdr.innerHTML = `<span class="badge badge-green">🤖 ${d.engine_used}</span> 客戶：<strong>${d.customer_name || '未標註'}</strong> ${d.contact_phone ? `(${d.contact_phone})` : ''} ｜ 共 <b>${d.items.length}</b> 項（單價與件數可直接微調）`;
+            let subSum = 0;
+            body.innerHTML = d.items.map((ln, idx) => {
+                const st = Math.round(ln.weight_kg * ln.unit_price);
+                ln.subtotal = st;
+                subSum += st;
+                const mgn = ln.unit_price > 0 ? (((ln.unit_price - ln.cost_per_kg) / ln.unit_price) * 100).toFixed(1) : '0.0';
+                const mgnColor = Number(mgn) < 18 ? 'var(--cinnabar)' : 'var(--emerald)';
+                return `<tr>
+                    <td><strong>${ln.alloy}</strong> ${ln.spec}${ln.drawing_no ? ` <span class="badge badge-blue">${ln.drawing_no}</span>` : ''}</td>
+                    <td><input type="number" class="input" style="width:62px; padding:4px 6px;" min="1" value="${ln.qty}" onchange="updateAiRfqLine(${idx}, 'qty', this.value)"></td>
+                    <td>${ln.weight_kg} kg</td>
+                    <td style="font-size:0.76rem;">${ln.stock_badge}</td>
+                    <td>
+                        <input type="number" class="input" style="width:76px; padding:4px 6px;" min="1" value="${ln.unit_price}" onchange="updateAiRfqLine(${idx}, 'unit_price', this.value)">
+                        <div style="font-size:0.7rem; color:var(--muted);">${ln.price_source}</div>
+                    </td>
+                    <td style="font-weight:800; color:${mgnColor};">${mgn}%</td>
+                    <td style="font-weight:800;">$${st.toLocaleString()}</td>
+                </tr>`;
+            }).join('');
+            const tax = Math.round(subSum * 0.05);
+            totEl.textContent = `未稅 NT$ ${subSum.toLocaleString()} ＋ 5%稅 $${tax.toLocaleString()} ＝ 含稅 NT$ ${(subSum + tax).toLocaleString()}`;
+            pushBtn.classList.remove('hidden');
+        }
+
+        function updateAiRfqLine(idx, field, val) {
+            if (!LAST_AI_RFQ || !LAST_AI_RFQ.items[idx]) return;
+            const ln = LAST_AI_RFQ.items[idx];
+            if (field === 'qty') {
+                ln.qty = Math.max(1, parseInt(val, 10) || 1);
+                ln.weight_kg = +(ln.unit_weight_kg * ln.qty).toFixed(2);
+            } else if (field === 'unit_price') {
+                ln.unit_price = Math.max(1, +val || 1);
+            }
+            renderAiRfqResult();
+        }
+
+        function pushAiRfqToQuoteDraft() {
+            if (!LAST_AI_RFQ || !LAST_AI_RFQ.items.length) return;
+            LAST_AI_RFQ.items.forEach(ln => {
+                QT_DRAFT_LINES.push({
+                    item_id: ln.item_id || 'AI-ITEM',
+                    alloy: ln.alloy,
+                    spec: ln.spec,
+                    qty: ln.qty,
+                    outer_weight_kg: ln.weight_kg,
+                    shape_weight_kg: ln.weight_kg,
+                    weight_kg: ln.weight_kg,
+                    unit_price: ln.unit_price,
+                    cost_per_kg: ln.cost_per_kg,
+                    drawing_no: ln.drawing_no || '',
+                    drawing_url: '',
+                    hole_count: 0,
+                    hole_price: 0,
+                    machining_fee: 0,
+                    subtotal: Math.round(ln.weight_kg * ln.unit_price)
+                });
+            });
+            renderQuoteDraftLines();
+            switchErpTab('quotes', document.querySelector('[data-tab="quotes"]'));
+            showToast(`已將 AI 解析之 ${LAST_AI_RFQ.items.length} 筆明細帶入正式報價單草稿！`);
+        }
+
+        async function loadSmartAnalytics() {
+            const lead = +document.getElementById('engLeadDays')?.value || 14;
+            const z = +document.getElementById('engZScore')?.value || 1.65;
+            const dead = +document.getElementById('engDeadDays')?.value || 60;
+            const lme = +document.getElementById('engLmePct')?.value || 0;
+            const margin = +document.getElementById('engTargetMargin')?.value || 28;
+            const qs = `smart_analytics&lead_days=${lead}&z_score=${z}&dead_days=${dead}&lme_adj_pct=${lme}&target_margin=${margin}`;
+            const res = await apiCall(qs);
+            if (!res || !res.success) return;
+            SMART_ANALYTICS_DATA = res;
+            const k = res.kpis;
+            document.getElementById('engKpiCapital').textContent = `NT$ ${Number(k.total_stock_value).toLocaleString()}`;
+            document.getElementById('engKpiSkus').textContent = `共 ${k.total_skus} 項在庫 SKU`;
+            const aPct = k.total_stock_value > 0 ? ((k.abc_values.A / k.total_stock_value) * 100).toFixed(1) : '0.0';
+            document.getElementById('engKpiAbc').textContent = `${k.abc_counts.A} 項 / ${aPct}%`;
+            document.getElementById('engKpiAbcSub').textContent = `A:${k.abc_counts.A} ｜ B:${k.abc_counts.B} ｜ C:${k.abc_counts.C}`;
+            document.getElementById('engKpiReorder').textContent = `${k.urgent_reorder_count} 急 / ${k.watch_reorder_count} 警`;
+            document.getElementById('engKpiDead').textContent = `NT$ ${Number(k.dead_stock_value).toLocaleString()}`;
+            document.getElementById('engKpiDeadSub').textContent = `${k.dead_stock_count} 項超過呆滯門檻`;
+            renderEngineTable();
+        }
+
+        function switchEngineView(mode, btn) {
+            ACTIVE_ENG_VIEW = mode;
+            document.querySelectorAll('#engSubTabs .btn').forEach(b => b.classList.remove('btn-primary'));
+            if (btn) btn.classList.add('btn-primary');
+            renderEngineTable();
+        }
+
+        function renderEngineTable() {
+            if (!SMART_ANALYTICS_DATA) return;
+            const head = document.getElementById('engTableHead');
+            const body = document.getElementById('engTableBody');
+            if (ACTIVE_ENG_VIEW === 'reorder') {
+                head.innerHTML = '<tr><th>狀態</th><th>廠區 / 儲位</th><th>牌號與規格</th><th>現有重 (kg)</th><th>日均耗量</th><th>ROP 再訂購點</th><th>可撐天數</th><th>建議補貨 EOQ (kg)</th><th>預估採購額</th></tr>';
+                const rows = SMART_ANALYTICS_DATA.reorder_items || [];
+                body.innerHTML = rows.length ? rows.map(r => `<tr>
+                    <td><span class="badge ${r.reorder_status === 'urgent' ? 'badge-red' : 'badge-amber'}">${r.reorder_status === 'urgent' ? '🔴 立即補貨' : '🟡 接近警戒'}</span></td>
+                    <td>${r.warehouse} <small style="color:var(--muted);">[${r.bin_location}]</small></td>
+                    <td><strong>${r.alloy}</strong> ${r.spec}</td>
+                    <td style="font-weight:800;">${r.total_kg} kg (${r.qty}件)</td>
+                    <td>${r.daily_kg} kg/日 <small style="color:var(--muted);">(${r.velocity_source})</small></td>
+                    <td style="color:var(--cinnabar); font-weight:800;">${r.rop_kg} kg</td>
+                    <td>${r.dos_days >= 999 ? '—' : r.dos_days + ' 天'}</td>
+                    <td style="color:var(--blue); font-weight:900;">+${r.suggest_order_kg} kg</td>
+                    <td>NT$ ${Math.round(r.suggest_order_kg * r.adj_cost_per_kg).toLocaleString()}</td>
+                </tr>`).join('') : '<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--emerald); font-weight:800;">✅ 目前所有主力母料皆高於 ROP 再訂購點，庫存水位健康！</td></tr>';
+            } else if (ACTIVE_ENG_VIEW === 'abc') {
+                const lme = SMART_ANALYTICS_DATA.params.lme_adj_pct;
+                const mgn = SMART_ANALYTICS_DATA.params.target_margin;
+                head.innerHTML = `<tr><th>ABC 級</th><th>廠區 / 儲位</th><th>牌號與規格</th><th>在庫重</th><th>庫存資金 (NT$)</th><th>累計佔比</th><th>原成本/kg</th><th>LME (${lme >= 0 ? '+' : ''}${lme}%) 調整成本</th><th>${mgn}%毛利建議報價</th></tr>`;
+                const rows = SMART_ANALYTICS_DATA.abc_items || [];
+                body.innerHTML = rows.map(r => {
+                    const clsBadge = r.abc_class === 'A' ? 'badge-red' : (r.abc_class === 'B' ? 'badge-blue' : 'badge-amber');
+                    return `<tr>
+                        <td><span class="badge ${clsBadge}">${r.abc_class} 類</span></td>
+                        <td>${r.warehouse} <small>[${r.bin_location}]</small></td>
+                        <td><strong>${r.alloy}</strong> ${r.spec} ${r.is_remnant ? '<span class="badge badge-green">餘料</span>' : ''}</td>
+                        <td>${r.total_kg} kg</td>
+                        <td style="font-weight:800;">$${Number(r.stock_value).toLocaleString()}</td>
+                        <td>${r.cum_value_pct}%</td>
+                        <td>$${r.cost_per_kg}</td>
+                        <td style="font-weight:800; color:${lme > 0 ? 'var(--cinnabar)' : 'var(--text)'};">$${r.adj_cost_per_kg}</td>
+                        <td style="font-weight:900; color:var(--emerald);">$${r.suggested_price}/kg</td>
+                    </tr>`;
+                }).join('') || '<tr><td colspan="9" style="text-align:center; padding:20px;">尚無庫存資料</td></tr>';
+            } else {
+                head.innerHTML = '<tr><th>類別</th><th>廠區 / 儲位</th><th>牌號與規格</th><th>批號</th><th>滯留天數</th><th>庫存重</th><th>積壓資金</th><th>原成本</th><th>建議出清價</th></tr>';
+                const rows = SMART_ANALYTICS_DATA.dead_items || [];
+                body.innerHTML = rows.length ? rows.map(r => `<tr>
+                    <td><span class="badge ${r.is_remnant ? 'badge-green' : 'badge-amber'}">${r.is_remnant ? '🧩 餘料' : '📦 慢動母料'}</span></td>
+                    <td>${r.warehouse} <small>[${r.bin_location}]</small></td>
+                    <td><strong>${r.alloy}</strong> ${r.spec}</td>
+                    <td>${r.heat_no || '—'}</td>
+                    <td style="font-weight:900; color:var(--cinnabar);">${r.idle_days} 天</td>
+                    <td>${r.total_kg} kg (${r.qty}件)</td>
+                    <td style="font-weight:800;">NT$ ${Number(r.stock_value).toLocaleString()}</td>
+                    <td>$${r.cost_per_kg}/kg</td>
+                    <td style="font-weight:900; color:var(--blue);">$${r.clearance_price}/kg</td>
+                </tr>`).join('') : '<tr><td colspan="9" style="text-align:center; padding:20px; color:var(--emerald); font-weight:800;">✅ 目前無超過呆滯門檻之庫存或老舊餘料！</td></tr>';
+            }
+        }
+
+        function exportReorderCsv() {
+            if (!SMART_ANALYTICS_DATA) { showToast('請先計算智慧模型', true); return; }
+            const rows = SMART_ANALYTICS_DATA.reorder_items || [];
+            if (!rows.length) { showToast('目前無需補貨品項', false); return; }
+            const header = ['急迫度', '廠區', '儲位', '合金', '規格', '現有重kg', '日均耗量kg', 'ROP再訂購點kg', '建議補貨EOQ_kg', '調整後單價', '預估採購金額'];
+            const lines = [header.join(',')].concat(rows.map(r => [
+                r.reorder_status === 'urgent' ? '立即補貨' : '接近警戒',
+                r.warehouse, r.bin_location, r.alloy, `"${r.spec}"`,
+                r.total_kg, r.daily_kg, r.rop_kg, r.suggest_order_kg, r.adj_cost_per_kg,
+                Math.round(r.suggest_order_kg * r.adj_cost_per_kg)
+            ].join(',')));
+            const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `法寶ERP_ROP智慧補貨建議_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            showToast('已匯出 ROP / EOQ 智慧補貨建議 CSV！');
         }
 
         renderNestPartsList();

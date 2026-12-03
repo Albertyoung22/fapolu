@@ -1529,4 +1529,575 @@ if ($action === 'reset_demo') {
     exit;
 }
 
-echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4 (DinGey Parity) API', 'version' => '4.0'));
+// =========================================================================
+// PHASE 5: SMART ENGINES (ABC / ROP / Dead-Stock Analytics & AI RFQ Parser)
+// =========================================================================
+
+// 18. Smart Inventory Analytics Engine (ABC + ROP Safety Stock + EOQ + Dead Stock + LME Margin)
+if ($action === 'smart_analytics') {
+    $store = load_store();
+    $lead_days = max(1, min(120, intval($_GET['lead_days'] ?? ($input['lead_days'] ?? 14))));
+    $z_score = max(0.5, min(3.0, floatval($_GET['z_score'] ?? ($input['z_score'] ?? 1.65))));
+    $dead_days = max(7, min(365, intval($_GET['dead_days'] ?? ($input['dead_days'] ?? 60))));
+    $lme_adj_pct = max(-40, min(80, floatval($_GET['lme_adj_pct'] ?? ($input['lme_adj_pct'] ?? 0))));
+    $target_margin = max(5, min(65, floatval($_GET['target_margin'] ?? ($input['target_margin'] ?? 28))));
+
+    $now_ts = time();
+    $items = $store['items'] ?? array();
+    $txns = $store['transactions'] ?? array();
+
+    // Aggregate outbound velocity (last 90 days) & last movement timestamp per item/alloy-shape
+    $item_out_kg = array();
+    $item_out_events = array();
+    $item_last_move = array();
+    $alloy_out_kg = array();
+    foreach ($txns as $tx) {
+        $ts = strtotime($tx['time'] ?? '') ?: 0;
+        $iid = $tx['item_id'] ?? '';
+        $al = $tx['alloy'] ?? '';
+        if ($iid && $ts > ($item_last_move[$iid] ?? 0)) {
+            $item_last_move[$iid] = $ts;
+        }
+        $tp = $tx['type'] ?? '';
+        if (in_array($tp, array('sales_out', 'cut_remnant'), true)) {
+            $w = abs(floatval($tx['weight_kg'] ?? 0));
+            if ($ts >= ($now_ts - 90 * 86400) || $ts === 0) {
+                if ($iid) {
+                    $item_out_kg[$iid] = ($item_out_kg[$iid] ?? 0) + $w;
+                    $item_out_events[$iid] = ($item_out_events[$iid] ?? 0) + 1;
+                }
+                if ($al) {
+                    $alloy_out_kg[$al] = ($alloy_out_kg[$al] ?? 0) + $w;
+                }
+            }
+        }
+    }
+
+    // Step A: Compute per-item stock value & metrics
+    $enriched = array();
+    $total_stock_value = 0;
+    foreach ($items as $it) {
+        $qty = intval($it['qty'] ?? 0);
+        if ($qty <= 0) continue;
+        $tot_kg = floatval($it['total_weight_kg'] ?? ($qty * floatval($it['unit_weight_kg'] ?? 0)));
+        $cost = floatval($it['cost_per_kg'] ?? 150);
+        $val = round($tot_kg * $cost);
+        $total_stock_value += $val;
+
+        $iid = $it['id'] ?? '';
+        $created_ts = strtotime($it['created_at'] ?? '') ?: ($now_ts - 35 * 86400);
+        $last_ts = max($created_ts, $item_last_move[$iid] ?? 0);
+        $idle_days = max(0, intval(floor(($now_ts - $last_ts) / 86400)));
+
+        $hist_90d_kg = floatval($item_out_kg[$iid] ?? 0);
+        $velocity_source = '實績推算';
+        if ($hist_90d_kg > 0) {
+            $daily_kg = round($hist_90d_kg / 90, 2);
+        } else {
+            // Fallback baseline from safety_qty or alloy demand so ROP is meaningful even on fresh ledgers
+            $safety_kg_base = max(0, intval($it['safety_qty'] ?? 0)) * floatval($it['unit_weight_kg'] ?? 0);
+            if ($safety_kg_base > 0) {
+                $daily_kg = round($safety_kg_base / max(7, $lead_days), 2);
+                $velocity_source = '安全基準';
+            } else {
+                $daily_kg = !empty($it['is_remnant']) ? 0 : round(max(1.0, $tot_kg / 120), 2);
+                $velocity_source = !empty($it['is_remnant']) ? '餘料待媒合' : '週轉基準';
+            }
+        }
+
+        // Safety Stock = Z * sigma_D * sqrt(L) (assume CV=0.35 for metal distribution demand variability)
+        $sigma_d = $daily_kg * 0.35;
+        $safety_stock_kg = round($z_score * $sigma_d * sqrt($lead_days), 1);
+        $rop_kg = round($daily_kg * $lead_days + $safety_stock_kg, 1);
+
+        // EOQ = sqrt(2 * Annual_Demand * Order_Cost / Holding_Cost_Per_Kg)
+        // Assume NT$ 2,500 fixed order/logistics admin cost and 18%/yr carrying cost
+        $annual_kg = $daily_kg * 365;
+        $holding_per_kg = max(5, $cost * 0.18);
+        $eoq_kg = $annual_kg > 0 ? round(sqrt((2 * $annual_kg * 2500) / $holding_per_kg), 0) : 0;
+        $dos_days = $daily_kg > 0.01 ? round($tot_kg / $daily_kg, 0) : 999;
+
+        $reorder_status = 'healthy';
+        $suggest_order_kg = 0;
+        if (empty($it['is_remnant'])) {
+            if ($tot_kg <= $rop_kg || ($qty <= intval($it['safety_qty'] ?? 0) && intval($it['safety_qty'] ?? 0) > 0)) {
+                $reorder_status = 'urgent';
+                $suggest_order_kg = max(round($eoq_kg), round(max(0, $rop_kg * 1.5 - $tot_kg)));
+            } elseif ($tot_kg <= $rop_kg * 1.35) {
+                $reorder_status = 'watch';
+                $suggest_order_kg = max(0, round($eoq_kg * 0.7));
+            }
+        }
+
+        // Dynamic LME-adjusted Cost & Target Margin Price
+        $adj_cost = round($cost * (1 + $lme_adj_pct / 100), 1);
+        $suggested_price = round($adj_cost / max(0.2, 1 - ($target_margin / 100)), 0);
+        $clearance_price = round($cost * ($idle_days >= 120 ? 0.92 : 1.05), 0);
+
+        $enriched[] = array(
+            'id' => $iid,
+            'warehouse' => $it['warehouse'] ?? '',
+            'bin_location' => $it['bin_location'] ?? '',
+            'alloy' => $it['alloy'] ?? '',
+            'shape' => $it['shape'] ?? 'plate',
+            'shape_label' => $it['shape_label'] ?? '鋁板',
+            'spec' => ($it['shape'] === 'plate')
+                ? "{$it['thick']}×{$it['width']}×{$it['length']} mm"
+                : (($it['shape'] === 'round_bar') ? "φ{$it['thick']}×L{$it['length']} mm" : "{$it['thick']}×{$it['width']}×L{$it['length']} mm"),
+            'is_remnant' => !empty($it['is_remnant']),
+            'qty' => $qty,
+            'total_kg' => round($tot_kg, 1),
+            'cost_per_kg' => $cost,
+            'adj_cost_per_kg' => $adj_cost,
+            'suggested_price' => $suggested_price,
+            'clearance_price' => $clearance_price,
+            'stock_value' => $val,
+            'daily_kg' => $daily_kg,
+            'velocity_source' => $velocity_source,
+            'safety_stock_kg' => $safety_stock_kg,
+            'rop_kg' => $rop_kg,
+            'eoq_kg' => $eoq_kg,
+            'dos_days' => $dos_days,
+            'reorder_status' => $reorder_status,
+            'suggest_order_kg' => $suggest_order_kg,
+            'idle_days' => $idle_days,
+            'is_dead_stock' => ($idle_days >= $dead_days) || (!empty($it['is_remnant']) && $idle_days >= intval($dead_days * 0.5)),
+            'heat_no' => $it['heat_no'] ?? ''
+        );
+    }
+
+    // Step B: Pareto ABC Ranking by Stock Value
+    usort($enriched, function($a, $b) { return $b['stock_value'] <=> $a['stock_value']; });
+    $cum_val = 0;
+    $abc_counts = array('A' => 0, 'B' => 0, 'C' => 0);
+    $abc_values = array('A' => 0, 'B' => 0, 'C' => 0);
+    $urgent_items = array();
+    $dead_items = array();
+    foreach ($enriched as &$row) {
+        $cum_val += $row['stock_value'];
+        $cum_pct = $total_stock_value > 0 ? round(($cum_val / $total_stock_value) * 100, 1) : 100;
+        $prev_pct = $total_stock_value > 0 ? (($cum_val - $row['stock_value']) / $total_stock_value) * 100 : 0;
+        if ($prev_pct < 80) {
+            $cls = 'A';
+        } elseif ($prev_pct < 95) {
+            $cls = 'B';
+        } else {
+            $cls = 'C';
+        }
+        $row['abc_class'] = $cls;
+        $row['cum_value_pct'] = $cum_pct;
+        $abc_counts[$cls]++;
+        $abc_values[$cls] += $row['stock_value'];
+
+        if (in_array($row['reorder_status'], array('urgent', 'watch'), true)) {
+            $urgent_items[] = $row;
+        }
+        if ($row['is_dead_stock']) {
+            $dead_items[] = $row;
+        }
+    }
+    unset($row);
+
+    usort($dead_items, function($a, $b) { return $b['idle_days'] <=> $a['idle_days']; });
+
+    echo json_encode(array(
+        'success' => true,
+        'params' => array(
+            'lead_days' => $lead_days,
+            'z_score' => $z_score,
+            'dead_days' => $dead_days,
+            'lme_adj_pct' => $lme_adj_pct,
+            'target_margin' => $target_margin
+        ),
+        'kpis' => array(
+            'total_skus' => count($enriched),
+            'total_stock_value' => $total_stock_value,
+            'abc_counts' => $abc_counts,
+            'abc_values' => $abc_values,
+            'urgent_reorder_count' => count(array_filter($urgent_items, function($r) { return $r['reorder_status'] === 'urgent'; })),
+            'watch_reorder_count' => count(array_filter($urgent_items, function($r) { return $r['reorder_status'] === 'watch'; })),
+            'dead_stock_count' => count($dead_items),
+            'dead_stock_value' => array_sum(array_column($dead_items, 'stock_value'))
+        ),
+        'abc_items' => $enriched,
+        'reorder_items' => $urgent_items,
+        'dead_items' => $dead_items
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// 19. AI Text / Image Inquiry -> Structured ERP Quote Draft Engine
+if ($action === 'ai_parse_rfq') {
+    $raw_text = trim($input['text'] ?? '');
+    $img_b64 = trim($input['image_base64'] ?? '');
+    $img_mime = trim($input['image_mime'] ?? 'image/jpeg');
+    if ($raw_text === '' && $img_b64 === '') {
+        echo json_encode(array('success' => false, 'message' => '請貼上客戶詢價文字或上傳料單照片／截圖'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // Strip data URI prefix if present
+    if (strpos($img_b64, 'base64,') !== false) {
+        $parts = explode('base64,', $img_b64, 2);
+        if (preg_match('/data:([^;]+);/', $parts[0], $mm)) $img_mime = $mm[1];
+        $img_b64 = $parts[1];
+    }
+
+    $ai_cfg_file = __DIR__ . '/line_ai_config.json';
+    if (!file_exists($ai_cfg_file)) $ai_cfg_file = __DIR__ . '/data/line_ai_config.json';
+    $ai_cfg = file_exists($ai_cfg_file) ? (json_decode(@file_get_contents($ai_cfg_file), true) ?: array()) : array();
+    $groq_key = trim($ai_cfg['groq_api_key'] ?? '');
+    $groq_model = trim($ai_cfg['groq_model'] ?? 'llama-3.3-70b-versatile');
+    $gh_token = trim($ai_cfg['github_models_token'] ?? '');
+    $gh_model = trim($ai_cfg['github_models_model'] ?? 'openai/gpt-4o-mini');
+    $gemini_key = trim($ai_cfg['gemini_api_key'] ?? '');
+    $gemini_model = trim($ai_cfg['gemini_model'] ?? 'gemini-2.0-flash');
+
+    $sys_prompt = "你是台灣法寶實業(金屬材料批發與裁切廠)的專業 ERP 單據解析引擎。請從客戶文字或料單圖片中，精準擷取所有金屬材料詢價明細，並「只輸出純 JSON」，禁止輸出任何說明文字或 markdown 標記。\n"
+        . "JSON 格式必須嚴格如下：\n"
+        . "{\"customer_name\":\"\",\"contact_phone\":\"\",\"note\":\"\",\"items\":[{\"alloy\":\"6061\",\"shape\":\"plate\",\"thick\":20,\"width\":500,\"length\":800,\"wall\":0,\"qty\":5,\"drawing_no\":\"\",\"raw_spec\":\"\"}]}\n"
+        . "規則：\n"
+        . "1. alloy 統一標準化為四碼牌號(如 6061, 7075, 5052, 5083, 6063, 2024, 1050, SUS304)，若未寫預設 6061。\n"
+        . "2. shape 僅限：plate(鋁板/厚板/薄板/貼膜板/花紋板)、round_bar(圓棒/實心棒/φ)、square_bar(方棒/扁條)、round_tube(圓管)、rect_tube(方管/扁管)。\n"
+        . "3. 單位全部統一換算為 mm（例如 4x8尺 = 1220x2440mm，1米/1M = 1000mm，公分 cm × 10）。\n"
+        . "4. round_bar 時 thick 填直徑(mm)、width 填 0、length 填長度(mm)；plate 時 thick=厚度、width=寬度、length=長度（皆 mm）。\n"
+        . "5. qty 為正整數(預設 1)。";
+
+    $parsed = null;
+    $engine_used = '';
+
+    $extract_json = function($str) {
+        $str = trim((string)$str);
+        if ($str === '') return null;
+        $str = preg_replace('/^```(?:json)?\s*/i', '', $str);
+        $str = preg_replace('/\s*```$/', '', $str);
+        $j = json_decode($str, true);
+        if (is_array($j) && isset($j['items'])) return $j;
+        if (preg_match('/\{[\s\S]*\}/', $str, $m)) {
+            $j2 = json_decode($m[0], true);
+            if (is_array($j2) && isset($j2['items'])) return $j2;
+        }
+        return null;
+    };
+
+    // Route A: Vision (Image attached) -> Gemini Vision -> GitHub Models GPT-4o mini Vision
+    if ($img_b64 !== '') {
+        if ($gemini_key !== '' && $parsed === null) {
+            $parts = array(
+                array('text' => $sys_prompt . ($raw_text !== '' ? "\n\n補充文字：\n" . $raw_text : "\n\n請辨識圖片中的所有金屬詢價明細：")),
+                array('inline_data' => array('mime_type' => $img_mime, 'data' => $img_b64))
+            );
+            $g_url = "https://generativelanguage.googleapis.com/v1beta/models/{$gemini_model}:generateContent?key=" . urlencode($gemini_key);
+            $ch = curl_init($g_url);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+                'contents' => array(array('parts' => $parts)),
+                'generationConfig' => array('temperature' => 0.1, 'maxOutputTokens' => 1400)
+            ), JSON_UNESCAPED_UNICODE));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 18);
+            $resp = @curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($code >= 200 && $code < 300 && $resp) {
+                $rj = json_decode($resp, true);
+                $txt = $rj['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                $cand = $extract_json($txt);
+                if ($cand) { $parsed = $cand; $engine_used = 'Gemini Vision'; }
+            }
+        }
+        if ($gh_token !== '' && $parsed === null) {
+            $ch = curl_init('https://models.github.ai/inference/chat/completions');
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+                'model' => $gh_model,
+                'temperature' => 0.1,
+                'max_tokens' => 1400,
+                'messages' => array(
+                    array('role' => 'system', 'content' => $sys_prompt),
+                    array('role' => 'user', 'content' => array(
+                        array('type' => 'text', 'text' => $raw_text !== '' ? $raw_text : '請辨識圖片中的金屬材料詢價清單'),
+                        array('type' => 'image_url', 'image_url' => array('url' => "data:{$img_mime};base64,{$img_b64}"))
+                    ))
+                )
+            ), JSON_UNESCAPED_UNICODE));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . $gh_token,
+                'Accept: application/vnd.github+json',
+                'X-GitHub-Api-Version: 2022-11-28'
+            ));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 18);
+            $resp = @curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($code >= 200 && $code < 300 && $resp) {
+                $rj = json_decode($resp, true);
+                $txt = $rj['choices'][0]['message']['content'] ?? '';
+                $cand = $extract_json($txt);
+                if ($cand) { $parsed = $cand; $engine_used = 'GPT-4o mini Vision'; }
+            }
+        }
+    }
+
+    // Route B: Text-Only -> Groq -> GitHub Models -> Gemini
+    if ($parsed === null && $raw_text !== '') {
+        if ($groq_key !== '') {
+            $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+                'model' => $groq_model,
+                'temperature' => 0.1,
+                'max_tokens' => 1200,
+                'messages' => array(
+                    array('role' => 'system', 'content' => $sys_prompt),
+                    array('role' => 'user', 'content' => $raw_text)
+                )
+            ), JSON_UNESCAPED_UNICODE));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json', 'Authorization: Bearer ' . $groq_key));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+            $resp = @curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($code >= 200 && $code < 300 && $resp) {
+                $rj = json_decode($resp, true);
+                $txt = $rj['choices'][0]['message']['content'] ?? '';
+                $cand = $extract_json($txt);
+                if ($cand) { $parsed = $cand; $engine_used = 'Groq AI'; }
+            }
+        }
+        if ($parsed === null && $gh_token !== '') {
+            $ch = curl_init('https://models.github.ai/inference/chat/completions');
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+                'model' => $gh_model,
+                'temperature' => 0.1,
+                'max_tokens' => 1200,
+                'messages' => array(
+                    array('role' => 'system', 'content' => $sys_prompt),
+                    array('role' => 'user', 'content' => $raw_text)
+                )
+            ), JSON_UNESCAPED_UNICODE));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . $gh_token,
+                'Accept: application/vnd.github+json',
+                'X-GitHub-Api-Version: 2022-11-28'
+            ));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+            $resp = @curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($code >= 200 && $code < 300 && $resp) {
+                $rj = json_decode($resp, true);
+                $txt = $rj['choices'][0]['message']['content'] ?? '';
+                $cand = $extract_json($txt);
+                if ($cand) { $parsed = $cand; $engine_used = 'GPT-4o mini'; }
+            }
+        }
+        if ($parsed === null && $gemini_key !== '') {
+            $g_url = "https://generativelanguage.googleapis.com/v1beta/models/{$gemini_model}:generateContent?key=" . urlencode($gemini_key);
+            $ch = curl_init($g_url);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+                'contents' => array(array('parts' => array(array('text' => $sys_prompt . "\n\n客戶詢價文字：\n" . $raw_text)))),
+                'generationConfig' => array('temperature' => 0.1, 'maxOutputTokens' => 1200)
+            ), JSON_UNESCAPED_UNICODE));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json'));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 12);
+            $resp = @curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($code >= 200 && $code < 300 && $resp) {
+                $rj = json_decode($resp, true);
+                $txt = $rj['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                $cand = $extract_json($txt);
+                if ($cand) { $parsed = $cand; $engine_used = 'Gemini AI'; }
+            }
+        }
+    }
+
+    // Route C: Deterministic Metal Regex Fallback (guaranteed offline resilience!)
+    if ($parsed === null && $raw_text !== '') {
+        $engine_used = '內建金屬規格解析引擎';
+        $cust = '';
+        if (preg_match('/([\p{Han}A-Za-z0-9]{2,12}(?:科技|實業|精密|機械|工程|工業|模具|企業|有限公司|行))/u', $raw_text, $mc)) {
+            $cust = trim($mc[1]);
+        } elseif (preg_match('/([\p{Han}]{1,3}(?:先生|小姐|經理|廠長|老闆|採購))/u', $raw_text, $mn)) {
+            $cust = trim($mn[1]);
+        }
+        $phone = '';
+        if (preg_match('/(09\d{2}[- ]?\d{3}[- ]?\d{3}|0\d{1,2}[- ]?\d{7,8})/', $raw_text, $mp)) $phone = $mp[1];
+
+        $chunks = preg_split('/[\r\n、，,;；]+/u', $raw_text);
+        $fallback_items = array();
+        $last_alloy = '6061';
+        foreach ($chunks as $ck) {
+            $ck = trim($ck);
+            if ($ck === '') continue;
+            if (preg_match('/(7075|6061|5083|5052|6063|2024|1050|7050|SUS304)/i', $ck, $ma)) {
+                $last_alloy = strtoupper($ma[1]);
+            }
+            $qty = 1;
+            if (preg_match('/(\d+)\s*(?:片|支|塊|件|組|張|pcs)/iu', $ck, $mq)) {
+                $qty = max(1, intval($mq[1]));
+            }
+            // Plate 3D: T x W x L
+            if (preg_match('/(\d+(?:\.\d+)?)\s*(?:mm|t)?\s*[*xX×]\s*(\d+(?:\.\d+)?)\s*[*xX×]\s*(\d+(?:\.\d+)?)/i', $ck, $m3)) {
+                $fallback_items[] = array(
+                    'alloy' => $last_alloy, 'shape' => 'plate',
+                    'thick' => floatval($m3[1]), 'width' => floatval($m3[2]), 'length' => floatval($m3[3]),
+                    'wall' => 0, 'qty' => $qty, 'drawing_no' => '', 'raw_spec' => $ck
+                );
+            } elseif (preg_match('/(?:φ|Ø|直徑|圓棒|D)\s*(\d+(?:\.\d+)?)\s*(?:mm)?\s*[*xX×L]?\s*(\d+(?:\.\d+)?)/iu', $ck, $m2)) {
+                $fallback_items[] = array(
+                    'alloy' => $last_alloy, 'shape' => 'round_bar',
+                    'thick' => floatval($m2[1]), 'width' => 0, 'length' => floatval($m2[2]),
+                    'wall' => 0, 'qty' => $qty, 'drawing_no' => '', 'raw_spec' => $ck
+                );
+            }
+        }
+        $parsed = array('customer_name' => $cust, 'contact_phone' => $phone, 'note' => '由文字自動解析', 'items' => $fallback_items);
+    }
+
+    if (!$parsed || empty($parsed['items'])) {
+        echo json_encode(array('success' => false, 'message' => '未能從內容中辨識出具體規格（例如 6061 20x500x800 5片 或 7075 φ50x1000 3支），請確認文字或圖片清晰度'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    // Enrich every parsed item with real ERP stock match, remnant match, theoretical weight & historical price
+    $store = load_store();
+    $erp_items = $store['items'] ?? array();
+    $sales_orders = $store['sales_orders'] ?? array();
+    $quotes = $store['quotes'] ?? array();
+    $cust_name = trim($parsed['customer_name'] ?? '');
+
+    $dens_map = array('6061' => 2.70, '7075' => 2.81, '5052' => 2.68, '5083' => 2.66, '6063' => 2.70, '2024' => 2.78, '1050' => 2.71, 'SUS304' => 7.93);
+    $shape_labels = array('plate' => '鋁板', 'round_bar' => '圓棒', 'square_bar' => '扁條/方棒', 'round_tube' => '圓管', 'rect_tube' => '方管');
+
+    $enriched_lines = array();
+    foreach ($parsed['items'] as $p) {
+        $alloy = strtoupper(trim($p['alloy'] ?? '6061'));
+        if (preg_match('/(7075|6061|5083|5052|6063|2024|1050|SUS304)/', $alloy, $ma)) $alloy = $ma[1];
+        $shape = trim($p['shape'] ?? 'plate');
+        if (!isset($shape_labels[$shape])) $shape = 'plate';
+        $thick = max(0.5, floatval($p['thick'] ?? 10));
+        $width = $shape === 'plate' ? max(10, floatval($p['width'] ?? 500)) : floatval($p['width'] ?? 0);
+        $length = max(10, floatval($p['length'] ?? 1000));
+        $wall = max(0, floatval($p['wall'] ?? 0));
+        $qty = max(1, intval($p['qty'] ?? 1));
+        $dens = $dens_map[$alloy] ?? 2.71;
+
+        $unit_kg = calc_unit_weight_kg($shape, $thick, $width ?: $thick, $length, $wall, $dens);
+        $total_kg = round($unit_kg * $qty, 2);
+        $spec_str = ($shape === 'plate')
+            ? "{$shape_labels[$shape]} {$thick}×{$width}×{$length} mm"
+            : (($shape === 'round_bar') ? "圓棒 φ{$thick}×L{$length} mm" : "{$shape_labels[$shape]} {$thick}×{$width}×L{$length} mm");
+
+        // Search ERP inventory: prioritize exact/cuttable Remnants first, then Mother stock (match alloy family e.g. 6061 -> 6061-T651)
+        $alloy_match = function($inv_alloy) use ($alloy) {
+            $ia = strtoupper(trim((string)$inv_alloy));
+            return $ia === $alloy || strpos($ia, $alloy) === 0 || strpos($alloy, $ia) === 0;
+        };
+        $best_stock = null;
+        $remnant_hit = null;
+        foreach ($erp_items as $inv) {
+            if (intval($inv['qty'] ?? 0) <= 0) continue;
+            if (!$alloy_match($inv['alloy'] ?? '')) continue;
+            if (($inv['shape'] ?? 'plate') !== $shape) continue;
+            $t_diff = abs(floatval($inv['thick'] ?? 0) - $thick);
+            if ($t_diff > 1.0) continue;
+            $fits = ($shape === 'plate')
+                ? ((floatval($inv['width']) >= $width && floatval($inv['length']) >= $length) || (floatval($inv['width']) >= $length && floatval($inv['length']) >= $width))
+                : (floatval($inv['length']) >= $length);
+            if ($fits) {
+                if (!empty($inv['is_remnant']) && !$remnant_hit) {
+                    $remnant_hit = $inv;
+                }
+                if (!$best_stock || (!empty($inv['is_remnant']) && empty($best_stock['is_remnant']))) {
+                    $best_stock = $inv;
+                }
+            }
+        }
+        // Fallback: same alloy + shape stock for cost reference
+        if (!$best_stock) {
+            foreach ($erp_items as $inv) {
+                if ($alloy_match($inv['alloy'] ?? '') && ($inv['shape'] ?? 'plate') === $shape && intval($inv['qty'] ?? 0) > 0) {
+                    $best_stock = $inv;
+                    break;
+                }
+            }
+        }
+
+        // Historical price lookup (customer-specific first, then global alloy)
+        $hist_price = 0;
+        $hist_source = '成本加成 35%';
+        foreach (array_merge($sales_orders, $quotes) as $doc) {
+            foreach (($doc['items'] ?? array()) as $di) {
+                if (!$alloy_match($di['alloy'] ?? '')) continue;
+                $up = floatval($di['unit_price'] ?? 0);
+                if ($up <= 0) continue;
+                $is_same_cust = ($cust_name !== '' && mb_stripos($doc['customer_name'] ?? '', $cust_name) !== false);
+                if ($is_same_cust) {
+                    $hist_price = $up;
+                    $hist_source = '該客戶歷史價';
+                    break 2;
+                } elseif ($hist_price <= 0) {
+                    $hist_price = $up;
+                    $hist_source = '近期成交行情';
+                }
+            }
+        }
+
+        $cost_per_kg = $best_stock ? floatval($best_stock['cost_per_kg'] ?? 155) : ($alloy === '7075' ? 215 : ($alloy === '5083' ? 165 : 148));
+        $unit_price = $hist_price > 0 ? $hist_price : round($cost_per_kg * 1.35);
+        $subtotal = round($total_kg * $unit_price);
+        $margin_pct = $unit_price > 0 ? round((($unit_price - $cost_per_kg) / $unit_price) * 100, 1) : 0;
+
+        $stock_badge = '需採購/調料';
+        if ($remnant_hit) {
+            $stock_badge = "🧩 可優先切餘料 ({$remnant_hit['warehouse']} {$remnant_hit['bin_location']})";
+        } elseif ($best_stock && abs(floatval($best_stock['thick']) - $thick) <= 1.0) {
+            $stock_badge = "✅ 現貨可切 ({$best_stock['warehouse']} {$best_stock['bin_location']} 餘{$best_stock['qty']}件)";
+        } elseif ($best_stock) {
+            $stock_badge = "📦 同牌號在廠 ({$best_stock['warehouse']} 參考成本)";
+        }
+
+        $enriched_lines[] = array(
+            'item_id' => $best_stock ? ($best_stock['id'] ?? 'AI-ITEM') : 'AI-NEW',
+            'alloy' => $alloy,
+            'shape' => $shape,
+            'thick' => $thick,
+            'width' => $width,
+            'length' => $length,
+            'qty' => $qty,
+            'spec' => $spec_str,
+            'unit_weight_kg' => round($unit_kg, 2),
+            'weight_kg' => $total_kg,
+            'cost_per_kg' => $cost_per_kg,
+            'unit_price' => $unit_price,
+            'price_source' => $hist_source,
+            'margin_pct' => $margin_pct,
+            'subtotal' => $subtotal,
+            'stock_badge' => $stock_badge,
+            'drawing_no' => trim($p['drawing_no'] ?? '')
+        );
+    }
+
+    echo json_encode(array(
+        'success' => true,
+        'engine_used' => $engine_used,
+        'customer_name' => $cust_name,
+        'contact_phone' => trim($parsed['contact_phone'] ?? ''),
+        'note' => trim($parsed['note'] ?? ''),
+        'items' => $enriched_lines
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4+5 (Smart Engines Suite) API', 'version' => '5.0'));

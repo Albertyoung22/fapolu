@@ -27,5 +27,6 @@
   - **第二期**：客戶／供應商主檔、歷史成交價速查、多品項正式報價單 ➔ 一鍵轉銷貨單、月結應收／應付（AR/AP）與 A4 PDF 正式表單列印。
   - **第三期**：廠區手機／平板行動工作站 (`/erp-mobile`)、A4 料架 QR Code 標籤紙批次列印、現場鋸切派工看板、鼎基／Excel CSV 批次匯入開帳與清空／還原示範資料。
   - **第四期（鼎基核心對標）**：多工件共板自動排版（2D Nesting）＆ 餘料優先擇材建議、中厚板 CAD／DXF 圖檔上傳解析（自動算圓孔數、三種重量、鑽孔加工費、圖號反查歷史價與附圖單據）、司機出貨單 QR 掃碼出車＋送達拍照留證＋手寫簽名＋未送達回廠篩選、進銷項發票字軌登錄、退回折讓單與 401 營業稅申報 CSV 匯出。
+  - **第五期（智慧決策與 AI 引擎套件 v5.0）**：① 斷頭台 2D 裁切引擎（Guillotine 直刀路線圖、總刀數／總米數／工時／加工費精算、可入庫餘料預估、一鍵帶入報價單與派工）；② AI 貼文字／傳料單照片 ➔ 秒轉 ERP 報價單引擎（Groq / GPT-4o mini / Gemini Vision + 離線 Regex 備援，自動回查四廠現貨與歷史成交價）；③ ABC 庫存資金分級 × ROP/EOQ 安全補貨建議（含 CSV 匯出）× 呆滯餘料出清雷達 × LME 鋁價波動毛利試算。
 - **LINE 雙帳號與資料持久化**：全系統資料持久化於戰國策主機 `httpdocs/data/`（`metal_inquiries.json`、`news_board.json`、`erp_store.json` + MariaDB `erp_snapshots`、`drawings/`、`pod_photos/`、`line_chats/`、`yangtech_leads.json`）；對外 24H LINE AI 客服 (`@884klius`) 採 LiteSpeed 秒回架構並統一匯流至內部通報帳號 (`@602jdoua`)。
 
