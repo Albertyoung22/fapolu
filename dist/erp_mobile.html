@@ -244,9 +244,13 @@
                 <!-- Step 3: Customer Touch Signature -->
                 <div style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">✍️ 請客戶於下方虛線框內手指簽名點收（不顯示報價金額）：</div>
                 <canvas id="sigCanvas" class="sig-canvas"></canvas>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
                     <input type="text" id="driverSigner" class="m-input" style="margin-bottom:0;" placeholder="簽收人姓名/單位" value="客戶現場點收">
                     <button type="button" class="m-btn" onclick="clearSigPad()">🧹 清除重簽</button>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:9px; padding:7px 10px; margin-bottom:10px; font-size:0.78rem;">
+                    <span id="gpsStatusBadge" style="color:#166534; font-weight:800;">📍 GPS 定位：待擷取（進入此頁自動定位）</span>
+                    <button type="button" class="m-btn m-btn-sm" style="padding:4px 9px; font-size:0.75rem;" onclick="refreshDriverGps(true)">📍 重新定位</button>
                 </div>
                 <button type="button" class="m-btn m-btn-green" onclick="submitDriverSignature()">✅ 確認送達簽收（含照片＋GPS 回傳 ERP）</button>
             </div>
@@ -266,6 +270,7 @@
         </button>
     </nav>
 
+    <script src="/static/js/jsqr.min.js"></script>
     <script>
         let M_DATA = { items: [], work_orders: [], sales_orders: [] };
         let camStream = null, scanTimer = null;
@@ -339,7 +344,10 @@
             document.getElementById('viewScan').classList.toggle('hidden', v !== 'scan');
             document.getElementById('viewKanban').classList.toggle('hidden', v !== 'kanban');
             document.getElementById('viewDriver').classList.toggle('hidden', v !== 'driver');
-            if (v === 'driver') setTimeout(resizeSigCanvas, 60);
+            if (v === 'driver') {
+                setTimeout(resizeSigCanvas, 60);
+                refreshDriverGps(false);
+            }
         }
 
         async function loadMobileData() {
@@ -411,44 +419,76 @@
             if (res) { toast(res.message, !res.success); if (res.success) loadMobileData(); }
         }
 
+        function handleScannedQrText(raw) {
+            raw = (raw || '').trim();
+            if (!raw) return false;
+            try {
+                if (window.FapoNative && window.FapoNative.vibrate) window.FapoNative.vibrate(80);
+                else if (navigator.vibrate) navigator.vibrate(80);
+            } catch (_) {}
+            if (raw.includes('so=') || /^SO-/i.test(raw)) {
+                let soId = raw;
+                try { if (raw.includes('so=')) soId = new URL(raw, window.location.origin).searchParams.get('so') || raw; } catch (_) {}
+                stopQrCamera();
+                switchMobileView('driver', document.querySelectorAll('.m-nav-btn')[2]);
+                populateDriverOrders(soId);
+                toast('🚚 已掃描銷貨單：' + soId);
+                return true;
+            }
+            let bin = raw;
+            try { if (raw.includes('bin=')) bin = new URL(raw, window.location.origin).searchParams.get('bin') || raw; } catch (_) {}
+            document.getElementById('scanBinInput').value = bin;
+            renderBinStockList();
+            toast('✅ 已掃描儲位：' + bin);
+            stopQrCamera();
+            return true;
+        }
+
         async function toggleQrCamera() {
             if (camStream) { stopQrCamera(); return; }
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                toast('此裝置不支援網頁相機，請直接使用條碼槍或手動輸入儲位', true); return;
+                toast('此裝置不支援相機串流，請確認已授權相機權限', true); return;
             }
             try {
-                camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                camStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } }
+                });
                 const v = document.getElementById('qrVideo');
                 v.srcObject = camStream;
+                await v.play().catch(() => {});
                 document.getElementById('qrVideoWrap').style.display = 'block';
                 document.getElementById('btnToggleCam').textContent = '⏹️ 關閉鏡頭';
-                if ('BarcodeDetector' in window) {
-                    const detector = new BarcodeDetector({ formats: ['qr_code', 'code_128'] });
-                    scanTimer = setInterval(async () => {
+
+                const nativeDetector = ('BarcodeDetector' in window)
+                    ? new BarcodeDetector({ formats: ['qr_code', 'code_128'] })
+                    : null;
+                const qrCanvas = document.createElement('canvas');
+                const qrCtx = qrCanvas.getContext('2d', { willReadFrequently: true });
+
+                scanTimer = setInterval(async () => {
+                    if (!v || v.readyState < 2) return;
+                    // Engine 1: Hardware BarcodeDetector (when supported)
+                    if (nativeDetector) {
                         try {
-                            const codes = await detector.detect(v);
-                            if (codes.length) {
-                                const raw = codes[0].rawValue || '';
-                                if (raw.includes('so=') || /^SO-/i.test(raw.trim())) {
-                                    const soId = raw.includes('so=') ? new URL(raw).searchParams.get('so') : raw.trim();
-                                    stopQrCamera();
-                                    switchMobileView('driver', document.querySelectorAll('.m-nav-btn')[2]);
-                                    populateDriverOrders(soId);
-                                    toast('🚚 已掃描銷貨單：' + soId);
-                                    return;
-                                }
-                                const bin = raw.includes('bin=') ? new URL(raw).searchParams.get('bin') : raw;
-                                document.getElementById('scanBinInput').value = bin;
-                                renderBinStockList();
-                                toast('✅ 已掃描儲位：' + bin);
-                                stopQrCamera();
-                            }
+                            const codes = await nativeDetector.detect(v);
+                            if (codes && codes.length && handleScannedQrText(codes[0].rawValue)) return;
                         } catch (_) {}
-                    }, 450);
-                } else {
-                    toast('相機已開啟（若瀏覽器不支援自動解碼，可直接輸入下方儲位）');
-                }
-            } catch (e) { toast('無法開啟相機權限，請改用手動輸入儲位', true); }
+                    }
+                    // Engine 2: Pure-JS jsQR Canvas Decoder (100% Android WebView & iOS Safari compatible!)
+                    if (typeof window.jsQR === 'function' && v.videoWidth > 0) {
+                        try {
+                            const cw = 360;
+                            const ch = Math.max(200, Math.round(cw * (v.videoHeight / v.videoWidth)));
+                            qrCanvas.width = cw;
+                            qrCanvas.height = ch;
+                            qrCtx.drawImage(v, 0, 0, cw, ch);
+                            const imgData = qrCtx.getImageData(0, 0, cw, ch);
+                            const qr = window.jsQR(imgData.data, cw, ch, { inversionAttempts: 'dontInvert' });
+                            if (qr && qr.data) handleScannedQrText(qr.data);
+                        } catch (_) {}
+                    }
+                }, 240);
+            } catch (e) { toast('無法開啟相機權限，請於系統設定允許相機存取', true); }
         }
 
         function stopQrCamera() {
@@ -634,19 +674,53 @@
         });
         sigCanvas.addEventListener('pointerup', () => { sigDrawing = false; });
 
+        let CACHED_GPS = '';
+
+        async function refreshDriverGps(showMsg = false) {
+            const badge = document.getElementById('gpsStatusBadge');
+            if (badge) badge.textContent = '📍 GPS 衛星定位中...';
+            try {
+                if (window.FapoNative && window.FapoNative.requestGpsPermission) {
+                    window.FapoNative.requestGpsPermission();
+                }
+                if (window.FapoNative && window.FapoNative.getNativeGps) {
+                    const ng = (window.FapoNative.getNativeGps() || '').trim();
+                    if (ng) {
+                        CACHED_GPS = ng;
+                        if (badge) badge.textContent = `📍 原生 GPS 已鎖定：${ng}`;
+                        if (showMsg) toast('📍 已取得原生 GPS：' + ng);
+                        return ng;
+                    }
+                }
+            } catch (_) {}
+            return new Promise(resolve => {
+                if (!navigator.geolocation) {
+                    if (badge) badge.textContent = '⚠️ 此裝置未開啟定位服務';
+                    return resolve(CACHED_GPS);
+                }
+                navigator.geolocation.getCurrentPosition(
+                    p => {
+                        CACHED_GPS = `${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`;
+                        if (badge) badge.textContent = `📍 GPS 已鎖定：${CACHED_GPS}`;
+                        if (showMsg) toast('📍 已更新 GPS：' + CACHED_GPS);
+                        resolve(CACHED_GPS);
+                    },
+                    () => {
+                        if (badge) badge.textContent = CACHED_GPS ? `📍 GPS：${CACHED_GPS}` : '⚠️ 尚未允許定位權限（可點右側重試）';
+                        resolve(CACHED_GPS);
+                    },
+                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
+                );
+            });
+        }
+
         async function submitDriverSignature() {
             const oid = document.getElementById('driverOrderSelect').value;
             if (!oid) return;
             if (!sigHasInk) { toast('請先請客戶在簽名框內簽名！', true); return; }
             const sigData = sigCanvas.toDataURL('image/png');
             const signer = document.getElementById('driverSigner').value.trim() || '客戶現場點收';
-            let gps = '';
-            try {
-                await new Promise(resolve => {
-                    if (!navigator.geolocation) return resolve();
-                    navigator.geolocation.getCurrentPosition(p => { gps = `${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`; resolve(); }, () => resolve(), { timeout: 2500 });
-                });
-            } catch (_) {}
+            let gps = CACHED_GPS || await refreshDriverGps(false);
             const driver = document.getElementById('driverNameInput').value.trim() || '法寶專車司機';
             const res = await api('driver_sign', { order_id: oid, signer_name: signer, driver_name: driver, signature_data: sigData, photo_data: POD_PHOTO_DATA, gps });
             if (res) {
