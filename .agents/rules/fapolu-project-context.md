@@ -48,9 +48,9 @@ description: 法寶實業 (fapolu.com.tw) 官網、後台管理系統與 LINE �
    - 專門與外部客戶 1 對 1 對話（使用 `reply` API，免費不扣推播額度），支援文字（Gemini AI）、語音、圖片及 **PDF/CAD 檔案（`msg_type === 'file'`）** 自動下載建案。
    - **LiteSpeed 防斷線機制（不可移除）**：收到 LINE Webhook 後必須先透過 `ignore_user_abort(true)` + `Content-Length` + `litespeed_finish_request()` 於 0.1 秒內先回傳 `HTTP 200 {"status":"ok"}`，再於背景呼叫 Gemini AI 並以 `replyToken` 回覆，避免 LiteSpeed 因 LINE 短逾時而 `Abort request processing` 殺掉 PHP。
    - **嚴禁**對 `@884klius` 呼叫 `broadcast`（因包含外部客戶）。
-2. **對內全員通報帳號：`法寶實業 (@602jdoua)`**
-   - 設定檔位於伺服器 `httpdocs/line_config.json`。
-   - **全通路統一匯流**：官網詢價單、官網 AI 聊天室留電／轉真人、揚州專案、以及 24H LINE 客服的客戶傳圖／傳 PDF／留電話／預約看料，**100% 統一透過 `@602jdoua` 的 `/v2/bot/message/broadcast` 發送精美 Flex Message 卡片**，確保所有加入 `@602jdoua` 的內部同仁同步收到通知。
+2. **對內固定管理員通報帳號：`法寶實業 (@602jdoua)`**
+   - 設定檔位於伺服器 `httpdocs/line_config.json`，白名單與分流設定檔位於 `httpdocs/data/line_notify_settings.json`，由共用模組 `line_notify_helper.php` 統一控管。
+   - **固定白名單省額度模式（取代全體 broadcast）**：官網詢價單、官網 AI 聊天室留電／轉真人、揚州專案、以及 24H LINE 客服商機，統一透過 `fapo_send_line_whitelist()` 呼叫 `/v2/bot/message/push` 或 `/multicast`，**僅推播給 `/admin` 白名單內啟用的固定管理員**；ERP 低庫存告警預設改走 Email 省額度；當 LINE 本月 200 則免費額度已滿（`HTTP 429`）時，**自動即時轉寄備援 Email** 確保不漏單。
    - **Flex Message 注意事項**：LINE Flex 的 `text` 元件不支援 `width` 屬性，欄寬對齊須外包 `box (layout: vertical, width: 75px)`。
 
 ## 5. UI 與文案關鍵紀錄

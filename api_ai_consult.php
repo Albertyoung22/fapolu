@@ -343,42 +343,10 @@ function notify_internal_staff_via_line($ticket_id, $contact_phone, $customer_na
         )
     );
 
-    // 1. Try Broadcast to all colleagues first (so all staff receive alert)
-    $bch = curl_init('https://api.line.me/v2/bot/message/broadcast');
-    curl_setopt($bch, CURLOPT_POST, true);
-    curl_setopt($bch, CURLOPT_POSTFIELDS, json_encode(array(
-        'messages' => array($flex_msg)
-    ), JSON_UNESCAPED_UNICODE));
-    curl_setopt($bch, CURLOPT_HTTPHEADER, array(
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . $token
-    ));
-    curl_setopt($bch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($bch, CURLOPT_TIMEOUT, 6);
-    curl_setopt($bch, CURLOPT_SSL_VERIFYPEER, false);
-    $bres = curl_exec($bch);
-    $bcode = curl_getinfo($bch, CURLINFO_HTTP_CODE);
-    curl_close($bch);
-
-    if ($bcode === 200) return true;
-
-    // 2. Fallback to multicast/push
-    $url = count($admin_ids) === 1 ? 'https://api.line.me/v2/bot/message/push' : 'https://api.line.me/v2/bot/message/multicast';
-    $payload = array(
-        'to' => count($admin_ids) === 1 ? $admin_ids[0] : $admin_ids,
-        'messages' => array($flex_msg)
-    );
-
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json', 'Authorization: Bearer ' . $token));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    @curl_exec($ch);
-    curl_close($ch);
-    return true;
+    // Whitelist Push/Multicast ONLY + Automatic Email Fallback on HTTP 429
+    require_once __DIR__ . '/line_notify_helper.php';
+    $res = fapo_send_line_whitelist($flex_msg, 'ai_lead');
+    return !empty($res['ok']);
 }
 
 // ==========================================

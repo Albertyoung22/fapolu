@@ -36,7 +36,6 @@ if (!empty($signature) && !empty($channel_secret)) {
     }
 }
 
-
 $data = json_decode($raw_body, true);
 if (!$data || empty($data['events'])) {
     echo json_encode(array('status' => 'ok', 'message' => 'LINE AI Webhook Ready'));
@@ -89,74 +88,10 @@ function reply_messages($reply_token, $messages)
 
 function push_to_admins($messages, $exclude_user_id = null)
 {
-    global $access_token, $admin_ids;
-
-    // 優先讀取內部全員通報專用帳號 (@602jdoua 法寶實業) 的 Token，用 broadcast 同步推播給所有內部同仁
-    $internal_cfg_file = __DIR__ . '/line_config.json';
-    if (!file_exists($internal_cfg_file)) {
-        $internal_cfg_file = __DIR__ . '/data/line_config.json';
-    }
-    $internal_token = '';
-    if (file_exists($internal_cfg_file)) {
-        $icfg = json_decode(@file_get_contents($internal_cfg_file), true);
-        if (!empty($icfg['channel_access_token'])) {
-            $internal_token = $icfg['channel_access_token'];
-        }
-    }
-
-    if (!empty($internal_token)) {
-        $bch = curl_init('https://api.line.me/v2/bot/message/broadcast');
-        curl_setopt($bch, CURLOPT_POST, true);
-        curl_setopt($bch, CURLOPT_POSTFIELDS, json_encode(array(
-            'messages' => $messages
-        ), JSON_UNESCAPED_UNICODE));
-        curl_setopt($bch, CURLOPT_HTTPHEADER, array(
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $internal_token
-        ));
-        curl_setopt($bch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($bch, CURLOPT_TIMEOUT, 8);
-        curl_setopt($bch, CURLOPT_SSL_VERIFYPEER, false);
-        @curl_exec($bch);
-        $bcode = curl_getinfo($bch, CURLINFO_HTTP_CODE);
-        curl_close($bch);
-        if ($bcode === 200) {
-            return true;
-        }
-    }
-
-    // Fallback: 若 @602jdoua 廣播失敗，改由目前帳號推播給 $admin_ids
-    if (empty($admin_ids))
-        return false;
-
-    $recipients = array();
-    foreach ($admin_ids as $aid) {
-        if (!empty($exclude_user_id) && $aid === $exclude_user_id) {
-            continue;
-        }
-        $recipients[] = $aid;
-    }
-    if (empty($recipients))
-        return false;
-
-    $url = count($recipients) === 1 ? 'https://api.line.me/v2/bot/message/push' : 'https://api.line.me/v2/bot/message/multicast';
-    $payload = array(
-        'to' => count($recipients) === 1 ? $recipients[0] : $recipients,
-        'messages' => $messages
-    );
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . $access_token
-    ));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 8);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    @curl_exec($ch);
-    curl_close($ch);
-    return true;
+    // 改採固定管理員白名單推播 (push/multicast) ＋ 爆額度 (HTTP 429) 自動 Email 備援
+    require_once __DIR__ . '/line_notify_helper.php';
+    $res = fapo_send_line_whitelist($messages, 'line_lead', (string)$exclude_user_id);
+    return !empty($res['ok']);
 }
 
 function get_user_profile($user_id)
@@ -244,21 +179,18 @@ function save_appointment($uname, $user_id, $slot_text, $note = '')
 // ==========================================
 // LLM AI REASONING (Gemini 1.5 Flash 智慧中樞)
 // ==========================================
-function call_groq_ai_fast($prompt, $history, $cfg)
-{
+function call_groq_ai_fast($prompt, $history, $cfg) {
     $groq_key = !empty($cfg['groq_api_key']) ? $cfg['groq_api_key'] : '';
-    if (empty($groq_key))
-        return null;
+    if (empty($groq_key)) return null;
     $groq_model = !empty($cfg['groq_model']) ? $cfg['groq_model'] : 'qwen/qwen3.8-27b';
 
     $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠常備各類鋁合金與 2,557 項標準斷面鋁擠型模具，持續引進日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
-        . "請用親切、務實、專業的繁體中文回答客戶的規格、尺寸、算重與加工問題（直接輸出答案，勿輸出思考過程標籤）。若客戶提供板材或圓棒尺寸可協助試算理論重量（鋁比重約 2.70，7075 約 2.81）。【重要誠實原則】不可承諾「保證有現貨」、「隔日必到貨」或「5分鐘內必報價」，務必說明庫存與裁切排程皆為動態作業，並引導客戶留下電話或傳送 PDF/圖檔留案，由業務專員於營業時間（週一至週五 08:30–17:30）依序核對庫存與回覆正式報價。";
+         . "請用親切、務實、專業的繁體中文回答客戶的規格、尺寸、算重與加工問題（直接輸出答案，勿輸出思考過程標籤）。若客戶提供板材或圓棒尺寸可協助試算理論重量（鋁比重約 2.70，7075 約 2.81）。【重要誠實原則】不可承諾「保證有現貨」、「隔日必到貨」或「5分鐘內必報價」，務必說明庫存與裁切排程皆為動態作業，並引導客戶留下電話或傳送 PDF/圖檔留案，由業務專員於營業時間（週一至週五 08:30–17:30）依序核對庫存與回覆正式報價。";
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
         $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
-        if (!empty($h['text']))
-            $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
+        if (!empty($h['text'])) $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
     }
     $messages[] = array('role' => 'user', 'content' => $prompt);
 
@@ -281,27 +213,23 @@ function call_groq_ai_fast($prompt, $history, $cfg)
         $j = json_decode($res, true);
         $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
         $txt = trim(preg_replace('/<think>[\s\S]*?<\/think>/i', '', $txt));
-        if ($txt !== '')
-            return $txt;
+        if ($txt !== '') return $txt;
     }
     return null;
 }
 
-function call_github_models_backup($prompt, $history, $cfg)
-{
+function call_github_models_backup($prompt, $history, $cfg) {
     $gh_token = !empty($cfg['github_models_token']) ? $cfg['github_models_token'] : '';
-    if (empty($gh_token))
-        return null;
+    if (empty($gh_token)) return null;
     $gh_model = !empty($cfg['github_models_model']) ? $cfg['github_models_model'] : 'openai/gpt-4o-mini';
 
     $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠 3,071+ 項現貨與 2,557 項標準斷面鋁擠型，最新到港日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
-        . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務專員於營業時間依序核對庫存與回覆報價。";
+         . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務專員於營業時間依序核對庫存與回覆報價。";
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
         $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
-        if (!empty($h['text']))
-            $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
+        if (!empty($h['text'])) $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
     }
     $messages[] = array('role' => 'user', 'content' => $prompt);
 
@@ -328,8 +256,7 @@ function call_github_models_backup($prompt, $history, $cfg)
     if ($hc === 200 && !empty($res)) {
         $j = json_decode($res, true);
         $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
-        if ($txt !== '')
-            return $txt;
+        if ($txt !== '') return $txt;
     }
     return null;
 }
@@ -1104,16 +1031,11 @@ foreach ($data['events'] as $event) {
                 continue;
             }
 
-            // 0. Admin Self-Registration (通報管理員一鍵註冊綁定)
+            // 0. Admin ID Query (已改採後台白名單控管，避免外人任意自助登記)
             if ($user_text === '#登記管理員' || $user_text === '登記管理員' || $user_text === '#admin888' || $user_text === '#註冊管理員') {
-                if (!in_array($user_id, $admin_ids)) {
-                    $admin_ids[] = $user_id;
-                    $cfg['admin_user_ids'] = $admin_ids;
-                    @file_put_contents($cfg_file, json_encode($cfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-                }
-                $admin_confirm = "🎉 恭喜 {$uname}！您已成功登記為【法寶實業 · 24H 智慧客服】的推播管理員！🤝\n\n"
-                    . "📌 您的 LINE ID 識別碼：\n{$user_id}\n\n"
-                    . "即刻起，只要外部客戶在 LINE 留下聯絡電話或預約看料，系統將自動推播紅色「一鍵撥號」卡片至您的手機！💼✨";
+                $admin_confirm = "👤 您好 {$uname}！\n系統目前已改採【固定管理員白名單】控管推播額度。\n\n"
+                    . "🔑 您的 LINE User ID（請複製交給主管填入後台）：\n{$user_id}\n\n"
+                    . "📌 請主管登入法寶後台 ➔ 點擊「🔔 LINE 白名單與額度」加入即可生效！";
                 reply_messages($reply_token, array(array('type' => 'text', 'text' => $admin_confirm)));
                 continue;
             }

@@ -60,45 +60,9 @@ function reply_messages($reply_token, $messages) {
 }
 
 function push_to_admins($messages) {
-    global $access_token, $admin_ids;
-    if (!empty($access_token)) {
-        $bch = curl_init('https://api.line.me/v2/bot/message/broadcast');
-        curl_setopt($bch, CURLOPT_POST, true);
-        curl_setopt($bch, CURLOPT_POSTFIELDS, json_encode(array(
-            'messages' => $messages
-        ), JSON_UNESCAPED_UNICODE));
-        curl_setopt($bch, CURLOPT_HTTPHEADER, array(
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $access_token
-        ));
-        curl_setopt($bch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($bch, CURLOPT_TIMEOUT, 6);
-        curl_setopt($bch, CURLOPT_SSL_VERIFYPEER, false);
-        @curl_exec($bch);
-        $bcode = curl_getinfo($bch, CURLINFO_HTTP_CODE);
-        curl_close($bch);
-        if ($bcode === 200) return true;
-    }
-
-    if (empty($admin_ids)) return false;
-    $url = count($admin_ids) === 1 ? 'https://api.line.me/v2/bot/message/push' : 'https://api.line.me/v2/bot/message/multicast';
-    $payload = array(
-        'to' => count($admin_ids) === 1 ? $admin_ids[0] : $admin_ids,
-        'messages' => $messages
-    );
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . $access_token
-    ));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 6);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    @curl_exec($ch);
-    curl_close($ch);
-    return true;
+    require_once __DIR__ . '/line_notify_helper.php';
+    $res = fapo_send_line_whitelist($messages, 'line_lead');
+    return !empty($res['ok']);
 }
 
 function get_user_profile($user_id) {

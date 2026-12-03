@@ -88,74 +88,10 @@ function reply_messages($reply_token, $messages)
 
 function push_to_admins($messages, $exclude_user_id = null)
 {
-    global $access_token, $admin_ids;
-
-    // 優先讀取內部全員通報專用帳號 (@602jdoua 法寶實業) 的 Token，用 broadcast 同步推播給所有內部同仁
-    $internal_cfg_file = __DIR__ . '/line_config.json';
-    if (!file_exists($internal_cfg_file)) {
-        $internal_cfg_file = __DIR__ . '/data/line_config.json';
-    }
-    $internal_token = '';
-    if (file_exists($internal_cfg_file)) {
-        $icfg = json_decode(@file_get_contents($internal_cfg_file), true);
-        if (!empty($icfg['channel_access_token'])) {
-            $internal_token = $icfg['channel_access_token'];
-        }
-    }
-
-    if (!empty($internal_token)) {
-        $bch = curl_init('https://api.line.me/v2/bot/message/broadcast');
-        curl_setopt($bch, CURLOPT_POST, true);
-        curl_setopt($bch, CURLOPT_POSTFIELDS, json_encode(array(
-            'messages' => $messages
-        ), JSON_UNESCAPED_UNICODE));
-        curl_setopt($bch, CURLOPT_HTTPHEADER, array(
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $internal_token
-        ));
-        curl_setopt($bch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($bch, CURLOPT_TIMEOUT, 8);
-        curl_setopt($bch, CURLOPT_SSL_VERIFYPEER, false);
-        @curl_exec($bch);
-        $bcode = curl_getinfo($bch, CURLINFO_HTTP_CODE);
-        curl_close($bch);
-        if ($bcode === 200) {
-            return true;
-        }
-    }
-
-    // Fallback: 若 @602jdoua 廣播失敗，改由目前帳號推播給 $admin_ids
-    if (empty($admin_ids))
-        return false;
-
-    $recipients = array();
-    foreach ($admin_ids as $aid) {
-        if (!empty($exclude_user_id) && $aid === $exclude_user_id) {
-            continue;
-        }
-        $recipients[] = $aid;
-    }
-    if (empty($recipients))
-        return false;
-
-    $url = count($recipients) === 1 ? 'https://api.line.me/v2/bot/message/push' : 'https://api.line.me/v2/bot/message/multicast';
-    $payload = array(
-        'to' => count($recipients) === 1 ? $recipients[0] : $recipients,
-        'messages' => $messages
-    );
-    $ch = curl_init($url);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . $access_token
-    ));
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 8);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    @curl_exec($ch);
-    curl_close($ch);
-    return true;
+    // 改採固定管理員白名單推播 (push/multicast) ＋ 爆額度 (HTTP 429) 自動 Email 備援
+    require_once __DIR__ . '/line_notify_helper.php';
+    $res = fapo_send_line_whitelist($messages, 'line_lead', (string)$exclude_user_id);
+    return !empty($res['ok']);
 }
 
 function get_user_profile($user_id)
@@ -1095,16 +1031,11 @@ foreach ($data['events'] as $event) {
                 continue;
             }
 
-            // 0. Admin Self-Registration (通報管理員一鍵註冊綁定)
+            // 0. Admin ID Query (已改採後台白名單控管，避免外人任意自助登記)
             if ($user_text === '#登記管理員' || $user_text === '登記管理員' || $user_text === '#admin888' || $user_text === '#註冊管理員') {
-                if (!in_array($user_id, $admin_ids)) {
-                    $admin_ids[] = $user_id;
-                    $cfg['admin_user_ids'] = $admin_ids;
-                    @file_put_contents($cfg_file, json_encode($cfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-                }
-                $admin_confirm = "🎉 恭喜 {$uname}！您已成功登記為【法寶實業 · 24H 智慧客服】的推播管理員！🤝\n\n"
-                    . "📌 您的 LINE ID 識別碼：\n{$user_id}\n\n"
-                    . "即刻起，只要外部客戶在 LINE 留下聯絡電話或預約看料，系統將自動推播紅色「一鍵撥號」卡片至您的手機！💼✨";
+                $admin_confirm = "👤 您好 {$uname}！\n系統目前已改採【固定管理員白名單】控管推播額度。\n\n"
+                    . "🔑 您的 LINE User ID（請複製交給主管填入後台）：\n{$user_id}\n\n"
+                    . "📌 請主管登入法寶後台 ➔ 點擊「🔔 LINE 白名單與額度」加入即可生效！";
                 reply_messages($reply_token, array(array('type' => 'text', 'text' => $admin_confirm)));
                 continue;
             }

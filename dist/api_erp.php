@@ -347,22 +347,13 @@ function save_store($store) {
 }
 
 function send_line_low_stock_alert($item) {
-    global $DATA_DIR;
-    $cfg_file = $DATA_DIR . '/line_config.json';
-    if (!file_exists($cfg_file)) $cfg_file = __DIR__ . '/line_config.json';
-    if (!file_exists($cfg_file)) return false;
-    $cfg = json_decode(@file_get_contents($cfg_file), true);
-    if (!is_array($cfg) || empty($cfg['channel_access_token'])) return false;
     $msg = "⚠️ 【法寶金屬進銷存 · 低庫存補貨警示】\n廠區：{$item['warehouse']}（儲位 {$item['bin_location']}）\n料號：{$item['alloy']} {$item['shape_label']}\n規格：{$item['thick']}×{$item['width']}×{$item['length']} mm\n目前庫存：{$item['qty']} 件（安全水位：{$item['safety_qty']} 件）\n剩餘總重：{$item['actual_weight_kg']} kg";
-    $ch = curl_init('https://api.line.me/v2/bot/message/broadcast');
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 4);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json', 'Authorization: Bearer ' . $cfg['channel_access_token']));
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array('messages' => array(array('type' => 'text', 'text' => $msg))), JSON_UNESCAPED_UNICODE));
-    @curl_exec($ch);
-    curl_close($ch);
-    return true;
+    if (file_exists(__DIR__ . '/line_notify_helper.php')) {
+        require_once __DIR__ . '/line_notify_helper.php';
+        $res = fapo_send_line_whitelist($msg, 'erp_low_stock');
+        return !empty($res['ok']);
+    }
+    return false;
 }
 
 function shape_label_tw($shape, $is_remnant = 0) {

@@ -432,64 +432,11 @@ function build_admin_test_flex_card() {
 
 
 
-// LINE Notification Function (Broadcast to all followers, supports Flex Card & Text)
-function trigger_line_notification($msg_or_card) {
-    global $DATA_DIR;
-    $cfg_file = __DIR__ . '/line_config.json';
-    if (!file_exists($cfg_file)) $cfg_file = $DATA_DIR . '/line_config.json';
-    if (!file_exists($cfg_file)) return false;
-
-    $cfg = json_decode(@file_get_contents($cfg_file), true);
-    if (empty($cfg) || (isset($cfg['enabled']) && !$cfg['enabled'])) return false;
-
-    $token = !empty($cfg['channel_access_token']) ? $cfg['channel_access_token'] : '';
-    $user_id = !empty($cfg['user_id']) ? $cfg['user_id'] : 'U61e3e6e073b76a54d63b7dcb30744c63';
-    if (empty($token)) return false;
-
-    $message_item = (is_array($msg_or_card) && isset($msg_or_card['type'])) 
-        ? $msg_or_card 
-        : array('type' => 'text', 'text' => (string)$msg_or_card);
-
-    // 1. Try Broadcast to all friends
-    $bch = curl_init('https://api.line.me/v2/bot/message/broadcast');
-    curl_setopt($bch, CURLOPT_POST, true);
-    curl_setopt($bch, CURLOPT_POSTFIELDS, json_encode(array(
-        'messages' => array($message_item)
-    ), JSON_UNESCAPED_UNICODE));
-    curl_setopt($bch, CURLOPT_HTTPHEADER, array(
-        'Content-Type: application/json',
-        'Authorization: Bearer ' . $token
-    ));
-    curl_setopt($bch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($bch, CURLOPT_TIMEOUT, 6);
-    curl_setopt($bch, CURLOPT_CONNECTTIMEOUT, 3);
-    curl_setopt($bch, CURLOPT_SSL_VERIFYPEER, false);
-    $bres = curl_exec($bch);
-    $bcode = curl_getinfo($bch, CURLINFO_HTTP_CODE);
-    curl_close($bch);
-
-    if ($bcode === 200) return true;
-
-    // 2. Fallback to push
-    if (!empty($user_id)) {
-        $pch = curl_init('https://api.line.me/v2/bot/message/push');
-        curl_setopt($pch, CURLOPT_POST, true);
-        curl_setopt($pch, CURLOPT_POSTFIELDS, json_encode(array(
-            'to' => $user_id,
-            'messages' => array($message_item)
-        ), JSON_UNESCAPED_UNICODE));
-        curl_setopt($pch, CURLOPT_HTTPHEADER, array(
-            'Content-Type: application/json',
-            'Authorization: Bearer ' . $token
-        ));
-        curl_setopt($pch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($pch, CURLOPT_TIMEOUT, 6);
-        curl_setopt($pch, CURLOPT_CONNECTTIMEOUT, 3);
-        curl_setopt($pch, CURLOPT_SSL_VERIFYPEER, false);
-        @curl_exec($pch);
-        @curl_close($pch);
-    }
-    return true;
+// LINE Notification Function (Whitelist Push/Multicast + Auto Email Fallback on HTTP 429)
+require_once __DIR__ . '/line_notify_helper.php';
+function trigger_line_notification($msg_or_card, $category = 'rfq') {
+    $res = fapo_send_line_whitelist($msg_or_card, $category);
+    return !empty($res['ok']);
 }
 
 // Parse Route and Method
@@ -665,18 +612,81 @@ if ($route === 'admin/login' && $method === 'POST') {
     exit;
 }
 
-// TEST LINE NOTIFY (ADMIN)
+// TEST LINE NOTIFY (ADMIN — Whitelist Only + 429 Email Fallback)
 if ($route === 'admin/test-line' && $method === 'POST') {
     check_admin_auth();
     $test_card = build_admin_test_flex_card();
-    $ok = trigger_line_notification($test_card);
-    if ($ok) {
-        echo json_encode(array('success' => true, 'message' => 'LINE 全員廣播測試卡片已成功送出！所有加入好友的同仁均已同步收到精美通報卡。'));
+    $res = fapo_send_line_whitelist($test_card, 'test');
+    if (!empty($res['ok'])) {
+        $msg = ($res['via'] === 'line')
+            ? ("✅ 已改採【白名單模式】推播測試卡片給 " . intval($res['recipients']) . " 位固定管理員（不再全體廣播，大幅省額度）！")
+            : ("⚠️ LINE 本月免費額度已滿（HTTP " . intval($res['http_code']) . "），系統已自動改寄 Email 備援通知給指定管理員！");
+        echo json_encode(array('success' => true, 'via' => $res['via'], 'http_code' => $res['http_code'], 'message' => $msg), JSON_UNESCAPED_UNICODE);
     } else {
         http_response_code(500);
-        echo json_encode(array('success' => false, 'message' => 'LINE 推送失敗，請確認 Channel Access Token 是否有效。'));
+        echo json_encode(array('success' => false, 'message' => '通知送出失敗：' . ($res['message'] ?? '請檢查設定')), JSON_UNESCAPED_UNICODE);
     }
     exit;
+}
+
+// ADMIN LINE WHITELIST & QUOTA SETTINGS (/api/admin/line-settings)
+if ($route === 'admin/line-settings') {
+    check_admin_auth();
+    if ($method === 'GET') {
+        $settings = fapo_get_line_notify_settings();
+        $quota = fapo_get_line_quota_status();
+        echo json_encode(array(
+            'success' => true,
+            'settings' => $settings,
+            'quota' => $quota
+        ), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if ($method === 'POST') {
+        $settings = fapo_get_line_notify_settings();
+        if (isset($json_input['admins']) && is_array($json_input['admins'])) {
+            $clean_admins = array();
+            $active_ids = array();
+            foreach ($json_input['admins'] as $a) {
+                $uid = trim((string)($a['user_id'] ?? ''));
+                if ($uid === '') continue;
+                $enabled = !empty($a['enabled']);
+                $clean_admins[] = array(
+                    'user_id' => $uid,
+                    'name' => trim((string)($a['name'] ?? '管理員')),
+                    'enabled' => $enabled
+                );
+                if ($enabled) $active_ids[] = $uid;
+            }
+            $settings['admins'] = $clean_admins;
+
+            // Keep line_config.json admin_user_ids synced as well
+            $lcfg_path = __DIR__ . '/line_config.json';
+            if (file_exists($lcfg_path)) {
+                $lcfg = json_decode(@file_get_contents($lcfg_path), true);
+                if (is_array($lcfg)) {
+                    $lcfg['admin_user_ids'] = array_values(array_unique($active_ids));
+                    @file_put_contents($lcfg_path, json_encode($lcfg, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+                }
+            }
+        }
+        if (isset($json_input['categories']) && is_array($json_input['categories'])) {
+            foreach (array('rfq', 'ai_lead', 'line_lead', 'yangtech', 'erp_low_stock') as $ck) {
+                if (array_key_exists($ck, $json_input['categories'])) {
+                    $settings['categories'][$ck] = !empty($json_input['categories'][$ck]);
+                }
+            }
+        }
+        if (array_key_exists('fallback_email_enabled', $json_input)) {
+            $settings['fallback_email_enabled'] = !empty($json_input['fallback_email_enabled']);
+        }
+        if (isset($json_input['fallback_emails'])) {
+            $settings['fallback_emails'] = trim((string)$json_input['fallback_emails']);
+        }
+        $saved = fapo_save_line_notify_settings($settings);
+        echo json_encode(array('success' => true, 'settings' => $saved, 'message' => '✅ LINE 固定管理員白名單與爆額度 Email 備援設定已儲存！'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 }
 
 if ($route === 'admin/logout' && $method === 'POST') {

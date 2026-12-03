@@ -812,6 +812,7 @@
                 ⚪ Email 通知檢測中...
             </div>
             <button class="btn btn-outline btn-sm" onclick="testLineNotify()" id="btnTestLine" style="border-color:#06c755; color:#06c755; font-weight:700;">🟢 測試 LINE 即時推播</button>
+            <button class="btn btn-outline btn-sm" onclick="openLineWhitelistModal()" style="border-color:#2d6a4f; color:#2d6a4f; font-weight:700;">🔔 LINE 白名單與額度</button>
             <button class="btn" onclick="fetchInquiries()">🔄 重新整理</button>
             <button class="btn" onclick="openSettingsModal()">⚙️ 雲端與通知設定</button>
             <button class="btn" style="background:#0284c7; color:#ffffff; font-weight:800; border-radius:6px; box-shadow:0 2px 6px rgba(2,132,199,0.35); border:1px solid #0369a1;" onclick="switchAdminTab('leads')">📸 拓客留證截圖庫 (80家大廠)</button>
@@ -3274,6 +3275,173 @@ function doPost(e) {
             </div>
         </div>
     </div>
+
+    <!-- Modal: LINE Fixed Admin Whitelist & Quota Saver (方案 2) -->
+    <div id="lineWhitelistModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.62); z-index:99999; justify-content:center; align-items:center; padding:18px; backdrop-filter:blur(4px);">
+        <div style="background:#fffdf8; border:1.5px solid #e2dacb; border-radius:16px; max-width:680px; width:100%; max-height:90vh; display:flex; flex-direction:column; box-shadow:0 24px 60px rgba(0,0,0,0.28); overflow:hidden;">
+            <div style="background:linear-gradient(135deg, #2d6a4f, #1b4332); color:#fff; padding:16px 22px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <h3 style="margin:0; font-size:1.1rem; font-weight:800;">🔔 LINE 固定管理員白名單 ＆ 爆額度 Email 備援設定</h3>
+                    <div style="font-size:0.78rem; color:#d8f3dc;">全面停用全體廣播，只推給下方勾選之固定管理員；額度滿時自動轉寄 Email 不漏單</div>
+                </div>
+                <button type="button" onclick="closeLineWhitelistModal()" style="background:transparent; border:none; color:#fff; font-size:1.6rem; cursor:pointer; line-height:1;">&times;</button>
+            </div>
+            <div style="padding:18px 22px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:16px; font-size:0.86rem;">
+                <!-- Live Quota Banner -->
+                <div id="lineQuotaBanner" style="background:#faf6ee; border:1.5px solid #e2dacb; border-radius:12px; padding:12px 15px;">
+                    ⏳ 正在即時查詢 LINE 官方帳號本月已用額度...
+                </div>
+
+                <!-- Whitelist Admins -->
+                <div>
+                    <div style="font-weight:800; margin-bottom:6px; color:#1f1b16;">1️⃣ 固定接收通知管理員白名單（只推這幾位，極致省額度）</div>
+                    <div style="font-size:0.78rem; color:#6b6154; margin-bottom:8px;">
+                        💡 取得新管理員 ID：請該同仁加入官方帳號並傳送 <code>#查詢ID</code>，即可複製 <code>U...</code> 代碼貼到下方新增。
+                    </div>
+                    <div id="lineAdminListBox" style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;"></div>
+                    <div style="display:grid; grid-template-columns:130px 1fr auto; gap:8px;">
+                        <input type="text" id="newLineAdminName" class="input-control" placeholder="稱呼（例：王副總）" style="padding:8px 10px; font-size:0.84rem;">
+                        <input type="text" id="newLineAdminUid" class="input-control" placeholder="貼上 LINE User ID（U 開頭 33 碼）" style="padding:8px 10px; font-size:0.84rem; font-family:monospace;">
+                        <button type="button" class="btn btn-emerald" onclick="addLineWhitelistAdmin()">＋ 加入</button>
+                    </div>
+                </div>
+
+                <!-- Quota-Saving Category Toggles -->
+                <div style="background:#faf6ee; border:1px solid #e2dacb; border-radius:12px; padding:12px 15px;">
+                    <div style="font-weight:800; margin-bottom:8px; color:#1f1b16;">2️⃣ LINE 推播事件分流（未勾選項目改走免費 Email，不扣 LINE 額度）</div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
+                        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-weight:700;"><input type="checkbox" id="lcat_rfq"> 📋 官網正式詢價單送出</label>
+                        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-weight:700;"><input type="checkbox" id="lcat_ai_lead"> 🤖 官網 AI 轉真人／客戶留電</label>
+                        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-weight:700;"><input type="checkbox" id="lcat_line_lead"> 💬 24H LINE 客服留電／傳圖檔</label>
+                        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-weight:700;"><input type="checkbox" id="lcat_yangtech"> 🚀 揚州數位專案諮詢</label>
+                        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-weight:700;"><input type="checkbox" id="lcat_erp_low_stock"> 📦 ERP 低庫存警示（建議關，走Email）</label>
+                    </div>
+                </div>
+
+                <!-- Auto Email Fallback -->
+                <div style="background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:12px 15px;">
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:800; color:#9a3412; cursor:pointer; margin-bottom:8px;">
+                        <input type="checkbox" id="lineFallbackEmailEnabled" checked>
+                        🆘 當 LINE 本月額度已滿（HTTP 429）或推播失敗時，自動即時轉寄 Email 備援（絕不漏單）
+                    </label>
+                    <input type="text" id="lineFallbackEmails" class="input-control" placeholder="備援收件信箱（多組請用逗號分隔）" style="padding:8px 10px; font-size:0.84rem; width:100%;">
+                    <div id="lineLastStatusNote" style="font-size:0.76rem; color:#78716c; margin-top:6px;"></div>
+                </div>
+            </div>
+            <div style="padding:14px 22px; background:#fff; border-top:1px solid #e2dacb; display:flex; justify-content:flex-end; gap:10px;">
+                <button type="button" class="btn" onclick="closeLineWhitelistModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="saveLineWhitelistSettings()">💾 儲存白名單與備援設定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let LINE_WL_ADMINS = [];
+
+        function closeLineWhitelistModal() {
+            document.getElementById('lineWhitelistModal').style.display = 'none';
+        }
+
+        function renderLineAdminList() {
+            const box = document.getElementById('lineAdminListBox');
+            if (!box) return;
+            if (!LINE_WL_ADMINS.length) {
+                box.innerHTML = '<div style="padding:10px; text-align:center; color:#6b6154; border:1px dashed #d5cbb8; border-radius:8px;">尚無白名單管理員，請從下方新增（未設時將自動改寄 Email）</div>';
+                return;
+            }
+            box.innerHTML = LINE_WL_ADMINS.map((a, idx) => `
+                <div style="display:flex; align-items:center; gap:8px; background:#fff; border:1px solid #e2dacb; border-radius:9px; padding:8px 10px;">
+                    <input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="LINE_WL_ADMINS[${idx}].enabled = this.checked" title="勾選啟用推播">
+                    <input type="text" value="${String(a.name || '').replace(/"/g, '&quot;')}" onchange="LINE_WL_ADMINS[${idx}].name = this.value" style="width:120px; border:1px solid #e5dfd2; border-radius:6px; padding:4px 7px; font-weight:700; font-size:0.82rem;">
+                    <code style="flex:1; font-size:0.78rem; color:#334155; overflow:hidden; text-overflow:ellipsis;">${a.user_id}</code>
+                    <button type="button" class="btn btn-sm" style="color:#a62c22; padding:3px 8px;" onclick="LINE_WL_ADMINS.splice(${idx}, 1); renderLineAdminList();">移除</button>
+                </div>
+            `).join('');
+        }
+
+        function addLineWhitelistAdmin() {
+            const name = (document.getElementById('newLineAdminName').value || '').trim() || ('管理員 #' + (LINE_WL_ADMINS.length + 1));
+            const uid = (document.getElementById('newLineAdminUid').value || '').trim();
+            if (!/^U[0-9a-fA-F]{16,}$/.test(uid)) {
+                alert('請輸入正確的 LINE User ID（U 開頭的 33 碼英數字，可請同仁對官方帳號傳 #查詢ID 取得）');
+                return;
+            }
+            if (LINE_WL_ADMINS.some(a => a.user_id === uid)) {
+                alert('此管理員已在白名單中！');
+                return;
+            }
+            LINE_WL_ADMINS.push({ name, user_id: uid, enabled: true });
+            document.getElementById('newLineAdminName').value = '';
+            document.getElementById('newLineAdminUid').value = '';
+            renderLineAdminList();
+        }
+
+        async function openLineWhitelistModal() {
+            const modal = document.getElementById('lineWhitelistModal');
+            modal.style.display = 'flex';
+            const qb = document.getElementById('lineQuotaBanner');
+            qb.innerHTML = '⏳ 正在即時查詢 LINE 官方帳號本月額度與白名單設定...';
+            try {
+                const tok = sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
+                const r = await fetch('/api/admin/line-settings', { headers: { 'Authorization': 'Bearer ' + tok } });
+                const d = await r.json();
+                if (!d.success) { qb.innerHTML = '⚠️ 讀取失敗，請重新登入後台'; return; }
+
+                const q = d.quota || {};
+                const s = d.settings || {};
+                if (q.ok && q.limit !== null) {
+                    const isFull = q.remaining <= 0;
+                    qb.style.borderColor = isFull ? '#a62c22' : '#2d6a4f';
+                    qb.style.background = isFull ? '#fff5f5' : '#f0fdf4';
+                    qb.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div><strong>📊 LINE 帳號 (${q.account || '@602jdoua'}) 本月推播額度：</strong>已用 <b style="font-size:1.05rem; color:${isFull ? '#a62c22' : '#2d6a4f'};">${q.used} / ${q.limit} 則</b>（剩餘 <b>${q.remaining}</b> 則）</div>
+                            <span style="font-size:0.76rem; font-weight:800; padding:3px 9px; border-radius:999px; background:${isFull ? '#a62c22' : '#2d6a4f'}; color:#fff;">${isFull ? '⚠️ 本月已滿・Email 備援接手中' : '✅ 白名單省額度運作中'}</span>
+                        </div>
+                        <div style="font-size:0.75rem; color:#64748b; margin-top:4px;">註：免費方案每月 1 號凌晨自動歸零重置；對外 24H 智慧客服回覆客戶為永久免費，不受此限。</div>`;
+                } else {
+                    qb.innerHTML = `<div><strong>📊 LINE 帳號 (${q.account || '@602jdoua'})：</strong>白名單省額度模式啟用中（無法即時讀取官方剩餘額度）</div>`;
+                }
+
+                LINE_WL_ADMINS = Array.isArray(s.admins) ? JSON.parse(JSON.stringify(s.admins)) : [];
+                renderLineAdminList();
+                const cats = s.categories || {};
+                ['rfq', 'ai_lead', 'line_lead', 'yangtech', 'erp_low_stock'].forEach(k => {
+                    const el = document.getElementById('lcat_' + k);
+                    if (el) el.checked = (k === 'erp_low_stock') ? !!cats[k] : (cats[k] !== false);
+                });
+                document.getElementById('lineFallbackEmailEnabled').checked = s.fallback_email_enabled !== false;
+                document.getElementById('lineFallbackEmails').value = s.fallback_emails || '';
+                document.getElementById('lineLastStatusNote').textContent = s.last_status ? ('最近一次通知狀態：' + s.last_status) : '';
+            } catch (e) {
+                qb.innerHTML = '⚠️ 無法連線伺服器，請稍後再試';
+            }
+        }
+
+        async function saveLineWhitelistSettings() {
+            const tok = sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
+            const payload = {
+                admins: LINE_WL_ADMINS,
+                categories: {
+                    rfq: document.getElementById('lcat_rfq').checked,
+                    ai_lead: document.getElementById('lcat_ai_lead').checked,
+                    line_lead: document.getElementById('lcat_line_lead').checked,
+                    yangtech: document.getElementById('lcat_yangtech').checked,
+                    erp_low_stock: document.getElementById('lcat_erp_low_stock').checked
+                },
+                fallback_email_enabled: document.getElementById('lineFallbackEmailEnabled').checked,
+                fallback_emails: document.getElementById('lineFallbackEmails').value.trim()
+            };
+            const r = await fetch('/api/admin/line-settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+                body: JSON.stringify(payload)
+            });
+            const d = await r.json();
+            alert(d.message || (d.success ? '已儲存！' : '儲存失敗'));
+            if (d.success) closeLineWhitelistModal();
+        }
+    </script>
     
 </body>
 </html>
