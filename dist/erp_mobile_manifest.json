@@ -1,0 +1,25 @@
+{
+  "name": "法寶實業 · 廠區行動工作站",
+  "short_name": "法寶廠區工作站",
+  "description": "法寶實業倉管儲位 QR 盤點、鋸床派工看板與專車司機拍照電子簽收行動工作站",
+  "start_url": "/erp-mobile",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f2ea",
+  "theme_color": "#1f1b16",
+  "icons": [
+    {
+      "src": "/static/img_crawled/fapo_app_icon_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/img_crawled/fapo_app_icon_512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

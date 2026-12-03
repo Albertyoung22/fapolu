@@ -63,6 +63,16 @@ RewriteRule ^iso-training/?$ /iso_training.html [L,QSA]
 RewriteRule ^staff-hub/?$ /staff_hub.html [L,QSA]
 RewriteRule ^internal-lab/?$ /physics_lab.html [L,QSA]
 
+# 5.5 Android 廠區專用 APK 下載 MIME 型別
+AddType application/vnd.android.package-archive .apk
+<FilesMatch "\\.apk$">
+    <IfModule mod_headers.c>
+        Header set Content-Type "application/vnd.android.package-archive"
+        Header set Content-Disposition "attachment"
+        Header set Cache-Control "no-cache, must-revalidate"
+    </IfModule>
+</FilesMatch>
+
 # 6. Gzip / 靜態資源快取加速
 <IfModule mod_expires.c>
     ExpiresActive On

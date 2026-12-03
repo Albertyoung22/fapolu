@@ -13,6 +13,7 @@
 - **法寶詢價與公告管理後台**：https://www.fapolu.com.tw/admin
 - **法寶金屬專屬進銷存 ERP（全四期 · 對標鼎基）**：https://www.fapolu.com.tw/erp
 - **廠區手機／司機運送 APP 工作站**：https://www.fapolu.com.tw/erp-mobile
+- **廠區 Android 專用原生 APK 下載**：https://www.fapolu.com.tw/download/FapoFactoryApp.apk
 - **ISO 9001 內部同仁導入指引專頁（7 大系統作法）**：https://www.fapolu.com.tw/iso-guide
 - **ISO 9001 內部教育訓練學院（崗位 SOP・外稽抽問・隨堂測驗與完訓名冊）**：https://www.fapolu.com.tw/iso-training
 - **內部同仁教育訓練與工具專區（5 大保留單元）**：https://www.fapolu.com.tw/staff-hub

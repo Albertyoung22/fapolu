@@ -361,6 +361,7 @@
             </div>
             <div class="erp-header-actions">
                 <a href="/erp-mobile" target="_blank" class="btn btn-blue">📱 廠區行動版</a>
+                <button type="button" class="btn btn-emerald" onclick="document.getElementById('apkDownloadModal').showModal()">🤖 下載 Android APK</button>
                 <a href="/iso-training" target="_blank" class="btn">🎓 ISO 教育訓練</a>
                 <a href="/iso-guide" target="_blank" class="btn">🏅 ISO 內部指引</a>
                 <a href="/staff-hub" target="_blank" class="btn">🎓 內部專區</a>
@@ -1300,6 +1301,27 @@
     </div>
 
     <!-- Modal: Sales Out -->
+    <dialog id="apkDownloadModal" class="erp-dialog">
+        <div class="dlg-head">
+            <strong>🤖 法寶廠區行動工作站 · Android 專用 APK 下載</strong>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('apkDownloadModal').close()">✕</button>
+        </div>
+        <div class="dlg-body" style="text-align:center;">
+            <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">專為倉管盤點、鋸床師傅與物流司機打造的原生 Android 應用程式（支援直接調用手機相機掃 QR Code、送達拍照簽收與全螢幕獨立運作）</p>
+            <div style="background:#fff; border:1.5px solid var(--border); border-radius:12px; padding:14px; display:inline-block; margin-bottom:12px;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=https%3A%2F%2Fwww.fapolu.com.tw%2Fdownload%2FFapoFactoryApp.apk" alt="掃碼下載 APK" style="width:180px; height:180px; display:block;">
+                <div style="font-size:0.78rem; font-weight:800; color:var(--cinnabar); margin-top:6px;">📱 Android 手機相機掃描直接下載安裝</div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <a href="/download/FapoFactoryApp.apk" download class="btn btn-primary" style="justify-content:center; padding:11px 22px; font-size:0.95rem;">📥 直接下載 FapoFactoryApp.apk（Android 7.0+）</a>
+            </div>
+            <div style="text-align:left; background:var(--surface-2); border-radius:10px; padding:12px 14px; font-size:0.8rem; line-height:1.6;">
+                <strong>💡 首次安裝小提醒：</strong><br>
+                1. 因屬企業內部專屬 APP（未公開上架 Google Play 商店避免外人下載），手機下載完成點開時，若出現安全提示請點選「<strong>設定 ➔ 允許安裝未知應用程式</strong>」或「<strong>仍要安裝</strong>」。<br>
+                2. 若同仁使用 <strong>iPhone (iOS)</strong>，請用 Safari 開啟 <code>fapolu.com.tw/erp-mobile</code> 點選下方「分享 ➔ 加入主畫面」即可獲得相同全螢幕 APP 體驗！
+            </div>
+        </div>
+    </dialog>
     <dialog id="salesModal" class="erp-dialog">
         <div class="dlg-head">
             <strong>📤 銷貨出貨扣帳</strong>
