@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>ISO 9001 內部教育訓練學院 ｜ 法寶實業內部專用</title>
+    <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png?v=11.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f6f2ea;
+            --surface: #fffdf8;
+            --surface-2: #efe9dc;
+            --border: #dfd5c2;
+            --text: #1f1b16;
+            --muted: #6b6255;
+            --cinnabar: #a62c22;
+            --cinnabar-dark: #7d1e16;
+            --emerald: #2d6a4f;
+            --blue: #2563eb;
+            --amber: #b45309;
+            --shadow: 0 10px 28px rgba(45, 34, 18, 0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            min-height: 100vh;
+        }
+        .hidden { display: none !important; }
+
+        /* Login Gate */
+        .login-wrap {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 36px 32px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .login-card img { width: 58px; height: 58px; margin-bottom: 12px; }
+        .login-card h1 { font-family: 'Noto Serif TC', serif; font-size: 1.42rem; margin-bottom: 6px; }
+        .login-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+        .input, .select {
+            padding: 9px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 9px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            background: #fff;
+            color: var(--text);
+        }
+        .login-input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 1rem; margin-bottom: 12px; }
+
+        /* Header */
+        .trn-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 253, 248, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1.5px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { width: 40px; height: 40px; }
+        .brand h1 { font-size: 1.12rem; font-weight: 900; }
+        .brand small { display: block; font-size: 0.75rem; color: var(--muted); }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn {
+            appearance: none;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            transition: all 0.16s ease;
+        }
+        .btn:hover { border-color: var(--cinnabar); color: var(--cinnabar); transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-dark)); color: #fff; border-color: transparent; }
+        .btn-primary:hover { color: #fff; }
+        .btn-emerald { background: linear-gradient(135deg, #2d6a4f, #1f513b); color: #fff; border-color: transparent; }
+        .btn-emerald:hover { color: #fff; }
+        .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border-color: transparent; }
+        .btn-blue:hover { color: #fff; }
+        .btn-sm { padding: 5px 10px; font-size: 0.77rem; }
+
+        .container { max-width: 1260px; margin: 0 auto; padding: 22px 20px 64px; }
+
+        /* Banner & Audio Bar */
+        .banner {
+            background: linear-gradient(135deg, rgba(166,44,34,0.08), rgba(255,253,248,0.96));
+            border: 1.5px solid rgba(166,44,34,0.28);
+            border-radius: 16px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .banner h2 { font-family: 'Noto Serif TC', serif; font-size: 1.32rem; margin: 4px 0; }
+        .banner p { font-size: 0.85rem; color: var(--muted); max-width: 820px; }
+
+        .tts-bar {
+            background: linear-gradient(135deg, #1f1b16, #382e24);
+            color: #fffdf8;
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .tts-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .tts-select {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.28);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-family: inherit;
+        }
+        .tts-select option { color: #1f1b16; background: #fff; }
+        .tts-bar audio { height: 34px; max-width: 280px; }
+
+        /* Module Tabs */
+        .mod-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            border-bottom: 1.5px solid var(--border);
+            margin-bottom: 18px;
+            padding-bottom: 2px;
+        }
+        .mod-tab {
+            flex: none;
+            appearance: none;
+            border: none;
+            background: transparent;
+            padding: 11px 16px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--muted);
+            cursor: pointer;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .mod-tab.active { color: var(--cinnabar); }
+        .mod-tab.active::after {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; bottom: -2px;
+            height: 3px;
+            background: var(--cinnabar);
+            border-radius: 3px 3px 0 0;
+        }
+        .badge {
+            font-size: 0.72rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(166,44,34,0.1);
+            color: var(--cinnabar);
+            font-weight: 800;
+        }
+        .badge-green { background: rgba(45,106,79,0.14); color: var(--emerald); }
+        .badge-blue { background: rgba(37,99,235,0.12); color: var(--blue); }
+        .badge-amber { background: rgba(180,83,9,0.14); color: var(--amber); }
+
+        .panel {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+        .card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .card h4 { font-size: 1rem; font-weight: 900; margin-bottom: 6px; }
+        .card p, .card li { font-size: 0.85rem; color: var(--muted); }
+        .card ul { padding-left: 18px; }
+
+        /* Pyramid */
+        .pyr-step {
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin: 0 auto 8px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.86rem;
+        }
+
+        /* Role Pills */
+        .role-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+        .role-pill {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border);
+            background: #fff;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .role-pill.active { background: var(--cinnabar); color: #fff; border-color: var(--cinnabar); }
+
+        .ng-ok-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+        @media (max-width: 720px) { .ng-ok-grid { grid-template-columns: 1fr; } }
+        .box-ng { background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px; }
+        .box-ok { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px; }
+
+        /* Flashcards */
+        .qa-card {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 15px 16px;
+            margin-bottom: 12px;
+        }
+        .qa-q {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+        .qa-a {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+            font-size: 0.86rem;
+        }
+
+        /* Quiz */
+        .quiz-item {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 15px 18px;
+            margin-bottom: 12px;
+        }
+        .quiz-opt {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.87rem;
+            margin-top: 5px;
+            border: 1px solid transparent;
+        }
+        .quiz-opt:hover { background: var(--surface-2); }
+        .quiz-explain {
+            margin-top: 8px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+        th { background: var(--surface-2); text-align: left; padding: 9px 11px; border-bottom: 1.5px solid var(--border); }
+        td { padding: 9px 11px; border-bottom: 1px solid #ece5d6; }
+
+        /* Print Certificate / ISO 7.2 Sign-off Sheet */
+        #printCertSheet { display: none; }
+        @media print {
+            .no-print, .trn-header, #trnMainContent { display: none !important; }
+            body { background: #fff; color: #000; }
+            #printCertSheet {
+                display: block !important;
+                padding: 24px 32px;
+                border: 2px solid #1f1b16;
+                border-radius: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Gate -->
+    <div id="trnLoginScreen" class="login-wrap hidden no-print">
+        <div class="login-card">
+            <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+            <h1>🎓 ISO 9001 內部教育訓練學院</h1>
+            <p>基礎觀念 · 六大崗位 SOP · 外稽抽問演練 · 隨堂測驗與完訓紀錄<br>本專頁僅供法寶實業內部同仁培訓使用，請輸入管理密碼登入</p>
+            <input type="password" id="trnPwd" class="login-input" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doTrnLogin()">
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="doTrnLogin()">🔐 登入教育訓練專頁</button>
+            <div id="trnLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="trnMainApp" class="hidden">
+        <header class="trn-header no-print">
+            <div class="brand">
+                <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+                <div>
+                    <h1>法寶實業 · ISO 9001:2015 內部教育訓練學院 <span class="badge badge-green">內部培訓專用</span></h1>
+                    <small>全員品質意識 · 崗位標準作業 · 外稽實戰問答 · ISO 7.2 教育訓練測驗留痕</small>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="/iso-guide" class="btn btn-emerald">🏅 ISO 系統 7 大作法</a>
+                <a href="/erp" class="btn btn-blue">🏭 金屬 ERP</a>
+                <a href="/staff-hub" class="btn">🎓 內部同仁專區</a>
+                <a href="/admin.html" class="btn">📋 詢價後台</a>
+                <a href="/" class="btn">🏠 官網首頁</a>
+            </div>
+        </header>
+
+        <main id="trnMainContent" class="container no-print">
+            <section class="banner">
+                <div>
+                    <span class="badge">🔒 內部培訓教材 · 嚴守真實合規原則</span>
+                    <h2>把日常做好，就是最好的 ISO：說、寫、做一致，批批可追溯</h2>
+                    <p>
+                        本課程專為法寶實業台北總公司、台中廠、台南佳里一廠與麻豆二廠全體同仁設計。
+                        請依序閱讀「基礎觀念」、「所屬崗位 SOP」與「外稽抽問模擬」，最後完成 10 題隨堂測驗（80 分及格），系統將自動登錄為 <strong>ISO 9001 條文 7.2「人員適任與教育訓練」正式佐證紀錄</strong>。
+                        <br><strong style="color:var(--cinnabar);">⚠️ 合規提醒：在正式通過第三方驗證機構發證前，對外報價、官網與業務溝通嚴禁宣稱已取得 ISO 證書。</strong>
+                    </p>
+                </div>
+            </section>
+
+            <!-- Edge-TTS Audio Bar -->
+            <section class="tts-bar">
+                <div>
+                    <div style="font-weight:900; font-size:0.95rem;">🎙️ 課程總導讀語音（Microsoft Edge 台灣神經語音）</div>
+                    <div style="font-size:0.76rem; color:#d6cfc2;">2 分鐘掌握鋁材行業 ISO 五大日常重點，支援切換聲線、倍速與隨時停止</div>
+                </div>
+                <div class="tts-controls">
+                    <select id="trnVoiceSel" class="tts-select" onchange="switchTrnVoice()">
+                        <option value="hsiaochen">曉臻（知性女聲）</option>
+                        <option value="hsiaoyu">曉雨（柔和女聲）</option>
+                    </select>
+                    <select id="trnSpeedSel" class="tts-select" onchange="setTrnSpeed()">
+                        <option value="1">1.0x 原速</option>
+                        <option value="1.15">1.15x 輕快</option>
+                        <option value="1.3">1.3x 速聽</option>
+                    </select>
+                    <button type="button" id="btnToggleLecture" class="btn btn-emerald btn-sm" onclick="toggleLectureAudio()">▶ 播放課程導讀</button>
+                    <button type="button" class="btn btn-sm" style="background:#a62c22; color:#fff; border-color:transparent;" onclick="stopAllTrnAudio()">⏹️ 停止</button>
+                    <audio id="trnAudioPlayer" controls preload="metadata" src="/static/audio/iso_training_hsiaochen.mp3?v=20261204"></audio>
+                </div>
+            </section>
+
+            <!-- 5 Module Tabs -->
+            <div class="mod-tabs">
+                <button type="button" class="mod-tab active" onclick="switchTrnTab('basics', this)">📘 1. 基礎觀念課 <span class="badge">必讀</span></button>
+                <button type="button" class="mod-tab" onclick="switchTrnTab('roles', this)">👷 2. 六大崗位 SOP 與紅線 <span class="badge badge-blue">6 職務</span></button>
+                <button type="button" class="mod-tab" onclick="switchTrnTab('flashcards', this)">🎤 3. 外稽抽問 12 題演練 <span class="badge badge-amber">實戰問答</span></button>
+                <button type="button" class="mod-tab" onclick="switchTrnTab('quiz', this)">📝 4. 隨堂測驗 ＆ 完訓登錄 <span class="badge badge-green" id="badgeRecordCnt">ISO 7.2</span></button>
+                <button type="button" class="mod-tab" onclick="switchTrnTab('checklist', this)">🗓️ 5. 認證時程 ＆ 稽核前自檢 <span class="badge" id="badgeChkPct">0/12</span></button>
+            </div>
+
+            <!-- MODULE 1: BASICS -->
+            <section id="modBasics" class="panel">
+                <div class="grid-2" style="margin-bottom:18px;">
+                    <div class="card">
+                        <span class="badge badge-blue">核心精神</span>
+                        <h4 style="margin-top:6px;">一、什麼是 ISO 9001:2015？</h4>
+                        <p style="margin-bottom:10px;">ISO 9001 是全球通用的<strong>品質管理系統標準（QMS）</strong>。它不管我們賣的是 6061 還是 7075，它只檢驗一件事：<strong>「公司有沒有一套穩定、不靠運氣、換人也不會出錯的管理流程，確保交到客戶手上的鋁材規格正確、品質穩定。」</strong></p>
+                        <ul>
+                            <li><strong>說你所做、寫你所說、做你所寫、留存證據</strong>（四句口訣）。</li>
+                            <li><strong>PDCA 持續改善循環</strong>：Plan（規劃標準）➔ Do（照單執行）➔ Check（首件自檢／內稽）➔ Act（異常矯正不再犯）。</li>
+                            <li><strong>2015 版最大特色「風險思維」</strong>：在切錯料、送錯厚板發生「之前」，就先設好防呆（例如餘料必貼標籤、改尺寸必留文字紀錄）。</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <span class="badge badge-green">四階文件架構</span>
+                        <h4 style="margin-top:6px;">二、ISO 四階文件金字塔（同仁最常接觸第 3、4 階）</h4>
+                        <div style="margin-top:10px;">
+                            <div class="pyr-step" style="width:52%; background:#fee2e2; color:#991b1b;">第一階：品質手冊（公司政策與組織全景）</div>
+                            <div class="pyr-step" style="width:68%; background:#fef3c7; color:#92400e;">第二階：程序書（跨部門流程：採購、業務、品管、矯正）</div>
+                            <div class="pyr-step" style="width:84%; background:#dbeafe; color:#1e40af;">第三階：作業指導書 SOP（鋸床操作、量具保養、包裝規範）</div>
+                            <div class="pyr-step" style="width:100%; background:#dcfce7; color:#166534;">第四階：表單與紀錄（ERP 報價/進銷單、QR 標籤、簽收照片、異常單）</div>
+                        </div>
+                        <p style="font-size:0.8rem; margin-top:6px;">💡 重點：第 1～3 階是「規矩」，第 4 階是「證據」。法寶雲端 ERP 已將 80% 第四階紙本表單電子化！</p>
+                    </div>
+                </div>
+
+                <h4 style="font-size:1.05rem; font-weight:900; margin-bottom:10px;">三、為什麼金屬材料與裁切廠導入 ISO 特別重要？（7 大品質原則 × 法寶實務對照）</h4>
+                <div class="grid-3">
+                    <div class="card"><h4>1. 顧客導向</h4><p>半導體、航太與自動化設備客戶驗廠時，首要確認材料牌號（如 6061-T651 vs T6）與公差完全符合圖面要求。</p></div>
+                    <div class="card"><h4>2. 領導作用</h4><p>管理階層明確訂立品質政策（準確供料、精準裁切、交期可靠、持續改善），不為趕貨而放行超差不良品。</p></div>
+                    <div class="card"><h4>3. 全員參與</h4><p>從業務接單、倉管貼標、師傅下刀到司機送達，任何一棒沒核對清楚都會造成退貨重工。</p></div>
+                    <div class="card"><h4>4. 過程方法</h4><p>把「詢價 ➔ 採購收料 ➔ 儲位管理 ➔ 鋸切派工 ➔ 出車簽收」串成閉環，每站交接都有單據可查。</p></div>
+                    <div class="card"><h4>5. 持續改進</h4><p>發生切錯尺寸或搬運刮傷時，不找藉口責罵，而是找出流程漏洞（如未做首件檢驗）並改善防呆。</p></div>
+                    <div class="card"><h4>6. 循證決策</h4><p>用 ERP 真實數據說話：各廠交期達成率、餘料消化率、磅差紀錄與客訴件數，作為管理審查依據。</p></div>
+                </div>
+
+                <div style="margin-top:18px; background:#fff7ed; border:1.5px solid #fed7aa; border-radius:12px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <strong style="color:#9a3412;">📌 法寶內部品質政策口訣（外稽老師問起時，用自己的話說出這三點即滿分！）</strong>
+                        <div style="font-size:0.9rem; font-weight:800; color:#1f1b16; margin-top:4px;">「材質規格要正確、裁切防護要到位、異常追溯要持續改善！」</div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="switchTrnTab('roles', document.querySelectorAll('.mod-tab')[1])">下一單元：查看我的崗位 SOP ➔</button>
+                </div>
+            </section>
+
+            <!-- MODULE 2: 6 ROLES SOP -->
+            <section id="modRoles" class="panel hidden">
+                <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">請點選您所屬的職務，檢視日常必做標準步驟、稽核絕對紅線（NG vs OK）與必留存紀錄：</p>
+                <div class="role-pills" id="rolePills"></div>
+                <div id="roleDetailBox"></div>
+            </section>
+
+            <!-- MODULE 3: 12 AUDIT FLASHCARDS -->
+            <section id="modFlashcards" class="panel hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <div>
+                        <h3 style="font-size:1.08rem; font-weight:900;">🎤 第三方外稽老師現場抽問 12 題實戰演練</h3>
+                        <p style="font-size:0.83rem; color:var(--muted);">點擊題目即可展開「✅ 滿分標準回答」與「❌ 扣分地雷回答」，亦可按右側語音鈕聆聽示範回答。</p>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn btn-sm" onclick="toggleAllFlashcards(true)">全部展開</button>
+                        <button type="button" class="btn btn-sm" onclick="toggleAllFlashcards(false)">全部收合</button>
+                    </div>
+                </div>
+                <div id="flashcardsBox"></div>
+            </section>
+
+            <!-- MODULE 4: 10-QUESTION QUIZ & ISO 7.2 COMPLETION ROSTER -->
+            <section id="modQuiz" class="panel hidden">
+                <div style="background:linear-gradient(135deg, rgba(45,106,79,0.08), #fff); border:1.5px solid rgba(45,106,79,0.3); border-radius:12px; padding:16px; margin-bottom:18px;">
+                    <h3 style="font-size:1.08rem; font-weight:900; color:var(--emerald); margin-bottom:6px;">📝 ISO 9001 內部教育訓練隨堂測驗（共 10 題 · 每題 10 分 · 80 分及格）</h3>
+                    <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">請先填寫您的姓名、廠區與職務後作答。送出後系統會自動批改、顯示每題詳解，並自動寫入公司 <strong>ISO 7.2 教育訓練完訓名冊</strong>，可立即列印 A4 完訓簽名紀錄單存查！</p>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap:10px;">
+                        <div>
+                            <label style="font-size:0.78rem; font-weight:800; display:block; margin-bottom:4px;">同仁姓名 *</label>
+                            <input type="text" id="quizStaffName" class="input" style="width:100%;" placeholder="例：王小明">
+                        </div>
+                        <div>
+                            <label style="font-size:0.78rem; font-weight:800; display:block; margin-bottom:4px;">所屬廠區</label>
+                            <select id="quizBranch" class="select" style="width:100%;">
+                                <option value="台北總公司">台北總公司</option>
+                                <option value="台中廠">台中廠（沙鹿物流中心）</option>
+                                <option value="台南佳里一廠">台南佳里一廠</option>
+                                <option value="台南麻豆二廠">台南麻豆二廠</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:0.78rem; font-weight:800; display:block; margin-bottom:4px;">職務類別</label>
+                            <select id="quizRole" class="select" style="width:100%;">
+                                <option value="業務部">業務部</option>
+                                <option value="採購與品管">採購與品管</option>
+                                <option value="倉管人員">倉管人員</option>
+                                <option value="鋸切技術師傅">鋸切技術師傅</option>
+                                <option value="物流司機">物流司機</option>
+                                <option value="行政與管理代表">行政與管理代表</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="quizQuestionsBox"></div>
+
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:16px 0 24px;">
+                    <button type="button" class="btn btn-primary" style="padding:11px 22px; font-size:0.95rem;" onclick="submitIsoQuiz()">✅ 交卷批改並登錄完訓紀錄</button>
+                    <button type="button" id="btnPrintCert" class="btn btn-emerald hidden" style="padding:11px 18px;" onclick="window.print()">🖨️ 列印 A4 完訓簽名紀錄單（ISO 7.2 佐證）</button>
+                    <button type="button" class="btn" onclick="resetIsoQuiz()">🔄 重新作答</button>
+                    <div id="quizScoreBanner" style="font-size:1rem; font-weight:900;"></div>
+                </div>
+
+                <!-- Persisted ISO 7.2 Company Roster -->
+                <div style="border-top:1.5px solid var(--border); padding-top:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <div>
+                            <h4 style="font-size:1rem; font-weight:900;">📊 全公司 ISO 7.2 教育訓練測驗完訓名冊（雲端永久留存）</h4>
+                            <p style="font-size:0.78rem; color:var(--muted);">外稽審查條文 7.2「人員適任性與訓練評估」時，可直接出示本表或匯出 Excel CSV 備查。</p>
+                        </div>
+                        <button type="button" class="btn btn-sm" onclick="exportTrainingRosterCsv()">📥 匯出完訓名冊 CSV</button>
+                    </div>
+                    <div style="overflow-x:auto; border:1px solid var(--border); border-radius:10px; background:#fff;">
+                        <table>
+                            <thead>
+                                <tr><th>紀錄編號</th><th>完訓時間</th><th>廠區</th><th>職務</th><th>同仁姓名</th><th>測驗分數</th><th>評定結果</th></tr>
+                            </thead>
+                            <tbody id="rosterTableBody">
+                                <tr><td colspan="7" style="text-align:center; color:var(--muted); padding:16px;">載入完訓紀錄中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MODULE 5: ROADMAP & 12-POINT PRE-AUDIT CHECKLIST -->
+            <section id="modChecklist" class="panel hidden">
+                <h3 style="font-size:1.08rem; font-weight:900; margin-bottom:10px;">🗓️ 法寶 ISO 9001 導入四階段時程圖</h3>
+                <div class="grid-2" style="margin-bottom:22px;">
+                    <div class="card">
+                        <span class="badge">第 1 階段（第 1 個月）</span>
+                        <h4 style="margin-top:6px;">流程盤點與四階文件定稿</h4>
+                        <p>確認組織職掌、品質政策與年度品質目標（如準時達交率、裁切良率），將現行 ERP 操作畫面對齊二階程序書與三階 SOP。</p>
+                    </div>
+                    <div class="card">
+                        <span class="badge badge-blue">第 2 階段（第 2～3 個月）</span>
+                        <h4 style="margin-top:6px;">全員教育訓練與日常試運行</h4>
+                        <p>全體同仁完成本頁線上課程與隨堂測驗，各廠落實進料批號登錄、餘料貼標、量具校正貼標、首件自檢與司機送達簽收，累積至少 2～3 個月真實紀錄。</p>
+                    </div>
+                    <div class="card">
+                        <span class="badge badge-amber">第 3 階段（第 4 個月）</span>
+                        <h4 style="margin-top:6px;">內部稽核與管理審查會議</h4>
+                        <p>由內部稽核員跨部門互查，針對缺失開立矯正單改善；總經理主持「管理審查會議」檢視年度品質 KPI 與資源配置。</p>
+                    </div>
+                    <div class="card">
+                        <span class="badge badge-green">第 4 階段（第 5～6 個月）</span>
+                        <h4 style="margin-top:6px;">第三方驗證機構一階文審 ＆ 二階現場正審</h4>
+                        <p>認證機構稽核老師蒞廠審查文件與現場抽問，通過後核發正式 ISO 9001:2015 證書（取得證書後，官網與報價單方可正式掛上認證標章）。</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                    <div>
+                        <h3 style="font-size:1.08rem; font-weight:900;">✅ 廠區外稽前一日「12 項必過自檢表」（自動記憶勾選進度）</h3>
+                        <p style="font-size:0.82rem; color:var(--muted);">稽核老師走進廠區與辦公室最常看的 12 個細節，勾選確認零缺失：</p>
+                    </div>
+                    <button type="button" class="btn btn-sm" onclick="resetAuditChecklist()">清除重勾</button>
+                </div>
+                <div id="preAuditChecklistBox" class="grid-2"></div>
+            </section>
+        </main>
+
+        <!-- Printable A4 ISO 7.2 Training Completion Record -->
+        <section id="printCertSheet">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1f1b16; padding-bottom:12px; margin-bottom:16px;">
+                <div>
+                    <h1 style="font-size:1.45rem; font-weight:900;">法寶實業有限公司 FAPO ENTERPRISE CO., LTD.</h1>
+                    <div style="font-size:1.05rem; font-weight:800; margin-top:2px;">ISO 9001:2015 內部教育訓練暨適任性評核紀錄表（條文 7.2 佐證）</div>
+                </div>
+                <div style="text-align:right; font-size:0.82rem;">
+                    <div>表單編號：FAPO-QMS-72-01</div>
+                    <div id="prtRecordId">紀錄單號：—</div>
+                </div>
+            </div>
+            <table style="margin-bottom:16px; border:1px solid #000;">
+                <tr>
+                    <th style="width:18%; border:1px solid #000;">受訓同仁姓名</th><td id="prtName" style="width:32%; border:1px solid #000; font-weight:800;">—</td>
+                    <th style="width:18%; border:1px solid #000;">所屬廠區</th><td id="prtBranch" style="width:32%; border:1px solid #000;">—</td>
+                </tr>
+                <tr>
+                    <th style="border:1px solid #000;">職務類別</th><td id="prtRole" style="border:1px solid #000;">—</td>
+                    <th style="border:1px solid #000;">完訓測驗時間</th><td id="prtDate" style="border:1px solid #000;">—</td>
+                </tr>
+                <tr>
+                    <th style="border:1px solid #000;">課程名稱</th><td colspan="3" style="border:1px solid #000;">ISO 9001:2015 品質管理系統基礎觀念、崗位標準作業（SOP）與稽核實務訓練</td>
+                </tr>
+                <tr>
+                    <th style="border:1px solid #000;">訓練課綱摘要</th>
+                    <td colspan="3" style="border:1px solid #000; font-size:0.82rem; line-height:1.55;">
+                        1. ISO 9001 PDCA 循環、風險思維與四階文件架構<br>
+                        2. 訂單審查變更留痕（8.2）、進料批號 Mill Sheet 與儲位餘料可追溯管理（8.4 / 8.5.2）<br>
+                        3. 鋸床首件自檢、量具校正標籤管制（7.1.5）、裝車防護與送達電子簽收（8.5.4 / 8.6）<br>
+                        4. 不合格品隔離標示與矯正預防措施（8.7 / 10.2）
+                    </td>
+                </tr>
+                <tr>
+                    <th style="border:1px solid #000;">隨堂測驗成績</th><td id="prtScore" style="border:1px solid #000; font-size:1.1rem; font-weight:900;">—</td>
+                    <th style="border:1px solid #000;">適任性評定</th><td id="prtResult" style="border:1px solid #000; font-weight:900;">—</td>
+                </tr>
+            </table>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; margin-top:28px;">
+                <div style="border:1px solid #000; padding:12px; height:95px;"><strong>受訓同仁親筆簽名：</strong></div>
+                <div style="border:1px solid #000; padding:12px; height:95px;"><strong>單位主管複核簽章：</strong></div>
+                <div style="border:1px solid #000; padding:12px; height:95px;"><strong>品質管理代表核定：</strong></div>
+            </div>
+            <div style="margin-top:12px; font-size:0.75rem; color:#444;">保存年限：至少 3 年（電子檔同步留存於法寶雲端管理系統 data/iso_training_records.json）</div>
+        </section>
+    </div>
+
+    <script>
+        const ROLES_DATA = [
+            {
+                id: 'sales', label: '💼 業務部', clause: 'ISO 8.2 產品與服務要求審查 / 9.1.2 顧客滿意度',
+                steps: [
+                    '報價前確認客戶牌號與調質狀態（例如 6061-T6 與 6061-T651 預拉伸板不可混用）、厚度與長寬公差要求。',
+                    '使用法寶 ERP 開立正式報價單，若有特殊公差、雙面貼膜或須附原廠材質證明（Mill Sheet），務必寫入備註欄。',
+                    '客戶臨時來電更改尺寸、數量或交期時，必須在 LINE 官方帳號或 ERP 報價／銷貨單留下文字變更紀錄，並同步通知現場。',
+                    '收到客戶反映尺寸或外觀異常時，第一時間安撫並登錄異常紀錄，切勿私下口頭結案未留改善紀錄。'
+                ],
+                ng: '客戶電話說「長度從 800mm 改成 850mm」，業務只用口頭跟鋸床師傅講，沒改單也沒留 LINE 文字，結果切錯無從查證（違反 8.2.4）。',
+                ok: '客戶改尺寸後，立即在 LINE 覆誦確認「收到，改為 20×500×850mm 共 4 片」，並更新 ERP 派工單指示，單據與現場 100% 一致。',
+                evidence: 'ERP 報價單／銷貨單、客戶圖面檔（DXF/PDF）、訂單變更 LINE 對話或備註紀錄。'
+            },
+            {
+                id: 'qa_purch', label: '🛒 採購與品管', clause: 'ISO 8.4 外部供應商管制 / 7.1.5 量測設備管制',
+                steps: [
+                    '向合格供應商採購鋁板、圓棒與擠型材，採購單明確載明牌號、調質、規範（如 JIS / ASTM）及是否需附原廠 Mill Sheet。',
+                    '進料驗收（IQC）時核對爐批號、抽測厚度／外徑尺寸、檢查貼膜與板面有無壓傷或水斑氧化。',
+                    '定期執行「合格供應商年度評鑑」（依交期準時率、品質良率、配合度分級建檔於 ERP 廠商主檔）。',
+                    '列管廠內所有游標卡尺、分厘卡、捲尺與地磅，確保貼有「有效期限內之校正合格標籤」。'
+                ],
+                ng: '現場師傅拿一把刻度模糊、沒有貼校正標籤的自備舊捲尺量測出貨成品（外稽必開缺失 7.1.5！）。',
+                ok: '所有用於出貨放行檢驗的卡尺、捲尺與地磅皆編號列冊、定期內校或外校，貼上綠色合格標籤；純參考用尺貼「僅供參考」貼紙。',
+                evidence: '原廠材質證明（Mill Sheet）、進貨檢驗紀錄（ERP 進貨單磅差與批號）、供應商評鑑表、量具校正紀錄表。'
+            },
+            {
+                id: 'warehouse', label: '📦 倉管人員', clause: 'ISO 8.5.2 識別與可追溯性 / 8.5.4 防護',
+                steps: [
+                    '新料入庫時於 ERP 登錄廠區、儲位（如 TC-A01）、爐批號與實磅重，列印並張貼 A4 料架／板材 QR Code 識別標籤。',
+                    '嚴格執行「母料與餘料標示管理」：切剩回庫的餘料板，立刻用麥克筆或標籤標明「牌號＋厚度×寬×長＋原批號」放入餘料專區。',
+                    '鋁材存放做好墊木防潮、直立式 A 型架防彎曲、貼膜板防刮保護，不同牌號（如 5052 與 6061）分區或色標清楚隔離。',
+                    '發現氧化、撞傷或退貨待判材料，立即移至「🔴 不合格／待判隔離區」並掛紅牌，絕不與正常現貨混放。'
+                ],
+                ng: '角落堆了三塊沒寫牌號也沒貼標籤的鋁厚板餘料，沒人敢確定是 6061 還是 5083（違反 8.5.2 識別與追溯）。',
+                ok: '每塊入庫餘料當場寫上牌號、尺寸與批號並登錄 ERP 餘料專區，掃碼或目視 3 秒內就能確認身分。',
+                evidence: '儲位 QR 標籤、餘料身分標示、ERP 盤點與調撥紀錄、不合格品隔離區標示牌。'
+            },
+            {
+                id: 'saw', label: '🪚 鋸切技術師傅', clause: 'ISO 8.5.1 生產管制 / 8.6 產品放行檢驗',
+                steps: [
+                    '開機前執行每日機台點檢（鋸片狀態、切削油霧潤滑、氣壓夾具、真空吸盤無痕墊片清潔）。',
+                    '下刀前「三核對」：核對 ERP 派工看板上的 ① 合金牌號、② 厚度／外徑、③ 裁切長寬與片數。',
+                    '嚴格落實「首件自主檢驗」：切下第一片後，立即用合格捲尺／卡尺量測長寬與對角線公差，確認無誤才繼續批量裁切。',
+                    '萬一切錯尺寸或發現板面嚴重刮傷，立即停機隔離該件並回報主管，絕不自行湊數裝箱。'
+                ],
+                ng: '一次直接切完 20 片才發現看錯刻度少切 5mm，整批報廢重切，且機台旁放置逾期未點檢紀錄表。',
+                ok: '每單第一片必量長寬確認公差合格，並在手機工作站點選「完工回報」，清楚留下作業師傅與時間紀錄。',
+                evidence: 'ERP 現場派工單完工紀錄、機台日常保養點檢表、首件與最終尺寸自檢確認。'
+            },
+            {
+                id: 'driver', label: '🚚 物流司機', clause: 'ISO 8.5.4 搬運與交付防護 / 8.5.1 交付確認',
+                steps: [
+                    '裝車前掃描出貨單 QR Code，核對客戶名稱、件數與外觀包裝（墊木、護角、打包帶捆固是否牢靠）。',
+                    '車斗保持乾淨無鐵屑碎石，精密貼膜鋁板禁止重壓踩踏；遇雨天出車務必全程覆蓋防水帆布，避免鋁板淋雨產生水斑白鏽。',
+                    '送達客戶廠區卸貨後，使用手機 `/erp-mobile` 拍攝貨物送達實景照，並請客戶收貨人員於螢幕電子簽名（或簽回紙本出貨單）。',
+                    '若遇客戶現場無人收貨、拒收或臨時退回，立即於系統點選「未送達／原車回廠」並註明原因交回倉管清點。'
+                ],
+                ng: '下雨天未蓋帆布導致 5052 鋁板邊緣進水起白斑遭客戶退貨；或貨放警衛室沒拍照也沒簽名，事後客戶說沒收到。',
+                ok: '雨天必蓋防水布＋護角捆固，送達當場透過手機拍照＋電子簽收上傳 ERP，100% 留存交付鐵證。',
+                evidence: 'ERP 出車掃碼紀錄、送達現場照片（POD）、客戶電子簽名或紙本簽收單。'
+            },
+            {
+                id: 'admin', label: '🏢 行政與管理代表', clause: 'ISO 7.2 教育訓練 / 7.5 文件化資訊 / 9.2 內稽 / 9.3 管審',
+                steps: [
+                    '維護最新版四階文件清單，確保現場張貼的 SOP 與表格皆為「最新有效版」，作廢舊版立即收回或加蓋作廢章。',
+                    '新進同仁到職與年度培訓時，安排完成本專頁課程與隨堂測驗，留存完訓名冊（符合條文 7.2）。',
+                    '每年定期籌辦一次「內部稽核」與「管理審查會議」，彙整交期達成率、客訴矯正單（8D/CAR）與客戶滿意度報告。',
+                    '追蹤每張異常矯正單是否真正找出根本原因（Root Cause）並完成驗證結案，避免同樣錯誤重複發生。'
+                ],
+                ng: '鋸床旁貼了一張三年前手寫塗改、沒有版本號也沒有核准章的舊操作表（違反 7.5 文件管制）。',
+                ok: '現場公告之作業指導書統一印有文件編號、版次與發行日期，並與系統電子檔完全同步。',
+                evidence: '文件總覽表、ISO 7.2 教育訓練完訓名冊、內部稽核報告、管理審查會議紀錄、異常矯正單台帳。'
+            }
+        ];
+
+        const FLASHCARDS = [
+            { q: 'Q1：請問你們公司的「品質政策」是什麼？背不出來會被開缺失嗎？', a: '完全不用一字不漏死背！ISO 7.3 只要求員工「理解品質政策精神，並知道自己的工作怎麼貢獻品質」。只要自然回答：「我們公司的政策就是確保鋁材材質與尺寸正確、裁切與運送防護做好、準時交給客戶，遇到問題持續改善！」就是 100 分回答。', trap: '千萬別說：「我不知道耶，那是老闆貼在牆上看好看的，跟我沒關係。」' },
+            { q: 'Q2：（指著料架上一塊切剩的鋁板）這塊餘料怎麼知道是什麼材質、哪一批進來的？', a: '請指著板材上的標示或儲位標籤回答：「我們切剩回庫的餘料都會標上合金牌號（如 6061-T651）、厚寬長尺寸與原母板爐批號，並且登錄在雲端 ERP 的餘料專區，隨時查得到來源廠商與材質證明。」', trap: '千萬別說：「我用眼睛看顏色或憑記憶猜大概是 6061 啦！」' },
+            { q: 'Q3：（在鋸床旁）師傅請問你怎麼確定切出來的長寬尺寸符合客戶要求？', a: '回答：「我開切前會先看 ERP 派工單核對牌號、厚度跟尺寸；切出第一片時一定會做『首件自主檢驗』，用貼有合格校正標籤的捲尺或卡尺量長寬與對角線，確認在公差內才繼續切。」', trap: '千萬別拿出一把沒有校正貼紙的私人舊捲尺在老師面前量！' },
+            { q: 'Q4：如果量具（卡尺、捲尺、地磅）不小心摔到或超過校正日期怎麼辦？', a: '回答：「立即停止使用，貼上停用標示並交給品管／管理人員重新送校或更換合格量具；同時回頭檢查剛剛用這把尺量過的半成品有沒有尺寸誤差。」', trap: '千萬別說：「摔一下沒關係啦，看起來差不多準就繼續用。」' },
+            { q: 'Q5：客戶打電話給業務說「臨時要把厚度 15mm 改成 20mm」，你們怎麼處理？', a: '回答：「我們會請客戶在 LINE 或 Email 補一句確認訊息留痕，業務同步修改 ERP 報價單／派工單，並即時通知現場倉管與鋸床師傅換料，避免口頭傳話切錯。」', trap: '千萬別說：「我們都喊一聲就好，不用改單子那麼麻煩。」' },
+            { q: 'Q6：收貨時發現供應商送來的鋁板表面有嚴重刮傷或凹陷，怎麼處理？', a: '回答：「進料檢驗發現異常時，不會直接入正常庫存；我們會拍照存證、移到『不合格／待判隔離區』掛牌標示，並通知採購聯繫供應商退換貨。」', trap: '千萬別把不良品跟良品混放在同一層料架上沒有任何標示！' },
+            { q: 'Q7：萬一現場不小心把客戶要的 500mm 切成 480mm（切短了），該怎麼辦？', a: '回答：「馬上隔離這塊切錯的板材，回報主管重新調母料補切給客戶確保交期；切錯的那塊若尺寸夠大，改標實際尺寸轉入 ERP 餘料庫待後續小單優先消化，並檢討為何看錯刻度避免再犯。」', trap: '千萬別把超差品偷塞在棧板中間出貨給客戶！' },
+            { q: 'Q8：下雨天貨車出車配送鋁板時，有哪些品質防護措施？', a: '回答：「鋁板淋雨悶住容易產生水斑氧化（白鏽），我們在室內裝卸區上貨，棧板加墊木、護角與打包帶固定，出車前一定全程蓋好防水帆布，送達客戶端拍照並電子簽收。」', trap: '千萬別說：「開快一點就淋不到多少雨了。」' },
+            { q: 'Q9：你們怎麼評估鋁材供應商或外包加工廠好不好？', a: '回答：「我們建立了合格供應商名冊，平常進貨會紀錄磅差、材質證明與表面品質，每年會依據『品質良率、交期準時度、異常配合度』做定期評鑑。」', trap: '千萬別說：「誰便宜就跟誰買，沒在紀錄好壞。」' },
+            { q: 'Q10：現場牆上貼的作業指導書（SOP），如果跟實際操作不一樣怎麼辦？', a: '回答：「ISO 講求說寫做一致。如果是現場製程已經升級更好做，我們會向主管反應提出文件修訂換版；如果是操作人員漏做步驟，就立即恢復照標準 SOP 執行。」', trap: '千萬別自己在受控 SOP 上用原子筆亂塗改數字！' },
+            { q: 'Q11：新進同仁剛來廠區報到，還不熟鋁材牌號跟鋸床安全，怎麼確保他不會做錯？', a: '回答：「新人會先接受職前教育訓練（包含本系統 ISO 與崗位 SOP 課程及測驗），現場由資深師傅帶領實作，經主管確認適任合格後才獨立作業，並留存訓練紀錄（條文 7.2）。」', trap: '千萬別說：「來了直接叫他自己摸索切看看就會了。」' },
+            { q: 'Q12：稽核老師問問題時如果一時緊張忘記某個表單名稱，該怎麼應對？', a: '回答：「保持微笑、誠實穩重！可以說：『老師不好意思，正確表單名稱我開電腦 ERP 畫面直接操作給您看！』稽核允許查閱系統與文件，最忌諱不懂裝懂胡亂編造。」', trap: '千萬別憑空瞎編根本不存在的規定或數據！' }
+        ];
+
+        const QUIZ_QUESTIONS = [
+            {
+                q: '1. ISO 9001:2015 品質管理系統最核心的日常精神為何？',
+                opts: ['A. 寫越多越厚的紙本報告越好', 'B. 說、寫、做一致，流程穩定且每批材料紀錄可追溯', 'C. 只要稽核前一天熬夜補簽名就好', 'D. 只有品管部門需要管，其他部門不用理會'],
+                ans: 1,
+                exp: 'ISO 9001 強調全員參與及「說寫做一致、留存真實可追溯證據」，並非形式主義作文。'
+            },
+            {
+                q: '2. 客戶來電臨時要求將 6061 鋁板裁切長度由 600mm 改為 650mm，業務正確作法為何？',
+                opts: ['A. 口頭去跟師傅喊一聲就好，不用改單', 'B. 先切原本的 600mm 出貨再說', 'C. 於 LINE／Email 留存客戶文字確認，同步更新 ERP 單據並通知現場', 'D. 等月底結帳再改尺寸'],
+                ans: 2,
+                exp: '依 ISO 8.2.4 產品與服務要求變更，訂單變更必須留存書面／電子紀錄並即時傳達至相關作業人員。'
+            },
+            {
+                q: '3. 母板裁切後剩下一塊 6061-T651（25×450×1200mm）可用餘料，正確處置方式為何？',
+                opts: ['A. 直接塞在料架角落不用寫字，反正師傅記得住', 'B. 當廢鋁直接丟掉', 'C. 清楚標示合金牌號、尺寸與原批號，並登錄 ERP 餘料專區入庫', 'D. 跟 5052 薄板混疊在一起'],
+                ans: 2,
+                exp: '依 ISO 8.5.2 識別與可追溯性，餘料必須保留清楚身分與批號標示，杜絕混料風險。'
+            },
+            {
+                q: '4. 鋸床師傅接到 30 片裁切派工單時，下列哪個步驟最能防止整批切錯報廢？',
+                opts: ['A. 閉著眼睛一次切完 30 片再量', 'B. 開切前核對牌號厚度，切下第 1 片立即用合格量具進行「首件自主檢驗」', 'C. 隨便拿一把沒貼校正標籤的舊尺量一下', 'D. 完全不用量，相信機器絕對不會偏'],
+                ans: 1,
+                exp: '下刀前核對工令＋首件自主檢驗＋使用校正合格量具，是 ISO 8.5.1 與 8.6 最關鍵的製程防呆。'
+            },
+            {
+                q: '5. 用於出貨檢驗的游標卡尺或捲尺若「超過校正有效期限」或摔落變形，應如何處理？',
+                opts: ['A. 繼續拿來量出貨尺寸沒關係', 'B. 立即停用隔離並送重新校正，且追溯確認近期量測品是否受影響', 'C. 把過期貼紙撕掉假裝沒看到', 'D. 借給隔壁同事用'],
+                ans: 1,
+                exp: '依 ISO 7.1.5 監視與量測資源，逾期或失準量具嚴禁用於品質放行判定，並須評估先前量測結果之有效性。'
+            },
+            {
+                q: '6. 進料或現場發現一塊鋁厚板有嚴重撞凹超差（不合格品），第一步應該怎麼做？',
+                opts: ['A. 放回正常成品區最下面藏起來', 'B. 立即移至「不合格／待判隔離區」清楚掛牌標示，並通報開立異常紀錄', 'C. 直接照常裝車出貨給客戶', 'D. 不告知任何人自行丟棄'],
+                ans: 1,
+                exp: '依 ISO 8.7 不符合輸出之管制，不合格品必須立即識別並隔離，防止非預期混入良品出貨。'
+            },
+            {
+                q: '7. 物流司機駕駛法寶貨車配送貼膜鋁板遇上大雨時，標準作業應包含哪些動作？',
+                opts: ['A. 墊木護角固定、全程覆蓋防水帆布防潮，送達客戶端用手機拍照並電子簽收', 'B. 不用蓋帆布直接開過去', 'C. 貨丟在客戶門口不用簽收直接離開', 'D. 直接踩在客戶貼膜鋁板上面綁繩子'],
+                ans: 0,
+                exp: '依 ISO 8.5.4 防護與交付管制，運輸途中須防碰撞與防雨氧化，並留存送達簽收證明（POD）。'
+            },
+            {
+                q: '8. 外稽老師在現場問你「公司的品質政策是什麼」時，怎麼回答最恰當？',
+                opts: ['A. 回答「我不知道，那是老闆的事」', 'B. 亂編一堆沒聽過的英文縮寫', 'C. 用自己的話自然說出大意：「確保材質規格正確、裁切防護到位、準時交貨並持續改善」', 'D. 轉頭跑去廁所躲起來'],
+                ans: 2,
+                exp: 'ISO 7.3 認知條文不要求死背逐字稿，只要理解公司品質政策精神及自身工作對品質的影響即可。'
+            },
+            {
+                q: '9. 在公司正式通過第三方驗證機構審查並取得 ISO 9001 證書「之前」，對外報價單或官網可以寫「本公司已通過 ISO 9001 認證」嗎？',
+                opts: ['A. 可以先寫沒關係，反正以後會過', 'B. 絕對禁止！未獲發證前對外宣稱屬不實標示，僅可作為內部訓練與制度建置使用', 'C. 客戶沒問就可以寫', 'D. 印在名片上比較好看'],
+                ans: 1,
+                exp: '誠信合規鐵律：未正式取得認證證書前，嚴禁對外宣稱已通過驗證，以免觸犯法規與損及商譽。'
+            },
+            {
+                q: '10. 當客戶反映收到的裁切件有毛邊或尺寸偏差時，ISO「矯正措施（10.2）」要求我們做到哪一步才算真正結案？',
+                opts: ['A. 補寄一片給客戶就結束，不用管為什麼切錯', 'B. 罵師傅一頓就好', 'C. 除緊急補換貨（圍堵）外，更要找出「根本原因」調整製程防呆，確認後續不再重複發生', 'D. 把客訴紀錄刪掉'],
+                ans: 2,
+                exp: 'ISO 10.2 區分「立即處置（換貨）」與「矯正措施（消除根本原因防止再發）」，兩者皆完成才算有效改善。'
+            }
+        ];
+
+        const AUDIT_CHECKLIST = [
+            '所有在庫鋁板、圓棒、擠型材皆有清楚儲位與牌號標示，無「無名白板」。',
+            '餘料專區每一塊餘料皆已標註「合金牌號＋厚×寬×長＋批號」，並與 ERP 一致。',
+            '不合格品／退貨待判區有明顯紅線或標示牌，未與正常良品混放。',
+            '現場所有游標卡尺、捲尺、分厘卡、地磅皆貼有「有效期限內」校正標籤。',
+            '鋸床與剪床旁之日常保養點檢表已確實勾填至當日，無空白漏簽或超前預簽。',
+            '現場張貼之 SOP 作業指導書皆為最新受控版，無私自手寫塗改或舊版殘留。',
+            '近期進貨單皆可查到對應供應商與原廠材質證明（Mill Sheet）歸檔。',
+            '近期訂單若有尺寸或數量變更，ERP 備註或 LINE 皆留有客戶確認紀錄。',
+            '近期出貨單皆有完整司機送達照片（POD）或客戶簽收回單。',
+            '貨車車斗整潔，護角、墊木與雨天防水帆布齊備完好。',
+            '全體受訓同仁皆已完成本專頁 10 題測驗並登錄於 ISO 7.2 完訓名冊。',
+            '同仁皆了解品質政策大意：「材質規格正確、裁切防護到位、異常追溯持續改善」。'
+        ];
+
+        let ACTIVE_ROLE_ID = 'sales';
+        let ROSTER_CACHE = [];
+        let LAST_SUBMITTED_REC = null;
+        let _activeCardSpeechBtn = null;
+
+        function getToken() {
+            return localStorage.getItem('fapo_erp_token') || sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
+        }
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        async function verifyTrnAuth() {
+            const tok = getToken();
+            if (!tok) { document.getElementById('trnLoginScreen').classList.remove('hidden'); return; }
+            try {
+                const r = await fetch('/api_erp.php?action=iso_training_records', { headers: { 'Authorization': 'Bearer ' + tok } });
+                const d = await r.json();
+                if (r.status === 401 || d.auth_required || !d.success) {
+                    document.getElementById('trnLoginScreen').classList.remove('hidden');
+                    return;
+                }
+                ROSTER_CACHE = d.records || [];
+                initTrnApp();
+            } catch (_) {
+                document.getElementById('trnLoginScreen').classList.remove('hidden');
+            }
+        }
+
+        async function doTrnLogin() {
+            const pw = document.getElementById('trnPwd').value.trim();
+            const err = document.getElementById('trnLoginErr');
+            err.textContent = '';
+            try {
+                const r = await fetch('/api_erp.php?action=login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                const d = await r.json();
+                if (d.success && d.token) {
+                    localStorage.setItem('fapo_erp_token', d.token);
+                    sessionStorage.setItem('fapo_admin_token', d.token);
+                    await loadRoster();
+                    initTrnApp();
+                } else {
+                    err.textContent = d.message || '管理密碼錯誤';
+                }
+            } catch (_) {
+                err.textContent = '連線異常，請稍後再試';
+            }
+        }
+
+        async function loadRoster() {
+            try {
+                const r = await fetch('/api_erp.php?action=iso_training_records', { headers: { 'Authorization': 'Bearer ' + getToken() } });
+                const d = await r.json();
+                if (d.success) ROSTER_CACHE = d.records || [];
+            } catch (_) {}
+        }
+
+        function initTrnApp() {
+            document.getElementById('trnLoginScreen').classList.add('hidden');
+            document.getElementById('trnMainApp').classList.remove('hidden');
+            renderRoles();
+            renderFlashcards();
+            renderQuiz();
+            renderRoster();
+            renderAuditChecklist();
+
+            const player = document.getElementById('trnAudioPlayer');
+            player.addEventListener('play', () => {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                document.getElementById('btnToggleLecture').textContent = '⏸ 暫停導讀';
+            });
+            player.addEventListener('pause', () => {
+                document.getElementById('btnToggleLecture').textContent = '▶ 播放課程導讀';
+            });
+            player.addEventListener('ended', () => {
+                document.getElementById('btnToggleLecture').textContent = '▶ 播放課程導讀';
+            });
+        }
+
+        function switchTrnTab(key, btn) {
+            document.querySelectorAll('.mod-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const map = { basics: 'modBasics', roles: 'modRoles', flashcards: 'modFlashcards', quiz: 'modQuiz', checklist: 'modChecklist' };
+            Object.entries(map).forEach(([k, id]) => {
+                document.getElementById(id).classList.toggle('hidden', k !== key);
+            });
+        }
+
+        // --- Audio Controls ---
+        function switchTrnVoice() {
+            const v = document.getElementById('trnVoiceSel').value;
+            const p = document.getElementById('trnAudioPlayer');
+            const wasPlaying = !p.paused;
+            p.src = `/static/audio/iso_training_${v}.mp3?v=20261204`;
+            p.playbackRate = +document.getElementById('trnSpeedSel').value || 1;
+            if (wasPlaying) p.play().catch(() => {});
+        }
+        function setTrnSpeed() {
+            const p = document.getElementById('trnAudioPlayer');
+            p.playbackRate = +document.getElementById('trnSpeedSel').value || 1;
+        }
+        function toggleLectureAudio() {
+            const p = document.getElementById('trnAudioPlayer');
+            if (p.paused) {
+                stopCardSpeech();
+                p.play().catch(() => {});
+            } else {
+                p.pause();
+            }
+        }
+        function stopAllTrnAudio() {
+            const p = document.getElementById('trnAudioPlayer');
+            p.pause();
+            p.currentTime = 0;
+            document.getElementById('btnToggleLecture').textContent = '▶ 播放課程導讀';
+            stopCardSpeech();
+        }
+        function stopCardSpeech() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            if (_activeCardSpeechBtn) {
+                _activeCardSpeechBtn.textContent = '🔊 朗讀回答';
+                _activeCardSpeechBtn = null;
+            }
+        }
+        function speakCardAnswer(idx, btn, evt) {
+            if (evt) evt.stopPropagation();
+            if (!('speechSynthesis' in window)) return;
+            if (_activeCardSpeechBtn === btn) {
+                stopCardSpeech();
+                return;
+            }
+            const p = document.getElementById('trnAudioPlayer');
+            if (p && !p.paused) p.pause();
+            stopCardSpeech();
+            const item = FLASHCARDS[idx];
+            if (!item) return;
+            const u = new SpeechSynthesisUtterance(item.q + '。標準回答：' + item.a);
+            u.lang = 'zh-TW';
+            u.rate = 1.04;
+            _activeCardSpeechBtn = btn;
+            btn.textContent = '⏹️ 停止朗讀';
+            u.onend = () => { if (_activeCardSpeechBtn === btn) { btn.textContent = '🔊 朗讀回答'; _activeCardSpeechBtn = null; } };
+            u.onerror = () => { if (_activeCardSpeechBtn === btn) { btn.textContent = '🔊 朗讀回答'; _activeCardSpeechBtn = null; } };
+            window.speechSynthesis.speak(u);
+        }
+
+        // --- Module 2: Roles ---
+        function renderRoles() {
+            document.getElementById('rolePills').innerHTML = ROLES_DATA.map(r => `
+                <button type="button" class="role-pill ${r.id === ACTIVE_ROLE_ID ? 'active' : ''}" onclick="selectRole('${r.id}')">${esc(r.label)}</button>
+            `).join('');
+            const cur = ROLES_DATA.find(r => r.id === ACTIVE_ROLE_ID) || ROLES_DATA[0];
+            document.getElementById('roleDetailBox').innerHTML = `
+                <div class="card" style="border-width:1.5px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <h4 style="font-size:1.12rem;">${esc(cur.label)} · 標準作業重點</h4>
+                        <span class="badge badge-blue">${esc(cur.clause)}</span>
+                    </div>
+                    <div style="font-weight:800; font-size:0.9rem; margin-bottom:6px;">📋 每日必做 4 大標準步驟：</div>
+                    <ol style="padding-left:20px; font-size:0.88rem; margin-bottom:14px;">
+                        ${cur.steps.map(s => `<li style="margin-bottom:6px;">${esc(s)}</li>`).join('')}
+                    </ol>
+                    <div class="ng-ok-grid">
+                        <div class="box-ng">
+                            <div style="font-weight:900; color:#991b1b; margin-bottom:4px;">❌ 稽核紅線（NG 缺失行為）</div>
+                            <div style="font-size:0.85rem; color:#7f1d1d;">${esc(cur.ng)}</div>
+                        </div>
+                        <div class="box-ok">
+                            <div style="font-weight:900; color:#166534; margin-bottom:4px;">✅ 標準示範（OK 正確作法）</div>
+                            <div style="font-size:0.85rem; color:#14532d;">${esc(cur.ok)}</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:12px; padding:10px 12px; background:var(--surface-2); border-radius:8px; font-size:0.84rem;">
+                        <strong>🗂️ 稽核必查留存證據：</strong>${esc(cur.evidence)}
+                    </div>
+                </div>
+            `;
+        }
+        function selectRole(id) { ACTIVE_ROLE_ID = id; renderRoles(); }
+
+        // --- Module 3: Flashcards ---
+        function renderFlashcards() {
+            document.getElementById('flashcardsBox').innerHTML = FLASHCARDS.map((fc, i) => `
+                <div class="qa-card">
+                    <div class="qa-q" onclick="document.getElementById('qaAns${i}').classList.toggle('hidden')">
+                        <span>${esc(fc.q)}</span>
+                        <div style="display:flex; gap:6px; align-items:center; flex-shrink:0;">
+                            <button type="button" class="btn btn-sm" onclick="speakCardAnswer(${i}, this, event)">🔊 朗讀回答</button>
+                            <span class="badge">展開解析 ▾</span>
+                        </div>
+                    </div>
+                    <div id="qaAns${i}" class="qa-a ${i < 2 ? '' : 'hidden'}">
+                        <div style="color:#166534; font-weight:800; margin-bottom:6px;">✅ 滿分標準回答：${esc(fc.a)}</div>
+                        <div style="color:#991b1b; font-size:0.82rem; background:#fef2f2; padding:7px 10px; border-radius:7px;">⚠️ 扣分地雷：${esc(fc.trap)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function toggleAllFlashcards(open) {
+            FLASHCARDS.forEach((_, i) => {
+                document.getElementById('qaAns' + i)?.classList.toggle('hidden', !open);
+            });
+        }
+
+        // --- Module 4: Quiz & ISO 7.2 Roster ---
+        function renderQuiz() {
+            document.getElementById('quizQuestionsBox').innerHTML = QUIZ_QUESTIONS.map((item, qi) => `
+                <div class="quiz-item" id="quizCard${qi}">
+                    <div style="font-weight:900; font-size:0.93rem; margin-bottom:6px;">${esc(item.q)}</div>
+                    ${item.opts.map((opt, oi) => `
+                        <label class="quiz-opt" id="quizOpt_${qi}_${oi}">
+                            <input type="radio" name="q_${qi}" value="${oi}" style="margin-top:4px;">
+                            <span>${esc(opt)}</span>
+                        </label>
+                    `).join('')}
+                    <div id="quizExp${qi}" class="quiz-explain hidden"></div>
+                </div>
+            `).join('');
+        }
+
+        async function submitIsoQuiz() {
+            const name = document.getElementById('quizStaffName').value.trim();
+            const branch = document.getElementById('quizBranch').value;
+            const role = document.getElementById('quizRole').value;
+            if (!name) {
+                alert('請先填寫「同仁姓名」再交卷！');
+                document.getElementById('quizStaffName').focus();
+                return;
+            }
+            let unanswered = [];
+            let score = 0;
+            QUIZ_QUESTIONS.forEach((item, qi) => {
+                const picked = document.querySelector(`input[name="q_${qi}"]:checked`);
+                if (!picked) unanswered.push(qi + 1);
+            });
+            if (unanswered.length) {
+                alert(`尚有第 ${unanswered.join('、')} 題未作答，請完成全部 10 題！`);
+                return;
+            }
+
+            QUIZ_QUESTIONS.forEach((item, qi) => {
+                const pickedVal = parseInt(document.querySelector(`input[name="q_${qi}"]:checked`).value, 10);
+                const ok = pickedVal === item.ans;
+                if (ok) score += 10;
+                const expEl = document.getElementById('quizExp' + qi);
+                expEl.classList.remove('hidden');
+                expEl.style.background = ok ? '#f0fdf4' : '#fef2f2';
+                expEl.style.color = ok ? '#166534' : '#991b1b';
+                expEl.textContent = (ok ? '✅ 答對！' : `❌ 答錯（正確答案為選項 ${['A','B','C','D'][item.ans]}）。`) + ' 解析：' + item.exp;
+            });
+
+            const passed = score >= 80;
+            const banner = document.getElementById('quizScoreBanner');
+            banner.style.color = passed ? 'var(--emerald)' : 'var(--cinnabar)';
+            banner.textContent = `測驗得分：${score} 分 — ${passed ? '🎉 恭喜合格（已登錄 ISO 7.2 完訓名冊）！' : '⚠️ 未達 80 分及格標準，請詳閱解析後重新測驗'}`;
+
+            // Persist to server
+            try {
+                const r = await fetch('/api_erp.php?action=iso_training_records', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() },
+                    body: JSON.stringify({ staff_name: name, branch, role, score })
+                });
+                const d = await r.json();
+                if (d.success) {
+                    ROSTER_CACHE = d.records || [];
+                    LAST_SUBMITTED_REC = d.record;
+                    renderRoster();
+                    fillPrintSheet(d.record);
+                    document.getElementById('btnPrintCert').classList.remove('hidden');
+                }
+            } catch (_) {}
+        }
+
+        function fillPrintSheet(rec) {
+            if (!rec) return;
+            document.getElementById('prtRecordId').textContent = '紀錄單號：' + rec.id;
+            document.getElementById('prtName').textContent = rec.staff_name;
+            document.getElementById('prtBranch').textContent = rec.branch;
+            document.getElementById('prtRole').textContent = rec.role;
+            document.getElementById('prtDate').textContent = rec.completed_at;
+            document.getElementById('prtScore').textContent = rec.score + ' 分（滿分 100 分，80 分及格）';
+            document.getElementById('prtResult').textContent = rec.passed ? '☑ 評核合格（具備崗位品質認知）' : '☐ 待補訓重測';
+        }
+
+        function resetIsoQuiz() {
+            document.querySelectorAll('#quizQuestionsBox input[type="radio"]').forEach(r => { r.checked = false; });
+            QUIZ_QUESTIONS.forEach((_, qi) => document.getElementById('quizExp' + qi)?.classList.add('hidden'));
+            document.getElementById('quizScoreBanner').textContent = '';
+            window.scrollTo({ top: 240, behavior: 'smooth' });
+        }
+
+        function renderRoster() {
+            document.getElementById('badgeRecordCnt').textContent = ROSTER_CACHE.length ? `${ROSTER_CACHE.length} 筆完訓` : 'ISO 7.2';
+            const body = document.getElementById('rosterTableBody');
+            if (!ROSTER_CACHE.length) {
+                body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:16px;">目前尚無測驗紀錄，歡迎成為第一位完成測驗的同仁！</td></tr>';
+                return;
+            }
+            body.innerHTML = ROSTER_CACHE.map(r => `
+                <tr>
+                    <td><code>${esc(r.id)}</code></td>
+                    <td>${esc(r.completed_at)}</td>
+                    <td>${esc(r.branch)}</td>
+                    <td>${esc(r.role)}</td>
+                    <td><strong>${esc(r.staff_name)}</strong></td>
+                    <td style="font-weight:900; color:${r.passed ? 'var(--emerald)' : 'var(--cinnabar)'};">${r.score} 分</td>
+                    <td><span class="badge ${r.passed ? 'badge-green' : ''}">${r.passed ? '✅ 合格完訓' : '⚠️ 待補測'}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function exportTrainingRosterCsv() {
+            if (!ROSTER_CACHE.length) { alert('尚無完訓紀錄可匯出'); return; }
+            const hdr = ['紀錄編號', '完訓時間', '廠區', '職務', '同仁姓名', '測驗分數', '評定結果', '課程名稱'];
+            const rows = [hdr.join(',')].concat(ROSTER_CACHE.map(r => [
+                r.id, r.completed_at, r.branch, r.role, `"${r.staff_name}"`, r.score, r.passed ? '合格' : '待補測', `"${r.course}"`
+            ].join(',')));
+            const blob = new Blob(['\ufeff' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `法寶實業_ISO7.2教育訓練完訓名冊_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+        }
+
+        // --- Module 5: 12-Point Pre-Audit Checklist ---
+        function getSavedChecks() {
+            try { return JSON.parse(localStorage.getItem('fapo_iso_preaudit_chk') || '{}'); } catch (_) { return {}; }
+        }
+        function renderAuditChecklist() {
+            const saved = getSavedChecks();
+            let doneCnt = 0;
+            document.getElementById('preAuditChecklistBox').innerHTML = AUDIT_CHECKLIST.map((txt, idx) => {
+                const checked = !!saved[idx];
+                if (checked) doneCnt++;
+                return `
+                    <label class="card" style="display:flex; gap:10px; align-items:flex-start; cursor:pointer; background:${checked ? '#f0fdf4' : '#fff'}; border-color:${checked ? '#86efac' : 'var(--border)'};">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleAuditCheck(${idx}, this.checked)" style="margin-top:5px; transform:scale(1.2);">
+                        <span style="font-size:0.87rem; font-weight:${checked ? '800' : '500'}; color:${checked ? '#166534' : 'var(--text)'};"><strong>#${idx + 1}</strong> ${esc(txt)}</span>
+                    </label>`;
+            }).join('');
+            document.getElementById('badgeChkPct').textContent = `${doneCnt}/${AUDIT_CHECKLIST.length}`;
+        }
+        function toggleAuditCheck(idx, val) {
+            const saved = getSavedChecks();
+            saved[idx] = val;
+            localStorage.setItem('fapo_iso_preaudit_chk', JSON.stringify(saved));
+            renderAuditChecklist();
+        }
+        function resetAuditChecklist() {
+            localStorage.removeItem('fapo_iso_preaudit_chk');
+            renderAuditChecklist();
+        }
+
+        verifyTrnAuth();
+    </script>
+</body>
+</html>

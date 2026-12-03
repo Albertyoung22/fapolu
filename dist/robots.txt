@@ -9,6 +9,8 @@ Disallow: /erp-print
 Disallow: /erp_print.html
 Disallow: /iso-guide
 Disallow: /iso_guide.html
+Disallow: /iso-training
+Disallow: /iso_training.html
 Disallow: /staff-hub
 Disallow: /staff_hub.html
 Disallow: /internal-lab

@@ -2100,4 +2100,37 @@ if ($action === 'ai_parse_rfq') {
     exit;
 }
 
+// 20. ISO 9001 Clause 7.2 Internal Training Quiz Records (Save & List)
+if ($action === 'iso_training_records') {
+    $rec_file = $DATA_DIR . '/iso_training_records.json';
+    $records = file_exists($rec_file) ? (json_decode(@file_get_contents($rec_file), true) ?: array()) : array();
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $staff_name = trim($input['staff_name'] ?? '');
+        $branch = trim($input['branch'] ?? '台北總公司');
+        $role = trim($input['role'] ?? '一般同仁');
+        $score = max(0, min(100, intval($input['score'] ?? 0)));
+        $passed = $score >= 80;
+        if ($staff_name === '') {
+            echo json_encode(array('success' => false, 'message' => '請輸入同仁姓名'), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        $new_rec = array(
+            'id' => 'TRN-' . date('Ymd-His') . '-' . substr(md5($staff_name . microtime(true)), 0, 4),
+            'staff_name' => $staff_name,
+            'branch' => $branch,
+            'role' => $role,
+            'course' => 'ISO 9001:2015 品質管理系統內部基礎與崗位實務訓練',
+            'score' => $score,
+            'passed' => $passed,
+            'completed_at' => date('Y-m-d H:i:s')
+        );
+        array_unshift($records, $new_rec);
+        @file_put_contents($rec_file, json_encode($records, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+        echo json_encode(array('success' => true, 'record' => $new_rec, 'records' => $records, 'message' => '已登錄 ISO 7.2 教育訓練測驗紀錄！'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    echo json_encode(array('success' => true, 'records' => $records), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4+5 (Smart Engines Suite) API', 'version' => '5.0'));

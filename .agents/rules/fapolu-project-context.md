@@ -23,6 +23,7 @@ description: 法寶實業 (fapolu.com.tw) 官網、後台管理系統與 LINE �
   - `/admin` -> `admin.html`（法寶詢價管理後台，含客戶詢價管理、現貨與模具規格庫、最新消息公布欄、B2B 獵線與推展，以及直連 `/erp` 按鈕）
   - `/erp`、`/erp-mobile`、`/erp-print` -> 雲端金屬專屬進銷存 ERP v4.0 全四期對標鼎基套件（`dist/erp.html`、`dist/erp_mobile.html`、`dist/erp_print.html`、`dist/api_erp.php`；資料落地於 `httpdocs/data/erp_store.json` + MariaDB `erp_snapshots` + `data/drawings/` + `data/pod_photos/`；禁止搜尋引擎收錄於 `robots.txt`）
   - `/iso-guide` -> `dist/iso_guide.html`（法寶內部同仁專用 ISO 9001 系統輔助 7 大作法導入指引專頁，含密碼登入門檻、`noindex`、`robots.txt` 禁止收錄、角色篩選、語音導讀與稽核 Q&A）
+  - `/iso-training` -> `dist/iso_training.html`（法寶內部同仁專用 ISO 9001:2015 教育訓練學院專頁，含 5 大課程模組、6 崗位 SOP、12 題外稽翻卡問答、10 題隨堂測驗、雲端持久化 ISO 7.2 完訓名冊 `data/iso_training_records.json`、A4 完訓簽名表列印與 Edge-TTS 雙女聲導讀；含密碼門檻、`noindex, nofollow` 與 `robots.txt` 禁止收錄）
   - `/staff-hub`、`/internal-lab` -> `dist/staff_hub.html`、`dist/physics_lab.html`（法寶內部同仁專用教育訓練與工具專區，集中保留 5 大下架單元：6 大鋁合金物理互動實驗室、10 篇金屬技術百科、設備與公差參考矩陣、產業應用案例與 50 張保留視覺圖庫；含密碼登入門檻、`noindex, nofollow` 與 `robots.txt` 禁止收錄，並永久留存於 Git tag `archive-pre-cleanup-20261202` 以便日後隨時重返官網）
   - `/yangtech`、`/yangtech/admin` -> 揚州數位轉型專案介紹頁與後台（`yangtech_admin.html`、`api_yangtech.php`）
   - `/api/*` -> 由 `api_proxy.php` 原生處理並讀寫 `httpdocs/data/*.json`
