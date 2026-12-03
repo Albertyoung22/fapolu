@@ -152,7 +152,10 @@
             <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="FAPO" style="width:56px; margin-bottom:10px;">
             <h2 style="font-size:1.2rem; margin-bottom:6px;">廠區現場登入</h2>
             <p style="font-size:0.84rem; color:var(--muted); margin-bottom:16px;">倉管掃碼盤點 · 鋸切派工報工 · 專車司機簽收</p>
-            <input type="password" id="mPwd" class="m-input" placeholder="請輸入法寶管理密碼">
+            <div style="position:relative; margin-bottom:10px;">
+                <input type="password" id="mPwd" class="m-input" style="margin-bottom:0; padding-right:44px;" placeholder="請輸入法寶管理密碼" onkeydown="if(event.key==='Enter') doMobileLogin()">
+                <button type="button" onclick="toggleTempPwd('mPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px 8px; color:#6b6255;">👁️</button>
+            </div>
             <button type="button" class="m-btn m-btn-red" onclick="doMobileLogin()">🔐 進入現場工作站</button>
         </div>
     </main>
@@ -301,10 +304,27 @@
         async function doMobileLogout() {
             ['fapo_erp_token', 'fapo_admin_token'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
             try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (_) {}
-            document.getElementById('mPwd').value = '';
+            const pwEl = document.getElementById('mPwd');
+            pwEl.value = '';
+            pwEl.type = 'password';
             document.getElementById('mWorkspace').classList.add('hidden');
             document.getElementById('mLogin').classList.remove('hidden');
             toast('已安全登出');
+        }
+        const _pwdTimers = {};
+        function toggleTempPwd(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            clearTimeout(_pwdTimers[inputId]);
+            if (el.type === 'password') {
+                el.type = 'text';
+                btn.textContent = '🙈';
+                _pwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
+            } else {
+                el.type = 'password';
+                btn.textContent = '👁️';
+            }
+            el.focus();
         }
 
         function switchMobileView(v, btn) {

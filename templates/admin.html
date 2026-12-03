@@ -716,6 +716,21 @@
             if (ls) ls.style.display = 'none';
             if (db) db.style.display = 'block';
         }
+        const _adminPwdTimers = {};
+        window.toggleTempPwd = function(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            clearTimeout(_adminPwdTimers[inputId]);
+            if (el.type === 'password') {
+                el.type = 'text';
+                btn.textContent = '🙈';
+                _adminPwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
+            } else {
+                el.type = 'password';
+                btn.textContent = '👁️';
+            }
+            el.focus();
+        };
     </script>
 <div id="loginScreen" style="display:none;">
     <!-- =====================================================================
@@ -742,7 +757,10 @@
             <form id="loginForm">
                 <div class="form-group">
                     <label for="adminPwd">管理員登入密碼</label>
-                    <input type="password" id="adminPwd" class="input-control" placeholder="請輸入管理密碼..." required autofocus autocomplete="current-password">
+                    <div style="position:relative;">
+                        <input type="password" id="adminPwd" class="input-control" style="padding-right:44px;" placeholder="請輸入管理密碼..." required autofocus autocomplete="current-password">
+                        <button type="button" onclick="toggleTempPwd('adminPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px 8px; color:#6b6255;">👁️</button>
+                    </div>
                 </div>
                 <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 12px; margin-top: 6px;">
                     🔐 登入詢價管理系統
@@ -1509,7 +1527,10 @@
                 </div>
                 <div class="form-group full" style="grid-column: 1 / -1; margin-bottom: 0;">
                     <label>修改管理後台登入密碼 (留空則維持原密碼)</label>
-                    <input type="password" id="cfgNewAdminPwd" class="input-control" placeholder="若欲變更 /admin 登入密碼請在此輸入新密碼">
+                    <div style="position:relative;">
+                        <input type="password" id="cfgNewAdminPwd" class="input-control" style="padding-right:44px;" placeholder="若欲變更 /admin 登入密碼請在此輸入新密碼">
+                        <button type="button" onclick="toggleTempPwd('cfgNewAdminPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px 8px; color:#6b6255;">👁️</button>
+                    </div>
                 </div>
             </div>
 

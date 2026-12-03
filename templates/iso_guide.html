@@ -399,7 +399,10 @@
             <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
             <h1>🏅 ISO 9001 內部導入指引專頁</h1>
             <p>本頁面為法寶實業內部同仁作業規劃與教育訓練專用<br>請輸入法寶後台管理密碼登入檢視</p>
-            <input type="password" id="isoPwd" class="login-input" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doIsoLogin()">
+            <div style="position:relative; margin-bottom:12px;">
+                <input type="password" id="isoPwd" class="login-input" style="margin-bottom:0; padding-right:44px;" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doIsoLogin()">
+                <button type="button" onclick="toggleTempPwd('isoPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px 8px; color:#6b6255;">👁️</button>
+            </div>
             <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="doIsoLogin()">🔐 登入內部專頁</button>
             <div id="isoLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
         </div>
@@ -780,7 +783,9 @@
         }
 
         async function doIsoLogin() {
-            const pw = document.getElementById('isoPwd').value.trim();
+            const pwEl = document.getElementById('isoPwd');
+            pwEl.type = 'password';
+            const pw = pwEl.value.trim();
             const err = document.getElementById('isoLoginErr');
             err.textContent = '';
             try {
@@ -810,6 +815,21 @@
             document.getElementById('isoPwd').value = '';
             document.getElementById('isoMainApp').classList.add('hidden');
             document.getElementById('isoLoginScreen').classList.remove('hidden');
+        }
+        const _pwdTimers = {};
+        function toggleTempPwd(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            clearTimeout(_pwdTimers[inputId]);
+            if (el.type === 'password') {
+                el.type = 'text';
+                btn.textContent = '🙈';
+                _pwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
+            } else {
+                el.type = 'password';
+                btn.textContent = '👁️';
+            }
+            el.focus();
         }
 
         function filterByRole(role, btn) {

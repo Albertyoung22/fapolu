@@ -119,12 +119,28 @@
                     <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600;">FAPO ENTERPRISE CO., LTD. · 創立於 1986</div>
                 </div>
             </a>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                <a href="/" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.88rem; text-decoration: none;">← 返回法寶官網</a>
-                <a href="/contact" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.88rem; text-decoration: none;">📋 立即線上詢價</a>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <a href="/staff-hub" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.86rem; text-decoration: none;">🎓 回內部同仁專區</a>
+                <a href="/" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.86rem; text-decoration: none;">🏠 官網首頁</a>
+                <button type="button" onclick="doLabLogout()" style="padding: 8px 14px; font-size: 0.86rem; font-weight: 700; border-radius: 9px; cursor: pointer; color: #b42318; border: 1.5px solid rgba(180,35,24,0.35); background: rgba(180,35,24,0.06);">🚪 登出</button>
             </div>
         </div>
     </header>
+
+    <!-- Internal Login Overlay (keeps canvases sized beneath while blocking unauthenticated access) -->
+    <div id="labLoginOverlay" style="position:fixed; inset:0; z-index:9999; background:#f6f2ea; display:flex; align-items:center; justify-content:center; padding:20px;">
+        <div style="background:#fffdf8; border:1.5px solid #dfd5c2; border-radius:18px; padding:36px 32px; width:100%; max-width:430px; box-shadow:0 12px 32px rgba(45,34,18,0.12); text-align:center;">
+            <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業" style="width:56px; height:56px; margin-bottom:10px;">
+            <h2 style="font-size:1.35rem; font-weight:900; margin-bottom:6px; color:#1f1b16;">⚛️ 內部物理互動實驗室</h2>
+            <p style="font-size:0.85rem; color:#6b6255; margin-bottom:18px;">本實驗室現供法寶實業內部教育訓練與簡報演示使用，請輸入管理密碼登入</p>
+            <div style="position:relative; margin-bottom:12px;">
+                <input type="password" id="labPwd" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doLabLogin()" style="width:100%; padding:11px 44px 11px 14px; border:1.5px solid #dfd5c2; border-radius:10px; font-size:1rem;">
+                <button type="button" onclick="toggleTempPwd('labPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px 8px; color:#6b6255;">👁️</button>
+            </div>
+            <button type="button" onclick="doLabLogin()" style="width:100%; padding:11px; border:none; border-radius:10px; background:linear-gradient(135deg,#a62c22,#7d1e16); color:#fff; font-size:0.95rem; font-weight:800; cursor:pointer;">🔐 登入實驗室</button>
+            <div id="labLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
+        </div>
+    </div>
 
     <main class="lab-standalone-main">
         <section id="fapoPhysicsLab" class="fapo-physics-lab" aria-labelledby="plabMainTitle">
@@ -616,6 +632,69 @@
             if (navigator.sendBeacon) navigator.sendBeacon('/api_yangtech.php?action=track_visit', payload);
         } catch(e) {}
     })();
+
+    // Shared Internal Auth Gate + Temporary Password Visibility
+    const _labPwdTimers = {};
+    function toggleTempPwd(inputId, btn) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        clearTimeout(_labPwdTimers[inputId]);
+        if (el.type === 'password') {
+            el.type = 'text';
+            btn.textContent = '🙈';
+            _labPwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
+        } else {
+            el.type = 'password';
+            btn.textContent = '👁️';
+        }
+        el.focus();
+    }
+    function getLabToken() {
+        return localStorage.getItem('fapo_erp_token') || sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
+    }
+    async function verifyLabAuth() {
+        if (window.self !== window.top) {
+            const nav = document.querySelector('.lab-standalone-nav');
+            if (nav) nav.style.display = 'none';
+        }
+        const tok = getLabToken();
+        if (!tok) return;
+        try {
+            const r = await fetch('/api_erp.php?action=dashboard', { headers: { 'Authorization': 'Bearer ' + tok } });
+            const d = await r.json();
+            if (r.status !== 401 && !d.auth_required && d.success) {
+                document.getElementById('labLoginOverlay').style.display = 'none';
+            }
+        } catch (_) {}
+    }
+    async function doLabLogin() {
+        const pwEl = document.getElementById('labPwd');
+        pwEl.type = 'password';
+        const pw = pwEl.value.trim();
+        const err = document.getElementById('labLoginErr');
+        err.textContent = '';
+        try {
+            const r = await fetch('/api_erp.php?action=login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: pw })
+            });
+            const d = await r.json();
+            if (d.success && d.token) {
+                localStorage.setItem('fapo_erp_token', d.token);
+                sessionStorage.setItem('fapo_admin_token', d.token);
+                document.getElementById('labLoginOverlay').style.display = 'none';
+            } else {
+                err.textContent = d.message || '管理密碼錯誤';
+            }
+        } catch (_) { err.textContent = '連線異常，請稍後再試'; }
+    }
+    async function doLabLogout() {
+        ['fapo_erp_token', 'fapo_admin_token'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+        try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (_) {}
+        document.getElementById('labPwd').value = '';
+        document.getElementById('labLoginOverlay').style.display = 'flex';
+    }
+    verifyLabAuth();
     </script>
 </body>
 </html>

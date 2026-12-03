@@ -341,7 +341,10 @@
             <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
             <h1>🎓 法寶內部同仁專區</h1>
             <p>鋁合金物理實驗室 · 金屬技術百科 · 設備公差參考 · 產業教材 · 內部視覺圖庫<br>本專區僅供法寶內部同仁使用，請輸入後台管理密碼登入</p>
-            <input type="password" id="hubPwd" class="login-input" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doHubLogin()">
+            <div style="position:relative; margin-bottom:12px;">
+                <input type="password" id="hubPwd" class="login-input" style="margin-bottom:0; padding-right:44px;" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doHubLogin()">
+                <button type="button" onclick="toggleTempPwd('hubPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px 8px; color:#6b6255;">👁️</button>
+            </div>
             <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="doHubLogin()">🔐 登入內部專區</button>
             <div id="hubLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
         </div>
@@ -532,6 +535,21 @@
             document.getElementById('hubPwd').value = '';
             document.getElementById('hubMainApp').classList.add('hidden');
             document.getElementById('hubLoginScreen').classList.remove('hidden');
+        }
+        const _pwdTimers = {};
+        function toggleTempPwd(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            clearTimeout(_pwdTimers[inputId]);
+            if (el.type === 'password') {
+                el.type = 'text';
+                btn.textContent = '🙈';
+                _pwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
+            } else {
+                el.type = 'password';
+                btn.textContent = '👁️';
+            }
+            el.focus();
         }
 
         function showHubApp() {

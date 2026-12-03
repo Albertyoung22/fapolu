@@ -339,7 +339,10 @@
             <p>全三期雲端完整版：多廠庫存餘料 × 報價月結對帳 × 現場派工與司機簽收<br>請輸入法寶後台管理密碼登入</p>
             <div class="field" style="text-align: left; margin-bottom: 14px;">
                 <label for="erpLoginPwd">管理密碼</label>
-                <input type="password" id="erpLoginPwd" class="input" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') erpLogin()">
+                <div style="position:relative; width:100%;">
+                    <input type="password" id="erpLoginPwd" class="input" style="width:100%; padding-right:44px;" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') erpLogin()">
+                    <button type="button" onclick="toggleTempPwd('erpLoginPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px 8px; color:#6b6255;">👁️</button>
+                </div>
             </div>
             <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="erpLogin()">🔐 登入金屬進銷存控制台</button>
             <div id="erpLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
@@ -1557,9 +1560,24 @@
             ['fapo_erp_token', 'fapo_admin_token'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
             try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (_) {}
             const pwEl = document.getElementById('erpLoginPwd');
-            if (pwEl) pwEl.value = '';
+            if (pwEl) { pwEl.value = ''; pwEl.type = 'password'; }
             document.getElementById('erpMainApp').classList.add('hidden');
             document.getElementById('erpLoginScreen').classList.remove('hidden');
+        }
+        const _pwdTimers = {};
+        function toggleTempPwd(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            clearTimeout(_pwdTimers[inputId]);
+            if (el.type === 'password') {
+                el.type = 'text';
+                btn.textContent = '🙈';
+                _pwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
+            } else {
+                el.type = 'password';
+                btn.textContent = '👁️';
+            }
+            el.focus();
         }
 
         function calcWeightClient(shape, thick, width, length, wall, density) {
