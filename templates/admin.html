@@ -2119,8 +2119,10 @@ function doPost(e) {
         }
 
         async function logoutAdmin() {
-            sessionStorage.removeItem('fapo_admin_token');
-            localStorage.removeItem('fapo_admin_token');
+            ['fapo_admin_token', 'fapo_erp_token'].forEach(k => {
+                sessionStorage.removeItem(k);
+                localStorage.removeItem(k);
+            });
             try {
                 await fetch('/api/admin/logout', { method: 'POST' });
             } catch (e) {}
