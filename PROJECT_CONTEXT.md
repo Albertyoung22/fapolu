@@ -14,6 +14,8 @@
 - **法寶金屬專屬進銷存 ERP（全四期 · 對標鼎基）**：https://www.fapolu.com.tw/erp
 - **廠區手機／司機運送 APP 工作站**：https://www.fapolu.com.tw/erp-mobile
 - **ISO 9001 內部同仁導入指引專頁（7 大系統作法）**：https://www.fapolu.com.tw/iso-guide
+- **內部同仁教育訓練與工具專區（5 大保留單元）**：https://www.fapolu.com.tw/staff-hub
+- **內部物理互動實驗室（限內部使用）**：https://www.fapolu.com.tw/internal-lab
 - **揚州專案管理後台**：https://www.fapolu.com.tw/yangtech/admin
 - **LINE 官方帳號管理聊天室**：https://chat.line.biz
 

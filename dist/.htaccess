@@ -59,6 +59,8 @@ RewriteRule ^erp/?$ /erp.html [L,QSA]
 RewriteRule ^erp-mobile/?$ /erp_mobile.html [L,QSA]
 RewriteRule ^erp-print/?$ /erp_print.html [L,QSA]
 RewriteRule ^iso-guide/?$ /iso_guide.html [L,QSA]
+RewriteRule ^staff-hub/?$ /staff_hub.html [L,QSA]
+RewriteRule ^internal-lab/?$ /physics_lab.html [L,QSA]
 
 # 6. Gzip / 靜態資源快取加速
 <IfModule mod_expires.c>

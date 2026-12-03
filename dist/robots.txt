@@ -9,6 +9,11 @@ Disallow: /erp-print
 Disallow: /erp_print.html
 Disallow: /iso-guide
 Disallow: /iso_guide.html
+Disallow: /staff-hub
+Disallow: /staff_hub.html
+Disallow: /internal-lab
+Disallow: /physics_lab.html
+Disallow: /lab
 Disallow: /yangtech_admin.html
 Disallow: /api/
 Disallow: /data/

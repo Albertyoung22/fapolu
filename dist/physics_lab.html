@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>鋁合金「六大物理互動實驗室」| 法寶實業有限公司 FAPO</title>
+    <meta name="description" content="法寶實業免費線上鋁合金物理互動實驗室：6 大 60fps 即時模擬——鋁vs鋼重力天平、斷面抗彎壓測、FLIR紅外線導熱競賽、CNC掏空防翹曲實測、鋼珠硬度回彈、釹磁鐵無磁性與渦電流磁煞車，含真實金屬敲擊音效。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="法寶實業有限公司 | FAPO ENTERPRISE">
+    <meta property="og:title" content="鋁合金「六大物理互動實驗室」| 法寶實業 FAPO">
+    <meta property="og:description" content="親手拉天平、拖砝碼、開熱像儀、操作 CNC 掏空銑削看翹曲、砸鋼珠測硬度、丟磁鐵看渦電流慢動作！">
+    <meta property="og:image" content="https://www.fapolu.com.tw/static/img_crawled/fapo_logo_hd.png?v=10.0">
+    <meta property="og:url" content="https://www.fapolu.com.tw/lab">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="鋁合金「六大物理互動實驗室」| 法寶實業 FAPO">
+    <meta name="twitter:description" content="免註冊免費玩！6 大即時物理模擬＋真實金屬敲擊音效：重力減重、斷面壓測、紅外線導熱、CNC防翹曲、硬度回彈與渦電流煞車！">
+    <meta name="twitter:image" content="https://www.fapolu.com.tw/static/img_crawled/fapo_logo_hd.png?v=10.0">
+    <link rel="canonical" href="https://www.fapolu.com.tw/lab">
+    <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png?v=11.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v=39.0">
+    <link rel="stylesheet" href="/static/css/physics_lab.css?v=2.0">
+    <style>
+        .lab-standalone-nav {
+            background: rgba(253, 250, 243, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(92, 75, 48, 0.16);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .lab-standalone-nav-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .lab-standalone-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-main);
+            flex-shrink: 0;
+        }
+        .lab-standalone-brand img {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: contain;
+        }
+        .lab-standalone-main {
+            max-width: 1240px;
+            margin: 12px auto 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "法寶鋁合金「六大物理互動實驗室」",
+          "url": "https://www.fapolu.com.tw/lab",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "All",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+          "publisher": { "@type": "Organization", "name": "法寶實業有限公司", "url": "https://www.fapolu.com.tw" },
+          "description": "免費線上 2D 物理引擎實驗室，提供重力天平減重對比、斷面抗彎撓度壓測、FLIR紅外線導熱競賽、CNC掏空防翹曲應力實測、鋼珠硬度回彈與釹磁鐵渦電流煞車 6 大互動模擬。"
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "法寶實業首頁", "item": "https://www.fapolu.com.tw/" },
+            { "@type": "ListItem", "position": 2, "name": "鋁合金物理互動實驗室", "item": "https://www.fapolu.com.tw/lab" }
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "同樣尺寸下，6061 或 7075 鋁合金比 SUS304 不鏽鋼輕多少？",
+              "acceptedAnswer": { "@type": "Answer", "text": "6061 鋁合金比重約 2.70 g/cm³、7075 約 2.81 g/cm³，而 SUS304 不鏽鋼高達 7.93 g/cm³。相同尺寸體積下，改用鋁合金可立即減重約 64% 至 66%。" }
+            },
+            {
+              "@type": "Question",
+              "name": "為什麼一般軋延鋁板經 CNC 大幅掏空會翹曲，而 T651 / 韓國 4N 超平板不會？",
+              "acceptedAnswer": { "@type": "Answer", "text": "一般未經應力消除的鋁板表層與芯部殘留大量壓延內應力，CNC 掏空破壞應力平衡就會向上翹曲；T651 預拉伸厚板與韓國 4N 超平板經過嚴格消除內應力製程，大幅掏空後仍可維持微米級真平度。" }
+            },
+            {
+              "@type": "Question",
+              "name": "鋁合金完全無磁性，為什麼磁鐵在厚鋁管內會慢動作墜落？",
+              "acceptedAnswer": { "@type": "Answer", "text": "鋁是完全非鐵磁性金屬（不會被磁鐵吸住，適合 MRI 與半導體無磁環境），但鋁具備高導電率；當強力磁鐵高速穿過厚壁鋁管時，會依冷次定律感應出反向渦電流（Eddy Current），產生平穩的電磁煞車阻力。" }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+</head>
+<body>
+    <header class="lab-standalone-nav">
+        <div class="lab-standalone-nav-inner">
+            <a href="/" class="lab-standalone-brand">
+                <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業有限公司 LOGO">
+                <div>
+                    <div style="font-family: var(--font-serif); font-size: 1.18rem; font-weight: 900; line-height: 1.2;">法寶實業有限公司 · 互動物理實驗室</div>
+                    <div style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600;">FAPO ENTERPRISE CO., LTD. · 創立於 1986</div>
+                </div>
+            </a>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="/" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.88rem; text-decoration: none;">← 返回法寶官網</a>
+                <a href="/contact" class="btn btn-primary" style="padding: 8px 18px; font-size: 0.88rem; text-decoration: none;">📋 立即線上詢價</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="lab-standalone-main">
+        <section id="fapoPhysicsLab" class="fapo-physics-lab" aria-labelledby="plabMainTitle">
+            <div class="plab-header">
+                <div>
+                    <div class="plab-eyebrow">
+                        <span>⚛️ 法寶互動工程實驗室 · 實時 2D 物理引擎</span>
+                        <span class="plab-eyebrow-pill">6 大實測 × 金屬音效</span>
+                    </div>
+                    <h1 class="plab-title" id="plabMainTitle">鋁合金「輕量化 × 剛性 × 熱力 × 加工」六大物理實驗室</h1>
+                    <p class="plab-subtitle">
+                        直接用滑鼠或手指動手實測：重力天平減重、斷面抗彎壓測、紅外線導熱競賽、CNC 掏空防翹曲、鋼珠硬度回彈與釹磁鐵渦電流煞車，所有材質參數依 JIS / ASTM 標準即時演算，測完一鍵詢價。
+                    </p>
+                </div>
+                <div class="plab-header-tools">
+                    <button type="button" id="plabSoundToggle" class="plab-sound-btn" aria-pressed="true" title="開關真實金屬敲擊合成音效">
+                        <span>🔊</span><span>金屬音效：開啟</span>
+                    </button>
+                    <div class="plab-header-badge">
+                        <span>📐</span>
+                        <span>JIS / ASTM 標準物性</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Single-Row Scrollable Accessible Tablist (6 Experiments) -->
+            <div class="plab-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="鋁合金六大物理實驗切換">
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-balance" aria-selected="true" focusgroupstart tabindex="0">
+                    <span>⚖️</span><span>1. 重力天平</span><span class="plab-tab-badge">減重65%</span>
+                </button>
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-beam" aria-selected="false" tabindex="-1">
+                    <span>🏗️</span><span>2. 抗彎壓測</span><span class="plab-tab-badge">應力撓度</span>
+                </button>
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-thermal" aria-selected="false" tabindex="-1">
+                    <span>🔥</span><span>3. 紅外線導熱</span><span class="plab-tab-badge">熱像儀</span>
+                </button>
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-cnc" aria-selected="false" tabindex="-1">
+                    <span>⚙️</span><span>4. CNC防翹曲</span><span class="plab-tab-badge">親手挖槽</span>
+                </button>
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-hardness" aria-selected="false" tabindex="-1">
+                    <span>💥</span><span>5. 硬度回彈</span><span class="plab-tab-badge">7075實測</span>
+                </button>
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-magnet" aria-selected="false" tabindex="-1">
+                    <span>🧲</span><span>6. 無磁渦電流</span><span class="plab-tab-badge">磁煞車</span>
+                </button>
+            </div>
+
+            <div class="plab-panels">
+                <!-- ==================== PANEL 1: Gravity Balance ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-balance">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabBalanceCanvas" class="plab-canvas" aria-label="鋁合金與傳統金屬重力天平物理模擬畫布"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">👆 提示：在畫布左/右半邊上下拖曳秤盤，或點擊觸發重新投放</span>
+                                    <div class="plab-action-row">
+                                        <button type="button" class="plab-mini-btn accent" id="plabBtnDropBalance">💥 重新投放測試</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">左側｜法寶鋁合金重量</span>
+                                    <span class="plab-kpi-value" id="plabKpiAlWeight">8.10 kg</span>
+                                    <span class="plab-kpi-sub" id="plabKpiAlSub">6061-T651 · 比重 2.70</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">右側｜傳統對照金屬重量</span>
+                                    <span class="plab-kpi-value" id="plabKpiCmpWeight">23.79 kg</span>
+                                    <span class="plab-kpi-sub" id="plabKpiCmpSub">SUS304 · 比重 7.93</span>
+                                </div>
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">單件即刻減重效益</span>
+                                    <span class="plab-kpi-value" id="plabKpiSave">-65.9%</span>
+                                    <span class="plab-kpi-sub" id="plabKpiSaveSub">單件省 15.69 kg</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="plab-controls-col">
+                            <div class="plab-presets">
+                                <button type="button" class="plab-preset-chip" data-bal-preset="cnc-plate">🏭 CNC 底板 (6061 vs 白鐵)</button>
+                                <button type="button" class="plab-preset-chip" data-bal-preset="aero-bar">🚀 航太心軸 (7075 vs S45C)</button>
+                                <button type="button" class="plab-preset-chip" data-bal-preset="busbar-cu">⚡ 匯流排 (1050 vs 紅銅)</button>
+                            </div>
+                            <div class="plab-control-row-2">
+                                <div class="plab-field">
+                                    <label for="plabBalAl">左側：法寶鋁合金</label>
+                                    <select id="plabBalAl" class="plab-select">
+                                        <option value="6061" selected>6061-T651 結構鋁 (2.70)</option>
+                                        <option value="7075">7075-T651 超硬鋁 (2.81)</option>
+                                        <option value="5052">5052-H32 貼膜鋁 (2.68)</option>
+                                        <option value="5083">5083 船用鋁合金 (2.66)</option>
+                                        <option value="1050">1050-H14 工業純鋁 (2.71)</option>
+                                    </select>
+                                </div>
+                                <div class="plab-field">
+                                    <label for="plabBalCmp">右側：對照金屬</label>
+                                    <select id="plabBalCmp" class="plab-select">
+                                        <option value="SUS304" selected>SUS304 不鏽鋼 (7.93)</option>
+                                        <option value="S45C">S45C 中碳鋼 (7.85)</option>
+                                        <option value="C1100">C1100 紅銅 (8.96)</option>
+                                        <option value="C3604">C3604 黃銅 (8.50)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabBalShape">材料斷面形狀（左右同尺寸對比）</label>
+                                <select id="plabBalShape" class="plab-select">
+                                    <option value="plate" selected>🟦 平面厚板 / 扁條 (厚 × 寬 × 長)</option>
+                                    <option value="round_bar">⚪ 實心圓棒 (外徑 D × 長)</option>
+                                    <option value="rect_tube">🔲 中空方管 (寬 × 高 × 長)</option>
+                                </select>
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabBalThick"><span id="plabBalThickLbl">鋁板厚度 (T)</span><span class="plab-field-val" id="plabBalThickVal">20 mm</span></label>
+                                <input type="range" id="plabBalThick" class="plab-range" min="5" max="100" step="1" value="20">
+                            </div>
+                            <div class="plab-field" id="plabBalWidthRow">
+                                <label for="plabBalWidth"><span>寬度 (W)</span><span class="plab-field-val" id="plabBalWidthVal">300 mm</span></label>
+                                <input type="range" id="plabBalWidth" class="plab-range" min="30" max="600" step="10" value="300">
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabBalLength"><span>裁切長度 (L)</span><span class="plab-field-val" id="plabBalLengthVal">500 mm</span></label>
+                                <input type="range" id="plabBalLength" class="plab-range" min="100" max="2000" step="50" value="500">
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">🧠 工程選料效益分析</div>
+                                <div id="plabBalAdvisorText">載入運算中...</div>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnBalQuote"><span>🛒 將此鋁材規格加入法寶詢價單</span><span>➔</span></button>
+                            <div class="plab-cta-sub">北中南三廠現貨供應 · 支援精密數控鋸切定寸</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 2: Beam Deflection ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-beam" hidden="until-found">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabBeamCanvas" class="plab-canvas" aria-label="鋁合金斷面抗彎受力撓度與應力模擬畫布"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">👆 提示：左右拖曳砝碼改變施力點，即時觀察應力色帶與安全係數</span>
+                                    <div class="plab-action-row">
+                                        <button type="button" class="plab-mini-btn" id="plabBtnCenterBeam">🎯 砝碼置中</button>
+                                        <button type="button" class="plab-mini-btn accent" id="plabBtnDropBeam">💥 投放載重衝擊</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">最大靜態撓度 (δ max)</span>
+                                    <span class="plab-kpi-value" id="plabKpiDefl">1.42 mm</span>
+                                    <span class="plab-kpi-sub" id="plabKpiDeflSub">跨距比 L/700</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">最大彎曲應力 (σ max)</span>
+                                    <span class="plab-kpi-value" id="plabKpiStress">42.5 MPa</span>
+                                    <span class="plab-kpi-sub" id="plabKpiStressSub">降伏強度 276 MPa</span>
+                                </div>
+                                <div class="plab-kpi-card highlight" id="plabKpiSfCard">
+                                    <span class="plab-kpi-label">結構安全係數 (SF)</span>
+                                    <span class="plab-kpi-value" id="plabKpiSf">SF 6.49 ✅</span>
+                                    <span class="plab-kpi-sub" id="plabKpiSfSub">處於彈性安全區</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="plab-controls-col">
+                            <div class="plab-control-row-2">
+                                <div class="plab-field">
+                                    <label for="plabBeamAlloy">測試鋁合金牌號</label>
+                                    <select id="plabBeamAlloy" class="plab-select">
+                                        <option value="6061" selected>6061-T651 (降伏 276 MPa)</option>
+                                        <option value="7075">7075-T651 (降伏 503 MPa)</option>
+                                        <option value="5052">5052-H32 (降伏 193 MPa)</option>
+                                        <option value="5083">5083 船用鋁 (降伏 215 MPa)</option>
+                                        <option value="1050">1050 純鋁 (降伏 95 MPa)</option>
+                                    </select>
+                                </div>
+                                <div class="plab-field">
+                                    <label for="plabBeamShape">斷面形狀（影響慣性矩 I）</label>
+                                    <select id="plabBeamShape" class="plab-select">
+                                        <option value="rect_tube" selected>🔲 中空方管 (最佳剛重比)</option>
+                                        <option value="plate">🟦 平面鋁板 (寬 100mm)</option>
+                                        <option value="round_bar">⚪ 實心圓棒</option>
+                                        <option value="angle">📐 等邊角鋁 (L型)</option>
+                                        <option value="channel">🧲 C 型槽鋁</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabBeamLoad"><span>施加集中載重 (P)</span><span class="plab-field-val" id="plabBeamLoadVal">180 kgf</span></label>
+                                <input type="range" id="plabBeamLoad" class="plab-range" min="20" max="1000" step="10" value="180">
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabBeamSpan"><span>兩端支承跨距 (L)</span><span class="plab-field-val" id="plabBeamSpanVal">1000 mm</span></label>
+                                <input type="range" id="plabBeamSpan" class="plab-range" min="300" max="2000" step="50" value="1000">
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabBeamHeight"><span id="plabBeamHeightLbl">斷面高度 (H)</span><span class="plab-field-val" id="plabBeamHeightVal">50 mm</span></label>
+                                <input type="range" id="plabBeamHeight" class="plab-range" min="10" max="100" step="2" value="50">
+                            </div>
+                            <div class="plab-field" id="plabBeamThickRow">
+                                <label for="plabBeamThick"><span>管壁 / 料厚 (t)</span><span class="plab-field-val" id="plabBeamThickVal">4 mm</span></label>
+                                <input type="range" id="plabBeamThick" class="plab-range" min="1.5" max="12" step="0.5" value="4">
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">🧠 結構剛性工程建議</div>
+                                <div id="plabBeamAdvisorText">載入運算中...</div>
+                                <button type="button" class="plab-advisor-action" id="plabBeamOptimizeBtn" style="display: none;"></button>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnBeamQuote"><span>🛒 依此壓測規格一鍵詢價</span><span>➔</span></button>
+                            <div class="plab-cta-sub">註：本模擬採簡支樑彈性力學理論估算，專案設計請由結構技師複核</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 3: Infrared Thermal Race ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-thermal" hidden="until-found">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabThermalCanvas" class="plab-canvas" aria-label="紅外線熱像儀導熱散熱物理模擬畫布"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">👆 提示：可直接在金屬棒任意位置按住點火局部加熱，或切換風冷散熱！</span>
+                                    <div class="plab-action-row">
+                                        <button type="button" class="plab-mini-btn" id="plabBtnThermalReset">🔄 重置室溫 25°C</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label" id="plabThermKpiLbl0">跑道 1｜1050 純鋁</span>
+                                    <span class="plab-kpi-value" id="plabThermKpiVal0">25.0 °C</span>
+                                    <span class="plab-kpi-sub" id="plabThermKpiSub0">導熱係數 231 W/m·K</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label" id="plabThermKpiLbl1">跑道 2｜6061 鋁</span>
+                                    <span class="plab-kpi-value" id="plabThermKpiVal1">25.0 °C</span>
+                                    <span class="plab-kpi-sub" id="plabThermKpiSub1">導熱係數 167 W/m·K</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label" id="plabThermKpiLbl2">跑道 3｜SUS304</span>
+                                    <span class="plab-kpi-value" id="plabThermKpiVal2">25.0 °C</span>
+                                    <span class="plab-kpi-sub" id="plabThermKpiSub2">導熱係數 16.2 W/m·K</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="plab-controls-col">
+                            <div class="plab-field">
+                                <label for="plabThermSel0">跑道 1 測試材質（高導熱主力）</label>
+                                <select id="plabThermSel0" class="plab-select">
+                                    <option value="1050" selected>1050 純鋁 (231 W/m·K · 散熱首選)</option>
+                                    <option value="C1100">C1100 紅銅 (398 W/m·K · 比重重3.3倍)</option>
+                                    <option value="6061">6061-T651 結構鋁 (167 W/m·K)</option>
+                                </select>
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabThermSel1">跑道 2 測試材質（機構/CNC主力）</label>
+                                <select id="plabThermSel1" class="plab-select">
+                                    <option value="6061" selected>6061-T651 結構鋁 (167 W/m·K)</option>
+                                    <option value="5052">5052 耐蝕鋁板 (138 W/m·K)</option>
+                                    <option value="7075">7075 超硬鋁 (130 W/m·K)</option>
+                                </select>
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabThermSel2">跑道 3 對照金屬（傳統鋼材）</label>
+                                <select id="plabThermSel2" class="plab-select">
+                                    <option value="SUS304" selected>SUS304 不鏽鋼 (16.2 W/m·K)</option>
+                                    <option value="S45C">S45C 中碳鋼 (49 W/m·K)</option>
+                                    <option value="7075">7075 超硬鋁 (130 W/m·K)</option>
+                                </select>
+                            </div>
+                            <div style="display: grid; gap: 8px;">
+                                <button type="button" class="plab-mini-btn accent" style="justify-content: center; padding: 10px;" id="plabBtnThermalHeat">🔥 左端持續加熱中（點擊停止）</button>
+                                <button type="button" class="plab-mini-btn" style="justify-content: center; padding: 10px; border-color: #0284c7; color: #0369a1;" id="plabBtnThermalFan">❄️ 開啟強制風冷散熱</button>
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">🔥 熱傳導工程效益分析</div>
+                                <div id="plabThermAdvisor">計算中...</div>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnThermalQuote"><span>🛒 詢價高導熱散熱鋁材</span><span>➔</span></button>
+                            <div class="plab-cta-sub">適用半導體均熱盤、LED 燈具散熱器、電動車散熱底座</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 4: CNC Anti-Warping ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-cnc" hidden="until-found">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabCncCanvas" class="plab-canvas" aria-label="CNC 掏空銑削殘留應力防翹曲模擬畫布"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">👆 提示：按住滑鼠在鋁板上左右來回移動，親自操作 CNC 銑刀掏空！</span>
+                                    <div class="plab-action-row">
+                                        <button type="button" class="plab-mini-btn accent" id="plabBtnCncAuto">🤖 自動深腔掏空示範</button>
+                                        <button type="button" class="plab-mini-btn" id="plabBtnCncReset">🔄 更換新板</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">CNC 腔體掏空移除率</span>
+                                    <span class="plab-kpi-value" id="plabCncRemoval">0%</span>
+                                    <span class="plab-kpi-sub">30mm 厚板深腔銑削</span>
+                                </div>
+                                <div class="plab-kpi-card" id="plabCncCheapCard">
+                                    <span class="plab-kpi-label">一般雜牌鋁板翹曲量</span>
+                                    <span class="plab-kpi-value" id="plabCncCheapWarp">+0.00 mm</span>
+                                    <span class="plab-kpi-sub">內應力釋放變香蕉板</span>
+                                </div>
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">法寶低應力超平板真平度</span>
+                                    <span class="plab-kpi-value" id="plabCncFapoWarp">±0.000 mm ✅</span>
+                                    <span class="plab-kpi-sub">大幅掏空依然筆直精準</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="plab-controls-col">
+                            <div class="plab-field">
+                                <label for="plabCncGrade">下方對比：選擇法寶主力防變形厚板</label>
+                                <select id="plabCncGrade" class="plab-select">
+                                    <option value="T651" selected>進口 6061 / 7075-T651 預拉伸低應力厚板</option>
+                                    <option value="4N">韓國 4N 半導體級精銑超平板 (微米真平度)</option>
+                                </select>
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">⚙️ 為什麼 CNC 老闆寧願指名法寶厚板？</div>
+                                <div>
+                                    一般低價未拉伸軋延板內部藏有大量殘留應力，只要 CNC 單面大幅掏空超過 40%，板子一拆治具就會彈成「香蕉板」，不僅公差報廢、更浪費數小時寶貴機台工時！<br>
+                                    法寶常備<strong>進口 T651 預拉伸板</strong>與<strong>韓國 4N 低應力超平板</strong>，掏空到底依然精準貼合檢驗平台。
+                                </div>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnCncQuote"><span>🛒 立即詢價法寶防變形超平板</span><span>➔</span></button>
+                            <div class="plab-cta-sub">常備厚度 6mm～150mm+ · 可代客數控鋸切與雙面精銑</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 5: Drop Hardness Rebound ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-hardness" hidden="until-found">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabHardCanvas" class="plab-canvas" aria-label="四種鋁合金鋼珠自由落體硬度回彈模擬畫布"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">🔊 提示：開啟上方金屬音效，聽聽 7075 清脆高音與 1050 悶響的差別！</span>
+                                    <div class="plab-action-row">
+                                        <button type="button" class="plab-mini-btn accent" id="plabBtnHardDrop">💥 四球同步砸擊</button>
+                                        <button type="button" class="plab-mini-btn" id="plabBtnHardReset">🔄 更換全新鋁板</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">7075-T651 (150 HB)</span>
+                                    <span class="plab-kpi-value" id="plabHard7075">彈回 71%</span>
+                                    <span class="plab-kpi-sub">航太級超硬鋁 · 幾乎無凹痕</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">6061-T651 (95 HB)</span>
+                                    <span class="plab-kpi-value" id="plabHard6061">彈回 46%</span>
+                                    <span class="plab-kpi-sub">泛用主力結構鋁 · 剛韌平衡</span>
+                                </div>
+                                <div class="plab-kpi-card warn">
+                                    <span class="plab-kpi-label">1050 純鋁 (30 HB)</span>
+                                    <span class="plab-kpi-value" id="plabHard1050">凹痕 0.68 mm</span>
+                                    <span class="plab-kpi-sub">高延展軟鋁 · 適合沖壓折彎</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="plab-controls-col">
+                            <div class="plab-field">
+                                <label for="plabHardHeight"><span>鋼珠釋放高度 (衝擊能量)</span><span class="plab-field-val" id="plabHardHeightVal">100 cm</span></label>
+                                <input type="range" id="plabHardHeight" class="plab-range" min="30" max="150" step="10" value="100">
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">💥 1 秒看懂布氏硬度 (HB) 選料差異</div>
+                                <div>
+                                    • <strong>7075-T651（150 HB）</strong>：抗衝擊與耐磨耗最高，專攻吹氣模、射出模、高壓治具與航太零件。<br>
+                                    • <strong>6061-T651（95 HB）</strong>：切削流暢、陽極色澤均勻，最萬用的機械結構主力。<br>
+                                    • <strong>5052 / 1050（60 / 30 HB）</strong>：質地較軟延展性佳，專為鈑金 90° 折彎不斷裂與散熱沖壓設計。
+                                </div>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnHardQuote"><span>🛒 詢價 7075-T651 / 6061 高硬鋁</span><span>➔</span></button>
+                            <div class="plab-cta-sub">法寶常備各厚度 7075 航太板與大外徑超硬圓棒</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 6: Non-Magnetic & Eddy Current ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-magnet" hidden="until-found">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabMagCanvas" class="plab-canvas" aria-label="強力釹磁鐵無磁性測試與厚鋁管渦電流慢動作煞車模擬畫布"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">👆 提示：左側拖曳紅藍釹磁鐵掃過鋁/鋼塊；右側點擊即可釋放雙管賽跑！</span>
+                                    <div class="plab-action-row">
+                                        <button type="button" class="plab-mini-btn accent" id="plabBtnMagDrop">🧲 雙管同步釋放磁鐵</button>
+                                        <button type="button" class="plab-mini-btn" id="plabBtnMagReset">🔄 重置</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">壓克力管觸底耗時</span>
+                                    <span class="plab-kpi-value" id="plabMagPlasticTime">0.72 秒</span>
+                                    <span class="plab-kpi-sub">純重力自由落體</span>
+                                </div>
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">6061 厚鋁管緩降耗時</span>
+                                    <span class="plab-kpi-value" id="plabMagAlumTime">3.10 秒</span>
+                                    <span class="plab-kpi-sub">冷次定律渦電流磁煞車</span>
+                                </div>
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">電磁阻尼慢動作倍率</span>
+                                    <span class="plab-kpi-value" id="plabMagRatio">慢 4.3 倍！</span>
+                                    <span class="plab-kpi-sub">無磁性 × 高導電雙重特性</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="plab-controls-col">
+                            <div class="plab-field">
+                                <label for="plabMagWall"><span>6061 鋁管管壁厚度（越厚煞車越慢！）</span><span class="plab-field-val" id="plabMagWallVal">8 mm</span></label>
+                                <input type="range" id="plabMagWall" class="plab-range" min="2" max="12" step="1" value="8">
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">🧲 為什麼半導體與醫療 MRI 設備非鋁不可？</div>
+                                <div>
+                                    鋁合金<strong>完全無鐵磁性</strong>，不會像碳鋼一樣吸附磁鐵或干擾精密磁場（MRI 醫療腔體、半導體電子束設備必備）；同時鋁又具備優異導電率，當磁鐵高速掠過厚鋁管時會激發環狀<strong>渦電流</strong>產生柔和的慢動作電磁煞車，廣泛用於無接觸阻尼與高速列車煞車系統！
+                                </div>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnMagQuote"><span>🛒 詢價無磁性鋁板與厚壁鋁管</span><span>➔</span></button>
+                            <div class="plab-cta-sub">常備多尺寸無縫圓管、擠型厚壁管與半導體無磁鋁板</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="plabFaqSection" style="margin: 28px 0 16px; padding: 24px 26px; border-radius: 16px; background: rgba(255, 253, 248, 0.92); border: 1px solid rgba(92, 75, 48, 0.16);">
+            <h2 style="font-family: var(--font-serif); font-size: 1.24rem; font-weight: 900; color: var(--text-main); margin: 0 0 14px;">📐 鋁合金物理特性與工程選料常見問答</h2>
+            <div style="display: grid; gap: 10px;">
+                <details open style="background: #fffdf8; border: 1px solid rgba(92, 75, 48, 0.14); border-radius: 10px; padding: 12px 16px;">
+                    <summary style="font-weight: 800; color: #1f1b16; cursor: pointer;">Q1. 同樣尺寸下，6061 / 7075 鋁合金比 SUS304 不鏽鋼輕多少？</summary>
+                    <p style="margin: 8px 0 0; font-size: 0.9rem; color: #4a4339; line-height: 1.65;">6061 比重 2.70 g/cm³、7075 為 2.81 g/cm³，相較 SUS304 不鏽鋼（7.93 g/cm³）可減輕高達 <strong>64%～66% 重量</strong>，且 CNC 切削效率可比不鏽鋼節省 50% 以上工時。</p>
+                </details>
+                <details style="background: #fffdf8; border: 1px solid rgba(92, 75, 48, 0.14); border-radius: 10px; padding: 12px 16px;">
+                    <summary style="font-weight: 800; color: #1f1b16; cursor: pointer;">Q2. 為什麼一般軋延鋁板 CNC 掏空容易變形，而 T651 / 韓國 4N 超平板不會？</summary>
+                    <p style="margin: 8px 0 0; font-size: 0.9rem; color: #4a4339; line-height: 1.65;">普通鋁板未經過預拉伸應力消除，大幅銑削單面掏空後表裡殘留應力失衡便會拱起翹曲；法寶常備之進口 <strong>T651 預拉伸板</strong>與<strong>韓國 4N 超平板</strong>能將殘留應力降至極低，確保微米級平面度。</p>
+                </details>
+                <details style="background: #fffdf8; border: 1px solid rgba(92, 75, 48, 0.14); border-radius: 10px; padding: 12px 16px;">
+                    <summary style="font-weight: 800; color: #1f1b16; cursor: pointer;">Q3. 鋁合金沒有磁性，為什麼磁鐵穿過厚鋁管會變慢動作？</summary>
+                    <p style="margin: 8px 0 0; font-size: 0.9rem; color: #4a4339; line-height: 1.65;">鋁是非鐵磁性金屬不會被磁鐵吸附，但具備高導電性。移動中的磁鐵會在鋁管壁感應出環狀<strong>渦電流（Eddy Current）</strong>並依冷次定律產生反向推力，管壁越厚減速越明顯。</p>
+                </details>
+                <details style="background: #fffdf8; border: 1px solid rgba(92, 75, 48, 0.14); border-radius: 10px; padding: 12px 16px;">
+                    <summary style="font-weight: 800; color: #1f1b16; cursor: pointer;">Q4. 試算完成後，法寶支援少量零售與定寸裁切嗎？</summary>
+                    <p style="margin: 8px 0 0; font-size: 0.9rem; color: #4a4339; line-height: 1.65;">完全支援！台北、台中、台南三地現貨供應，提供單片/單支零售、數控鋸床精準定寸切斷與 CNC 加工整合，點選各實驗內「加入法寶詢價單」即可快速報價。</p>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <footer style="text-align: center; padding: 28px 20px 44px; color: var(--text-muted, #766c5d); font-size: 0.84rem; border-top: 1px solid rgba(92, 75, 48, 0.14); max-width: 1240px; margin: 0 auto;">
+        <p style="margin: 0 0 6px; font-weight: 700; color: var(--text-dim, #4a4339);">法寶實業有限公司 FAPO ENTERPRISE CO., LTD. · 創立於 1986</p>
+        <p style="margin: 0;">台北總公司 (02) 2718-3134 ｜ 台中物流中心 (04) 2258-4931 ｜ 台南雙廠區 (06) 726-3666</p>
+    </footer>
+
+    <script src="/static/js/physics_lab.js?v=2.0" defer></script>
+    <script src="/static/js/physics_lab_extra.js?v=2.0" defer></script>
+    <script>
+    (function(){
+        try {
+            var vid = localStorage.getItem('fapo_vid');
+            if (!vid) {
+                vid = 'v_' + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
+                localStorage.setItem('fapo_vid', vid);
+            }
+            var payload = JSON.stringify({ site: 'fapo', vid: vid, path: window.location.pathname });
+            if (navigator.sendBeacon) navigator.sendBeacon('/api_yangtech.php?action=track_visit', payload);
+        } catch(e) {}
+    })();
+    </script>
+</body>
+</html>

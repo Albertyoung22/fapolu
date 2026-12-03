@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>法寶實業內部同仁專區 · 教育訓練教材、技術百科與封存展示工具庫</title>
+    <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png?v=11.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f2eb;
+            --surface: #fffdf8;
+            --surface-2: #faf6ee;
+            --border: #e2dacb;
+            --text: #1f1b16;
+            --muted: #645a4e;
+            --cinnabar: #a62c22;
+            --cinnabar-dark: #841f17;
+            --emerald: #2d6a4f;
+            --blue: #2563eb;
+            --amber: #b45309;
+            --radius: 14px;
+            --shadow: 0 6px 22px rgba(64, 48, 24, 0.07);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        .hidden { display: none !important; }
+
+        /* Login Gate */
+        .login-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 20% 20%, rgba(166,44,34,0.08), transparent 45%), var(--bg);
+        }
+        .login-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            padding: 34px 30px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        .login-card img { width: 58px; height: 58px; margin-bottom: 12px; }
+        .login-card h1 { font-family: 'Noto Serif TC', serif; font-size: 1.36rem; margin-bottom: 6px; }
+        .login-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+        .login-input {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid #d5cbb8;
+            border-radius: 9px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-family: inherit;
+        }
+
+        /* Header */
+        .hub-header {
+            background: rgba(255, 253, 248, 0.96);
+            backdrop-filter: blur(10px);
+            border-bottom: 1.5px solid var(--border);
+            padding: 12px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 80;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { width: 42px; height: 42px; border-radius: 50%; }
+        .brand h1 { font-family: 'Noto Serif TC', serif; font-size: 1.18rem; font-weight: 900; line-height: 1.25; }
+        .brand small { display: block; font-size: 0.76rem; color: var(--muted); font-weight: 700; }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+        .btn {
+            appearance: none;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+            transition: all 0.16s ease;
+        }
+        .btn:hover { border-color: var(--cinnabar); color: var(--cinnabar); transform: translateY(-1px); }
+        .btn-primary { background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-dark)); color: #fff; border-color: transparent; }
+        .btn-primary:hover { color: #fff; }
+        .btn-emerald { background: linear-gradient(135deg, #2d6a4f, #1f513b); color: #fff; border-color: transparent; }
+        .btn-emerald:hover { color: #fff; }
+        .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border-color: transparent; }
+        .btn-blue:hover { color: #fff; }
+
+        .container { max-width: 1320px; margin: 0 auto; padding: 20px 20px 64px; }
+
+        .notice-bar {
+            background: linear-gradient(135deg, rgba(166,44,34,0.08), rgba(255,253,248,0.96));
+            border: 1.5px solid rgba(166,44,34,0.26);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .notice-bar h2 { font-family: 'Noto Serif TC', serif; font-size: 1.26rem; margin-bottom: 4px; }
+        .notice-bar p { font-size: 0.84rem; color: var(--muted); }
+
+        /* Tabs */
+        .hub-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            border-bottom: 1.5px solid var(--border);
+            margin-bottom: 18px;
+            padding-bottom: 2px;
+        }
+        .hub-tab {
+            flex: none;
+            appearance: none;
+            border: none;
+            background: transparent;
+            padding: 11px 16px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--muted);
+            cursor: pointer;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .hub-tab.active { color: var(--cinnabar); }
+        .hub-tab.active::after {
+            content: "";
+            position: absolute;
+            left: 0; right: 0; bottom: -2px;
+            height: 3px;
+            background: var(--cinnabar);
+            border-radius: 3px 3px 0 0;
+        }
+        .badge {
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(166,44,34,0.1);
+            color: var(--cinnabar);
+            font-weight: 800;
+        }
+        .badge-green { background: rgba(45,106,79,0.12); color: var(--emerald); }
+        .badge-blue { background: rgba(37,99,235,0.12); color: var(--blue); }
+        .badge-amber { background: rgba(180,83,9,0.14); color: var(--amber); }
+
+        .panel {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+        .warn-strip {
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            color: #9a3412;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        /* Lab Frame */
+        .lab-frame-wrap {
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            background: #fff;
+        }
+        .lab-frame {
+            width: 100%;
+            height: 760px;
+            border: none;
+            display: block;
+        }
+
+        /* Wiki Grid */
+        .search-input {
+            width: 100%;
+            max-width: 380px;
+            padding: 9px 13px;
+            border: 1.5px solid #d5cbb8;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            font-family: inherit;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 16px;
+        }
+        .info-card {
+            background: var(--surface-2);
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: transform 0.16s ease, border-color 0.16s ease;
+        }
+        .info-card:hover { transform: translateY(-2px); border-color: var(--cinnabar); }
+        .info-card h4 { font-size: 1rem; font-weight: 900; color: var(--text); }
+        .info-card p { font-size: 0.83rem; color: var(--muted); }
+
+        /* Matrix Table */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th {
+            background: var(--surface-2);
+            color: var(--muted);
+            font-weight: 800;
+            text-align: left;
+            padding: 11px 12px;
+            border-bottom: 1.5px solid var(--border);
+            white-space: nowrap;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee7da;
+            vertical-align: top;
+        }
+
+        /* Cases Cards */
+        .case-card {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .case-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+        .case-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 0.84rem; }
+        .case-row { background: var(--surface-2); padding: 8px 10px; border-radius: 8px; }
+
+        /* Gallery Grid */
+        .gal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .gal-card {
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .gal-card img {
+            width: 100%;
+            height: 165px;
+            object-fit: cover;
+            cursor: zoom-in;
+            display: block;
+        }
+        .gal-meta {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        /* Native Dialog Modal */
+        dialog.hub-dialog {
+            margin: auto;
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            padding: 0;
+            width: min(860px, 94vw);
+            max-height: 90vh;
+            background: var(--surface);
+            box-shadow: 0 24px 60px rgba(0,0,0,0.32);
+            overflow: hidden;
+        }
+        dialog.hub-dialog::backdrop { background: rgba(15,23,42,0.62); backdrop-filter: blur(4px); }
+        .dlg-head {
+            padding: 15px 20px;
+            background: #1f1b16;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .dlg-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            max-height: 75vh;
+            font-size: 0.9rem;
+            line-height: 1.75;
+        }
+        .dlg-body h3 { margin: 14px 0 6px; color: var(--cinnabar); }
+        .dlg-body p { margin-bottom: 10px; }
+        .dlg-body ul { padding-left: 20px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <!-- Internal Staff Login Gate -->
+    <div id="hubLoginScreen" class="login-wrap hidden">
+        <div class="login-card">
+            <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+            <h1>🎓 法寶內部同仁專區</h1>
+            <p>鋁合金物理實驗室 · 金屬技術百科 · 設備公差參考 · 產業教材 · 內部視覺圖庫<br>本專區僅供法寶內部同仁使用，請輸入後台管理密碼登入</p>
+            <input type="password" id="hubPwd" class="login-input" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doHubLogin()">
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="doHubLogin()">🔐 登入內部專區</button>
+            <div id="hubLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Main Internal Staff Hub -->
+    <div id="hubMainApp" class="hidden">
+        <header class="hub-header">
+            <div class="brand">
+                <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+                <div>
+                    <h1>法寶實業 · 內部同仁教育訓練與工具專區 <span class="badge badge-green">內部專用</span></h1>
+                    <small>集中封存 5 大技術與展示單元供內部訓練／簡報使用（非對外公開頁 · 已禁止搜尋引擎收錄 · 日後隨時可加回官網）</small>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="/erp" class="btn btn-emerald">🏭 金屬 ERP</a>
+                <a href="/erp-mobile" target="_blank" class="btn btn-blue">📱 廠區行動版</a>
+                <a href="/iso-guide" target="_blank" class="btn">🏅 ISO 內部指引</a>
+                <a href="/admin.html" class="btn">📋 詢價後台</a>
+                <a href="/" class="btn">🏠 官網首頁</a>
+            </div>
+        </header>
+
+        <main class="container">
+            <section class="notice-bar">
+                <div>
+                    <h2>🔒 法寶內部專用知識庫 ＆ 封存單元保留中心</h2>
+                    <p>以下 5 個單元已從對外官網暫時移出以維持官網 100% 務實精簡，但<strong>原程式碼與素材均完整保留於此內部專區與 Git 封存標籤 <code>archive-pre-cleanup-20261202</code></strong>，供業務新人培訓、客戶現場簡報與未來重新上架使用。</p>
+                </div>
+                <a href="/internal-lab" target="_blank" class="btn btn-primary">⚛️ 新視窗開啟物理實驗室</a>
+            </section>
+
+            <nav class="hub-tabs">
+                <button type="button" class="hub-tab active" data-tab="lab" onclick="switchHubTab('lab', this)">
+                    ⚛️ 鋁合金物理實驗室 <span class="badge badge-blue">6大互動</span>
+                </button>
+                <button type="button" class="hub-tab" data-tab="wiki" onclick="switchHubTab('wiki', this)">
+                    📚 金屬技術百科 <span class="badge badge-green" id="cntWiki">0</span>
+                </button>
+                <button type="button" class="hub-tab" data-tab="matrix" onclick="switchHubTab('matrix', this)">
+                    📐 設備與公差參考矩陣 <span class="badge badge-amber" id="cntMatrix">0</span>
+                </button>
+                <button type="button" class="hub-tab" data-tab="cases" onclick="switchHubTab('cases', this)">
+                    🏆 產業應用情境教材 <span class="badge" id="cntCases">0</span>
+                </button>
+                <button type="button" class="hub-tab" data-tab="gallery" onclick="switchHubTab('gallery', this)">
+                    🎨 AI 情境簡報圖庫 <span class="badge badge-blue" id="cntGallery">0</span>
+                </button>
+            </nav>
+
+            <!-- TAB 1: Interactive Aluminum Physics Lab -->
+            <section id="panelLab" class="panel">
+                <div class="warn-strip" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span>⚛️ 內部教學與客戶當面演示工具：可即時模擬鋁合金聲學頻率、FLIR 熱傳導、T651 抗變形殘留應力、硬度回彈與渦電流煞車。</span>
+                    <a href="/internal-lab" target="_blank" class="btn btn-blue" style="padding:5px 11px; font-size:0.78rem;">🔗 全螢幕開啟實驗室</a>
+                </div>
+                <div class="lab-frame-wrap">
+                    <iframe id="labIframe" class="lab-frame" src="/internal-lab" title="法寶鋁合金物理互動實驗室（內部版）"></iframe>
+                </div>
+            </section>
+
+            <!-- TAB 2: Metal Encyclopedia Wiki -->
+            <section id="panelWiki" class="panel hidden">
+                <div class="warn-strip">📚 內部業務與新進同仁鋁合金知識訓練百科（共 10 篇深度專文，點擊任一卡片即可閱讀全文與常見問答）。</div>
+                <input type="text" id="wikiSearch" class="search-input" placeholder="🔍 搜尋牌號或關鍵字（例：6061、7075、5052、陽極、應力）..." oninput="renderWiki()">
+                <div id="wikiGrid" class="card-grid"></div>
+            </section>
+
+            <!-- TAB 3: Equipment & Tolerance Matrix -->
+            <section id="panelMatrix" class="panel hidden">
+                <div class="warn-strip">⚠️ 內部參考矩陣：此表保留自早期版本供內部業務與估算參考；實際接單之加工行程、板厚與公差請一律以廠內及協力加工廠現場評估為準，切勿直接對外承諾超出能力之公差。</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>設備 / 製程類別</th>
+                                <th>參考加工厚度</th>
+                                <th>參考行程 / 規格</th>
+                                <th>參考公差水準</th>
+                                <th>主要加工特色說明</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matrixBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 4: Industry Application Cases -->
+            <section id="panelCases" class="panel hidden">
+                <div class="warn-strip">🎓 內部應用話術教材：以下情境卡片原用於說明鋁材在不同產業之典型痛點與解法，僅供內部業務學習選材邏輯與應對參考（對外提案前請確認客戶保密與實際授權）。</div>
+                <div id="casesGrid" class="card-grid"></div>
+            </section>
+
+            <!-- TAB 5: Preserved AI Concept Visual Gallery -->
+            <section id="panelGallery" class="panel hidden">
+                <div class="warn-strip">🎨 封存視覺素材庫：保留原網站暫時下架之概念情境圖，供同仁製作內部簡報、教育訓練或未來活動企劃參考（點擊圖片放大，或直接下載原圖）。</div>
+                <div id="galleryGrid" class="gal-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Wiki Article Reader Modal -->
+    <dialog id="wikiDialog" class="hub-dialog">
+        <div class="dlg-head">
+            <strong id="wikiDlgTitle">技術專文</strong>
+            <button type="button" class="btn" style="padding:4px 10px;" onclick="document.getElementById('wikiDialog').close()">✕ 關閉</button>
+        </div>
+        <div id="wikiDlgBody" class="dlg-body"></div>
+    </dialog>
+
+    <!-- Image Lightbox Modal -->
+    <dialog id="imgDialog" class="hub-dialog">
+        <div class="dlg-head">
+            <strong id="imgDlgTitle">圖片檢視</strong>
+            <div style="display:flex; gap:8px;">
+                <a id="imgDlgDownload" href="#" download class="btn btn-emerald" style="padding:4px 11px;">📥 下載原圖</a>
+                <button type="button" class="btn" style="padding:4px 10px;" onclick="document.getElementById('imgDialog').close()">✕ 關閉</button>
+            </div>
+        </div>
+        <div class="dlg-body" style="text-align:center; background:#111827;">
+            <img id="imgDlgPic" src="" alt="" style="max-width:100%; max-height:68vh; border-radius:8px;">
+        </div>
+    </dialog>
+
+    <script>
+        const HUB_DATA = {"matrix": [{"equipment": "大型重型立式鋸床 (Vertical Plate Saw)", "max_thickness": "厚度達 600 mm", "max_capacity": "長寬 4000 × 2000 mm", "tolerance": "長寬 ±0.5 mm · 直角度 ≤ 0.2 mm/m", "features": "專切超厚特規格 6061/7075 鋁板與大型模具塊料，垂直斷面平整、低殘留應力。", "image": "/static/img_factory/machining_large_saw_cm3800.jpg"}, {"equipment": "紅外線高精密自動裁板機 (Infrared Precision Saw)", "max_thickness": "厚度 0.5 ~ 150 mm", "max_capacity": "進料長度 4000 mm", "tolerance": "長寬公差 ±0.1 mm · 直角對角線 ≤ 0.05 mm/m", "features": "光學紅外線對刀與氣壓浮動台面，板面零劃傷，直接達到免二次銑邊之精密下料尺寸。", "image": "/static/img_factory/machining_panel_saw_jih30la.jpg"}, {"equipment": "全自動精密圓棒鋸床 (Automatic CNC Bar Saw)", "max_thickness": "直徑 φ10 ~ φ450 mm", "max_capacity": "長度 10 ~ 6000 mm", "tolerance": "端面垂直度 ≤ 0.05 mm · 定寸公差 ±0.15 mm", "features": "硬質合金伺服進給圓鋸片，端面鏡面平整無毛邊，切口耗損降至最低。", "image": "/static/img_factory/machining_cnc_bar_saw_jih_nc24l.jpg"}, {"equipment": "CNC 五軸加工中心與龍門精密銑床", "max_thickness": "行程 3000 × 1500 × 800 mm", "max_capacity": "主軸 15,000 ~ 24,000 RPM", "tolerance": "重複定位精度 ±0.005 mm · 平行度 ≤ 0.01 mm", "features": "半導體微孔真空均流盤、航太複雜曲面掏空、高氣密接頭五面一次裝夾加工。", "image": "/static/img_factory/cap_five_axis_machining.jpg"}, {"equipment": "雙面全自動貼膜與保護表面處理線", "max_thickness": "厚度 0.3 ~ 80 mm", "max_capacity": "最大寬度 1650 mm", "tolerance": "氣泡覆蓋率 0% · 邊界對齊公差 ±1 mm", "features": "供應日本進口藍膜、大族雷射切割專用保護膜、無膠靜電吸附膜，防止加工搬運刮擦傷。", "image": "/static/img_factory/machining_precision_plate_feed.jpg"}, {"equipment": "天車連動真空吸盤無痕吊裝系統", "max_thickness": "單次承重 2.6 噸", "max_capacity": "跨距大尺寸鋁厚板 / 防刮無痕吸取", "tolerance": "表面防刮保護", "image": "/static/img_factory/machining_vacuum_lift_operation.jpg"}], "cases": [{"id": "case-semiconductor", "title": "半導體真空腔體與蝕刻機台部件", "client": "半導體 / 光電製程設備製造大廠", "challenge": "客戶開發新款蝕刻製程設備，對大型鋁合金底座與均流盤之「平坦度」與「尺寸安定性」有極嚴苛要求。傳統鋁板經大量 CNC 移除與微細孔加工後，常因內部殘留應力釋放導致翹曲變形，造成組裝真空氣密不足。", "solution": "材料選用堅持採用日本 UACJ 原廠進口 5052 / 6061 低應力貼膜鋁板，由源頭壓延工藝控制內應力；製程端結合高速精密銑削參數、微細孔加工與應力消除工法，確保薄化加工後依然維持極佳真平度。", "result": "成功將大型底座與腔體盤面平面度控制在嚴苛公差範圍內，大幅降低組裝重工率，獲選為該半導體設備商指定長期供應夥伴。", "tag": "半導體設備產業", "image": "/static/img_factory/case_semiconductor_chamber.jpg"}, {"id": "case-aerospace", "title": "航太級結構件與高強度輕量化治具", "client": "民用航空 / 無人載具 / 高速機械設備廠", "challenge": "針對商用航太與高負載高速機械設備，零件必須同時具備「極致輕量化」與「極高抗疲勞強度」，且外型具有複雜 3D 鏤空曲面結構，材料與幾何公差檢驗極為嚴格。", "solution": "提供附帶原廠材質證明書（Mill Sheet）之 7075-T651 超高強度航空鋁合金，並運用廠內五軸加工中心機進行一次性精密銑削，精準克服複雜 3D 曲面死角，完全符合 ISO 幾何公差規範。", "result": "順利通過嚴格材質探傷與三次元尺寸檢驗，協助客戶達成設備大幅減重目標，展現法寶實業處理 7xxx 系高硬度鋁材之專業實力。", "tag": "航太與高強度工業", "image": "/static/img_factory/case_aerospace_structural.jpg"}, {"id": "case-robotics", "title": "自動化機械手臂關節與精密滑台模組", "client": "自動化設備與工業機器人製造大廠", "challenge": "客戶需要批量生產高精度機械手臂關節與滑台模組，除嚴格的 CNC 幾何公差外，更要求極高品質的陽極表面處理（Anodizing）以確保外觀質感與耐磨性，且交期極為緊湊。", "solution": "發揮法寶一站式供應鏈整合優勢，嚴選表面均勻無組織料紋之優質鋁材，從鋁料精密裁切、CNC 精加工，到後端噴砂與陽極氧化處理全程控管，確保陽極後色澤均勻細緻。", "result": "客戶無需分別對口材料商、加工廠與表面處理廠，大幅縮短溝通與周轉工期，順利於預定交期內完成數百套高階組件交付。", "tag": "自動化機械手臂", "image": "/static/img_factory/case_robotics_articulation.jpg"}], "wiki": [{"slug": "6061-vs-6063", "title": "6061-T6 vs 6063-T5 鋁合金終極對比：強度、表面陽極、焊接性與機械切削全面指南", "subtitle": "工業設備、機構結構件與外觀裝飾件的最佳選材準則", "category": "材料特性與選材", "read_time": "6 分鐘", "related_alloy": "6061", "related_specs_cat": "6061 鋁合金板現貨", "summary": "詳細解析 6061-T6 與 6063-T5 的化學成分、抗拉強度、屈服強度、陽極氧化表現與切削適性差異，幫助採購與工程師精準選材，兼顧機構剛性與外觀質感。", "content": "\n<h2>一、 前言：工程選材最常面臨的兩難</h2>\n<p>在鋁合金結構設計與採購中，6061 與 6063 是使用量最龐大、最常見的兩大鋁鎂矽系（6000 系列）合金。然而許多工程師在發包時常問：<strong>「到底何時該選 6061？何時該用 6063？」</strong></p>\n<p>簡言之：<strong>6061 是「結構力學與強度之王」，而 6063 則是「精密擠型與外觀陽極之冠」。</strong></p>\n\n<h2>二、 化學成分與機械性能深度對照</h2>\n<table class=\"wiki-table\">\n  <thead>\n    <tr>\n      <th>性能指標</th>\n      <th>6061-T6 (高強度結構用)</th>\n      <th>6063-T5 (外觀精細擠型用)</th>\n      <th>選用關鍵考量</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>抗拉強度 (Tensile Strength)</strong></td>\n      <td>≥ 290 MPa (實測常達 310 MPa)</td>\n      <td>≥ 160 ~ 205 MPa</td>\n      <td>6061 強度高出近 50%~80%</td>\n    </tr>\n    <tr>\n      <td><strong>屈服強度 (Yield Strength)</strong></td>\n      <td>≥ 240 MPa</td>\n      <td>≥ 110 ~ 145 MPa</td>\n      <td>受重載或螺牙鎖固必選 6061</td>\n    </tr>\n    <tr>\n      <td><strong>硬度 (Hardness)</strong></td>\n      <td>95 HB / 14~15 HW (韋氏)</td>\n      <td>60~75 HB / 10~12 HW</td>\n      <td>6061 抗刮與耐磨性顯著佔優</td>\n    </tr>\n    <tr>\n      <td><strong>表面陽極氧化表現</strong></td>\n      <td>良好（氧化膜呈微青灰或微暗）</td>\n      <td>極優異（氧化膜清澈光亮、著色均勻）</td>\n      <td>高質感消費電子或門窗選 6063</td>\n    </tr>\n    <tr>\n      <td><strong>擠型薄壁複雜度</strong></td>\n      <td>中等（最小壁厚約 1.2~1.5mm）</td>\n      <td>極高（可擠出 0.8mm 薄壁異型材）</td>\n      <td>複雜空心散熱片首選 6063</td>\n    </tr>\n    <tr>\n      <td><strong>CNC 切削加工性</strong></td>\n      <td>優良，切屑易脆斷、不黏刀</td>\n      <td>較軟易黏刀，需適當切削油潤滑</td>\n      <td>零件機加工主推 6061</td>\n    </tr>\n  </tbody>\n</table>\n\n<h2>三、 老師傅工藝實戰指引</h2>\n<div class=\"tip-box\">\n  <h4>💡 法寶材料工程師實戰筆記：</h4>\n  <ul>\n    <li><strong>若零件需鑽孔攻牙（Tapping）或受動態載重：</strong>強烈建議採用 6061-T6。若使用 6063，牙紋容易在高扭力鎖固時滑牙。</li>\n    <li><strong>若零件要求精密陽極染黑或客製彩色（如 3C 面板）：</strong>6063 含有較少雜質元素（如銅與錳），陽極反應後的色澤透明均勻，幾乎零料紋；6061 因含銅量稍高，陽極後色澤偏沉。</li>\n    <li><strong>庫存現貨支援：</strong>法寶實業常備數百噸 6061-T6 厚板（厚 1mm ~ 120mm）、6061 研磨圓棒（直徑 8mm ~ 250mm），當日下單最快 24 小時專車配送。</li>\n  </ul>\n</div>\n", "faqs": [{"q": "6061-T6 可以用來做精密無毛邊裁切嗎？", "a": "可以。法寶實業備有高速碳化鎢圓鋸裁切設備，針對 6061-T6 板材與棒材定寸裁切，公差精度可達 ±0.2mm，切面平整光潔無毛邊。"}, {"q": "這兩種合金都可以進行焊接嗎？", "a": "兩者均具備優良的 TIG / MIG 焊接性能。焊接後熱影響區強度會略有下降，若需恢復強度可再進行人工時效熱處理。"}, {"q": "法寶有提供現成免開模的 6063 擠型管材嗎？", "a": "有的。法寶實業擁有超過 2,500 組現有模具（圓管、方管、扁條、角鋁），多數均可配合 6063 或 6061 擠型生產，完全免收模具開發費用。"}]}, {"slug": "7075-t651-machining", "title": "7075-T651 航太級超硬鋁加工秘笈：CNC銑削變形控制、殘餘應力消除與硬質陽極技巧", "subtitle": "高剛性治具、自動化夾爪與航太結構件的精密加工聖經", "category": "CNC加工與工藝", "read_time": "8 分鐘", "related_alloy": "7075", "related_specs_cat": "7075 鋁合金板現貨", "summary": "深入剖析超高強度 7075 鋁合金在 CNC 車銑加工中變形的原因，說明 T651 預拉伸狀態對消除殘餘應力的關鍵作用，並提供硬質陽極（漾榤實業）膜厚控制最佳實踐。", "content": "\n<h2>一、 7075 鋁合金的卓越特點與加工挑戰</h2>\n<p>7075 屬於鋁鋅鎂銅系（7000 系列）超硬鋁合金，其抗拉強度高達 <strong>540 ~ 570 MPa</strong>，硬度超過 <strong>150 HB</strong>，強度堪比許多結構中碳鋼，卻只有鋼材三分之一的重量，廣泛應用於國防航太、高階自動化夾爪、競賽級自行車車架與精密測試治具。</p>\n<p>然而，加工 7075 最常讓師傅頭痛的兩大痛點就是：<strong>「大面積銑削後工件翹曲變形」</strong>與<strong>「陽極氧化易產生白斑或燒件」</strong>。</p>\n\n<h2>二、 為什麼一定要指名「7075-T651」調質狀態？</h2>\n<p>許多採購為省成本買到一般的「7075-T6」板材，在 CNC 銑削開槽或單面大量開粗後，工件立刻像香蕉一樣向上弓起。這是因為材料在淬火時內部殘留了巨大的微觀熱應力。</p>\n<table class=\"wiki-table\">\n  <thead>\n    <tr>\n      <th>調質狀態</th>\n      <th>熱處理工藝</th>\n      <th>殘餘內應力狀態</th>\n      <th>大型 CNC 銑削變形率</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>7075-T6</strong></td>\n      <td>固溶淬火 + 人工時效</td>\n      <td>極高（中心壓應力、表層拉應力）</td>\n      <td><strong>高（翹曲幅度常達 1.5 ~ 3mm）</strong></td>\n    </tr>\n    <tr>\n      <td><strong>7075-T651</strong></td>\n      <td>淬火後經專用拉伸機<strong>預拉伸 1.5%~3%</strong> + 時效</td>\n      <td>幾乎完全釋放與均質化</td>\n      <td><strong>極低（加工後平坦度可維持在 0.1mm 內）</strong></td>\n    </tr>\n  </tbody>\n</table>\n<p><strong>法寶實業堅持全系列在庫 7075 均為進口原裝「7075-T651」預拉伸厚板</strong>，出廠附原廠 Mill Sheet 材質證明，確保客戶在大型腔體或薄壁件加工時保持超高幾何尺寸穩定性。</p>\n\n<h2>三、 7075 表面硬質陽極處理（Hard Anodizing）秘訣</h2>\n<p>由法寶旗下「漾榤實業」專業氧化團隊提供技術支援：</p>\n<ol>\n  <li><strong>低溫低電流密度電解：</strong> 7075 銅含量高達 1.2%~2.0%，若電解液溫度超過 10°C 或局部電流過大，極易發生「點蝕溶穿（Burning）」。漾榤實業採用 0~5°C 冷凍低溫硬陽槽，精準恆溫控制。</li>\n  <li><strong>膜厚建議：</strong> 建議控制在 <strong>30μm ~ 50μm</strong>，表面硬度可達 HV 400 以上，兼具耐高溫磨損與絕緣阻抗。</li>\n</ol>\n", "faqs": [{"q": "7075 鋁板可以焊接嗎？", "a": "7075 因含鋅銅較高，熱裂傾向嚴重，在常規工業標準中通常「不建議採用熔融焊接（TIG/MIG）」，一般採用高強度螺栓鎖固或結構膠鉚接。"}, {"q": "法寶實業 7075 庫存現貨有哪些尺寸？", "a": "厚度涵蓋 3mm 至 150mm 現貨庫存，提供客製定寸切片切塊；圓棒直徑涵蓋 10mm 至 200mm，全部具備完善的進料光譜儀驗收證明。"}, {"q": "為什麼 7075 陽極氧化顏色會偏深微黃？", "a": "這是正常物理現象。7075 富含微量鋅、銅元素，生成的微孔氧化鋁膜層折射率與純鋁不同，本色硬陽會呈現獨特的橄欖綠或深鐵灰色，極具工業金屬質感。"}]}, {"slug": "5052-bending-sheet", "title": "5052-H32 貼膜鋁板鈑金折彎零破裂指南：彎曲內徑 R 角、晶向方向與表面防刮防護", "subtitle": "電子機箱外殼、工業控制箱與鈑金雷射折彎專用選料攻略", "category": "鈑金加工與成型", "read_time": "5 分鐘", "related_alloy": "5052", "related_specs_cat": "日本進口 5052 貼膜鋁板現貨", "summary": "針對電子設備機箱外殼最常用的 5052-H32 鋁合金，詳解折彎內角最小 R 角計算公式、壓延壓紋方向與折彎線夾角，以及雙面進口保護膜防刮保護要點。", "content": "\n<h2>一、 5052-H32 為什麼是精密鈑金的第一首選？</h2>\n<p>5052 屬於鋁鎂合金（5000 系列），鎂含量約 2.5%。其調質狀態 <strong>H32（加工硬化後低溫穩定化處理）</strong> 賦予了材料極佳的冷加工延展性與適中的抗拉強度（210 ~ 260 MPa）。</p>\n<p>與容易折裂的 6061-T6 相比，5052-H32 可以進行 90 度甚至 180 度折彎而不產生微細裂痕，且耐海洋大氣腐蝕，廣泛用於：</p>\n<ul>\n  <li>19 吋工業機架、伺服器機箱、控制箱外罩</li>\n  <li>半導體設備耐蝕導流罩板、散熱外殼</li>\n  <li>汽車燃油箱、船舶儀表外殼</li>\n</ul>\n\n<h2>二、 鈑金折彎零破裂的兩大黃金定律</h2>\n<h3>1. 最小折彎內半徑（Minimum Bend Radius R）</h3>\n<p>若折彎刀具尖角過銳利（R 角過小），外側纖維會遭受超過極限抗拉伸長率的應變而開裂。安全基準如下：</p>\n<table class=\"wiki-table\">\n  <thead>\n    <tr>\n      <th>5052-H32 板厚 (t)</th>\n      <th>90° 最小折彎半徑 (R)</th>\n      <th>推薦折彎刀刃 V 槽寬度</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1.0 mm</td>\n      <td>R 1.0 ~ 1.5 mm (1.0t)</td>\n      <td>V = 6 ~ 8 mm</td>\n    </tr>\n    <tr>\n      <td>2.0 mm</td>\n      <td>R 2.0 ~ 3.0 mm (1.0 ~ 1.5t)</td>\n      <td>V = 12 ~ 16 mm</td>\n    </tr>\n    <tr>\n      <td>3.0 mm</td>\n      <td>R 3.0 ~ 4.5 mm (1.5t)</td>\n      <td>V = 18 ~ 24 mm</td>\n    </tr>\n    <tr>\n      <td>5.0 mm</td>\n      <td>R 7.5 ~ 10 mm (1.5 ~ 2.0t)</td>\n      <td>V = 30 ~ 40 mm</td>\n    </tr>\n  </tbody>\n</table>\n\n<h3>2. 壓延晶向方向（Rolling Grain Direction）</h3>\n<p>鋁板在軋製過程中會形成沿壓延方向拉長的晶粒纖維：</p>\n<ul>\n  <li><strong>最佳折彎線：</strong> 應與軋製晶向成 <strong>90°（垂直晶向折彎）</strong>，此時材料抗拉伸性能最高，極難開裂。</li>\n  <li><strong>最忌諱：</strong> 折彎線與軋製晶向完全平行（0°），容易沿晶界產生應力集中撕裂。</li>\n</ul>\n\n<h2>三、 雙面原廠貼膜防刮保護</h2>\n<p>法寶實業常備高品質日本進口 <strong>5052 雙面專用保護膜板材</strong>（厚度 0.8mm 至 6.0mm），可直接上光纖雷射切割機切割與 CNC 伺服折彎機折彎，有效避免下料與搬運刮傷，剝膜後表面光澤細膩，可直接交件或進行陽極處理。</p>\n", "faqs": [{"q": "5052 和 1050 鋁板有何不同？", "a": "1050 是純度 99.5% 的純鋁，極軟易塑形，導電導熱極佳但機械強度偏低；5052 添加了鎂元素，強度高出一倍以上，適合有剛性要求的結構外殼。"}, {"q": "貼膜板材在雷射切割時會不會起泡或焦黑？", "a": "法寶選用之進口雷射專用保護膜（Fiber Laser Film），耐高溫穿刺，光纖雷射切割時邊緣不發焦、不脫膠，切口光潔乾淨。"}, {"q": "法寶支援哪些常用尺寸的 5052 庫存？", "a": "標準常備規格涵蓋 4x8 呎 (1220x2440mm)、5x10 呎 (1525x3050mm) 大規格板材，並支援客製定寸無毛邊裁切。"}]}, {"slug": "5083-marine-plate", "title": "5083 船用耐蝕高強度鋁板特性表：海水抗蝕、超低溫韌性與海洋壓力容器規範", "subtitle": "造船遊艇、液化天然氣低溫儲槽與海洋工程結構首選材料", "category": "特殊合金規格", "read_time": "5 分鐘", "related_alloy": "5083", "related_specs_cat": "5083 鋁合金板現貨", "summary": "針對海事船舶與極限抗腐蝕工況，深入分析 5083-H111/H116/H321 鋁合金的耐海水電化學腐蝕特性、低溫力學性能與焊接強韌度。", "content": "\n<h2>一、 海洋工程與造船業的專用標準合金</h2>\n<p>在長年浸泡於高鹽度海水的環境中，一般碳鋼需要繁複的防鏽漆維護，而 5083 鋁合金憑藉高達 <strong>4.0% ~ 4.9% 的鎂元素</strong>含量，在表面自然生成一層緊密鈍化氧化鎂/氧化鋁複合皮膜，具備卓越的海水抗點蝕與抗剝落腐蝕能力。</p>\n<p>同時，5083 也是非熱處理合金中<strong>強度最高</strong>的規格之一（抗拉強度達 275 ~ 350 MPa）。</p>\n\n<h2>二、 5083 的關鍵調質狀態解密</h2>\n<table class=\"wiki-table\">\n  <thead>\n    <tr>\n      <th>調質狀態</th>\n      <th>特性重點</th>\n      <th>主要應用領域</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>5083-O</strong></td>\n      <td>完全退火態，最軟，伸長率最高（≥ 16%）</td>\n      <td>深抽成形封頭、複雜折曲管道</td>\n    </tr>\n    <tr>\n      <td><strong>5083-H111</strong></td>\n      <td>在退火後經過微量加工硬化，尺寸精度高</td>\n      <td>船舶甲板、機械內構件</td>\n    </tr>\n    <tr>\n      <td><strong>5083-H116 / H321</strong></td>\n      <td><strong>船級社認證最高抗晶間腐蝕狀態</strong>，經特殊溫控避免晶界析出</td>\n      <td>高速快艇船體外板、LNG 低溫超低溫儲罐 (-196°C)</td>\n    </tr>\n  </tbody>\n</table>\n\n<h2>三、 為什麼低溫工程指定 5083？</h2>\n<p>大多數鋼材在零下 -40°C 以下會出現「冷脆轉變（Ductile-to-Brittle Transition）」，衝擊韌性斷崖式下跌。而 5083 鋁合金為面心立方（FCC）晶體結構，在零下 <strong>-196°C（液氮/LNG 溫度）</strong> 環境下，<strong>抗拉強度與屈服強度反而不降反升約 15%~20%，且衝擊韌性依然優異</strong>，是航太液氫/液氧儲槽與超低溫管路的標竿金屬。</p>\n", "faqs": [{"q": "法寶實業的 5083 鋁板提供材質檢驗證明嗎？", "a": "是的。所有 5083 庫存均附原廠進口出廠檢驗證明書（Mill Test Certificate），標明光譜成分分析與抗拉力學測試數據。"}, {"q": "5083 可以做陽極氧化處理嗎？", "a": "可以進行陽極防護處理。因含鎂量較高，陽極氧化皮膜透明度稍低於 6063，但耐酸鹼耐鹽霧耐蝕性能極為優越。"}, {"q": "5083 焊接時建議搭配什麼焊絲？", "a": "一般建議搭配 ER5183 或 ER5356 鋁鎂焊絲，能確保焊道與母材擁有等強度之抗海水腐蝕與抗拉強度。"}]}, {"slug": "zero-mold-tubes", "title": "免開模鋁圓管/方管現成模具挑選心法：2,500+組模號省下數萬元模具費、公差與極速打樣", "subtitle": "工程研發初期打樣與小批量量產的最高性價比採購方案", "category": "擠型與模具工程", "read_time": "7 分鐘", "related_alloy": "6063", "related_specs_cat": "現有模具 · 鋁圓管", "summary": "針對鋁擠型管材與異型條，解密如何從法寶 2,500+ 組現有模具清單中挑選最相近外徑、內徑與壁厚，直接省去 2~5 萬元的模具開發費與 3~4 週開模試模等待期。", "content": "\n<h2>一、 鋁擠型開發的痛點：開模成本高、交期漫長</h2>\n<p>當硬體工程師開發新機構、自動化設備或消費外殼時，往往需要特定外徑（OD）與內徑（ID）的鋁管材。若自行開模擠型：</p>\n<ul>\n  <li><strong>模具開發費：</strong> 平面模約 1.5 ~ 2.5 萬元，空心組合模約 3.5 ~ 6 萬元。</li>\n  <li><strong>打樣等待期：</strong> 模具設計、開模、熱處理、試模、送樣需耗時 3~5 週。</li>\n  <li><strong>最低起訂量門檻（MOQ）：</strong> 開模後工廠通常要求單批擠型 300 ~ 500 公斤以上，初期研發打樣難以負擔。</li>\n</ul>\n\n<h2>二、 法寶實業「免開模現有模具庫」的革命性優勢</h2>\n<p>法寶實業歷經 40 年深耕累積，在庫擁有<strong>超過 2,500 組現有成熟模具</strong>，涵蓋：</p>\n<ol>\n  <li><strong>免開模鋁圓管：</strong> 外徑從 Φ4.0mm 到 Φ250mm，壁厚從 0.8mm 至 15mm 齊全分佈。</li>\n  <li><strong>免開模鋁正方管 / 長方管：</strong> 10x10mm 至 150x100mm 各式壁厚管材。</li>\n  <li><strong>免開模鋁扁條 / 四方條 / 六角條：</strong> 機械零件車銑專用胚料。</li>\n</ol>\n\n<h2>三、 快速匹配模號的 3 大實戰心法</h2>\n<div class=\"tip-box\">\n  <h4>🎯 採購實戰匹配技巧：</h4>\n  <ol>\n    <li><strong>外徑優先法（OD Dominant）：</strong> 若零件外觀尺寸受外殼約束，優先在法寶規格庫中搜尋外徑相符模號，若內徑稍厚，可透過二次車削快速清孔。</li>\n    <li><strong>微量車削餘量法：</strong> 若需要非標規格（例如外徑 28.5mm），可選用現有模號外徑 30mm 管材，留 0.75mm 雙邊車削餘量，免去數萬元模具費。</li>\n    <li><strong>直通法寶官網線上檢索：</strong> 進入 <a href=\"/specs\">法寶規格庫存中心</a>，輸入「外徑」或「模號」，系統在 0.1 秒內為您列出所有免開模尺寸與單米重量。</li>\n  </ol>\n</div>\n", "faqs": [{"q": "使用現有模具需要支付任何模具攤提費嗎？", "a": "完全不需要！所有現有模具均為法寶資產，客戶委託生產無須支付任何模具費用。"}, {"q": "一般交期需要多久？", "a": "若規格在庫有現貨，24~48 小時內即可定寸裁切出貨；若需重新排單擠型，交期約 10~14 個工作天，遠快於開新模的 30 天以上。"}, {"q": "可以配合陽極表面處理或定寸加工嗎？", "a": "可以！法寶提供高精度定寸裁切（±0.2mm）及旗下漾榤實業專業陽極處理，一站式完工交件。"}]}, {"slug": "temper-designations", "title": "鋁合金熱處理調質代號大辭典：O態、H112、T4、T6、T651應力消除狀態全解析", "subtitle": "看懂材料圖面標註，避免因調質錯誤導致斷裂或變形", "category": "熱處理與材料學", "read_time": "6 分鐘", "related_alloy": "6061", "related_specs_cat": "6061 鋁圓棒現貨", "summary": "完整解密國際標準調質代號含義（O、H、W、T系列），詳解 T6 人工時效與 T651 機械預拉伸消除應力的製程差異與採購防坑手冊。", "content": "\n<h2>一、 為什麼調質代號（Temper）決定材料生死？</h2>\n<p>同一種 6061 化學成分鋁材，如果調質代號是 <strong>O 態</strong>，它軟得可以用手稍微扳動；如果是 <strong>T6 態</strong>，它的強度堪比結構鋼材。在工程圖面上，<strong>只寫 6061 是不合格的圖面，必須標註 6061-T6 或 6061-T651</strong>。</p>\n\n<h2>二、 核心熱處理代號速查字典</h2>\n<table class=\"wiki-table\">\n  <thead>\n    <tr>\n      <th>基本代號</th>\n      <th>中文名稱</th>\n      <th>工藝與狀態說明</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>O 態</strong></td>\n      <td>完全退火狀態</td>\n      <td>高溫退火後極慢冷卻，強度最低、塑性伸長率最高，適合極端深抽成型。</td>\n    </tr>\n    <tr>\n      <td><strong>H 態</strong></td>\n      <td>加工硬化狀態</td>\n      <td>用於不可熱處理強化合金（1000、3000、5000系），如 H32（加工硬化後低溫穩定化）。</td>\n    </tr>\n    <tr>\n      <td><strong>T4</strong></td>\n      <td>固溶處理後自然時效</td>\n      <td>高溫淬火後置於室溫自然硬化，具備良好韌性與後續成型性。</td>\n    </tr>\n    <tr>\n      <td><strong>T6</strong></td>\n      <td>固溶處理後人工時效</td>\n      <td>淬火後置於 160~180°C 加熱保溫（人工時效），析出強化相，<strong>達到最高抗拉強度與硬度</strong>。</td>\n    </tr>\n    <tr>\n      <td><strong>T651</strong></td>\n      <td>固溶淬火後<strong>預拉伸消除殘餘應力</strong> + 人工時效</td>\n      <td><strong>精密 CNC 加工最首選！</strong>在淬火後施加 1.5%~3% 永久拉伸變形，消除工件開粗後的翹曲內應力。</td>\n    </tr>\n  </tbody>\n</table>\n", "faqs": [{"q": "T6 和 T651 的強度有差別嗎？", "a": "基本力學強度（抗拉、屈服、硬度）兩者幾乎相同，唯一巨大差別在於「工件內部的殘餘應力」。T651 經過預拉伸消除應力，切削加工後不會翹曲變形。"}, {"q": "法寶實業的板材通常提供哪種調質？", "a": "6061 與 7075 厚板在庫均嚴格常備 T651 狀態；5052 為 H32 狀態；1050 為 H14 或 O 態。"}, {"q": "客戶自行熱處理要注意什麼？", "a": "若需自行對 6061 進行固溶淬火與時效，控溫精度必須在 ±5°C 內，淬火轉移時間不可超過 10 秒，否則強度無法達標。"}]}, {"slug": "hardness-conversion-guide", "title": "工業金屬硬度換算與檢驗標準全指南：洛氏 (HRC/HRB)、維氏 (HV)、布氏 (HB)、韋氏 (HW) 對照表", "subtitle": "現場品質檢驗、進料驗收與品管實驗室必備工程小抄", "category": "品管檢驗與標準", "read_time": "6 分鐘", "related_alloy": "7075", "related_specs_cat": "7075 鋁圓棒現貨", "summary": "針對鋁合金與工業金屬檢測，詳解洛氏硬度、布氏硬度、維氏硬度與現場便攜型韋氏硬度計（Webster Hardness）的量測原理與換算對照表。", "content": "\n<h2>一、 工廠現場與實驗室常見硬度制比較</h2>\n<p>在鋁合金進料檢驗中，不同部門與客戶常使用不同的硬度單位：品管實驗室使用<strong>布氏硬度（HB）</strong>或<strong>洛氏硬度（HRB/HRC）</strong>；擠型廠車間常使用手持<strong>韋氏硬度計（HW）</strong>進行快速篩選；而陽極電鍍層則以<strong>顯微維氏硬度（HV）</strong>量測膜厚硬度。</p>\n\n<h2>二、 常用鋁合金牌號實測硬度標準對照表</h2>\n<table class=\"wiki-table\">\n  <thead>\n    <tr>\n      <th>鋁合金牌號與調質</th>\n      <th>布氏硬度 (HBW 10/500)</th>\n      <th>韋氏硬度 (Webster HW)</th>\n      <th>洛氏硬度 (HRB)</th>\n      <th>維氏硬度 (HV)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>1050-H14 (純鋁)</strong></td>\n      <td>25 ~ 35 HB</td>\n      <td>- (太軟無法量測)</td>\n      <td>-</td>\n      <td>30 ~ 40 HV</td>\n    </tr>\n    <tr>\n      <td><strong>5052-H32 (折彎板)</strong></td>\n      <td>60 ~ 68 HB</td>\n      <td>8 ~ 10 HW</td>\n      <td>25 ~ 35 HRB</td>\n      <td>65 ~ 75 HV</td>\n    </tr>\n    <tr>\n      <td><strong>6063-T5 (外觀擠型)</strong></td>\n      <td>65 ~ 75 HB</td>\n      <td>10 ~ 12 HW</td>\n      <td>30 ~ 40 HRB</td>\n      <td>70 ~ 80 HV</td>\n    </tr>\n    <tr>\n      <td><strong>6061-T6 (結構板棒)</strong></td>\n      <td><strong>95 ~ 105 HB</strong></td>\n      <td><strong>14 ~ 15 HW</strong></td>\n      <td><strong>55 ~ 62 HRB</strong></td>\n      <td><strong>105 ~ 115 HV</strong></td>\n    </tr>\n    <tr>\n      <td><strong>7075-T651 (超硬航太)</strong></td>\n      <td><strong>145 ~ 160 HB</strong></td>\n      <td><strong>17 ~ 18 HW</strong></td>\n      <td><strong>85 ~ 90 HRB</strong></td>\n      <td><strong>160 ~ 180 HV</strong></td>\n    </tr>\n    <tr>\n      <td><strong>漾榤實業硬質陽極皮膜</strong></td>\n      <td>-</td>\n      <td>-</td>\n      <td><strong>40 ~ 55 HRC 等效</strong></td>\n      <td><strong>400 ~ 500 HV</strong></td>\n    </tr>\n  </tbody>\n</table>\n", "faqs": [{"q": "韋氏硬度計 (HW) 在現場檢驗可靠嗎？", "a": "韋氏硬度計是 ASTM B647 認可的快速檢測法，特別適用於現場檢驗 6061-T6（應大於 14HW）與 6063-T5（應大於 10HW），壓痕極小、秒速判定是否時效充足。"}, {"q": "法寶實業出廠前如何做硬度把關？", "a": "每批進料均依據標準取樣進行光譜化學分析與布氏/洛氏硬度測試，確保數據 100% 落在原廠規範上限區間。"}]}, {"slug": "anodizing-encyclopedia", "title": "鋁材陽極氧化表面處理大百科（漾榤實業）：本色、黑陽、硬陽 (Hard Anodizing) 與耐磨微米膜厚控制", "subtitle": "從前處理噴砂、皮膜化學反應到封孔防腐的完整工業指南", "category": "表面處理技術", "read_time": "8 分鐘", "related_alloy": "6061", "related_specs_cat": "6061 鋁合金板現貨", "summary": "由集團專業表面處理廠「漾榤實業」技術團隊親授：普通陽極與硬質陽極的化學電解機理、各合金染色適應性、膜厚微米 (μm) 與鹽霧測試耐腐蝕壽命關係。", "content": "\n<h2>一、 陽極氧化（Anodizing）在工業上的關鍵價值</h2>\n<p>鋁在空氣中雖然會生成天然氧化膜，但厚度僅有 0.005 ~ 0.01 μm，極易受摩擦刮傷或汗水酸鹼腐蝕。透過在硫酸電解液中施加陽極電流，人工生長出一層厚度達 <strong>10 ~ 50 μm</strong>、具有蜂窩狀微孔結構的氧化鋁（Al2O3）皮膜，使工件獲得：</p>\n<ol>\n  <li><strong>超高表面硬度：</strong> 硬質陽極膜層硬度可達 <strong>HV 400 ~ 500</strong>，超越淬火碳鋼。</li>\n  <li><strong>卓越絕緣耐壓：</strong> 擊穿電壓可達數百至上千伏特。</li>\n  <li><strong>多元外觀色彩：</strong> 藉由微孔吸附奈米級有機染料，呈現經典黑陽、鈦金、深藍、酒紅等高階質感。</li>\n</ol>\n\n<h2>二、 普通陽極 vs 硬質陽極（Hard Anodizing）對比</h2>\n<table class=\"wiki-table\">\n  <thead>\n    <tr>\n      <th>工程指標</th>\n      <th>普通裝飾陽極 (Type II)</th>\n      <th>硬質陽極 (Type III - Hardcoat)</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>槽液溫度</strong></td>\n      <td>18 ~ 22 °C (常溫)</td>\n      <td><strong>-2 ~ +5 °C (冷凍低溫電解)</strong></td>\n    </tr>\n    <tr>\n      <td><strong>標準膜厚</strong></td>\n      <td>8 ~ 15 μm</td>\n      <td><strong>30 ~ 50 μm (客製可達 80μm)</strong></td>\n    </tr>\n    <tr>\n      <td><strong>表面維氏硬度</strong></td>\n      <td>HV 200 ~ 300</td>\n      <td><strong>HV 400 ~ 550 (極抗耐磨)</strong></td>\n    </tr>\n    <tr>\n      <td><strong>鹽霧耐蝕測試</strong></td>\n      <td>中性鹽霧 ≥ 168 ~ 336 小時</td>\n      <td><strong>中性鹽霧 ≥ 1000 小時以上</strong></td>\n    </tr>\n    <tr>\n      <td><strong>典型應用</strong></td>\n      <td>3C外觀件、鋁門窗、一般把手面板</td>\n      <td><strong>氣壓缸內壁、自動化導軌滑塊、航太閥件、無塵室治具</strong></td>\n    </tr>\n  </tbody>\n</table>\n\n<h2>三、 法寶實業 + 漾榤實業：材料到表面處理一條龍</h2>\n<p>很多客戶常遇到材料商與陽極廠互相推諉問題：陽極廠抱怨「材料雜質多、料紋粗」，材料商抱怨「陽極藥水差、溫度燒件」。</p>\n<p><strong>法寶與旗下漾榤實業實現「材料選料 ➔ CNC切削 ➔ 噴砂拋光 ➔ 陽極氧化」全程閉環控管</strong>，徹底終絕色差、料紋與起斑問題，單一窗口對接，責任完整承擔！</p>\n", "faqs": [{"q": "陽極氧化後尺寸會膨脹多少？", "a": "硬質陽極皮膜遵循「生長法則」：約 50% 滲入基材內部，50% 向外生長膨脹。例如若要求 40μm 膜厚，單邊尺寸會向外增加約 20μm（直徑或總寬增加約 40μm），精密軸孔加工前需預留此公差餘量！"}, {"q": "為什麼 2000系與 7000系做陽極較困難？", "a": "這兩大系列含銅或含鋅較高，導電性好但在電解中容易析出造成局部燒蝕，必須依靠如漾榤實業專利的低溫低電壓平滑升壓工藝才能做出均勻無缺陷的皮膜。"}]}, {"slug": "standards-jis-astm-cns", "title": "鋁合金各國牌號與公差標準全面對照：台灣 CNS、日本 JIS H4000、美國 ASTM B209/B221", "subtitle": "外銷歐美日圖面轉單必備對照指南", "category": "國際標準與規範", "read_time": "5 分鐘", "related_alloy": "5052", "related_specs_cat": "1050 / 5052 鋁板現貨", "summary": "針對承接外銷訂單的機械廠與模具廠，梳理美標 ASTM、日標 JIS、國標 GB 與台標 CNS 在板材、圓棒與擠型管材上的牌號標記、化學成分容許度與厚度公差等級。", "content": "\n<h2>一、 國際四大標準體系總攬</h2>\n<p>現代鋁合金四位數字牌號體系最初源自美國鋁業協會（AA - Aluminum Association），現已成為全世界國際共通標準（例如 6061、7075、5052 全球通用）。但在各國具體的標準代號中，仍有規範名稱差異：</p>\n<ul>\n  <li><strong>台灣標準 (CNS)：</strong> CNS 2068（板）、CNS 2253（擠型型材）</li>\n  <li><strong>日本標準 (JIS)：</strong> JIS H4000（板片）、JIS H4040（棒線）、JIS H4100（擠型材）</li>\n  <li><strong>美國標準 (ASTM)：</strong> ASTM B209（平板薄板）、ASTM B221（擠型管棒）</li>\n  <li><strong>國際標準 (ISO)：</strong> ISO 209、ISO 6361</li>\n</ul>\n\n<h2>二、 厚度公差控制標準比較</h2>\n<p>以常用 10.0mm 鋁厚板為例，不同標準等級的厚度容許公差如下：</p>\n<table class=\"wiki-table\">\n  <thead>\n    <tr>\n      <th>標準代號</th>\n      <th>寬度 1000 ~ 1250mm 厚度公差</th>\n      <th>法寶在庫進口板材實測表現</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td><strong>JIS H4000 普通級</strong></td>\n      <td>± 0.60 mm</td>\n      <td>-</td>\n    </tr>\n    <tr>\n      <td><strong>JIS H4000 精密級 (JIS Special)</strong></td>\n      <td>± 0.35 mm</td>\n      <td>± 0.15 ~ 0.25 mm (優於標準)</td>\n    </tr>\n    <tr>\n      <td><strong>ASTM B209 標準公差</strong></td>\n      <td>± 0.55 mm</td>\n      <td>-</td>\n    </tr>\n    <tr>\n      <td><strong>法寶超平高精精銑板 (Milled Plate)</strong></td>\n      <td><strong>± 0.05 mm</strong></td>\n      <td><strong>雙面已精銑平坦、直接上線做治具底板</strong></td>\n    </tr>\n  </tbody>\n</table>\n", "faqs": [{"q": "法寶實業的材料符合 RoHS 與 REACH 環保規範嗎？", "a": "完全符合。法寶全系列鋁材皆無鉛無鎘，定期送第三方 SGS 檢驗，確保符合歐盟最新 RoHS 2.0 (2011/65/EU) 及 REACH SVHC 高度關注物質清單要求。"}, {"q": "進口材料能開立原廠材質檢驗證明 (Mill Sheet) 嗎？", "a": "可以，法寶實業所有進口厚板與棒材皆可依出貨批次提供完整正本或蓋章副本材質證明。"}]}, {"slug": "extrusion-defects-troubleshooting", "title": "鋁擠型加工常見缺陷排查與解決：組織料紋、模痕、扭曲變形成因與預防對策", "subtitle": "擠型件外觀不良與尺寸失準的現場診斷手冊", "category": "擠型與模具工程", "read_time": "6 分鐘", "related_alloy": "6063", "related_specs_cat": "現有模具 · 鋁正方管", "summary": "針對鋁擠型型材在生產與後加工中常出現的模痕 (Die Lines)、撕裂、黑斑、粗晶環與陽極後料紋，詳細剖析模具工作帶、擠壓比與淬火冷速的物理影響。", "content": "\n<h2>一、 擠型常見 4 大外觀與尺寸缺陷</h2>\n<ol>\n  <li><strong>模痕（Die Lines）：</strong> 沿擠壓方向平行的微細線條。成因為模具工作帶（Bearing）磨損或有鋁金屬顆粒黏著。</li>\n  <li><strong>陽極後組織料紋（Grain Structure Streaks）：</strong> 擠型出料時若溫度不均勻，造成粗晶粒偏聚，經化學咬花陽極後形成明暗不均的斑紋。</li>\n  <li><strong>扭曲與彎曲度超標（Twist & Bow）：</strong> 空心擠型各部位壁厚差異過大，流速不一致，冷卻時收縮應力引起翹曲。</li>\n  <li><strong>表面橘皮現象（Orange Peel）：</strong> 彎折成形時表面顆粒凹凸不平，主因在於材料退火晶粒粗化。</li>\n</ol>\n\n<h2>二、 法寶實業的高品質擠型品管標準</h2>\n<div class=\"tip-box\">\n  <h4>🔍 法寶品管驗收要求：</h4>\n  <ul>\n    <li>模具採用頂級 H13 熱作模具鋼並經深冷真空淬火，工作帶精密拋光與氮化處理，確保型材表面 Ra 值達鏡面等級。</li>\n    <li>出料端配置強力高效風冷 / 霧化水冷在線淬火，精準掌控冷速，晶粒細緻均勻，徹底消除陽極組織紋。</li>\n    <li>全自動拉伸矯正機整直，長度方向直線度保證達 <strong>1mm/m 以內</strong>，精密組裝不卡件。</li>\n  </ul>\n</div>\n", "faqs": [{"q": "如果發現擠型材料組裝有公差問題如何處理？", "a": "法寶實業提供 8D 異常改善與退換貨保障機制，專業工程師 24 小時內即時回應並到廠確認，第一時間補料換料。"}, {"q": "可以配合客戶新產品客製開模嗎？", "a": "當然可以。法寶提供 3D CAD/DFM 圖面審查與模具設計，大幅優化壁厚分佈，提高一次試模成功率。"}]}], "gallery": [{"src": "/static/img_factory/cap_anodizing_facility.jpg", "name": "cap_anodizing_facility.jpg", "alt": "陽極氧化與表面防蝕處理", "size_kb": 1074}, {"src": "/static/img_factory/cap_cnc_lathe_turning.jpg", "name": "cap_cnc_lathe_turning.jpg", "alt": "精密 CNC 車床加工", "size_kb": 743}, {"src": "/static/img_factory/cap_cnc_vertical_milling.jpg", "name": "cap_cnc_vertical_milling.jpg", "alt": "CNC 銑床加工", "size_kb": 830}, {"src": "/static/img_factory/cap_five_axis_machining.jpg", "name": "cap_five_axis_machining.jpg", "alt": "航太級五軸同動加工", "size_kb": 923}, {"src": "/static/img_factory/cap_gantry_milling.jpg", "name": "cap_gantry_milling.jpg", "alt": "大型龍門銑床加工", "size_kb": 1029}, {"src": "/static/img_factory/cap_stamping_press_brake.jpg", "name": "cap_stamping_press_brake.jpg", "alt": "沖床與板金沖剪加工", "size_kb": 834}, {"src": "/static/img_factory/cap_surface_polishing_hairline.jpg", "name": "cap_surface_polishing_hairline.jpg", "alt": "拋光與拉絲表面處理", "size_kb": 712}, {"src": "/static/img_factory/case_aerospace_structural.jpg", "name": "case_aerospace_structural.jpg", "alt": "鎂合金", "size_kb": 655}, {"src": "/static/img_factory/case_robotics_articulation.jpg", "name": "case_robotics_articulation.jpg", "alt": "自動化機械手臂關節與精密滑台模組", "size_kb": 741}, {"src": "/static/img_factory/case_semiconductor_chamber.jpg", "name": "case_semiconductor_chamber.jpg", "alt": "半導體真空腔體與蝕刻機台部件", "size_kb": 790}, {"src": "/static/img_factory/factory_admin_office.jpg", "name": "factory_admin_office.jpg", "alt": "factory admin office", "size_kb": 333}, {"src": "/static/img_factory/factory_gate_facade.jpg", "name": "factory_gate_facade.jpg", "alt": "factory gate facade", "size_kb": 291}, {"src": "/static/img_factory/factory_gate_side.jpg", "name": "factory_gate_side.jpg", "alt": "factory gate side", "size_kb": 374}, {"src": "/static/img_factory/factory_office_courtyard.jpg", "name": "factory_office_courtyard.jpg", "alt": "factory office courtyard", "size_kb": 360}, {"src": "/static/img_factory/factory_office_courtyard_side.jpg", "name": "factory_office_courtyard_side.jpg", "alt": "factory office courtyard side", "size_kb": 334}, {"src": "/static/img_factory/factory_office_staff.jpg", "name": "factory_office_staff.jpg", "alt": "factory office staff", "size_kb": 319}, {"src": "/static/img_factory/factory_panoramic_campus.jpg", "name": "factory_panoramic_campus.jpg", "alt": "factory panoramic campus", "size_kb": 221}, {"src": "/static/img_factory/location_taipei_hq_full.jpg", "name": "location_taipei_hq_full.jpg", "alt": "location taipei hq full", "size_kb": 204}, {"src": "/static/img_factory/logistics_fleet_sunset.jpg", "name": "logistics_fleet_sunset.jpg", "alt": "logistics fleet sunset", "size_kb": 383}, {"src": "/static/img_factory/logistics_forklift_staging.jpg", "name": "logistics_forklift_staging.jpg", "alt": "logistics forklift staging", "size_kb": 401}, {"src": "/static/img_factory/logistics_truck_dispatch.jpg", "name": "logistics_truck_dispatch.jpg", "alt": "logistics truck dispatch", "size_kb": 308}, {"src": "/static/img_factory/logistics_truck_fleet.jpg", "name": "logistics_truck_fleet.jpg", "alt": "logistics truck fleet", "size_kb": 415}, {"src": "/static/img_factory/logistics_truck_fleet_side.jpg", "name": "logistics_truck_fleet_side.jpg", "alt": "logistics truck fleet side", "size_kb": 322}, {"src": "/static/img_factory/logistics_truck_loading.jpg", "name": "logistics_truck_loading.jpg", "alt": "logistics truck loading", "size_kb": 441}, {"src": "/static/img_factory/machining_chequered_plate_cut.jpg", "name": "machining_chequered_plate_cut.jpg", "alt": "machining chequered plate cut", "size_kb": 484}, {"src": "/static/img_factory/machining_chequered_shear_action.jpg", "name": "machining_chequered_shear_action.jpg", "alt": "machining chequered shear action", "size_kb": 410}, {"src": "/static/img_factory/machining_circular_saw_action.jpg", "name": "machining_circular_saw_action.jpg", "alt": "machining circular saw action", "size_kb": 489}, {"src": "/static/img_factory/machining_circular_saw_mc360nf.jpg", "name": "machining_circular_saw_mc360nf.jpg", "alt": "machining circular saw mc360nf", "size_kb": 449}, {"src": "/static/img_factory/machining_cnc_bar_saw_jih_nc24l.jpg", "name": "machining_cnc_bar_saw_jih_nc24l.jpg", "alt": "machining cnc bar saw jih nc24l", "size_kb": 468}, {"src": "/static/img_factory/machining_cnc_bar_saw_operator.jpg", "name": "machining_cnc_bar_saw_operator.jpg", "alt": "machining cnc bar saw operator", "size_kb": 426}, {"src": "/static/img_factory/machining_heavy_sawing_bay.jpg", "name": "machining_heavy_sawing_bay.jpg", "alt": "machining heavy sawing bay", "size_kb": 488}, {"src": "/static/img_factory/machining_heavy_shear_chuan_yang.jpg", "name": "machining_heavy_shear_chuan_yang.jpg", "alt": "machining heavy shear chuan yang", "size_kb": 368}, {"src": "/static/img_factory/machining_large_saw_cm3800.jpg", "name": "machining_large_saw_cm3800.jpg", "alt": "machining large saw cm3800", "size_kb": 449}, {"src": "/static/img_factory/machining_panel_saw_cutting.jpg", "name": "machining_panel_saw_cutting.jpg", "alt": "machining panel saw cutting", "size_kb": 337}, {"src": "/static/img_factory/machining_panel_saw_jih30la.jpg", "name": "machining_panel_saw_jih30la.jpg", "alt": "machining panel saw jih30la", "size_kb": 376}, {"src": "/static/img_factory/machining_precision_plate_feed.jpg", "name": "machining_precision_plate_feed.jpg", "alt": "machining precision plate feed", "size_kb": 382}, {"src": "/static/img_factory/machining_slug_cutting_bay.jpg", "name": "machining_slug_cutting_bay.jpg", "alt": "machining slug cutting bay", "size_kb": 431}, {"src": "/static/img_factory/machining_vacuum_lift_operation.jpg", "name": "machining_vacuum_lift_operation.jpg", "alt": "machining vacuum lift operation", "size_kb": 437}, {"src": "/static/img_factory/prod_aerospace_billets_bars.jpg", "name": "prod_aerospace_billets_bars.jpg", "alt": "prod aerospace billets bars", "size_kb": 884}, {"src": "/static/img_factory/prod_custom_extrusion_molds.jpg", "name": "prod_custom_extrusion_molds.jpg", "alt": "prod custom extrusion molds", "size_kb": 794}, {"src": "/static/img_factory/prod_korea_precision_plate.jpg", "name": "prod_korea_precision_plate.jpg", "alt": "prod korea precision plate", "size_kb": 727}, {"src": "/static/img_factory/warehouse_6061_racks.jpg", "name": "warehouse_6061_racks.jpg", "alt": "warehouse 6061 racks", "size_kb": 461}, {"src": "/static/img_factory/warehouse_7075_tubes_racks.jpg", "name": "warehouse_7075_tubes_racks.jpg", "alt": "warehouse 7075 tubes racks", "size_kb": 434}, {"src": "/static/img_factory/warehouse_bar_racks_1.jpg", "name": "warehouse_bar_racks_1.jpg", "alt": "warehouse bar racks 1", "size_kb": 476}, {"src": "/static/img_factory/warehouse_bar_racks_2.jpg", "name": "warehouse_bar_racks_2.jpg", "alt": "warehouse bar racks 2", "size_kb": 453}, {"src": "/static/img_factory/warehouse_bundled_skids.jpg", "name": "warehouse_bundled_skids.jpg", "alt": "warehouse bundled skids", "size_kb": 452}, {"src": "/static/img_factory/warehouse_extrusions_vertical.jpg", "name": "warehouse_extrusions_vertical.jpg", "alt": "warehouse extrusions vertical", "size_kb": 471}, {"src": "/static/img_factory/warehouse_forklifts.jpg", "name": "warehouse_forklifts.jpg", "alt": "warehouse forklifts", "size_kb": 445}, {"src": "/static/img_factory/warehouse_heavy_plates_stacked.jpg", "name": "warehouse_heavy_plates_stacked.jpg", "alt": "warehouse heavy plates stacked", "size_kb": 450}, {"src": "/static/img_factory/warehouse_wood_pallets_plates.jpg", "name": "warehouse_wood_pallets_plates.jpg", "alt": "warehouse wood pallets plates", "size_kb": 512}]};
+
+        function getToken() {
+            return sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_erp_token') || '';
+        }
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        async function verifyHubAuth() {
+            const tok = getToken();
+            if (!tok) {
+                document.getElementById('hubLoginScreen').classList.remove('hidden');
+                return;
+            }
+            try {
+                const r = await fetch('/api_erp.php?action=dashboard', { headers: { 'Authorization': 'Bearer ' + tok } });
+                const d = await r.json();
+                if (r.status === 401 || d.auth_required || !d.success) {
+                    document.getElementById('hubLoginScreen').classList.remove('hidden');
+                    return;
+                }
+                showHubApp();
+            } catch (_) {
+                document.getElementById('hubLoginScreen').classList.remove('hidden');
+            }
+        }
+
+        async function doHubLogin() {
+            const pw = document.getElementById('hubPwd').value.trim();
+            const err = document.getElementById('hubLoginErr');
+            err.textContent = '';
+            try {
+                const r = await fetch('/api_erp.php?action=login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                const d = await r.json();
+                if (d.success && d.token) {
+                    localStorage.setItem('fapo_erp_token', d.token);
+                    sessionStorage.setItem('fapo_admin_token', d.token);
+                    showHubApp();
+                } else {
+                    err.textContent = d.message || '管理密碼錯誤';
+                }
+            } catch (_) {
+                err.textContent = '連線異常，請稍後再試';
+            }
+        }
+
+        function showHubApp() {
+            document.getElementById('hubLoginScreen').classList.add('hidden');
+            document.getElementById('hubMainApp').classList.remove('hidden');
+            document.getElementById('cntWiki').textContent = (HUB_DATA.wiki || []).length;
+            document.getElementById('cntMatrix').textContent = (HUB_DATA.matrix || []).length;
+            document.getElementById('cntCases').textContent = (HUB_DATA.cases || []).length;
+            document.getElementById('cntGallery').textContent = (HUB_DATA.gallery || []).length;
+            renderWiki();
+            renderMatrix();
+            renderCases();
+            renderGallery();
+        }
+
+        function switchHubTab(name, btn) {
+            document.querySelectorAll('.hub-tab').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            ['lab', 'wiki', 'matrix', 'cases', 'gallery'].forEach(k => {
+                const p = document.getElementById('panel' + k.charAt(0).toUpperCase() + k.slice(1));
+                if (p) p.classList.toggle('hidden', k !== name);
+            });
+        }
+
+        function renderWiki() {
+            const q = (document.getElementById('wikiSearch')?.value || '').trim().toLowerCase();
+            const list = (HUB_DATA.wiki || []).filter(a => {
+                if (!q) return true;
+                return `${a.title} ${a.subtitle} ${a.category} ${a.related_alloy} ${a.summary}`.toLowerCase().includes(q);
+            });
+            const box = document.getElementById('wikiGrid');
+            if (!list.length) {
+                box.innerHTML = '<div style="padding:24px; color:var(--muted);">查無符合關鍵字的技術專文</div>';
+                return;
+            }
+            box.innerHTML = list.map((a, idx) => `
+                <article class="info-card">
+                    <div style="display:flex; justify-content:space-between; gap:8px; align-items:center;">
+                        <span class="badge badge-blue">${esc(a.category || '鋁材百科')}</span>
+                        <small style="color:var(--muted);">${esc(a.read_time || '')}</small>
+                    </div>
+                    <h4>${esc(a.title)}</h4>
+                    <p>${esc(a.summary || a.subtitle)}</p>
+                    <div style="margin-top:auto; padding-top:8px; display:flex; justify-content:space-between; align-items:center;">
+                        <small style="color:var(--emerald); font-weight:700;">相關牌號：${esc(a.related_alloy || '多系列')}</small>
+                        <button type="button" class="btn btn-primary" style="padding:5px 11px; font-size:0.78rem;" onclick="openWikiArticle(${HUB_DATA.wiki.indexOf(a)})">📖 閱讀全文</button>
+                    </div>
+                </article>`).join('');
+        }
+
+        function openWikiArticle(idx) {
+            const a = (HUB_DATA.wiki || [])[idx];
+            if (!a) return;
+            document.getElementById('wikiDlgTitle').textContent = a.title || '技術專文';
+            let bodyHtml = `<div style="margin-bottom:12px; color:var(--muted); font-size:0.84rem;">分類：<strong>${esc(a.category)}</strong> ｜ 相關牌號：<strong>${esc(a.related_alloy || '—')}</strong> ｜ ${esc(a.read_time || '')}</div>`;
+            if (Array.isArray(a.content)) {
+                bodyHtml += a.content.map(sec => `
+                    <h3>${esc(sec.heading || sec.title || '')}</h3>
+                    <p>${esc(sec.text || sec.body || '').replace(/\n/g, '<br>')}</p>
+                    ${Array.isArray(sec.bullets) ? '<ul>' + sec.bullets.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>' : ''}
+                `).join('');
+            } else if (typeof a.content === 'string') {
+                bodyHtml += `<div>${a.content}</div>`;
+            }
+            if (Array.isArray(a.faqs) && a.faqs.length) {
+                bodyHtml += `<h3>常見問答 (FAQ)</h3>` + a.faqs.map(fq => `
+                    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:10px 12px; margin-bottom:8px;">
+                        <div style="font-weight:800; color:var(--cinnabar);">Q：${esc(fq.q || fq.question)}</div>
+                        <div style="margin-top:4px;">A：${esc(fq.a || fq.answer)}</div>
+                    </div>`).join('');
+            }
+            document.getElementById('wikiDlgBody').innerHTML = bodyHtml;
+            document.getElementById('wikiDialog').showModal();
+        }
+
+        function renderMatrix() {
+            const rows = HUB_DATA.matrix || [];
+            document.getElementById('matrixBody').innerHTML = rows.map(r => `
+                <tr>
+                    <td><strong>${esc(r.equipment)}</strong></td>
+                    <td>${esc(r.max_thickness)}</td>
+                    <td>${esc(r.max_capacity)}</td>
+                    <td><span class="badge badge-amber">${esc(r.tolerance)}</span></td>
+                    <td>${esc(r.features)}</td>
+                </tr>`).join('') || '<tr><td colspan="5">尚無資料</td></tr>';
+        }
+
+        function renderCases() {
+            const list = HUB_DATA.cases || [];
+            document.getElementById('casesGrid').innerHTML = list.map(c => `
+                <article class="case-card">
+                    ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.title)}" loading="lazy">` : ''}
+                    <div class="case-body">
+                        <div><span class="badge">${esc(c.tag || '產業教材')}</span> <small style="color:var(--muted);">${esc(c.client || '')}</small></div>
+                        <h4 style="font-size:1.02rem; font-weight:900;">${esc(c.title)}</h4>
+                        <div class="case-row"><strong>痛點挑戰：</strong>${esc(c.challenge)}</div>
+                        <div class="case-row"><strong>選材與方案：</strong>${esc(c.solution)}</div>
+                        <div class="case-row" style="background:#f0fdf4; color:#166534;"><strong>參考效益：</strong>${esc(c.result)}</div>
+                    </div>
+                </article>`).join('');
+        }
+
+        function renderGallery() {
+            const list = HUB_DATA.gallery || [];
+            document.getElementById('galleryGrid').innerHTML = list.map((g, i) => `
+                <div class="gal-card">
+                    <img src="${esc(g.src)}" alt="${esc(g.alt)}" loading="lazy" onclick="openImgLightbox(${i})">
+                    <div class="gal-meta">
+                        <strong style="color:var(--text);">${esc(g.alt)}</strong>
+                        <div style="display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:0.74rem;">
+                            <span>${g.size_kb} KB</span>
+                            <a href="${esc(g.src)}" download style="color:var(--blue); font-weight:700; text-decoration:none;">📥 下載原圖</a>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        function openImgLightbox(idx) {
+            const g = (HUB_DATA.gallery || [])[idx];
+            if (!g) return;
+            document.getElementById('imgDlgTitle').textContent = g.alt + ' (' + g.name + ')';
+            document.getElementById('imgDlgPic').src = g.src;
+            document.getElementById('imgDlgDownload').href = g.src;
+            document.getElementById('imgDialog').showModal();
+        }
+
+        verifyHubAuth();
+    </script>
+</body>
+</html>
