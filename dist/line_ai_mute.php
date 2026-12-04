@@ -67,7 +67,7 @@ function push_single_line_customer($uid, $text, $token) {
 function load_chat_history($data_dir, $uid) {
     $safe = preg_replace('/[^A-Za-z0-9_-]/', '', $uid);
     if ($safe === '') return array();
-    $f = $data_dir . '/line_chat_history/chat_' . $safe . '.json';
+    $f = $data_dir . '/line_chats/chat_' . $safe . '.json';
     if (!file_exists($f)) return array();
     $d = json_decode(@file_get_contents($f), true);
     return is_array($d) ? $d : array();
@@ -76,7 +76,7 @@ function load_chat_history($data_dir, $uid) {
 function append_chat_history($data_dir, $uid, $role, $text) {
     $safe = preg_replace('/[^A-Za-z0-9_-]/', '', $uid);
     if ($safe === '') return;
-    $dir = $data_dir . '/line_chat_history';
+    $dir = $data_dir . '/line_chats';
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
     $f = $dir . '/chat_' . $safe . '.json';
     $hist = file_exists($f) ? (json_decode(@file_get_contents($f), true) ?: array()) : array();
@@ -217,8 +217,8 @@ if ($authed) {
         $recent_changed = true;
     }
 
-    // Backfill from existing data/line_chat_history/chat_*.json (up to 30 newest)
-    $hist_dir = $DATA_DIR . '/line_chat_history';
+    // Backfill from existing data/line_chats/chat_*.json (up to 30 newest)
+    $hist_dir = $DATA_DIR . '/line_chats';
     if (is_dir($hist_dir)) {
         $files = glob($hist_dir . '/chat_*.json') ?: array();
         usort($files, function ($a, $b) { return filemtime($b) - filemtime($a); });
