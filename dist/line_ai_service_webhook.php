@@ -114,6 +114,28 @@ function is_ai_muted_for_user($user_id)
     return intval($map[$user_id]['until'] ?? 0) > time();
 }
 
+function record_recent_line_customer($user_id, $uname, $preview = '')
+{
+    if (empty($user_id)) return;
+    $dir = __DIR__ . '/data';
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $file = $dir . '/line_ai_recent_users.json';
+    $map = file_exists($file) ? (json_decode(@file_get_contents($file), true) ?: array()) : array();
+    $clean_preview = mb_substr(trim(preg_replace('/\s+/', ' ', (string)$preview)), 0, 60, 'UTF-8');
+    $map[$user_id] = array(
+        'uid' => (string)$user_id,
+        'name' => (string)$uname,
+        'last_msg' => $clean_preview !== '' ? $clean_preview : ($map[$user_id]['last_msg'] ?? ''),
+        'last_at' => date('Y-m-d H:i:s'),
+        'last_ts' => time()
+    );
+    uasort($map, function ($a, $b) {
+        return intval($b['last_ts'] ?? 0) - intval($a['last_ts'] ?? 0);
+    });
+    if (count($map) > 80) $map = array_slice($map, 0, 80, true);
+    @file_put_contents($file, json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+
 function get_user_profile($user_id)
 {
     global $access_token;
@@ -836,8 +858,12 @@ foreach ($data['events'] as $event) {
         $msg_type = isset($event['message']['type']) ? $event['message']['type'] : '';
         $msg_id = isset($event['message']['id']) ? $event['message']['id'] : '';
 
-        // Check per-customer AI mute (真人接手靜音中：不自動回覆，僅保留對話紀錄)
+        // Record customer into recent @884klius directory for admin mute console
         $raw_txt_chk = ($msg_type === 'text') ? trim($event['message']['text'] ?? '') : '';
+        $preview_txt = $raw_txt_chk !== '' ? $raw_txt_chk : ('[' . $msg_type . '訊息]');
+        record_recent_line_customer($user_id, $uname, $preview_txt);
+
+        // Check per-customer AI mute (真人接手靜音中：不自動回覆，僅保留對話紀錄)
         if (is_ai_muted_for_user($user_id) && $raw_txt_chk !== '#myid' && $raw_txt_chk !== '#查詢ID' && $raw_txt_chk !== '#登記管理員') {
             if ($raw_txt_chk !== '') {
                 $history = get_user_history($user_id);

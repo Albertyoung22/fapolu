@@ -606,7 +606,8 @@
                     <span>📊 法寶經營戰情快報</span>
                     <button type="button" class="m-btn m-btn-sm" style="background:rgba(255,255,255,0.16); color:#fde68a; border-color:rgba(255,255,255,0.3);" onclick="loadMobileData()">🔄 刷新</button>
                 </div>
-                <div id="bossUpdatedAt" style="font-size:0.75rem; color:#d6cfc2;">即時連線雲端 ERP</div>
+                <div id="bossUpdatedAt" style="font-size:0.75rem; color:#d6cfc2; margin-bottom:8px;">即時連線雲端 ERP</div>
+                <button type="button" class="m-btn m-btn-amber" style="padding:9px 12px; font-size:0.84rem;" onclick="openLineAiMuteConsole()">🔇 @884klius 24H 客服單客靜音總表（真人接手）</button>
             </div>
 
             <div class="kpi-grid" id="bossKpiGrid"></div>
@@ -1425,6 +1426,10 @@
         async function approveBossQuote(qid, decision) {
             const res = await api('approve_quote', { quote_id: qid, decision, approver: '行動戰情主管' });
             if (res) { toast(res.message, !res.success); if (res.success) loadMobileData(); }
+        }
+        function openLineAiMuteConsole() {
+            const tk = getToken();
+            window.location.href = '/line_ai_mute.php' + (tk ? ('?token=' + encodeURIComponent(tk)) : '');
         }
 
         // iOS Safari Install Prompt Detection
