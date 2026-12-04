@@ -866,6 +866,10 @@
                 🎯 B2B 獵線與推展
                 <span class="badge-count" id="tabLeadsBadge">0</span>
             </button>
+            <button id="tabBtnLineChat" class="admin-tab-btn" onclick="switchAdminTab('linechat')" style="color:#b45309; border-color:rgba(217,119,6,0.4); background:rgba(217,119,6,0.06);">
+                💬 @884klius 客服直聊／靜音 AI
+                <span class="badge-count" style="background:#d97706; color:#fff;">24H</span>
+            </button>
             <a href="/erp" class="admin-tab-btn" style="text-decoration:none; color:#2d6a4f; border-color:rgba(45,106,79,0.35); background:rgba(45,106,79,0.06);">
                 🏭 金屬進銷存 ERP（餘料・報價・派工）
                 <span class="badge-count" style="background:#2d6a4f; color:#fff;">全四期</span>
@@ -1269,6 +1273,23 @@
                         <tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted);">正在載入潛在客群名單...</td></tr>
                     </tbody>
                 </table>
+            </div>
+        </div>
+
+        <!-- Panel: @884klius 24H AI Service Direct Chat & Mute Console -->
+        <div id="panelLineChat" style="display: none;">
+            <div style="background:#fffdf8; border:1.5px solid #e0d7c6; border-radius:14px; padding:14px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <div style="font-size:1.05rem; font-weight:900; color:#1f1b16;">💬 法寶實業 · 24H 智慧客服（@884klius）直聊與單客 AI 靜音控管</div>
+                    <div style="font-size:0.82rem; color:#6b6154; margin-top:2px;">可於下方直接查看近期所有 @884klius 對話客人、1 對 1 以 @884klius 身分回覆訊息，並單獨靜音或恢復 AI。</div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" onclick="loadLineChatConsole(true)">🔄 重新整理對話</button>
+                    <a id="btnOpenLineChatNewTab" href="/line_ai_mute.php" target="_blank" class="btn btn-sm" style="background:#d97706; color:#fff; border-color:#d97706; text-decoration:none;">📱 另開獨立視窗</a>
+                </div>
+            </div>
+            <div style="background:#fff; border:1.5px solid #e0d7c6; border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.04);">
+                <iframe id="lineChatConsoleFrame" title="@884klius 客服直聊與靜音控管" style="width:100%; height:760px; border:none; display:block;" src="about:blank"></iframe>
             </div>
         </div>
     </main>
@@ -2163,20 +2184,24 @@ function doPost(e) {
             const btnSpecs = document.getElementById('tabBtnSpecs');
             const btnLeads = document.getElementById('tabBtnLeads');
             const btnNews = document.getElementById('tabBtnNews');
+            const btnLineChat = document.getElementById('tabBtnLineChat');
             const pnlInq = document.getElementById('panelInquiries');
             const pnlSpecs = document.getElementById('panelSpecs');
             const pnlLeads = document.getElementById('panelLeads');
             const pnlNews = document.getElementById('panelNews');
+            const pnlLineChat = document.getElementById('panelLineChat');
 
             btnInq.classList.remove('active');
             btnSpecs.classList.remove('active');
             if (btnLeads) btnLeads.classList.remove('active');
             if (btnNews) btnNews.classList.remove('active');
+            if (btnLineChat) btnLineChat.classList.remove('active');
 
             pnlInq.style.display = 'none';
             pnlSpecs.style.display = 'none';
             if (pnlLeads) pnlLeads.style.display = 'none';
             if (pnlNews) pnlNews.style.display = 'none';
+            if (pnlLineChat) pnlLineChat.style.display = 'none';
 
             if (tab === 'specs') {
                 btnSpecs.classList.add('active');
@@ -2190,9 +2215,26 @@ function doPost(e) {
                 if (btnLeads) btnLeads.classList.add('active');
                 if (pnlLeads) pnlLeads.style.display = 'block';
                 loadLeads();
+            } else if (tab === 'linechat') {
+                if (btnLineChat) btnLineChat.classList.add('active');
+                if (pnlLineChat) pnlLineChat.style.display = 'block';
+                loadLineChatConsole(false);
             } else {
                 btnInq.classList.add('active');
                 pnlInq.style.display = 'block';
+            }
+        }
+
+        function loadLineChatConsole(forceReload = false) {
+            const frame = document.getElementById('lineChatConsoleFrame');
+            const link = document.getElementById('btnOpenLineChatNewTab');
+            if (!frame) return;
+            const tk = sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_erp_token') || '';
+            const url = '/line_ai_mute.php' + (tk ? ('?token=' + encodeURIComponent(tk)) : '');
+            if (link) link.href = url;
+            if (forceReload || !frame.getAttribute('data-loaded')) {
+                frame.src = url;
+                frame.setAttribute('data-loaded', '1');
             }
         }
 
