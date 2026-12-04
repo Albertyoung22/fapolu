@@ -15,11 +15,13 @@ function fapo_line_data_dir() {
 }
 
 function fapo_load_line_token_cfg() {
-    $paths = array(__DIR__ . '/line_config.json', fapo_line_data_dir() . '/line_config.json');
+    // 目前暫停 @602jdoua 發訊，全面改由 @884klius (line_ai_config.json) 僅對白名單管理員 1 對 1 單點推播（嚴禁群發）
+    $paths = array(__DIR__ . '/line_ai_config.json', fapo_line_data_dir() . '/line_ai_config.json');
     foreach ($paths as $p) {
         if (file_exists($p)) {
             $cfg = json_decode(@file_get_contents($p), true);
             if (is_array($cfg) && !empty($cfg['channel_access_token'])) {
+                if (empty($cfg['account_line_id'])) $cfg['account_line_id'] = '@884klius';
                 return $cfg;
             }
         }
@@ -155,7 +157,7 @@ function fapo_get_line_quota_status() {
     $token = $lcfg['channel_access_token'] ?? '';
     $res = array(
         'ok' => false,
-        'account' => $lcfg['account_line_id'] ?? '@602jdoua',
+        'account' => $lcfg['account_line_id'] ?? '@884klius',
         'quota_type' => 'unknown',
         'limit' => 200,
         'used' => null,
@@ -271,7 +273,7 @@ function fapo_send_line_whitelist($msg_or_messages, $category = 'rfq', $exclude_
         curl_close($ch);
 
         if ($http_code === 200) {
-            $settings['last_status'] = "LINE 白名單推播成功（{$cat_name} ➔ " . count($recipients) . " 位管理員，" . date('m/d H:i') . "）";
+            $settings['last_status'] = "@884klius 白名單單點推播成功（{$cat_name} ➔ " . count($recipients) . " 位管理員，" . date('m/d H:i') . "）";
             fapo_save_line_notify_settings($settings);
             return array('ok' => true, 'via' => 'line', 'http_code' => 200, 'recipients' => count($recipients), 'message' => $settings['last_status']);
         }

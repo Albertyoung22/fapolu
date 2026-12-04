@@ -9,6 +9,13 @@ ini_set('display_errors', '0');
 
 header('Content-Type: application/json; charset=utf-8');
 
+// 暫停 @602jdoua 自動回覆與發訊作業（改主打 @884klius；日後要恢復改為 false 即可）
+if (!defined('FAPO_PAUSE_602JDOUA')) define('FAPO_PAUSE_602JDOUA', true);
+if (FAPO_PAUSE_602JDOUA) {
+    echo json_encode(array('status' => 'paused', 'account' => '@602jdoua', 'message' => '已暫停 @602jdoua 自動回覆，目前主打 @884klius 24H 智慧客服'), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $cfg_file = __DIR__ . '/line_config.json';
 if (!file_exists($cfg_file)) $cfg_file = __DIR__ . '/data/line_config.json';
 $cfg = file_exists($cfg_file) ? json_decode(file_get_contents($cfg_file), true) : array();
