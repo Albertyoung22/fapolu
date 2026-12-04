@@ -527,6 +527,8 @@ if ($action === 'dashboard') {
         'purchase_orders' => $store['purchase_orders'],
         'work_orders' => $store['work_orders'],
         'credit_notes' => $store['credit_notes'],
+        'qc_records' => array_slice(isset($store['qc_records']) && is_array($store['qc_records']) ? $store['qc_records'] : array(), 0, 50),
+        'visit_logs' => array_slice(isset($store['visit_logs']) && is_array($store['visit_logs']) ? $store['visit_logs'] : array(), 0, 50),
         'updated_at' => $store['updated_at']
     ), JSON_UNESCAPED_UNICODE);
     exit;
@@ -1338,7 +1340,25 @@ if ($action === 'driver_undelivered') {
     $order_id = trim($input['order_id'] ?? '');
     $reason = trim($input['reason'] ?? '客戶現場無人簽收');
     $driver = trim($input['driver_name'] ?? '法寶專車司機');
+    $photo_data = trim($input['photo_data'] ?? '');
+    $gps = trim($input['gps'] ?? '');
     $now = date('Y-m-d H:i:s');
+
+    $photo_url = '';
+    if ($photo_data !== '' && preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/i', $photo_data, $pm)) {
+        $raw_img = base64_decode($pm[2]);
+        if ($raw_img !== false && strlen($raw_img) < 900000) {
+            $podDir = $DATA_DIR . '/pod_photos';
+            if (!is_dir($podDir)) @mkdir($podDir, 0755, true);
+            $ext = strtolower($pm[1]) === 'jpeg' ? 'jpg' : strtolower($pm[1]);
+            $safe_id = preg_replace('/[^A-Za-z0-9_-]/', '', $order_id);
+            $fname = 'UNDEL_' . $safe_id . '_' . date('His') . '.' . $ext;
+            if (@file_put_contents($podDir . '/' . $fname, $raw_img)) {
+                $photo_url = '/data/pod_photos/' . $fname;
+            }
+        }
+    }
+
     $found = false;
     foreach ($store['sales_orders'] as $idx => $so) {
         if ($so['id'] === $order_id) {
@@ -1346,12 +1366,14 @@ if ($action === 'driver_undelivered') {
             $store['sales_orders'][$idx]['undelivered_reason'] = $reason;
             $store['sales_orders'][$idx]['undelivered_at'] = $now;
             $store['sales_orders'][$idx]['driver_name'] = $driver;
+            if ($gps !== '') $store['sales_orders'][$idx]['delivery_gps'] = $gps;
+            if ($photo_url !== '') $store['sales_orders'][$idx]['undelivered_photo_url'] = $photo_url;
             $found = true; break;
         }
     }
     if (!$found) { echo json_encode(array('success' => false, 'message' => '找不到該銷貨單號')); exit; }
     save_store($store);
-    echo json_encode(array('success' => true, 'message' => "已回報未送達回廠：{$order_id}（原因：{$reason}）"), JSON_UNESCAPED_UNICODE);
+    echo json_encode(array('success' => true, 'photo_url' => $photo_url, 'message' => "已回報未送達回廠：{$order_id}（原因：{$reason}" . ($photo_url ? '，已附現場照' : '') . "）"), JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -2133,4 +2155,242 @@ if ($action === 'iso_training_records') {
     exit;
 }
 
-echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4+5 (Smart Engines Suite) API', 'version' => '5.0'));
+// 21. Mobile PWA Full-Suite Actions (Incoming Mill Sheet / Remnant Quick Add / Pre-Ship QC & CAR / Field Visit GPS / Boss Quote Approval)
+function erp_save_mobile_image($photo_data, $prefix, $data_dir) {
+    if ($photo_data === '' || !preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/i', $photo_data, $pm)) return '';
+    $raw_img = base64_decode($pm[2]);
+    if ($raw_img === false || strlen($raw_img) > 950000) return '';
+    $podDir = $data_dir . '/pod_photos';
+    if (!is_dir($podDir)) @mkdir($podDir, 0755, true);
+    $ext = strtolower($pm[1]) === 'jpeg' ? 'jpg' : strtolower($pm[1]);
+    $safe_pre = preg_replace('/[^A-Za-z0-9_-]/', '', $prefix);
+    $fname = $safe_pre . '_' . date('Ymd_His') . '_' . substr(md5(microtime(true)), 0, 4) . '.' . $ext;
+    if (@file_put_contents($podDir . '/' . $fname, $raw_img)) {
+        return '/data/pod_photos/' . $fname;
+    }
+    return '';
+}
+
+if ($action === 'mobile_receive_qc') {
+    $store = load_store();
+    if (!isset($store['qc_records']) || !is_array($store['qc_records'])) $store['qc_records'] = array();
+    $mode = trim($input['mode'] ?? 'incoming'); // 'incoming' or 'remnant'
+    $warehouse = trim($input['warehouse'] ?? '台中廠');
+    $bin = trim($input['bin_location'] ?? ($mode === 'remnant' ? ('REM-' . date('md')) : 'TC-IN01'));
+    $alloy = trim($input['alloy'] ?? '6061-T6');
+    $shape = trim($input['shape'] ?? 'plate');
+    $shape_map = array('plate' => '鋁板', 'rod' => '鋁圓棒', 'tube' => '鋁管', 'extrusion' => '鋁擠型');
+    $shape_label = $shape_map[$shape] ?? '鋁板';
+    $thick = max(0.1, floatval($input['thick'] ?? 10));
+    $width = max(1, floatval($input['width'] ?? 500));
+    $length = max(1, floatval($input['length'] ?? 1000));
+    $qty = max(1, intval($input['qty'] ?? 1));
+    $heat_no = trim($input['heat_no'] ?? ($mode === 'remnant' ? ('REM-' . date('ymdHis')) : ('HT-' . date('ymd'))));
+    $supplier = trim($input['supplier'] ?? ($mode === 'remnant' ? '廠內裁切餘料' : '進料供應商'));
+    $operator = trim($input['operator'] ?? '行動端倉管');
+    $note = trim($input['note'] ?? '');
+    $photo_url = erp_save_mobile_image(trim($input['photo_data'] ?? ''), $mode === 'remnant' ? 'REM' : 'MILL', $DATA_DIR);
+    $now = date('Y-m-d H:i:s');
+
+    // Calculate approximate aluminum weight (2.71 g/cm3)
+    $density = (strpos($alloy, '7075') !== false) ? 2.81 : ((strpos($alloy, '2024') !== false) ? 2.78 : 2.71);
+    if ($shape === 'rod') {
+        $unit_kg = round(M_PI * pow(($thick / 2.0), 2) * $length * $density / 1000000.0, 2);
+    } else {
+        $unit_kg = round($thick * $width * $length * $density / 1000000.0, 2);
+    }
+    $total_kg = round(max(0.1, $unit_kg * $qty), 2);
+    $item_id = ($mode === 'remnant' ? 'REM-' : 'IN-') . date('ymd-His');
+
+    $new_item = array(
+        'id' => $item_id,
+        'warehouse' => $warehouse,
+        'bin_location' => $bin,
+        'alloy' => $alloy,
+        'shape' => $shape,
+        'shape_label' => $shape_label,
+        'thick' => $thick,
+        'width' => $width,
+        'length' => $length,
+        'qty' => $qty,
+        'actual_weight_kg' => $total_kg,
+        'theo_weight_kg' => $total_kg,
+        'cost_per_kg' => 145,
+        'safety_qty' => $mode === 'remnant' ? 0 : 3,
+        'heat_no' => $heat_no,
+        'supplier' => $supplier,
+        'is_remnant' => ($mode === 'remnant'),
+        'mill_sheet_url' => $photo_url,
+        'updated_at' => $now
+    );
+    array_unshift($store['items'], $new_item);
+    array_unshift($store['transactions'], array(
+        'id' => 'TX-' . date('ymdHis'),
+        'date' => date('Y-m-d'),
+        'type' => $mode === 'remnant' ? '餘料建檔' : '進料驗收',
+        'warehouse' => $warehouse,
+        'item_id' => $item_id,
+        'alloy' => $alloy,
+        'spec' => "{$shape_label} {$thick}x{$width}x{$length}mm",
+        'qty_delta' => $qty,
+        'weight_kg' => $total_kg,
+        'operator' => $operator,
+        'note' => trim(($mode === 'remnant' ? '手機餘料入庫' : "進料爐號:{$heat_no}") . ($note ? " · {$note}" : ''))
+    ));
+    array_unshift($store['qc_records'], array(
+        'id' => 'QC-' . date('ymd-His'),
+        'kind' => $mode === 'remnant' ? '餘料建檔' : '進料驗收/MillSheet',
+        'ref_id' => $item_id,
+        'title' => "{$warehouse} {$bin} · {$alloy} {$shape_label} {$thick}×{$width}×{$length}mm × {$qty}件",
+        'heat_no' => $heat_no,
+        'result' => '合格入庫',
+        'note' => $note ?: $supplier,
+        'photo_url' => $photo_url,
+        'operator' => $operator,
+        'created_at' => $now
+    ));
+    save_store($store);
+    echo json_encode(array(
+        'success' => true,
+        'item' => $new_item,
+        'photo_url' => $photo_url,
+        'message' => ($mode === 'remnant' ? "🧩 餘料已建檔入庫！儲位 {$bin}（{$total_kg} kg）" : "📦 進料驗收完成！爐號 {$heat_no} 已入庫" . ($photo_url ? '＋Mill Sheet 歸檔' : ''))
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($action === 'mobile_qc_car') {
+    $store = load_store();
+    if (!isset($store['qc_records']) || !is_array($store['qc_records'])) $store['qc_records'] = array();
+    $kind = trim($input['kind'] ?? '出貨前QC'); // '出貨前QC' or '異常客訴CAR'
+    $order_id = trim($input['order_id'] ?? '');
+    $checks = isset($input['checks']) && is_array($input['checks']) ? $input['checks'] : array();
+    $result = trim($input['result'] ?? ($kind === '異常客訴CAR' ? '異常待處理' : '檢驗合格'));
+    $note = trim($input['note'] ?? '');
+    $operator = trim($input['operator'] ?? '品管人員');
+    $photo_url = erp_save_mobile_image(trim($input['photo_data'] ?? ''), $kind === '異常客訴CAR' ? 'CAR' : 'QC', $DATA_DIR);
+    $now = date('Y-m-d H:i:s');
+
+    $cust = '';
+    if ($order_id !== '') {
+        foreach ($store['sales_orders'] as $idx => $so) {
+            if ($so['id'] === $order_id) {
+                $cust = $so['customer_name'] ?? '';
+                $store['sales_orders'][$idx]['qc_status'] = $result;
+                $store['sales_orders'][$idx]['qc_at'] = $now;
+                if ($photo_url !== '') $store['sales_orders'][$idx]['qc_photo_url'] = $photo_url;
+                break;
+            }
+        }
+    }
+
+    $rec = array(
+        'id' => ($kind === '異常客訴CAR' ? 'CAR-' : 'QC-') . date('ymd-His'),
+        'kind' => $kind,
+        'ref_id' => $order_id ?: '現場檢驗',
+        'title' => ($order_id ? "{$order_id} {$cust}" : '廠區品質檢驗'),
+        'checks' => $checks,
+        'result' => $result,
+        'note' => $note,
+        'photo_url' => $photo_url,
+        'operator' => $operator,
+        'created_at' => $now
+    );
+    array_unshift($store['qc_records'], $rec);
+    save_store($store);
+    echo json_encode(array(
+        'success' => true,
+        'record' => $rec,
+        'message' => ($kind === '異常客訴CAR' ? "⚠️ 異常／客訴單 {$rec['id']} 已建立存證！" : "✅ 出貨前 QC 檢驗 {$rec['id']} 已完成存證！")
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($action === 'mobile_visit_log') {
+    $store = load_store();
+    if (!isset($store['visit_logs']) || !is_array($store['visit_logs'])) $store['visit_logs'] = array();
+    $customer = trim($input['customer_name'] ?? '');
+    if ($customer === '') { echo json_encode(array('success' => false, 'message' => '請輸入拜訪客戶名稱')); exit; }
+    $contact = trim($input['contact'] ?? '');
+    $sales_rep = trim($input['sales_rep'] ?? '外勤業務');
+    $gps = trim($input['gps'] ?? '');
+    $note = trim($input['note'] ?? '');
+    $create_rfq = !empty($input['create_rfq_draft']);
+    $rfq_alloy = trim($input['rfq_alloy'] ?? '6061-T6');
+    $rfq_spec = trim($input['rfq_spec'] ?? '依現場討論規格');
+    $photo_url = erp_save_mobile_image(trim($input['photo_data'] ?? ''), 'VISIT', $DATA_DIR);
+    $now = date('Y-m-d H:i:s');
+
+    $quote_id = '';
+    if ($create_rfq) {
+        $quote_id = 'QT-' . date('Ymd-His');
+        array_unshift($store['quotes'], array(
+            'id' => $quote_id,
+            'date' => date('Y-m-d'),
+            'customer_name' => $customer,
+            'contact' => $contact,
+            'sales_rep' => $sales_rep,
+            'status' => '待主管核准',
+            'subtotal' => 0,
+            'tax' => 0,
+            'grand_total' => 0,
+            'note' => trim("【外勤手機草稿】{$note}" . ($photo_url ? " | 現場照:{$photo_url}" : '')),
+            'items' => array(array(
+                'alloy' => $rfq_alloy,
+                'spec' => $rfq_spec,
+                'qty' => 1,
+                'weight_kg' => 0,
+                'unit_price' => 0,
+                'subtotal' => 0
+            )),
+            'created_at' => $now
+        ));
+    }
+
+    $log = array(
+        'id' => 'VST-' . date('ymd-His'),
+        'customer_name' => $customer,
+        'contact' => $contact,
+        'sales_rep' => $sales_rep,
+        'gps' => $gps,
+        'note' => $note,
+        'photo_url' => $photo_url,
+        'quote_id' => $quote_id,
+        'created_at' => $now
+    );
+    array_unshift($store['visit_logs'], $log);
+    save_store($store);
+    echo json_encode(array(
+        'success' => true,
+        'visit' => $log,
+        'quote_id' => $quote_id,
+        'message' => "📍 拜訪打卡成功：{$customer}" . ($quote_id ? "（已同步建立報價草稿 {$quote_id}）" : '')
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($action === 'approve_quote') {
+    $store = load_store();
+    $qid = trim($input['quote_id'] ?? '');
+    $decision = trim($input['decision'] ?? 'approved'); // 'approved' or 'rejected'
+    $approver = trim($input['approver'] ?? '管理主管');
+    $now = date('Y-m-d H:i:s');
+    $found = false;
+    foreach ($store['quotes'] as $idx => $qt) {
+        if ($qt['id'] === $qid) {
+            $store['quotes'][$idx]['status'] = ($decision === 'approved') ? '主管已核准' : '主管退回重議';
+            $store['quotes'][$idx]['approved_by'] = $approver;
+            $store['quotes'][$idx]['approved_at'] = $now;
+            $found = true; break;
+        }
+    }
+    if (!$found) { echo json_encode(array('success' => false, 'message' => '找不到該報價單號')); exit; }
+    save_store($store);
+    echo json_encode(array(
+        'success' => true,
+        'message' => ($decision === 'approved' ? "✅ 已核准報價單 {$qid}！" : "↩️ 已退回報價單 {$qid} 請業務重議")
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4+5 (Smart Engines Suite) API', 'version' => '5.1'));

@@ -1,5 +1,5 @@
-// FAPO Factory Mobile Workstation Service Worker (Network-First for live ERP accuracy)
-const CACHE_NAME = 'fapo-erp-mobile-v1';
+// FAPO Factory Mobile Workstation Service Worker v2 (Network-First for live ERP accuracy)
+const CACHE_NAME = 'fapo-erp-mobile-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

@@ -5,9 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#1f1b16">
+    <!-- Apple iOS / Android PWA Full-Screen Native App Meta -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="法寶行動ERP">
     <link rel="manifest" href="/erp_mobile_manifest.json">
-    <link rel="apple-touch-icon" href="/static/img_crawled/fapo_app_icon_192.png">
-    <title>法寶廠區行動工作站 · 掃碼盤點／鋸切看板／司機簽收</title>
+    <link rel="apple-touch-icon" sizes="192x192" href="/static/img_crawled/fapo_app_icon_192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="/static/img_crawled/fapo_app_icon_512.png">
+    <title>法寶行動 ERP 工作站 · 倉管／鋸切品管／司機簽收／業務／老闆戰情</title>
     <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png?v=11.0">
     <style>
         :root {
@@ -23,106 +29,144 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
-            font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            font-family: 'PingFang TC', 'Microsoft JhengHei', -apple-system, sans-serif;
             background: var(--bg);
             color: var(--text);
-            padding-bottom: 84px;
+            padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
             min-height: 100vh;
         }
         .m-header {
             background: #1f1b16;
             color: #fff;
-            padding: 14px 16px;
+            padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
             position: sticky;
             top: 0;
             z-index: 80;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
         }
-        .m-header h1 { font-size: 1.05rem; font-weight: 900; }
-        .m-header a { color: #fde68a; text-decoration: none; font-size: 0.82rem; font-weight: 700; }
-        .m-main { max-width: 640px; margin: 0 auto; padding: 14px; }
+        .m-header h1 { font-size: 0.98rem; font-weight: 900; white-space: nowrap; }
+        .m-header a { color: #fde68a; text-decoration: none; font-size: 0.78rem; font-weight: 700; }
+        .m-main { max-width: 680px; margin: 0 auto; padding: 12px; }
         .m-card {
             background: var(--card);
             border: 1.5px solid var(--border);
             border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
             box-shadow: 0 4px 14px rgba(0,0,0,0.05);
         }
-        .m-title { font-size: 1rem; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+        .m-title { font-size: 0.96rem; font-weight: 900; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
         .m-btn {
             appearance: none;
             border: 1px solid var(--border);
             background: #fff;
             color: var(--text);
-            padding: 12px 16px;
+            padding: 11px 14px;
             border-radius: 11px;
-            font-size: 0.94rem;
+            font-size: 0.9rem;
             font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
             font-family: inherit;
             width: 100%;
+            text-decoration: none;
         }
         .m-btn-red { background: var(--red); color: #fff; border-color: var(--red); }
         .m-btn-green { background: var(--green); color: #fff; border-color: var(--green); }
         .m-btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
-        .m-btn-sm { width: auto; padding: 8px 12px; font-size: 0.84rem; }
-        .m-input, .m-select {
+        .m-btn-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+        .m-btn-sm { width: auto; padding: 7px 11px; font-size: 0.8rem; }
+        .m-input, .m-select, .m-textarea {
             width: 100%;
-            padding: 11px 12px;
+            padding: 10px 12px;
             border: 1.5px solid #d5cbb8;
             border-radius: 10px;
-            font-size: 0.96rem;
+            font-size: 0.94rem;
             font-weight: 700;
             background: #fff;
             font-family: inherit;
-            margin-bottom: 10px;
+            margin-bottom: 9px;
+            color: var(--text);
         }
-        .m-badge { font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 800; background: rgba(166,44,34,0.12); color: var(--red); }
+        .m-textarea { min-height: 70px; resize: vertical; font-weight: 600; }
+        .m-label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+        .m-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .m-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        .m-subtabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
+        .m-subtab {
+            flex: 1;
+            min-width: fit-content;
+            appearance: none;
+            border: 1.5px solid var(--border);
+            background: #fff;
+            color: var(--muted);
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .m-subtab.active { background: #1f1b16; color: #fde68a; border-color: #1f1b16; }
+        .m-badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 999px; font-weight: 800; background: rgba(166,44,34,0.12); color: var(--red); }
         .m-badge.green { background: rgba(45,106,79,0.14); color: var(--green); }
         .m-badge.blue { background: rgba(37,99,235,0.14); color: var(--blue); }
         .m-badge.amber { background: rgba(180,83,9,0.14); color: var(--amber); }
 
-        /* Bottom Native-Feel Navigation Bar */
+        .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .kpi-box { background: #fffdf8; border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; }
+        .kpi-lbl { font-size: 0.75rem; color: var(--muted); font-weight: 800; }
+        .kpi-val { font-size: 1.25rem; font-weight: 900; margin-top: 3px; color: var(--text); }
+
+        /* iOS Safari Install Banner & Offline Queue Bar */
+        .top-banner {
+            max-width: 680px; margin: 8px auto 0; padding: 9px 12px; border-radius: 10px;
+            font-size: 0.8rem; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .banner-ios { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+        .banner-offline { background: #fffbeb; border: 1.5px solid #f59e0b; color: #92400e; }
+
+        /* Bottom Native-Feel 5-Tab Navigation Bar */
         .m-bottom-nav {
             position: fixed;
             bottom: 0; left: 0; right: 0;
             background: #fffdf8;
             border-top: 1.5px solid var(--border);
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             z-index: 90;
-            padding-bottom: env(safe-area-inset-bottom, 0);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
         }
         .m-nav-btn {
             appearance: none;
             border: none;
             background: transparent;
-            padding: 10px 4px;
+            padding: 8px 2px;
             font-family: inherit;
-            font-size: 0.78rem;
+            font-size: 0.7rem;
             font-weight: 800;
             color: var(--muted);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 3px;
+            gap: 2px;
             cursor: pointer;
         }
-        .m-nav-btn span.ico { font-size: 1.35rem; }
-        .m-nav-btn.active { color: var(--red); background: rgba(166,44,34,0.06); }
+        .m-nav-btn span.ico { font-size: 1.25rem; }
+        .m-nav-btn.active { color: var(--red); background: rgba(166,44,34,0.07); }
 
         #qrVideoWrap { position: relative; border-radius: 12px; overflow: hidden; background: #0f172a; margin-bottom: 12px; display: none; }
         #qrVideo { width: 100%; max-height: 240px; object-fit: cover; display: block; }
         .sig-canvas {
             width: 100%;
-            height: 200px;
+            height: 190px;
             background: #fff;
             border: 2px dashed #94a3b8;
             border-radius: 12px;
@@ -130,86 +174,296 @@
             display: block;
             margin-bottom: 10px;
         }
-        .qty-stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 8px; margin-bottom: 10px; }
+        .qty-stepper { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; margin-bottom: 10px; }
+        .chk-row { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: #faf6ee; border-radius: 8px; margin-bottom: 6px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+        .chk-row input { width: 18px; height: 18px; accent-color: var(--green); }
         .hidden { display: none !important; }
         .toast {
-            position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+            position: fixed; top: calc(64px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
             background: #1f1b16; color: #fff; padding: 10px 18px; border-radius: 10px;
-            font-size: 0.88rem; font-weight: 700; z-index: 999; display: none; width: min(90vw, 420px); text-align: center;
+            font-size: 0.86rem; font-weight: 700; z-index: 999; display: none; width: min(92vw, 440px); text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
         }
     </style>
 </head>
 <body>
     <header class="m-header">
-        <h1>📱 法寶廠區行動工作站</h1>
+        <h1>📱 法寶行動 ERP</h1>
         <div style="display:flex; gap:6px; align-items:center;">
-            <a href="/download/FapoFactoryApp.apk" id="btnGetApkTop" download style="background:#16a34a; color:#fff; border:none; border-radius:6px; padding:4px 8px; font-size:0.75rem; font-weight:800; text-decoration:none;">🤖 下載APK</a>
+            <a href="/download/FapoFactoryApp.apk" id="btnGetApkTop" download style="background:#16a34a; color:#fff; border-radius:6px; padding:4px 7px; font-size:0.72rem; font-weight:800;">🤖 APK</a>
             <a href="/erp">💻 電腦版</a>
-            <button type="button" onclick="doMobileLogout()" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.35); border-radius:6px; padding:4px 9px; font-size:0.78rem; font-weight:700; cursor:pointer;">🚪 登出</button>
+            <button type="button" onclick="doMobileLogout()" style="background:rgba(255,255,255,0.16); color:#fff; border:1px solid rgba(255,255,255,0.35); border-radius:6px; padding:4px 8px; font-size:0.75rem; font-weight:700; cursor:pointer;">🚪 登出</button>
         </div>
     </header>
+
+    <!-- iPhone Safari Add-to-Home-Screen Tip -->
+    <div id="iosInstallTip" class="top-banner banner-ios hidden" style="margin-left:12px; margin-right:12px;">
+        <span>🍎 iPhone 可變獨立 App：點下方「分享 ⬆️」→「加入主畫面」</span>
+        <button type="button" onclick="dismissIosTip()" style="border:none; background:transparent; font-weight:900; color:#1e40af; cursor:pointer; font-size:0.95rem;">✕</button>
+    </div>
+
+    <!-- Offline POD Queue Sync Bar -->
+    <div id="offlineQueueBar" class="top-banner banner-offline hidden" style="margin-left:12px; margin-right:12px;">
+        <span id="offlineQueueText">📶 離線暫存 0 筆簽收單</span>
+        <button type="button" class="m-btn m-btn-sm m-btn-amber" onclick="flushOfflineQueue(true)">🔄 立即補傳</button>
+    </div>
 
     <div id="mToast" class="toast"></div>
 
     <!-- Mobile Login Gate -->
     <main id="mLogin" class="m-main hidden">
-        <div class="m-card" style="text-align:center; padding:28px 18px; margin-top:30px;">
+        <div class="m-card" style="text-align:center; padding:28px 18px; margin-top:24px;">
             <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="FAPO" style="width:56px; margin-bottom:10px;">
-            <h2 style="font-size:1.2rem; margin-bottom:6px;">廠區現場登入</h2>
-            <p style="font-size:0.84rem; color:var(--muted); margin-bottom:16px;">倉管掃碼盤點 · 鋸切派工報工 · 專車司機簽收</p>
+            <h2 style="font-size:1.2rem; margin-bottom:6px;">法寶行動 ERP 工作站</h2>
+            <p style="font-size:0.82rem; color:var(--muted); margin-bottom:16px;">倉管盤點進料 · 鋸切品管 · 司機簽收 · 外勤業務 · 老闆戰情</p>
             <div style="position:relative; margin-bottom:10px;">
                 <input type="password" id="mPwd" class="m-input" style="margin-bottom:0; padding-right:44px;" placeholder="請輸入法寶管理密碼" onkeydown="if(event.key==='Enter') doMobileLogin()">
                 <button type="button" onclick="toggleTempPwd('mPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.2rem; padding:4px 8px; color:#6b6255;">👁️</button>
             </div>
-            <button type="button" class="m-btn m-btn-red" onclick="doMobileLogin()">🔐 進入現場工作站</button>
+            <button type="button" class="m-btn m-btn-red" onclick="doMobileLogin()">🔐 進入行動工作站</button>
         </div>
     </main>
 
     <!-- Mobile Workspace -->
     <main id="mWorkspace" class="m-main hidden">
-        <!-- VIEW 1: QR Bin Stocktake -->
+
+        <!-- ========================================================== -->
+        <!-- VIEW 1: 倉管（QR掃碼盤點 / 進料驗收MillSheet / 餘料建檔） -->
+        <!-- ========================================================== -->
         <section id="viewScan">
-            <div class="m-card">
-                <div class="m-title">
-                    <span>📷 掃描儲位 QR Code 快速盤點</span>
-                    <button type="button" class="m-btn m-btn-sm m-btn-blue" id="btnToggleCam" onclick="toggleQrCamera()">📷 開啟相機掃碼</button>
-                </div>
-                <div id="qrVideoWrap">
-                    <video id="qrVideo" playsinline autoplay muted></video>
-                    <div style="position:absolute; bottom:8px; left:0; right:0; text-align:center; color:#fde047; font-size:0.8rem; font-weight:800; text-shadow:0 1px 4px #000;">請將鏡頭對準料架儲位 QR Code</div>
-                </div>
-                <input type="text" id="scanBinInput" class="m-input" placeholder="掃碼自動帶入，或手動輸入儲位 (例: TC-A01 / REM)" oninput="renderBinStockList()">
-                <div style="display:flex; gap:6px; flex-wrap:wrap;" id="quickBinChips"></div>
+            <div class="m-subtabs">
+                <button type="button" class="m-subtab active" onclick="switchSub('scan', 'stocktake', this)">📷 掃碼盤點/找料</button>
+                <button type="button" class="m-subtab" onclick="switchSub('scan', 'incoming', this)">📦 進料驗收/材質證</button>
+                <button type="button" class="m-subtab" onclick="switchSub('scan', 'remnant', this)">🧩 餘料建檔</button>
             </div>
 
-            <div id="binStockCards"></div>
+            <!-- Sub 1A: QR Stocktake -->
+            <div id="sub_scan_stocktake">
+                <div class="m-card">
+                    <div class="m-title">
+                        <span>📷 儲位 QR 掃碼盤點與快速找料</span>
+                        <button type="button" class="m-btn m-btn-sm m-btn-blue" id="btnToggleCam" onclick="toggleQrCamera()">📷 開啟相機掃碼</button>
+                    </div>
+                    <div id="qrVideoWrap">
+                        <video id="qrVideo" playsinline autoplay muted></video>
+                        <div style="position:absolute; bottom:8px; left:0; right:0; text-align:center; color:#fde047; font-size:0.8rem; font-weight:800; text-shadow:0 1px 4px #000;">請將鏡頭對準料架儲位或銷貨單 QR Code</div>
+                    </div>
+                    <input type="text" id="scanBinInput" class="m-input" placeholder="掃碼或輸入儲位 / 合金 / 批號 (例: TC-A01 / 6061 / REM)" oninput="renderBinStockList()">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;" id="quickBinChips"></div>
+                </div>
+                <div id="binStockCards"></div>
+            </div>
+
+            <!-- Sub 1B: Incoming Receive + Mill Sheet Photo -->
+            <div id="sub_scan_incoming" class="hidden">
+                <div class="m-card">
+                    <div class="m-title">
+                        <span>📦 進料入庫驗收 ＋ Mill Sheet 拍照歸檔</span>
+                        <span class="m-badge blue">ISO 追溯</span>
+                    </div>
+                    <div class="m-grid-2">
+                        <div>
+                            <label class="m-label">入庫廠區</label>
+                            <select id="incWh" class="m-select">
+                                <option value="台中廠">台中廠</option>
+                                <option value="台北總倉">台北總倉</option>
+                                <option value="台南一廠">台南一廠</option>
+                                <option value="台南二廠">台南二廠</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="m-label">擺放儲位</label>
+                            <input type="text" id="incBin" class="m-input" placeholder="例: TC-A02" value="TC-IN01">
+                        </div>
+                    </div>
+                    <div class="m-grid-2">
+                        <div>
+                            <label class="m-label">合金材質</label>
+                            <select id="incAlloy" class="m-select">
+                                <option value="6061-T6">6061-T6</option>
+                                <option value="5052-H32">5052-H32 (貼膜)</option>
+                                <option value="7075-T651">7075-T651</option>
+                                <option value="6063-T5">6063-T5 (擠型)</option>
+                                <option value="1050-H14">1050-H14</option>
+                                <option value="2024-T351">2024-T351</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="m-label">形狀類別</label>
+                            <select id="incShape" class="m-select">
+                                <option value="plate">鋁板</option>
+                                <option value="rod">鋁圓棒</option>
+                                <option value="extrusion">鋁擠型</option>
+                                <option value="tube">鋁管</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="m-grid-3">
+                        <div><label class="m-label">厚/徑(mm)</label><input type="number" id="incThick" class="m-input" value="10" step="0.5"></div>
+                        <div><label class="m-label">寬(mm)</label><input type="number" id="incWidth" class="m-input" value="1220"></div>
+                        <div><label class="m-label">長(mm)</label><input type="number" id="incLength" class="m-input" value="2440"></div>
+                    </div>
+                    <div class="m-grid-2">
+                        <div><label class="m-label">入庫數量(片/支)</label><input type="number" id="incQty" class="m-input" value="5" min="1"></div>
+                        <div><label class="m-label">爐號 / 批號 (Heat No.)</label><input type="text" id="incHeat" class="m-input" placeholder="例: UACJ-2612A"></div>
+                    </div>
+                    <label class="m-label">供應商 / 進料備註</label>
+                    <input type="text" id="incSupplier" class="m-input" placeholder="例: 供應商名稱 / 外觀包裝完整">
+                    <div style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:10px; margin-bottom:10px;">
+                        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">📸 拍攝材質證明單（Mill Sheet）或外箱標籤：</div>
+                        <input type="file" id="incPhotoInput" accept="image/*" capture="environment" class="m-input" style="margin-bottom:4px; font-size:0.82rem;" onchange="compressImageInput(event, 'INC_PHOTO', 'incPhotoPreview')">
+                        <img id="incPhotoPreview" alt="材質證預覽" class="hidden" style="width:100%; max-height:160px; object-fit:cover; border-radius:8px;">
+                    </div>
+                    <button type="button" class="m-btn m-btn-green" onclick="submitMobileReceive('incoming')">✅ 確認進料驗收入庫（含材質證存檔）</button>
+                </div>
+            </div>
+
+            <!-- Sub 1C: Remnant Quick Add -->
+            <div id="sub_scan_remnant" class="hidden">
+                <div class="m-card">
+                    <div class="m-title">
+                        <span>🧩 鋸切餘料快速建檔入庫</span>
+                        <span class="m-badge green">減少浪費</span>
+                    </div>
+                    <div class="m-grid-2">
+                        <div>
+                            <label class="m-label">所屬廠區</label>
+                            <select id="remWh" class="m-select">
+                                <option value="台中廠">台中廠</option>
+                                <option value="台南一廠">台南一廠</option>
+                                <option value="台南二廠">台南二廠</option>
+                                <option value="台北總倉">台北總倉</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="m-label">餘料儲位編號</label>
+                            <input type="text" id="remBin" class="m-input" placeholder="例: REM-A05" value="REM-TC01">
+                        </div>
+                    </div>
+                    <div class="m-grid-2">
+                        <div>
+                            <label class="m-label">合金</label>
+                            <select id="remAlloy" class="m-select">
+                                <option value="6061-T6">6061-T6</option>
+                                <option value="5052-H32">5052-H32</option>
+                                <option value="7075-T651">7075-T651</option>
+                                <option value="6063-T5">6063-T5</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="m-label">件數</label>
+                            <input type="number" id="remQty" class="m-input" value="1" min="1">
+                        </div>
+                    </div>
+                    <div class="m-grid-3">
+                        <div><label class="m-label">厚(mm)</label><input type="number" id="remThick" class="m-input" value="15" step="0.5"></div>
+                        <div><label class="m-label">寬(mm)</label><input type="number" id="remWidth" class="m-input" value="320"></div>
+                        <div><label class="m-label">長(mm)</label><input type="number" id="remLength" class="m-input" value="650"></div>
+                    </div>
+                    <div style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:10px; margin-bottom:10px;">
+                        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">📸 拍攝餘料實物照（供業務外勤直接查閱）：</div>
+                        <input type="file" id="remPhotoInput" accept="image/*" capture="environment" class="m-input" style="margin-bottom:4px; font-size:0.82rem;" onchange="compressImageInput(event, 'REM_PHOTO', 'remPhotoPreview')">
+                        <img id="remPhotoPreview" alt="餘料照預覽" class="hidden" style="width:100%; max-height:160px; object-fit:cover; border-radius:8px;">
+                    </div>
+                    <button type="button" class="m-btn m-btn-green" onclick="submitMobileReceive('remnant')">🧩 建檔入餘料庫</button>
+                </div>
+            </div>
         </section>
 
-        <!-- VIEW 2: Shop-Floor Sawing Kanban -->
+        <!-- ========================================================== -->
+        <!-- VIEW 2: 鋸切與品管（鋸切派工 / 出貨QC與異常CAR / ISO SOP） -->
+        <!-- ========================================================== -->
         <section id="viewKanban" class="hidden">
-            <div class="m-card">
-                <div class="m-title">
-                    <span>🪚 現場鋸切派工看板</span>
-                    <button type="button" class="m-btn m-btn-sm" onclick="loadMobileData()">🔄 同步最新工令</button>
-                </div>
-                <div style="display:flex; gap:8px; margin-bottom:4px;">
+            <div class="m-subtabs">
+                <button type="button" class="m-subtab active" onclick="switchSub('kanban', 'wo', this)">🪚 鋸切派工</button>
+                <button type="button" class="m-subtab" onclick="switchSub('kanban', 'qc', this)">🔬 出貨QC/異常CAR</button>
+                <button type="button" class="m-subtab" onclick="switchSub('kanban', 'iso', this)">🎓 ISO SOP</button>
+            </div>
+
+            <!-- Sub 2A: Sawing Kanban -->
+            <div id="sub_kanban_wo">
+                <div class="m-card">
+                    <div class="m-title">
+                        <span>🪚 現場鋸切派工看板</span>
+                        <button type="button" class="m-btn m-btn-sm" onclick="loadMobileData()">🔄 同步工令</button>
+                    </div>
                     <input type="text" id="kanbanOperator" class="m-input" style="margin-bottom:0;" value="台中現場師傅" placeholder="操作師傅姓名">
                 </div>
+                <div id="kanbanList"></div>
             </div>
-            <div id="kanbanList"></div>
+
+            <!-- Sub 2B: Pre-Shipment QC & CAR -->
+            <div id="sub_kanban_qc" class="hidden">
+                <div class="m-card">
+                    <div class="m-title">
+                        <span>🔬 出貨前 QC 檢驗 ／ 異常客訴單 (CAR)</span>
+                        <span class="m-badge green">ISO 8.6</span>
+                    </div>
+                    <div class="m-grid-2">
+                        <div>
+                            <label class="m-label">單據類型</label>
+                            <select id="qcKind" class="m-select">
+                                <option value="出貨前QC">✅ 出貨前 QC 檢驗存證</option>
+                                <option value="異常客訴CAR">⚠️ 品質異常／客訴單 CAR</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="m-label">檢驗人員</label>
+                            <input type="text" id="qcOperator" class="m-input" value="品管人員">
+                        </div>
+                    </div>
+                    <label class="m-label">關聯銷貨單（選填）</label>
+                    <select id="qcOrderSelect" class="m-select"></select>
+
+                    <label class="m-label">檢驗項目勾選</label>
+                    <label class="chk-row"><input type="checkbox" class="qc-chk" value="尺寸公差核對無誤" checked> 📏 尺寸與裁切公差核對無誤</label>
+                    <label class="chk-row"><input type="checkbox" class="qc-chk" value="保護膜與表面無刮傷" checked> 🛡️ 保護膜完整／表面無壓痕刮傷</label>
+                    <label class="chk-row"><input type="checkbox" class="qc-chk" value="件數標籤包裝核對" checked> 📦 件數、標籤與客戶名稱核對相符</label>
+                    <label class="chk-row"><input type="checkbox" class="qc-chk" value="爐號材質證明相符" checked> 🧾 合金批號與材質證明一致</label>
+
+                    <label class="m-label" style="margin-top:8px;">檢驗說明／異常描述</label>
+                    <textarea id="qcNote" class="m-textarea" placeholder="例：6061厚板對角線量測合格，或填寫異常狀況與建議處置..."></textarea>
+
+                    <div style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:10px; margin-bottom:10px;">
+                        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">📸 拍攝檢驗實物／包裝保護照存證：</div>
+                        <input type="file" id="qcPhotoInput" accept="image/*" capture="environment" class="m-input" style="margin-bottom:4px; font-size:0.82rem;" onchange="compressImageInput(event, 'QC_PHOTO', 'qcPhotoPreview')">
+                        <img id="qcPhotoPreview" alt="QC照預覽" class="hidden" style="width:100%; max-height:160px; object-fit:cover; border-radius:8px;">
+                    </div>
+                    <button type="button" class="m-btn m-btn-green" onclick="submitMobileQc()">💾 提交 QC ／ CAR 紀錄存證</button>
+                </div>
+                <div class="m-card">
+                    <div class="m-title"><span>📋 近期 QC / 進料 / CAR 紀錄</span></div>
+                    <div id="qcHistoryList"></div>
+                </div>
+            </div>
+
+            <!-- Sub 2C: ISO 9001 SOP Quick Access -->
+            <div id="sub_kanban_iso" class="hidden">
+                <div class="m-card">
+                    <div class="m-title"><span>🎓 法寶 ISO 9001 崗位 SOP 與訓練學院</span></div>
+                    <p style="font-size:0.86rem; color:var(--muted); line-height:1.6; margin-bottom:12px;">
+                        現場同仁可隨時查閱 6 大崗位標準作業程序（業務／倉管／裁切／品管／採購／司機）、12 題外稽翻卡問答與雙女聲語音導讀，並登錄 ISO 7.2 完訓名冊。
+                    </p>
+                    <div class="m-grid-2">
+                        <a href="/iso-training" class="m-btn m-btn-blue">🎓 進入 ISO 訓練學院</a>
+                        <a href="/iso-guide" class="m-btn">📘 ISO 7 大作法指引</a>
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <!-- VIEW 3: Driver Delivery APP (DinGey succ_10 Parity: Scan-Out / Photo+Sign / Return Filter) -->
+        <!-- ========================================================== -->
+        <!-- VIEW 3: 專車司機運送 APP（含一鍵撥號／雙導航／離線暫存） -->
+        <!-- ========================================================== -->
         <section id="viewDriver" class="hidden">
             <div class="m-card">
                 <div class="m-title">
-                    <span>🚚 專車司機運送 APP · 出車／送達拍照／簽收</span>
+                    <span>🚚 專車司機運送 · 導航／拍照／簽收</span>
                     <button type="button" class="m-btn m-btn-sm" onclick="loadMobileData()">🔄 刷新車趟</button>
                 </div>
 
-                <!-- Status Filter Pills (司機回廠篩選：全部 / 待出車 / 運送中 / 未送達回廠 / 已送達) -->
                 <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;" id="driverFilterBar">
-                    <button type="button" class="m-btn m-btn-sm m-btn-red" data-df="ALL" onclick="setDriverFilter('ALL', this)">全部車趟</button>
+                    <button type="button" class="m-btn m-btn-sm m-btn-red" data-df="ALL" onclick="setDriverFilter('ALL', this)">全部</button>
                     <button type="button" class="m-btn m-btn-sm" data-df="pending" onclick="setDriverFilter('pending', this)">📦 待出車</button>
                     <button type="button" class="m-btn m-btn-sm" data-df="shipping" onclick="setDriverFilter('shipping', this)">🚚 運送中</button>
                     <button type="button" class="m-btn m-btn-sm" data-df="undelivered" onclick="setDriverFilter('undelivered', this)">↩️ 未送達</button>
@@ -222,58 +476,192 @@
                 </div>
 
                 <select id="driverOrderSelect" class="m-select" onchange="renderDriverOrderDetail()"></select>
-                <div id="driverOrderInfo" style="font-size:0.86rem; line-height:1.65; background:#faf6ee; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;"></div>
+                <div id="driverOrderInfo" style="font-size:0.85rem; line-height:1.65; background:#faf6ee; border:1px solid var(--border); border-radius:10px; padding:11px; margin-bottom:10px;"></div>
 
-                <!-- Step 1: Dispatch Out / Navigation / Undelivered -->
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
-                    <button type="button" class="m-btn m-btn-blue" onclick="submitDriverDispatch()">🚚 掃碼出車配送</button>
-                    <a id="driverMapBtn" href="#" target="_blank" class="m-btn" style="text-decoration:none;">🗺️ Google 導航</a>
+                <!-- Step 1: Dispatch / Dual Map Navigation / One-Tap Call -->
+                <div class="m-grid-3" style="margin-bottom:8px;">
+                    <button type="button" class="m-btn m-btn-blue" style="font-size:0.8rem; padding:10px 6px;" onclick="submitDriverDispatch()">🚚 掃碼出車</button>
+                    <a id="driverMapBtn" href="#" target="_blank" class="m-btn" style="font-size:0.8rem; padding:10px 6px;">🗺️ Google導航</a>
+                    <a id="driverAppleMapBtn" href="#" target="_blank" class="m-btn" style="font-size:0.8rem; padding:10px 6px;">🍎 Apple地圖</a>
                 </div>
-                <div style="display:grid; grid-template-columns:1fr auto; gap:8px; margin-bottom:14px;">
-                    <input type="text" id="undeliveredReason" class="m-input" style="margin:0; font-size:0.84rem;" placeholder="未送達原因（例：客戶廠區無人、改約明日）">
+                <div id="driverCallWrap" class="hidden" style="margin-bottom:10px;">
+                    <a id="driverCallBtn" href="#" class="m-btn m-btn-green" style="padding:9px 12px; font-size:0.86rem;">📞 一鍵撥號給收貨窗口</a>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr auto; gap:8px; margin-bottom:12px;">
+                    <input type="text" id="undeliveredReason" class="m-input" style="margin:0; font-size:0.82rem;" placeholder="未送達原因（可搭配下方拍照存證）">
                     <button type="button" class="m-btn m-btn-sm" style="color:var(--red); border-color:rgba(166,44,34,0.4);" onclick="submitDriverUndelivered()">↩️ 未送達回廠</button>
                 </div>
 
-                <!-- Step 2: Delivery Photo Upload (送達現場拍照留證) -->
-                <div style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:12px; padding:12px; margin-bottom:12px;">
-                    <div style="font-size:0.84rem; font-weight:800; margin-bottom:8px;">📸 司機送達現場拍照留證（選填，自動壓縮上傳 ERP）：</div>
-                    <input type="file" id="podPhotoInput" accept="image/*" capture="environment" class="m-input" style="margin-bottom:6px; font-size:0.84rem;" onchange="handlePodPhoto(event)">
-                    <img id="podPhotoPreview" alt="送達照片預覽" class="hidden" style="width:100%; max-height:180px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
+                <!-- Step 2: Delivery / Anomaly Photo -->
+                <div style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:12px; padding:10px; margin-bottom:10px;">
+                    <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">📸 送達現場／異常拒收拍照留證（自動壓縮上傳）：</div>
+                    <input type="file" id="podPhotoInput" accept="image/*" capture="environment" class="m-input" style="margin-bottom:4px; font-size:0.82rem;" onchange="compressImageInput(event, 'POD_PHOTO_DATA', 'podPhotoPreview')">
+                    <img id="podPhotoPreview" alt="送達照片預覽" class="hidden" style="width:100%; max-height:170px; object-fit:cover; border-radius:8px; border:1px solid var(--border);">
                 </div>
 
                 <!-- Step 3: Customer Touch Signature -->
-                <div style="font-size:0.84rem; font-weight:800; margin-bottom:6px;">✍️ 請客戶於下方虛線框內手指簽名點收（不顯示報價金額）：</div>
+                <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">✍️ 請客戶於下方虛線框內手指簽名點收（不顯示金額）：</div>
                 <canvas id="sigCanvas" class="sig-canvas"></canvas>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                <div class="m-grid-2" style="margin-bottom:8px;">
                     <input type="text" id="driverSigner" class="m-input" style="margin-bottom:0;" placeholder="簽收人姓名/單位" value="客戶現場點收">
                     <button type="button" class="m-btn" onclick="clearSigPad()">🧹 清除重簽</button>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:9px; padding:7px 10px; margin-bottom:10px; font-size:0.78rem;">
-                    <span id="gpsStatusBadge" style="color:#166534; font-weight:800;">📍 GPS 定位：待擷取（進入此頁自動定位）</span>
-                    <button type="button" class="m-btn m-btn-sm" style="padding:4px 9px; font-size:0.75rem;" onclick="refreshDriverGps(true)">📍 重新定位</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:9px; padding:7px 10px; margin-bottom:10px; font-size:0.76rem;">
+                    <span id="gpsStatusBadge" style="color:#166534; font-weight:800;">📍 GPS 定位：待擷取</span>
+                    <button type="button" class="m-btn m-btn-sm" style="padding:4px 8px; font-size:0.74rem;" onclick="refreshDriverGps(true)">📍 重新定位</button>
                 </div>
-                <button type="button" class="m-btn m-btn-green" onclick="submitDriverSignature()">✅ 確認送達簽收（含照片＋GPS 回傳 ERP）</button>
+                <button type="button" class="m-btn m-btn-green" onclick="submitDriverSignature()">✅ 確認送達簽收（無訊號自動離線暫存）</button>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 4: 外勤業務（查庫存餘料 / 歷史成交價 / GPS打卡詢價） -->
+        <!-- ========================================================== -->
+        <section id="viewSales" class="hidden">
+            <div class="m-subtabs">
+                <button type="button" class="m-subtab active" onclick="switchSub('sales', 'stock', this)">📦 行動查庫存</button>
+                <button type="button" class="m-subtab" onclick="switchSub('sales', 'price', this)">💰 歷史價反查</button>
+                <button type="button" class="m-subtab" onclick="switchSub('sales', 'visit', this)">📍 拜訪打卡/詢價</button>
+            </div>
+
+            <!-- Sub 4A: Sales Stock & Remnant Lookup -->
+            <div id="sub_sales_stock">
+                <div class="m-card">
+                    <div class="m-title"><span>📦 全廠現貨與餘料即時查詢</span></div>
+                    <input type="text" id="salesStockQuery" class="m-input" placeholder="輸入合金、尺寸、廠區或餘料 (例: 6061 10mm 台中)" oninput="renderSalesStock()">
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="m-btn m-btn-sm m-btn-red" data-sf="ALL" onclick="setSalesStockFilter('ALL', this)">全部在庫</button>
+                        <button type="button" class="m-btn m-btn-sm" data-sf="REM" onclick="setSalesStockFilter('REM', this)">🧩 僅看餘料</button>
+                        <button type="button" class="m-btn m-btn-sm" data-sf="TC" onclick="setSalesStockFilter('TC', this)">台中廠</button>
+                        <button type="button" class="m-btn m-btn-sm" data-sf="TN" onclick="setSalesStockFilter('TN', this)">台南廠</button>
+                    </div>
+                </div>
+                <div id="salesStockList"></div>
+            </div>
+
+            <!-- Sub 4B: Historical Price Lookup -->
+            <div id="sub_sales_price" class="hidden">
+                <div class="m-card">
+                    <div class="m-title"><span>💰 客戶歷史成交價與圖號反查</span></div>
+                    <input type="text" id="histCustomer" class="m-input" placeholder="客戶名稱關鍵字（選填）">
+                    <div class="m-grid-2">
+                        <input type="text" id="histAlloy" class="m-input" placeholder="合金（例: 6061）">
+                        <input type="text" id="histDrawing" class="m-input" placeholder="圖號 / 規格關鍵字">
+                    </div>
+                    <button type="button" class="m-btn m-btn-blue" onclick="queryPriceHistory()">🔍 查詢歷史成交價</button>
+                </div>
+                <div id="priceHistoryList"></div>
+            </div>
+
+            <!-- Sub 4C: Field Visit GPS Check-in + Quick RFQ Draft -->
+            <div id="sub_sales_visit" class="hidden">
+                <div class="m-card">
+                    <div class="m-title">
+                        <span>📍 外勤拜訪打卡 ＋ 快速建詢價草稿</span>
+                        <span class="m-badge blue" id="visitGpsBadge">📍 定位中</span>
+                    </div>
+                    <div class="m-grid-2">
+                        <div><label class="m-label">拜訪客戶名稱 *</label><input type="text" id="visitCust" class="m-input" placeholder="例: 台灣精密科技"></div>
+                        <div><label class="m-label">窗口 / 職稱</label><input type="text" id="visitContact" class="m-input" placeholder="例: 陳經理"></div>
+                    </div>
+                    <label class="m-label">業務姓名</label>
+                    <input type="text" id="visitRep" class="m-input" value="法寶外勤業務">
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <label class="m-label" style="margin:0;">拜訪紀要 / 客戶需求</label>
+                        <button type="button" class="m-btn m-btn-sm" style="padding:3px 9px; font-size:0.74rem;" onclick="startVoiceNote()">🎤 語音輸入</button>
+                    </div>
+                    <textarea id="visitNote" class="m-textarea" placeholder="可手打或點右上角「語音輸入」，記錄交期、規格與報價重點..."></textarea>
+
+                    <label class="chk-row" style="margin-bottom:8px;">
+                        <input type="checkbox" id="visitCreateRfq" onchange="document.getElementById('visitRfqFields').classList.toggle('hidden', !this.checked)">
+                        ⚡ 同步在 ERP 建立「待審報價／詢價草稿」
+                    </label>
+                    <div id="visitRfqFields" class="m-grid-2 hidden">
+                        <div><label class="m-label">需求合金</label><input type="text" id="visitRfqAlloy" class="m-input" value="6061-T6"></div>
+                        <div><label class="m-label">需求尺寸/數量</label><input type="text" id="visitRfqSpec" class="m-input" placeholder="例: 20x500x1000 × 10片"></div>
+                    </div>
+
+                    <div style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:10px; margin-bottom:10px;">
+                        <div style="font-size:0.82rem; font-weight:800; margin-bottom:6px;">📸 拍攝客戶樣品／手繪圖面／名片（選填）：</div>
+                        <input type="file" id="visitPhotoInput" accept="image/*" capture="environment" class="m-input" style="margin-bottom:4px; font-size:0.82rem;" onchange="compressImageInput(event, 'VISIT_PHOTO', 'visitPhotoPreview')">
+                        <img id="visitPhotoPreview" alt="拜訪照預覽" class="hidden" style="width:100%; max-height:160px; object-fit:cover; border-radius:8px;">
+                    </div>
+                    <button type="button" class="m-btn m-btn-green" onclick="submitVisitLog()">📍 提交外勤打卡紀錄</button>
+                </div>
+                <div class="m-card">
+                    <div class="m-title"><span>🗂️ 近期外勤拜訪紀錄</span></div>
+                    <div id="visitHistoryList"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIEW 5: 老闆／主管行動戰情室（KPI / 報價核准 / 低庫存警戒） -->
+        <!-- ========================================================== -->
+        <section id="viewBoss" class="hidden">
+            <div class="m-card" style="background:linear-gradient(135deg,#1f1b16,#3b2f24); color:#fff; border:none;">
+                <div class="m-title" style="margin-bottom:4px;">
+                    <span>📊 法寶經營戰情快報</span>
+                    <button type="button" class="m-btn m-btn-sm" style="background:rgba(255,255,255,0.16); color:#fde68a; border-color:rgba(255,255,255,0.3);" onclick="loadMobileData()">🔄 刷新</button>
+                </div>
+                <div id="bossUpdatedAt" style="font-size:0.75rem; color:#d6cfc2;">即時連線雲端 ERP</div>
+            </div>
+
+            <div class="kpi-grid" id="bossKpiGrid"></div>
+
+            <div class="m-card">
+                <div class="m-title"><span>🏭 各廠區庫存分佈（公斤）</span></div>
+                <div id="bossWhDist" class="m-grid-2"></div>
+            </div>
+
+            <div class="m-card">
+                <div class="m-title">
+                    <span>✍️ 報價單手機核准</span>
+                    <span class="m-badge amber" id="bossQuoteCount">0 筆</span>
+                </div>
+                <div id="bossQuoteList"></div>
+            </div>
+
+            <div class="m-card">
+                <div class="m-title">
+                    <span>⚠️ 低庫存即時警戒</span>
+                    <span class="m-badge" id="bossLowCount">0 項</span>
+                </div>
+                <div id="bossLowStockList"></div>
             </div>
         </section>
     </main>
 
-    <!-- Bottom Tab Bar -->
+    <!-- Bottom 5-Tab Bar -->
     <nav class="m-bottom-nav">
-        <button type="button" class="m-nav-btn active" onclick="switchMobileView('scan', this)">
-            <span class="ico">📷</span><span>掃碼盤點</span>
+        <button type="button" class="m-nav-btn active" data-view="scan" onclick="switchMobileView('scan', this)">
+            <span class="ico">📷</span><span>倉管</span>
         </button>
-        <button type="button" class="m-nav-btn" onclick="switchMobileView('kanban', this)">
-            <span class="ico">🪚</span><span>鋸切看板</span>
+        <button type="button" class="m-nav-btn" data-view="kanban" onclick="switchMobileView('kanban', this)">
+            <span class="ico">🪚</span><span>鋸切品管</span>
         </button>
-        <button type="button" class="m-nav-btn" onclick="switchMobileView('driver', this)">
+        <button type="button" class="m-nav-btn" data-view="driver" onclick="switchMobileView('driver', this)">
             <span class="ico">🚚</span><span>司機簽收</span>
+        </button>
+        <button type="button" class="m-nav-btn" data-view="sales" onclick="switchMobileView('sales', this)">
+            <span class="ico">💼</span><span>外勤業務</span>
+        </button>
+        <button type="button" class="m-nav-btn" data-view="boss" onclick="switchMobileView('boss', this)">
+            <span class="ico">📊</span><span>老闆戰情</span>
         </button>
     </nav>
 
     <script src="/static/js/jsqr.min.js"></script>
     <script>
-        let M_DATA = { items: [], work_orders: [], sales_orders: [] };
+        let M_DATA = { items: [], work_orders: [], sales_orders: [], quotes: [], qc_records: [], visit_logs: [], summary: {} };
         let camStream = null, scanTimer = null;
+        const IMG_STORE = { POD_PHOTO_DATA: '', INC_PHOTO: '', REM_PHOTO: '', QC_PHOTO: '', VISIT_PHOTO: '' };
+        let CACHED_GPS = '';
+        let DRIVER_FILTER = 'ALL';
+        let SALES_STOCK_FILTER = 'ALL';
+        const OFFLINE_QUEUE_KEY = 'fapo_offline_pod_queue';
 
         function getToken() {
             return sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_erp_token') || '';
@@ -284,13 +672,18 @@
             t.style.background = err ? '#a62c22' : '#1f1b16';
             t.style.display = 'block';
             clearTimeout(t._t);
-            t._t = setTimeout(() => { t.style.display = 'none'; }, 3500);
+            t._t = setTimeout(() => { t.style.display = 'none'; }, 3600);
+        }
+        function escHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         }
 
         async function api(action, body = null) {
             const opts = { method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() } };
             if (body) opts.body = JSON.stringify(body);
-            const r = await fetch('/api_erp.php?action=' + action, opts);
+            const sep = action.includes('?') ? '&' : '';
+            const url = action.includes('=') ? ('/api_erp.php?action=' + action) : ('/api_erp.php?action=' + action);
+            const r = await fetch(url, opts);
             const d = await r.json();
             if (r.status === 401 || d.auth_required) {
                 document.getElementById('mWorkspace').classList.add('hidden');
@@ -315,108 +708,192 @@
             ['fapo_erp_token', 'fapo_admin_token'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
             try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (_) {}
             const pwEl = document.getElementById('mPwd');
-            pwEl.value = '';
-            pwEl.type = 'password';
+            pwEl.value = ''; pwEl.type = 'password';
             document.getElementById('mWorkspace').classList.add('hidden');
             document.getElementById('mLogin').classList.remove('hidden');
             toast('已安全登出');
         }
+
         const _pwdTimers = {};
         function toggleTempPwd(inputId, btn) {
             const el = document.getElementById(inputId);
             if (!el) return;
             clearTimeout(_pwdTimers[inputId]);
             if (el.type === 'password') {
-                el.type = 'text';
-                btn.textContent = '🙈';
+                el.type = 'text'; btn.textContent = '🙈';
                 _pwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
-            } else {
-                el.type = 'password';
-                btn.textContent = '👁️';
-            }
+            } else { el.type = 'password'; btn.textContent = '👁️'; }
             el.focus();
+        }
+
+        // Generic image compression helper for all camera inputs
+        function compressImageInput(evt, storeKey, previewId) {
+            const file = evt.target.files && evt.target.files[0];
+            if (!file) { IMG_STORE[storeKey] = ''; return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxSide = 960;
+                    let w = img.width, h = img.height;
+                    if (w > maxSide || h > maxSide) {
+                        const r = Math.min(maxSide / w, maxSide / h);
+                        w = Math.round(w * r); h = Math.round(h * r);
+                    }
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    c.getContext('2d').drawImage(img, 0, 0, w, h);
+                    IMG_STORE[storeKey] = c.toDataURL('image/jpeg', 0.74);
+                    const pv = document.getElementById(previewId);
+                    if (pv) { pv.src = IMG_STORE[storeKey]; pv.classList.remove('hidden'); }
+                    toast('📸 照片已壓縮載入完成');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         function switchMobileView(v, btn) {
             stopQrCamera();
             document.querySelectorAll('.m-nav-btn').forEach(b => b.classList.remove('active'));
             if (btn) btn.classList.add('active');
-            document.getElementById('viewScan').classList.toggle('hidden', v !== 'scan');
-            document.getElementById('viewKanban').classList.toggle('hidden', v !== 'kanban');
-            document.getElementById('viewDriver').classList.toggle('hidden', v !== 'driver');
-            if (v === 'driver') {
-                setTimeout(resizeSigCanvas, 60);
-                refreshDriverGps(false);
+            else {
+                const target = document.querySelector(`.m-nav-btn[data-view="${v}"]`);
+                if (target) target.classList.add('active');
             }
+            ['scan', 'kanban', 'driver', 'sales', 'boss'].forEach(k => {
+                const sec = document.getElementById('view' + k.charAt(0).toUpperCase() + k.slice(1));
+                if (sec) sec.classList.toggle('hidden', k !== v);
+            });
+            if (v === 'driver') { setTimeout(resizeSigCanvas, 60); refreshDriverGps(false); }
+            if (v === 'sales') { renderSalesStock(); refreshDriverGps(false); }
+            if (v === 'boss') { renderBossDashboard(); }
+        }
+
+        function switchSub(group, sub, btn) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.m-subtab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll(`[id^="sub_${group}_"]`).forEach(el => {
+                el.classList.toggle('hidden', el.id !== `sub_${group}_${sub}`);
+            });
+            if (group === 'sales' && sub === 'visit') refreshDriverGps(false);
         }
 
         async function loadMobileData() {
-            const d = await api('dashboard');
-            if (!d || !d.success) return;
-            M_DATA = d;
-            document.getElementById('mLogin').classList.add('hidden');
-            document.getElementById('mWorkspace').classList.remove('hidden');
+            try {
+                const d = await api('dashboard');
+                if (!d || !d.success) return;
+                M_DATA = d;
+                document.getElementById('mLogin').classList.add('hidden');
+                document.getElementById('mWorkspace').classList.remove('hidden');
 
-            // Populate quick bin chips
-            const bins = [...new Set((d.items || []).map(i => i.bin_location).filter(Boolean))].slice(0, 8);
-            document.getElementById('quickBinChips').innerHTML = bins.map(b =>
-                `<button type="button" class="m-btn m-btn-sm" style="padding:5px 10px; font-size:0.78rem;" onclick="document.getElementById('scanBinInput').value='${b}'; renderBinStockList();">${b}</button>`
-            ).join('');
+                const bins = [...new Set((d.items || []).map(i => i.bin_location).filter(Boolean))].slice(0, 8);
+                document.getElementById('quickBinChips').innerHTML = bins.map(b =>
+                    `<button type="button" class="m-btn m-btn-sm" style="padding:5px 9px; font-size:0.76rem;" onclick="document.getElementById('scanBinInput').value='${escHtml(b)}'; renderBinStockList();">${escHtml(b)}</button>`
+                ).join('');
 
-            // Check URL ?bin= or ?so= param (from printed QR Rack Label or Delivery Note QR!)
-            const sp = new URLSearchParams(window.location.search);
-            const urlBin = sp.get('bin');
-            const urlSo = sp.get('so');
-            if (urlBin && !document.getElementById('scanBinInput').value) {
-                document.getElementById('scanBinInput').value = urlBin;
-            }
+                const sp = new URLSearchParams(window.location.search);
+                const urlBin = sp.get('bin');
+                const urlSo = sp.get('so');
+                if (urlBin && !document.getElementById('scanBinInput').value) {
+                    document.getElementById('scanBinInput').value = urlBin;
+                }
 
-            renderBinStockList();
-            renderKanban();
-            populateDriverOrders(urlSo || '');
-            if (urlSo && !window._soHandled) {
-                window._soHandled = true;
-                switchMobileView('driver', document.querySelectorAll('.m-nav-btn')[2]);
-                toast('🚚 已自動載入銷貨單：' + urlSo);
+                renderBinStockList();
+                renderKanban();
+                populateQcOrders();
+                renderQcHistory();
+                populateDriverOrders(urlSo || '');
+                renderSalesStock();
+                renderVisitHistory();
+                renderBossDashboard();
+                updateOfflineQueueBanner();
+
+                if (urlSo && !window._soHandled) {
+                    window._soHandled = true;
+                    switchMobileView('driver');
+                    toast('🚚 已自動載入銷貨單：' + urlSo);
+                }
+            } catch (e) {
+                toast('⚠️ 網路連線異常，目前顯示離線狀態（司機簽收可離線暫存）', true);
             }
         }
 
-        // --- VIEW 1: QR Bin Stocktake ---
+        // ==================== VIEW 1: 倉管 ====================
         function renderBinStockList() {
             const q = (document.getElementById('scanBinInput').value || '').trim().toLowerCase();
             const box = document.getElementById('binStockCards');
             const list = (M_DATA.items || []).filter(i => {
                 if (!q) return true;
-                return `${i.bin_location} ${i.id} ${i.alloy} ${i.warehouse} ${i.heat_no}`.toLowerCase().includes(q);
+                return `${i.bin_location} ${i.id} ${i.alloy} ${i.warehouse} ${i.heat_no} ${i.shape_label}`.toLowerCase().includes(q);
             });
-            if (!list.length) { box.innerHTML = '<div class="m-card" style="text-align:center; color:var(--muted);">查無該儲位料件</div>'; return; }
-            box.innerHTML = list.map(i => `
+            if (!list.length) { box.innerHTML = '<div class="m-card" style="text-align:center; color:var(--muted);">查無符合條件的儲位料件</div>'; return; }
+            box.innerHTML = list.slice(0, 40).map(i => `
                 <div class="m-card">
                     <div class="m-title">
-                        <span>${i.warehouse} · <b>${i.bin_location}</b></span>
+                        <span>${escHtml(i.warehouse)} · <b>${escHtml(i.bin_location)}</b></span>
                         <span class="m-badge ${i.is_remnant ? 'green' : 'blue'}">${i.is_remnant ? '🧩 餘料' : '常備母料'}</span>
                     </div>
-                    <div style="font-size:0.95rem; font-weight:800; margin-bottom:4px;">${i.alloy} · ${i.shape_label} ${i.thick}×${i.width}×${i.length} mm</div>
-                    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">批號：${i.heat_no} ｜ 帳面：<b>${i.qty} 件</b> (${i.actual_weight_kg} kg)</div>
+                    <div style="font-size:0.93rem; font-weight:800; margin-bottom:4px;">${escHtml(i.alloy)} · ${escHtml(i.shape_label)} ${i.thick}×${i.width}×${i.length} mm</div>
+                    <div style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">批號：${escHtml(i.heat_no)} ｜ 帳面：<b>${i.qty} 件</b> (${i.actual_weight_kg} kg) ${i.mill_sheet_url ? `<a href="${escHtml(i.mill_sheet_url)}" target="_blank" style="color:var(--blue); font-weight:800; margin-left:6px;">📸材質證</a>` : ''}</div>
                     <div class="qty-stepper">
-                        <button type="button" class="m-btn" onclick="stepCount('${i.id}', -1)">－</button>
-                        <input type="number" id="cnt_${i.id}" class="m-input" style="margin:0; text-align:center;" value="${i.qty}" min="0">
-                        <button type="button" class="m-btn" onclick="stepCount('${i.id}', 1)">＋</button>
+                        <button type="button" class="m-btn" onclick="stepCount('${escHtml(i.id)}', -1)">－</button>
+                        <input type="number" id="cnt_${escHtml(i.id)}" class="m-input" style="margin:0; text-align:center;" value="${i.qty}" min="0">
+                        <button type="button" class="m-btn" onclick="stepCount('${escHtml(i.id)}', 1)">＋</button>
                     </div>
-                    <button type="button" class="m-btn m-btn-green" onclick="submitStocktake('${i.id}')">✅ 確認提交此儲位實盤數量</button>
+                    <button type="button" class="m-btn m-btn-green" onclick="submitStocktake('${escHtml(i.id)}')">✅ 確認提交實盤數量</button>
                 </div>
             `).join('');
         }
-
         function stepCount(id, delta) {
             const el = document.getElementById('cnt_' + id);
             if (el) el.value = Math.max(0, (parseInt(el.value, 10) || 0) + delta);
         }
-
         async function submitStocktake(id) {
             const qty = parseInt(document.getElementById('cnt_' + id).value, 10) || 0;
             const res = await api('stocktake', { item_id: id, counted_qty: qty, operator: '手機掃碼倉管' });
             if (res) { toast(res.message, !res.success); if (res.success) loadMobileData(); }
+        }
+
+        async function submitMobileReceive(mode) {
+            const isRem = mode === 'remnant';
+            const payload = isRem ? {
+                mode: 'remnant',
+                warehouse: document.getElementById('remWh').value,
+                bin_location: document.getElementById('remBin').value.trim() || 'REM-TC01',
+                alloy: document.getElementById('remAlloy').value,
+                shape: 'plate',
+                thick: parseFloat(document.getElementById('remThick').value) || 10,
+                width: parseFloat(document.getElementById('remWidth').value) || 300,
+                length: parseFloat(document.getElementById('remLength').value) || 600,
+                qty: parseInt(document.getElementById('remQty').value, 10) || 1,
+                photo_data: IMG_STORE.REM_PHOTO,
+                operator: '手機餘料倉管'
+            } : {
+                mode: 'incoming',
+                warehouse: document.getElementById('incWh').value,
+                bin_location: document.getElementById('incBin').value.trim() || 'TC-IN01',
+                alloy: document.getElementById('incAlloy').value,
+                shape: document.getElementById('incShape').value,
+                thick: parseFloat(document.getElementById('incThick').value) || 10,
+                width: parseFloat(document.getElementById('incWidth').value) || 1220,
+                length: parseFloat(document.getElementById('incLength').value) || 2440,
+                qty: parseInt(document.getElementById('incQty').value, 10) || 1,
+                heat_no: document.getElementById('incHeat').value.trim(),
+                supplier: document.getElementById('incSupplier').value.trim(),
+                photo_data: IMG_STORE.INC_PHOTO,
+                operator: '手機進料倉管'
+            };
+            const res = await api('mobile_receive_qc', payload);
+            if (res) {
+                toast(res.message, !res.success);
+                if (res.success) {
+                    if (isRem) { IMG_STORE.REM_PHOTO = ''; document.getElementById('remPhotoInput').value = ''; document.getElementById('remPhotoPreview').classList.add('hidden'); }
+                    else { IMG_STORE.INC_PHOTO = ''; document.getElementById('incPhotoInput').value = ''; document.getElementById('incPhotoPreview').classList.add('hidden'); document.getElementById('incHeat').value = ''; }
+                    loadMobileData();
+                }
+            }
         }
 
         function handleScannedQrText(raw) {
@@ -430,7 +907,7 @@
                 let soId = raw;
                 try { if (raw.includes('so=')) soId = new URL(raw, window.location.origin).searchParams.get('so') || raw; } catch (_) {}
                 stopQrCamera();
-                switchMobileView('driver', document.querySelectorAll('.m-nav-btn')[2]);
+                switchMobileView('driver');
                 populateDriverOrders(soId);
                 toast('🚚 已掃描銷貨單：' + soId);
                 return true;
@@ -443,62 +920,46 @@
             stopQrCamera();
             return true;
         }
-
         async function toggleQrCamera() {
             if (camStream) { stopQrCamera(); return; }
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 toast('此裝置不支援相機串流，請確認已授權相機權限', true); return;
             }
             try {
-                camStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } }
-                });
+                camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } } });
                 const v = document.getElementById('qrVideo');
                 v.srcObject = camStream;
                 await v.play().catch(() => {});
                 document.getElementById('qrVideoWrap').style.display = 'block';
                 document.getElementById('btnToggleCam').textContent = '⏹️ 關閉鏡頭';
-
-                const nativeDetector = ('BarcodeDetector' in window)
-                    ? new BarcodeDetector({ formats: ['qr_code', 'code_128'] })
-                    : null;
+                const nativeDetector = ('BarcodeDetector' in window) ? new BarcodeDetector({ formats: ['qr_code', 'code_128'] }) : null;
                 const qrCanvas = document.createElement('canvas');
                 const qrCtx = qrCanvas.getContext('2d', { willReadFrequently: true });
-
                 scanTimer = setInterval(async () => {
                     if (!v || v.readyState < 2) return;
-                    // Engine 1: Hardware BarcodeDetector (when supported)
                     if (nativeDetector) {
-                        try {
-                            const codes = await nativeDetector.detect(v);
-                            if (codes && codes.length && handleScannedQrText(codes[0].rawValue)) return;
-                        } catch (_) {}
+                        try { const codes = await nativeDetector.detect(v); if (codes && codes.length && handleScannedQrText(codes[0].rawValue)) return; } catch (_) {}
                     }
-                    // Engine 2: Pure-JS jsQR Canvas Decoder (100% Android WebView & iOS Safari compatible!)
                     if (typeof window.jsQR === 'function' && v.videoWidth > 0) {
                         try {
-                            const cw = 360;
-                            const ch = Math.max(200, Math.round(cw * (v.videoHeight / v.videoWidth)));
-                            qrCanvas.width = cw;
-                            qrCanvas.height = ch;
+                            const cw = 360, ch = Math.max(200, Math.round(cw * (v.videoHeight / v.videoWidth)));
+                            qrCanvas.width = cw; qrCanvas.height = ch;
                             qrCtx.drawImage(v, 0, 0, cw, ch);
-                            const imgData = qrCtx.getImageData(0, 0, cw, ch);
-                            const qr = window.jsQR(imgData.data, cw, ch, { inversionAttempts: 'dontInvert' });
+                            const qr = window.jsQR(qrCtx.getImageData(0, 0, cw, ch).data, cw, ch, { inversionAttempts: 'dontInvert' });
                             if (qr && qr.data) handleScannedQrText(qr.data);
                         } catch (_) {}
                     }
                 }, 240);
             } catch (e) { toast('無法開啟相機權限，請於系統設定允許相機存取', true); }
         }
-
         function stopQrCamera() {
             if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
             if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-            document.getElementById('qrVideoWrap').style.display = 'none';
-            document.getElementById('btnToggleCam').textContent = '📷 開啟相機掃碼';
+            const w = document.getElementById('qrVideoWrap'); if (w) w.style.display = 'none';
+            const b = document.getElementById('btnToggleCam'); if (b) b.textContent = '📷 開啟相機掃碼';
         }
 
-        // --- VIEW 2: Sawing Kanban ---
+        // ==================== VIEW 2: 鋸切與品管 ====================
         function renderKanban() {
             const box = document.getElementById('kanbanList');
             const list = M_DATA.work_orders || [];
@@ -508,45 +969,85 @@
                 return `
                 <div class="m-card" style="border-left: 5px solid ${wo.priority==='急件' ? '#a62c22' : '#2563eb'};">
                     <div class="m-title">
-                        <span>${wo.warehouse} · ${wo.machine}</span>
-                        <span class="m-badge ${badgeCls}">${wo.status}</span>
+                        <span>${escHtml(wo.warehouse)} · ${escHtml(wo.machine)}</span>
+                        <span class="m-badge ${badgeCls}">${escHtml(wo.status)}</span>
                     </div>
-                    <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">工令：${wo.id} ｜ 客戶：<b>${wo.customer_name}</b> ${wo.priority==='急件' ? '<span class="m-badge">🔥 急件</span>' : ''}</div>
-                    <div style="background:#faf6ee; padding:10px 12px; border-radius:9px; margin-bottom:10px; font-size:0.9rem;">
-                        <div>📦 取料儲位：<strong>${wo.mother_bin}</strong>（${wo.alloy} ${wo.mother_spec}）</div>
-                        <div style="color:var(--red); font-weight:800; margin-top:4px;">✂️ ${wo.cut_instruction}</div>
+                    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">工令：${escHtml(wo.id)} ｜ 客戶：<b>${escHtml(wo.customer_name)}</b> ${wo.priority==='急件' ? '<span class="m-badge">🔥 急件</span>' : ''}</div>
+                    <div style="background:#faf6ee; padding:10px 12px; border-radius:9px; margin-bottom:10px; font-size:0.88rem;">
+                        <div>📦 取料儲位：<strong>${escHtml(wo.mother_bin)}</strong>（${escHtml(wo.alloy)} ${escHtml(wo.mother_spec)}）</div>
+                        <div style="color:var(--red); font-weight:800; margin-top:4px;">✂️ ${escHtml(wo.cut_instruction)}</div>
                     </div>
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        ${wo.status === '待裁切' ? `<button type="button" class="m-btn m-btn-blue" onclick="setWoStatus('${wo.id}', '裁切中')">▶️ 開始裁切</button>` : ''}
-                        ${wo.status !== '完工待出貨' ? `<button type="button" class="m-btn m-btn-green" onclick="setWoStatus('${wo.id}', '完工待出貨')">✅ 完工報工</button>` : `<div style="grid-column:1/-1; color:var(--green); font-weight:800; text-align:center;">✅ 已於 ${wo.completed_at} 完工（${wo.operator}）</div>`}
+                    <div class="m-grid-2">
+                        ${wo.status === '待裁切' ? `<button type="button" class="m-btn m-btn-blue" onclick="setWoStatus('${escHtml(wo.id)}', '裁切中')">▶️ 開始裁切</button>` : ''}
+                        ${wo.status !== '完工待出貨' ? `<button type="button" class="m-btn m-btn-green" onclick="setWoStatus('${escHtml(wo.id)}', '完工待出貨')">✅ 完工報工</button>` : `<div style="grid-column:1/-1; color:var(--green); font-weight:800; text-align:center;">✅ 已於 ${escHtml(wo.completed_at)} 完工（${escHtml(wo.operator)}）</div>`}
                     </div>
                 </div>`;
             }).join('');
         }
-
         async function setWoStatus(id, status) {
             const op = document.getElementById('kanbanOperator').value.trim() || '現場師傅';
             const res = await api('update_work_order', { id, status, operator: op });
             if (res) { toast(res.message, !res.success); if (res.success) loadMobileData(); }
         }
 
-        // --- VIEW 3: Driver Delivery APP (Scan-Out, Photo POD, Return Filter, e-Signature) ---
-        let DRIVER_FILTER = 'ALL';
-        let POD_PHOTO_DATA = '';
+        function populateQcOrders() {
+            const sel = document.getElementById('qcOrderSelect');
+            const list = M_DATA.sales_orders || [];
+            sel.innerHTML = '<option value="">-- 不綁定特定銷貨單（一般品管） --</option>' + list.map(o =>
+                `<option value="${escHtml(o.id)}">${escHtml(o.id)} · ${escHtml(o.customer_name)} (${escHtml(o.qc_status || '待檢')})</option>`
+            ).join('');
+        }
+        async function submitMobileQc() {
+            const kind = document.getElementById('qcKind').value;
+            const checks = Array.from(document.querySelectorAll('.qc-chk:checked')).map(c => c.value);
+            const res = await api('mobile_qc_car', {
+                kind,
+                order_id: document.getElementById('qcOrderSelect').value,
+                operator: document.getElementById('qcOperator').value.trim() || '品管人員',
+                checks,
+                result: kind === '異常客訴CAR' ? '異常待處理' : '檢驗合格',
+                note: document.getElementById('qcNote').value.trim(),
+                photo_data: IMG_STORE.QC_PHOTO
+            });
+            if (res) {
+                toast(res.message, !res.success);
+                if (res.success) {
+                    IMG_STORE.QC_PHOTO = '';
+                    document.getElementById('qcNote').value = '';
+                    document.getElementById('qcPhotoInput').value = '';
+                    document.getElementById('qcPhotoPreview').classList.add('hidden');
+                    loadMobileData();
+                }
+            }
+        }
+        function renderQcHistory() {
+            const box = document.getElementById('qcHistoryList');
+            const list = M_DATA.qc_records || [];
+            if (!list.length) { box.innerHTML = '<div style="font-size:0.82rem; color:var(--muted); text-align:center; padding:8px;">尚無品管／進料檢驗紀錄</div>'; return; }
+            box.innerHTML = list.slice(0, 15).map(r => `
+                <div style="border-bottom:1px dashed var(--border); padding:8px 0; font-size:0.82rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <b>${escHtml(r.title)}</b>
+                        <span class="m-badge ${r.kind === '異常客訴CAR' ? '' : 'green'}">${escHtml(r.kind)}</span>
+                    </div>
+                    <div style="color:var(--muted); margin-top:2px;">${escHtml(r.created_at)} · ${escHtml(r.operator)} ${r.note ? '｜' + escHtml(r.note) : ''}</div>
+                    ${r.photo_url ? `<a href="${escHtml(r.photo_url)}" target="_blank" style="color:var(--blue); font-weight:800;">📸 查看存證照片</a>` : ''}
+                </div>
+            `).join('');
+        }
 
+        // ==================== VIEW 3: 司機簽收（含離線暫存） ====================
         function setDriverFilter(f, btn) {
             DRIVER_FILTER = f;
             document.querySelectorAll('#driverFilterBar button').forEach(b => b.classList.remove('m-btn-red'));
             if (btn) btn.classList.add('m-btn-red');
             populateDriverOrders();
         }
-
         function scanDeliveryQr() {
-            switchMobileView('scan', document.querySelectorAll('.m-nav-btn')[0]);
+            switchMobileView('scan');
             toggleQrCamera();
-            toast('請對準出貨單右上角 QR Code 掃描出車！');
+            toast('請對準出貨單右上角 QR Code 掃描！');
         }
-
         function populateDriverOrders(selectId = '') {
             const sel = document.getElementById('driverOrderSelect');
             const prev = selectId || sel.value;
@@ -558,176 +1059,61 @@
                 if (DRIVER_FILTER === 'signed') return st === '已送達簽收';
                 return true;
             });
-            if (!list.length) {
-                sel.innerHTML = '<option value="">此篩選狀態下無車趟單據</option>';
-                renderDriverOrderDetail();
-                return;
-            }
+            if (!list.length) { sel.innerHTML = '<option value="">此篩選狀態下無車趟單據</option>'; renderDriverOrderDetail(); return; }
             sel.innerHTML = list.map(o => {
                 const st = o.delivery_status || '待出車';
                 const ico = st === '已送達簽收' ? '✅[已送達] ' : (st === '運送中' ? '🚚[運送中] ' : (st === '未送達回廠' ? '↩️[未送達] ' : '📦[待出車] '));
-                return `<option value="${o.id}">${ico}${o.id} · ${o.customer_name}</option>`;
+                return `<option value="${escHtml(o.id)}">${ico}${escHtml(o.id)} · ${escHtml(o.customer_name)}</option>`;
             }).join('');
             if (prev && list.some(o => o.id === prev)) sel.value = prev;
             renderDriverOrderDetail();
         }
-
         function renderDriverOrderDetail() {
             const id = document.getElementById('driverOrderSelect').value;
             const o = (M_DATA.sales_orders || []).find(x => x.id === id);
             const info = document.getElementById('driverOrderInfo');
             const mapBtn = document.getElementById('driverMapBtn');
-            if (!o) { info.textContent = '此篩選狀態下無送貨單據'; return; }
+            const appleBtn = document.getElementById('driverAppleMapBtn');
+            const callWrap = document.getElementById('driverCallWrap');
+            const callBtn = document.getElementById('driverCallBtn');
+            if (!o) { info.textContent = '此篩選狀態下無送貨單據'; callWrap.classList.add('hidden'); return; }
             const st = o.delivery_status || '待出車';
             const bCls = st === '已送達簽收' ? 'green' : (st === '運送中' ? 'blue' : (st === '未送達回廠' ? '' : 'amber'));
-            const itemsTxt = (o.items || []).map(i => `• ${i.alloy} ${i.spec}${i.drawing_no ? ` [圖號:${i.drawing_no}]` : ''} × ${i.qty}件 (${i.weight_kg}kg)`).join('<br>');
+            const itemsTxt = (o.items || []).map(i => `• ${escHtml(i.alloy)} ${escHtml(i.spec)}${i.drawing_no ? ` [圖號:${escHtml(i.drawing_no)}]` : ''} × ${i.qty}件 (${i.weight_kg}kg)`).join('<br>');
             info.innerHTML = `
-                <div><strong>客戶：</strong>${o.customer_name} (${o.contact || ''} ${o.phone || ''})</div>
-                <div><strong>地址：</strong>${o.address || '洽業務確認'}</div>
-                <div><strong>狀態：</strong><span class="m-badge ${bCls}">${st}</span> ${o.dispatched_at ? `<small>出車:${o.dispatched_at.slice(5,16)}</small>` : ''} ${o.signed_at ? `<small>簽收:${o.signed_at.slice(5,16)}</small>` : ''}</div>
-                ${o.undelivered_reason ? `<div style="color:var(--red); font-weight:700;">⚠️ 未送達原因：${o.undelivered_reason}</div>` : ''}
-                ${o.delivery_photo_url ? `<div style="margin-top:6px;"><a href="${o.delivery_photo_url}" target="_blank" style="color:var(--blue); font-weight:700;">📸 查看已上傳之送達現場照片</a></div>` : ''}
+                <div><strong>客戶：</strong>${escHtml(o.customer_name)} (${escHtml(o.contact || '')} ${escHtml(o.phone || '')})</div>
+                <div><strong>地址：</strong>${escHtml(o.address || '洽業務確認')}</div>
+                <div><strong>狀態：</strong><span class="m-badge ${bCls}">${escHtml(st)}</span> ${o.qc_status ? `<span class="m-badge green">QC:${escHtml(o.qc_status)}</span>` : ''} ${o.signed_at ? `<small>簽收:${escHtml(o.signed_at.slice(5,16))}</small>` : ''}</div>
+                ${o.undelivered_reason ? `<div style="color:var(--red); font-weight:700;">⚠️ 未送達：${escHtml(o.undelivered_reason)} ${o.undelivered_photo_url ? `<a href="${escHtml(o.undelivered_photo_url)}" target="_blank">📸異常照</a>` : ''}</div>` : ''}
+                ${o.delivery_photo_url ? `<div style="margin-top:4px;"><a href="${escHtml(o.delivery_photo_url)}" target="_blank" style="color:var(--blue); font-weight:700;">📸 查看已上傳送達現場照</a></div>` : ''}
                 <div style="margin-top:6px; border-top:1px dashed #d5cbb8; padding-top:6px;">${itemsTxt}</div>`;
-            mapBtn.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.address || o.customer_name);
+            const dest = encodeURIComponent(o.address || o.customer_name);
+            mapBtn.href = 'https://www.google.com/maps/search/?api=1&query=' + dest;
+            appleBtn.href = 'https://maps.apple.com/?q=' + dest;
+            const cleanPhone = String(o.phone || '').replace(/[^\d+\-]/g, '');
+            if (cleanPhone.length >= 7) {
+                callBtn.href = 'tel:' + cleanPhone;
+                callBtn.textContent = `📞 一鍵撥號：${o.contact || '收貨窗口'} (${o.phone})`;
+                callWrap.classList.remove('hidden');
+            } else callWrap.classList.add('hidden');
         }
-
-        function handlePodPhoto(evt) {
-            const file = evt.target.files && evt.target.files[0];
-            if (!file) { POD_PHOTO_DATA = ''; return; }
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const maxSide = 900;
-                    let w = img.width, h = img.height;
-                    if (w > maxSide || h > maxSide) {
-                        const r = Math.min(maxSide / w, maxSide / h);
-                        w = Math.round(w * r); h = Math.round(h * r);
-                    }
-                    const c = document.createElement('canvas');
-                    c.width = w; c.height = h;
-                    c.getContext('2d').drawImage(img, 0, 0, w, h);
-                    POD_PHOTO_DATA = c.toDataURL('image/jpeg', 0.72);
-                    const pv = document.getElementById('podPhotoPreview');
-                    pv.src = POD_PHOTO_DATA;
-                    pv.classList.remove('hidden');
-                    toast('📸 已載入送達照片（自動壓縮完成）');
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
         async function submitDriverDispatch() {
-            const oid = document.getElementById('driverOrderSelect').value;
-            if (!oid) return;
+            const oid = document.getElementById('driverOrderSelect').value; if (!oid) return;
             const driver = document.getElementById('driverNameInput').value.trim() || '法寶專車司機';
             const res = await api('driver_dispatch', { order_id: oid, driver_name: driver });
             if (res) { toast(res.message, !res.success); if (res.success) loadMobileData(); }
         }
-
         async function submitDriverUndelivered() {
-            const oid = document.getElementById('driverOrderSelect').value;
-            if (!oid) return;
+            const oid = document.getElementById('driverOrderSelect').value; if (!oid) return;
             const reason = document.getElementById('undeliveredReason').value.trim() || '客戶現場無人簽收';
             const driver = document.getElementById('driverNameInput').value.trim() || '法寶專車司機';
-            const res = await api('driver_undelivered', { order_id: oid, reason, driver_name: driver });
-            if (res) {
-                toast(res.message, !res.success);
-                if (res.success) { document.getElementById('undeliveredReason').value = ''; loadMobileData(); }
-            }
-        }
-
-        // Silky Signature Canvas
-        const sigCanvas = document.getElementById('sigCanvas');
-        let sigDrawing = false, sigHasInk = false;
-        function resizeSigCanvas() {
-            const r = sigCanvas.getBoundingClientRect();
-            if (r.width < 10) return;
-            sigCanvas.width = r.width * 2;
-            sigCanvas.height = r.height * 2;
-            const ctx = sigCanvas.getContext('2d');
-            ctx.scale(2, 2);
-            ctx.lineWidth = 3;
-            ctx.lineCap = 'round';
-            ctx.strokeStyle = '#111827';
-        }
-        function clearSigPad() {
-            const ctx = sigCanvas.getContext('2d');
-            ctx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-            sigHasInk = false;
-        }
-        sigCanvas.addEventListener('pointerdown', (e) => {
-            sigDrawing = true; sigHasInk = true;
-            const r = sigCanvas.getBoundingClientRect();
-            const ctx = sigCanvas.getContext('2d');
-            ctx.beginPath();
-            ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
-            try { sigCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-        });
-        sigCanvas.addEventListener('pointermove', (e) => {
-            if (!sigDrawing) return;
-            const r = sigCanvas.getBoundingClientRect();
-            const ctx = sigCanvas.getContext('2d');
-            ctx.lineTo(e.clientX - r.left, e.clientY - r.top);
-            ctx.stroke();
-        });
-        sigCanvas.addEventListener('pointerup', () => { sigDrawing = false; });
-
-        let CACHED_GPS = '';
-
-        async function refreshDriverGps(showMsg = false) {
-            const badge = document.getElementById('gpsStatusBadge');
-            if (badge) badge.textContent = '📍 GPS 衛星定位中...';
-            try {
-                if (window.FapoNative && window.FapoNative.requestGpsPermission) {
-                    window.FapoNative.requestGpsPermission();
-                }
-                if (window.FapoNative && window.FapoNative.getNativeGps) {
-                    const ng = (window.FapoNative.getNativeGps() || '').trim();
-                    if (ng) {
-                        CACHED_GPS = ng;
-                        if (badge) badge.textContent = `📍 原生 GPS 已鎖定：${ng}`;
-                        if (showMsg) toast('📍 已取得原生 GPS：' + ng);
-                        return ng;
-                    }
-                }
-            } catch (_) {}
-            return new Promise(resolve => {
-                if (!navigator.geolocation) {
-                    if (badge) badge.textContent = '⚠️ 此裝置未開啟定位服務';
-                    return resolve(CACHED_GPS);
-                }
-                navigator.geolocation.getCurrentPosition(
-                    p => {
-                        CACHED_GPS = `${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`;
-                        if (badge) badge.textContent = `📍 GPS 已鎖定：${CACHED_GPS}`;
-                        if (showMsg) toast('📍 已更新 GPS：' + CACHED_GPS);
-                        resolve(CACHED_GPS);
-                    },
-                    () => {
-                        if (badge) badge.textContent = CACHED_GPS ? `📍 GPS：${CACHED_GPS}` : '⚠️ 尚未允許定位權限（可點右側重試）';
-                        resolve(CACHED_GPS);
-                    },
-                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
-                );
-            });
-        }
-
-        async function submitDriverSignature() {
-            const oid = document.getElementById('driverOrderSelect').value;
-            if (!oid) return;
-            if (!sigHasInk) { toast('請先請客戶在簽名框內簽名！', true); return; }
-            const sigData = sigCanvas.toDataURL('image/png');
-            const signer = document.getElementById('driverSigner').value.trim() || '客戶現場點收';
             let gps = CACHED_GPS || await refreshDriverGps(false);
-            const driver = document.getElementById('driverNameInput').value.trim() || '法寶專車司機';
-            const res = await api('driver_sign', { order_id: oid, signer_name: signer, driver_name: driver, signature_data: sigData, photo_data: POD_PHOTO_DATA, gps });
+            const res = await api('driver_undelivered', { order_id: oid, reason, driver_name: driver, photo_data: IMG_STORE.POD_PHOTO_DATA, gps });
             if (res) {
                 toast(res.message, !res.success);
                 if (res.success) {
-                    clearSigPad();
-                    POD_PHOTO_DATA = '';
+                    document.getElementById('undeliveredReason').value = '';
+                    IMG_STORE.POD_PHOTO_DATA = '';
                     document.getElementById('podPhotoInput').value = '';
                     document.getElementById('podPhotoPreview').classList.add('hidden');
                     loadMobileData();
@@ -735,12 +1121,332 @@
             }
         }
 
+        // Signature Canvas
+        const sigCanvas = document.getElementById('sigCanvas');
+        let sigDrawing = false, sigHasInk = false;
+        function resizeSigCanvas() {
+            const r = sigCanvas.getBoundingClientRect();
+            if (r.width < 10) return;
+            sigCanvas.width = r.width * 2; sigCanvas.height = r.height * 2;
+            const ctx = sigCanvas.getContext('2d');
+            ctx.scale(2, 2); ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#111827';
+        }
+        function clearSigPad() {
+            sigCanvas.getContext('2d').clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+            sigHasInk = false;
+        }
+        sigCanvas.addEventListener('pointerdown', (e) => {
+            sigDrawing = true; sigHasInk = true;
+            const r = sigCanvas.getBoundingClientRect(), ctx = sigCanvas.getContext('2d');
+            ctx.beginPath(); ctx.moveTo(e.clientX - r.left, e.clientY - r.top);
+            try { sigCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        sigCanvas.addEventListener('pointermove', (e) => {
+            if (!sigDrawing) return;
+            const r = sigCanvas.getBoundingClientRect(), ctx = sigCanvas.getContext('2d');
+            ctx.lineTo(e.clientX - r.left, e.clientY - r.top); ctx.stroke();
+        });
+        sigCanvas.addEventListener('pointerup', () => { sigDrawing = false; });
+
+        async function refreshDriverGps(showMsg = false) {
+            const badge = document.getElementById('gpsStatusBadge');
+            const vBadge = document.getElementById('visitGpsBadge');
+            if (badge) badge.textContent = '📍 GPS 衛星定位中...';
+            try {
+                if (window.FapoNative && window.FapoNative.requestGpsPermission) window.FapoNative.requestGpsPermission();
+                if (window.FapoNative && window.FapoNative.getNativeGps) {
+                    const ng = (window.FapoNative.getNativeGps() || '').trim();
+                    if (ng) {
+                        CACHED_GPS = ng;
+                        if (badge) badge.textContent = `📍 原生 GPS 已鎖定：${ng}`;
+                        if (vBadge) vBadge.textContent = `📍 ${ng}`;
+                        if (showMsg) toast('📍 已取得原生 GPS：' + ng);
+                        return ng;
+                    }
+                }
+            } catch (_) {}
+            return new Promise(resolve => {
+                if (!navigator.geolocation) {
+                    if (badge) badge.textContent = '⚠️ 此裝置未開啟定位';
+                    if (vBadge) vBadge.textContent = '⚠️ 無定位';
+                    return resolve(CACHED_GPS);
+                }
+                navigator.geolocation.getCurrentPosition(
+                    p => {
+                        CACHED_GPS = `${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`;
+                        if (badge) badge.textContent = `📍 GPS 已鎖定：${CACHED_GPS}`;
+                        if (vBadge) vBadge.textContent = `📍 ${CACHED_GPS}`;
+                        if (showMsg) toast('📍 已更新 GPS：' + CACHED_GPS);
+                        resolve(CACHED_GPS);
+                    },
+                    () => {
+                        if (badge) badge.textContent = CACHED_GPS ? `📍 GPS：${CACHED_GPS}` : '⚠️ 尚未允許定位權限';
+                        if (vBadge) vBadge.textContent = CACHED_GPS ? `📍 ${CACHED_GPS}` : '⚠️ 未授權定位';
+                        resolve(CACHED_GPS);
+                    },
+                    { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
+                );
+            });
+        }
+
+        // Offline POD Queue Helpers (地下室無訊號保護)
+        function getOfflineQueue() {
+            try { return JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]'); } catch (_) { return []; }
+        }
+        function saveOfflineQueue(arr) {
+            try { localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(arr)); } catch (_) {}
+            updateOfflineQueueBanner();
+        }
+        function updateOfflineQueueBanner() {
+            const q = getOfflineQueue();
+            const bar = document.getElementById('offlineQueueBar');
+            const txt = document.getElementById('offlineQueueText');
+            if (q.length > 0) {
+                txt.textContent = `📶 離線暫存 ${q.length} 筆簽收單（有訊號即自動補傳）`;
+                bar.classList.remove('hidden');
+            } else bar.classList.add('hidden');
+        }
+        async function flushOfflineQueue(showToast = false) {
+            const q = getOfflineQueue();
+            if (!q.length) return;
+            const remain = [];
+            let okCount = 0;
+            for (const item of q) {
+                try {
+                    const res = await api('driver_sign', item);
+                    if (res && res.success) okCount++;
+                    else remain.push(item);
+                } catch (_) { remain.push(item); }
+            }
+            saveOfflineQueue(remain);
+            if (okCount > 0) {
+                toast(`✅ 已自動補傳 ${okCount} 筆離線簽收單！`);
+                loadMobileData();
+            } else if (showToast) toast('目前仍無網路訊號，簽收單已安全保留在手機中', true);
+        }
+        window.addEventListener('online', () => flushOfflineQueue(false));
+
+        async function submitDriverSignature() {
+            const oid = document.getElementById('driverOrderSelect').value; if (!oid) return;
+            if (!sigHasInk) { toast('請先請客戶在簽名框內簽名！', true); return; }
+            const payload = {
+                order_id: oid,
+                signer_name: document.getElementById('driverSigner').value.trim() || '客戶現場點收',
+                driver_name: document.getElementById('driverNameInput').value.trim() || '法寶專車司機',
+                signature_data: sigCanvas.toDataURL('image/png'),
+                photo_data: IMG_STORE.POD_PHOTO_DATA,
+                gps: CACHED_GPS || await refreshDriverGps(false)
+            };
+            try {
+                if (!navigator.onLine) throw new Error('offline');
+                const res = await api('driver_sign', payload);
+                if (res && res.success) {
+                    toast(res.message);
+                    clearSigPad(); IMG_STORE.POD_PHOTO_DATA = '';
+                    document.getElementById('podPhotoInput').value = '';
+                    document.getElementById('podPhotoPreview').classList.add('hidden');
+                    loadMobileData();
+                } else if (res) toast(res.message || '回傳失敗', true);
+            } catch (_) {
+                const q = getOfflineQueue();
+                q.push(payload);
+                saveOfflineQueue(q);
+                clearSigPad(); IMG_STORE.POD_PHOTO_DATA = '';
+                document.getElementById('podPhotoInput').value = '';
+                document.getElementById('podPhotoPreview').classList.add('hidden');
+                toast('📶 目前無網路！簽名與照片已安全暫存手機，有訊號將自動補傳 ERP');
+            }
+        }
+
+        // ==================== VIEW 4: 外勤業務 ====================
+        function setSalesStockFilter(f, btn) {
+            SALES_STOCK_FILTER = f;
+            btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('m-btn-red'));
+            btn.classList.add('m-btn-red');
+            renderSalesStock();
+        }
+        function renderSalesStock() {
+            const q = (document.getElementById('salesStockQuery').value || '').trim().toLowerCase();
+            const box = document.getElementById('salesStockList');
+            const list = (M_DATA.items || []).filter(i => {
+                if (parseInt(i.qty, 10) <= 0) return false;
+                if (SALES_STOCK_FILTER === 'REM' && !i.is_remnant) return false;
+                if (SALES_STOCK_FILTER === 'TC' && !(i.warehouse || '').includes('台中')) return false;
+                if (SALES_STOCK_FILTER === 'TN' && !(i.warehouse || '').includes('台南')) return false;
+                if (!q) return true;
+                return `${i.warehouse} ${i.bin_location} ${i.alloy} ${i.shape_label} ${i.thick}x${i.width}x${i.length} ${i.heat_no}`.toLowerCase().includes(q);
+            });
+            if (!list.length) { box.innerHTML = '<div class="m-card" style="text-align:center; color:var(--muted);">查無符合現貨（可改查其他廠區或餘料）</div>'; return; }
+            box.innerHTML = list.slice(0, 40).map(i => `
+                <div class="m-card" style="padding:12px;">
+                    <div class="m-title" style="margin-bottom:4px;">
+                        <span>${escHtml(i.alloy)} · ${escHtml(i.shape_label)}</span>
+                        <span class="m-badge ${i.is_remnant ? 'green' : 'blue'}">${escHtml(i.warehouse)} ${escHtml(i.bin_location)}</span>
+                    </div>
+                    <div style="font-size:0.9rem; font-weight:800;">規格：${i.thick} × ${i.width} × ${i.length} mm</div>
+                    <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">現貨：<b>${i.qty} 件</b>（共 ${i.actual_weight_kg} kg）｜批號：${escHtml(i.heat_no)}</div>
+                </div>
+            `).join('');
+        }
+        async function queryPriceHistory() {
+            const c = encodeURIComponent(document.getElementById('histCustomer').value.trim());
+            const a = encodeURIComponent(document.getElementById('histAlloy').value.trim());
+            const d = encodeURIComponent(document.getElementById('histDrawing').value.trim());
+            const res = await api(`price_history&customer=${c}&alloy=${a}&drawing_no=${d}`);
+            const box = document.getElementById('priceHistoryList');
+            if (!res || !res.success || !res.history.length) {
+                box.innerHTML = '<div class="m-card" style="text-align:center; color:var(--muted);">查無符合條件之歷史成交紀錄</div>'; return;
+            }
+            box.innerHTML = res.history.map(h => `
+                <div class="m-card" style="padding:12px;">
+                    <div class="m-title" style="margin-bottom:4px;">
+                        <span>${escHtml(h.customer_name)}</span>
+                        <span class="m-badge green">$${h.unit_price}/kg</span>
+                    </div>
+                    <div style="font-size:0.86rem; font-weight:800;">${escHtml(h.alloy)} · ${escHtml(h.spec)} ${h.drawing_no ? `[圖號:${escHtml(h.drawing_no)}]` : ''}</div>
+                    <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">日期：${escHtml(h.date)} ｜ 單號：${escHtml(h.order_id)} ｜ 重 ${h.weight_kg}kg ｜ 小計 $${Number(h.subtotal||0).toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+        function startVoiceNote() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) { toast('此瀏覽器不支援網頁語音辨識，請改用鍵盤麥克風輸入', true); return; }
+            const rec = new SR();
+            rec.lang = 'zh-TW'; rec.interimResults = false;
+            toast('🎤 請開始說話，系統將自動轉為文字...');
+            rec.onresult = (e) => {
+                const txt = e.results[0][0].transcript;
+                const el = document.getElementById('visitNote');
+                el.value = (el.value ? el.value + ' ' : '') + txt;
+                toast('✅ 語音轉文字完成！');
+            };
+            rec.onerror = () => toast('語音辨識已取消或未授權麥克風', true);
+            rec.start();
+        }
+        async function submitVisitLog() {
+            const cust = document.getElementById('visitCust').value.trim();
+            if (!cust) { toast('請輸入拜訪客戶名稱', true); return; }
+            const gps = CACHED_GPS || await refreshDriverGps(false);
+            const res = await api('mobile_visit_log', {
+                customer_name: cust,
+                contact: document.getElementById('visitContact').value.trim(),
+                sales_rep: document.getElementById('visitRep').value.trim() || '外勤業務',
+                gps,
+                note: document.getElementById('visitNote').value.trim(),
+                create_rfq_draft: document.getElementById('visitCreateRfq').checked,
+                rfq_alloy: document.getElementById('visitRfqAlloy').value.trim(),
+                rfq_spec: document.getElementById('visitRfqSpec').value.trim(),
+                photo_data: IMG_STORE.VISIT_PHOTO
+            });
+            if (res) {
+                toast(res.message, !res.success);
+                if (res.success) {
+                    document.getElementById('visitCust').value = '';
+                    document.getElementById('visitContact').value = '';
+                    document.getElementById('visitNote').value = '';
+                    document.getElementById('visitCreateRfq').checked = false;
+                    document.getElementById('visitRfqFields').classList.add('hidden');
+                    IMG_STORE.VISIT_PHOTO = '';
+                    document.getElementById('visitPhotoInput').value = '';
+                    document.getElementById('visitPhotoPreview').classList.add('hidden');
+                    loadMobileData();
+                }
+            }
+        }
+        function renderVisitHistory() {
+            const box = document.getElementById('visitHistoryList');
+            const list = M_DATA.visit_logs || [];
+            if (!list.length) { box.innerHTML = '<div style="font-size:0.82rem; color:var(--muted); text-align:center; padding:8px;">尚無外勤拜訪紀錄</div>'; return; }
+            box.innerHTML = list.slice(0, 15).map(v => `
+                <div style="border-bottom:1px dashed var(--border); padding:8px 0; font-size:0.82rem;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <b>${escHtml(v.customer_name)} ${v.contact ? '('+escHtml(v.contact)+')' : ''}</b>
+                        <span class="m-badge blue">${escHtml(v.sales_rep)}</span>
+                    </div>
+                    <div style="color:var(--muted); margin-top:2px;">${escHtml(v.created_at)} ${v.gps ? `｜📍${escHtml(v.gps)}` : ''}</div>
+                    ${v.note ? `<div style="margin-top:3px;">${escHtml(v.note)}</div>` : ''}
+                    ${v.quote_id ? `<span class="m-badge amber" style="display:inline-block; margin-top:4px;">草稿 ${escHtml(v.quote_id)}</span>` : ''}
+                    ${v.photo_url ? ` <a href="${escHtml(v.photo_url)}" target="_blank" style="color:var(--blue); font-weight:800;">📸現場照</a>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // ==================== VIEW 5: 老闆戰情室 ====================
+        function renderBossDashboard() {
+            const s = M_DATA.summary || {};
+            document.getElementById('bossUpdatedAt').textContent = '更新時間：' + (M_DATA.updated_at || new Date().toLocaleString());
+            document.getElementById('bossKpiGrid').innerHTML = `
+                <div class="kpi-box"><div class="kpi-lbl">本月銷貨營收</div><div class="kpi-val" style="color:var(--green);">$${Number(s.month_revenue||0).toLocaleString()}</div></div>
+                <div class="kpi-box"><div class="kpi-lbl">本月毛利 (${s.month_margin_pct||0}%)</div><div class="kpi-val" style="color:var(--blue);">$${Number(s.month_profit||0).toLocaleString()}</div></div>
+                <div class="kpi-box"><div class="kpi-lbl">未收應收帳款 AR</div><div class="kpi-val" style="color:var(--red);">$${Number(s.ar_unpaid||0).toLocaleString()}</div></div>
+                <div class="kpi-box"><div class="kpi-lbl">總庫存 / 低庫存警戒</div><div class="kpi-val">${s.total_tons||0} 噸 <span class="m-badge" style="vertical-align:middle;">${s.low_stock_count||0}警</span></div></div>
+            `;
+            const wh = s.by_warehouse || {};
+            document.getElementById('bossWhDist').innerHTML = Object.keys(wh).map(k => `
+                <div style="background:#faf6ee; border:1px solid var(--border); border-radius:9px; padding:9px 10px;">
+                    <div style="font-size:0.76rem; color:var(--muted); font-weight:800;">${escHtml(k)}</div>
+                    <div style="font-size:1rem; font-weight:900; margin-top:2px;">${Number(wh[k]||0).toLocaleString()} kg</div>
+                </div>
+            `).join('');
+
+            const quotes = M_DATA.quotes || [];
+            document.getElementById('bossQuoteCount').textContent = quotes.length + ' 筆';
+            const qBox = document.getElementById('bossQuoteList');
+            if (!quotes.length) qBox.innerHTML = '<div style="font-size:0.82rem; color:var(--muted); text-align:center;">目前無報價單</div>';
+            else qBox.innerHTML = quotes.slice(0, 10).map(q => {
+                const st = q.status || '待核准';
+                const bCls = st.includes('已核准') || st.includes('轉') ? 'green' : (st.includes('退回') ? '' : 'amber');
+                return `
+                <div style="border-bottom:1px dashed var(--border); padding:9px 0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <b style="font-size:0.88rem;">${escHtml(q.id)} · ${escHtml(q.customer_name)}</b>
+                        <span class="m-badge ${bCls}">${escHtml(st)}</span>
+                    </div>
+                    <div style="font-size:0.78rem; color:var(--muted); margin:3px 0 6px;">日期：${escHtml(q.date)} ｜ 含稅總額：<b>$${Number(q.grand_total||0).toLocaleString()}</b> ${q.note ? '｜' + escHtml(q.note) : ''}</div>
+                    ${(!st.includes('已核准') && !st.includes('已轉')) ? `
+                    <div class="m-grid-2">
+                        <button type="button" class="m-btn m-btn-sm m-btn-green" style="width:100%;" onclick="approveBossQuote('${escHtml(q.id)}', 'approved')">✅ 手機核准</button>
+                        <button type="button" class="m-btn m-btn-sm" style="width:100%; color:var(--red);" onclick="approveBossQuote('${escHtml(q.id)}', 'rejected')">↩️ 退回重議</button>
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+
+            const lows = (M_DATA.items || []).filter(i => !i.is_remnant && parseInt(i.safety_qty, 10) > 0 && parseInt(i.qty, 10) <= parseInt(i.safety_qty, 10));
+            document.getElementById('bossLowCount').textContent = lows.length + ' 項';
+            const lBox = document.getElementById('bossLowStockList');
+            if (!lows.length) lBox.innerHTML = '<div style="font-size:0.82rem; color:var(--green); font-weight:700; text-align:center;">✅ 全廠現貨均高於安全庫存水位</div>';
+            else lBox.innerHTML = lows.slice(0, 12).map(i => `
+                <div style="border-bottom:1px dashed var(--border); padding:7px 0; font-size:0.82rem; display:flex; justify-content:space-between; align-items:center;">
+                    <div><b>${escHtml(i.warehouse)} ${escHtml(i.alloy)}</b> ${i.thick}×${i.width}×${i.length}mm</div>
+                    <span class="m-badge">剩 ${i.qty} / 安全 ${i.safety_qty}</span>
+                </div>
+            `).join('');
+        }
+        async function approveBossQuote(qid, decision) {
+            const res = await api('approve_quote', { quote_id: qid, decision, approver: '行動戰情主管' });
+            if (res) { toast(res.message, !res.success); if (res.success) loadMobileData(); }
+        }
+
+        // iOS Safari Install Prompt Detection
+        function dismissIosTip() {
+            localStorage.setItem('fapo_ios_tip_dismissed', '1');
+            document.getElementById('iosInstallTip').classList.add('hidden');
+        }
+        (function initIosTip() {
+            const isIos = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+            if (isIos && !isStandalone && !localStorage.getItem('fapo_ios_tip_dismissed')) {
+                document.getElementById('iosInstallTip').classList.remove('hidden');
+            }
+            if (isIos || navigator.userAgent.includes('FapoFactoryAndroidApp')) {
+                const apkBtn = document.getElementById('btnGetApkTop');
+                if (apkBtn) apkBtn.style.display = 'none';
+            }
+        })();
+
+        updateOfflineQueueBanner();
         if (getToken()) loadMobileData();
         else document.getElementById('mLogin').classList.remove('hidden');
-        if (navigator.userAgent.includes('FapoFactoryAndroidApp')) {
-            const apkBtn = document.getElementById('btnGetApkTop');
-            if (apkBtn) apkBtn.style.display = 'none';
-        }
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/erp_mobile_sw.js').catch(() => {});
         }
