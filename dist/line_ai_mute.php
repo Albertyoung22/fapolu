@@ -1,13 +1,12 @@
 <?php
 @session_start();
 date_default_timezone_set('Asia/Taipei');
-header('Content-Type: text/html; charset=utf-8');
 header('X-Robots-Tag: noindex, nofollow');
 
 $DATA_DIR = __DIR__ . '/data';
 if (!is_dir($DATA_DIR)) @mkdir($DATA_DIR, 0755, true);
 
-// Load LINE AI config & admin password
+// Load LINE AI (@884klius) config
 $cfg_file = __DIR__ . '/line_ai_config.json';
 if (!file_exists($cfg_file)) $cfg_file = $DATA_DIR . '/line_ai_config.json';
 $cfg = file_exists($cfg_file) ? (json_decode(@file_get_contents($cfg_file), true) ?: array()) : array();
@@ -39,10 +38,57 @@ function fetch_line_display_name($uid, $token) {
     return '';
 }
 
+// Send 1-on-1 push message strictly to ONE customer (NEVER broadcast)
+function push_single_line_customer($uid, $text, $token) {
+    if ($token === '' || $uid === '' || $text === '') {
+        return array('ok' => false, 'code' => 0, 'msg' => '缺少 LINE Token 或對象 ID');
+    }
+    $payload = array(
+        'to' => (string)$uid,
+        'messages' => array(array('type' => 'text', 'text' => (string)$text))
+    );
+    $ch = curl_init('https://api.line.me/v2/bot/message/push');
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+        'Content-Type: application/json',
+        'Authorization: Bearer ' . $token
+    ));
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 8);
+    $res = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($code >= 200 && $code < 300) return array('ok' => true, 'code' => $code, 'msg' => '已送出');
+    if ($code === 429) return array('ok' => false, 'code' => 429, 'msg' => '本月免費主動推播額度（200則）已滿，請改用免費的「LINE Official Account」App 回覆客人');
+    return array('ok' => false, 'code' => $code, 'msg' => "發送失敗 (HTTP {$code})");
+}
+
+function load_chat_history($data_dir, $uid) {
+    $safe = preg_replace('/[^A-Za-z0-9_-]/', '', $uid);
+    if ($safe === '') return array();
+    $f = $data_dir . '/line_chat_history/chat_' . $safe . '.json';
+    if (!file_exists($f)) return array();
+    $d = json_decode(@file_get_contents($f), true);
+    return is_array($d) ? $d : array();
+}
+
+function append_chat_history($data_dir, $uid, $role, $text) {
+    $safe = preg_replace('/[^A-Za-z0-9_-]/', '', $uid);
+    if ($safe === '') return;
+    $dir = $data_dir . '/line_chat_history';
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $f = $dir . '/chat_' . $safe . '.json';
+    $hist = file_exists($f) ? (json_decode(@file_get_contents($f), true) ?: array()) : array();
+    $hist[] = array('role' => $role, 'text' => $text, 'at' => date('Y-m-d H:i:s'));
+    if (count($hist) > 40) $hist = array_slice($hist, -40);
+    @file_put_contents($f, json_encode($hist, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+
 $admin_pw = get_fapo_admin_pwd($DATA_DIR);
 $erp_token = hash('sha256', 'fapo_erp_' . $admin_pw);
 
-// Check authentication via: (1) valid HMAC card link, (2) ERP token, (3) session, (4) password login POST
+// Auth check
 $uid = trim($_REQUEST['uid'] ?? '');
 $name = trim($_REQUEST['name'] ?? '');
 $sig = trim($_REQUEST['sig'] ?? '');
@@ -80,39 +126,86 @@ foreach ($muted_map as $k => $v) {
     }
 }
 
-// Handle mute / unmute actions
+// AJAX: Live polling of chat history for active customer
+if ($authed && isset($_GET['ajax_hist']) && !empty($_GET['chat_uid'])) {
+    header('Content-Type: application/json; charset=utf-8');
+    $cuid = trim($_GET['chat_uid']);
+    $is_m = isset($muted_map[$cuid]) && intval($muted_map[$cuid]['until']) > $now;
+    echo json_encode(array(
+        'ok' => true,
+        'history' => load_chat_history($DATA_DIR, $cuid),
+        'is_muted' => $is_m,
+        'until_hm' => $is_m ? date('H:i', intval($muted_map[$cuid]['until'])) : ''
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+header('Content-Type: text/html; charset=utf-8');
+
+$recent_file = $DATA_DIR . '/line_ai_recent_users.json';
+$recent_map = file_exists($recent_file) ? (json_decode(@file_get_contents($recent_file), true) ?: array()) : array();
+$recent_changed = false;
+
+// Handle actions: send_reply / mute_2h / mute_8h / unmute
 $flash = '';
+$flash_err = false;
 if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $act = trim($_POST['act'] ?? '');
     $t_uid = trim($_POST['target_uid'] ?? $uid);
-    $t_name = trim($_POST['target_name'] ?? ($name ?: 'LINE 客戶'));
-    if ($act === 'mute_2h' && $t_uid !== '') {
+    $t_name = trim($_POST['target_name'] ?? ($name ?: ($recent_map[$t_uid]['name'] ?? 'LINE 客戶')));
+
+    if ($act === 'send_reply' && $t_uid !== '') {
+        $reply_txt = trim($_POST['reply_text'] ?? '');
+        if ($reply_txt === '') {
+            $flash = '請輸入回覆內容';
+            $flash_err = true;
+        } else {
+            $send_res = push_single_line_customer($t_uid, $reply_txt, $access_token);
+            if ($send_res['ok']) {
+                append_chat_history($DATA_DIR, $t_uid, 'admin', $reply_txt);
+                // Auto-mute AI for 2h so AI does not interrupt human chat
+                $until = $now + 7200;
+                $muted_map[$t_uid] = array('name' => $t_name, 'until' => $until, 'muted_at' => date('Y-m-d H:i:s'));
+                $mute_changed = true;
+                $recent_map[$t_uid] = array(
+                    'uid' => $t_uid,
+                    'name' => $t_name,
+                    'last_msg' => '[真人回覆] ' . mb_substr($reply_txt, 0, 50, 'UTF-8'),
+                    'last_at' => date('Y-m-d H:i:s'),
+                    'last_ts' => $now
+                );
+                $recent_changed = true;
+                $flash = '✅ 已透過 @884klius 傳送給「' . $t_name . '」，並自動靜音此客 AI 至 ' . date('H:i', $until) . '！';
+            } else {
+                $flash = '❌ ' . $send_res['msg'];
+                $flash_err = true;
+            }
+        }
+    } elseif ($act === 'mute_2h' && $t_uid !== '') {
         $until = $now + 7200;
         $muted_map[$t_uid] = array('name' => $t_name, 'until' => $until, 'muted_at' => date('Y-m-d H:i:s'));
         $mute_changed = true;
-        $flash = '🔇 已靜音「' . $t_name . '」的 AI 客服 2 小時（至 ' . date('H:i', $until) . '），現在可在 @884klius 安心一對一對話！';
+        $flash = '🔇 已靜音「' . $t_name . '」的 AI 客服 2 小時（至 ' . date('H:i', $until) . '）';
     } elseif ($act === 'mute_8h' && $t_uid !== '') {
         $until = $now + 28800;
         $muted_map[$t_uid] = array('name' => $t_name, 'until' => $until, 'muted_at' => date('Y-m-d H:i:s'));
         $mute_changed = true;
-        $flash = '🔇 已靜音「' . $t_name . '」的 AI 客服 8 小時（至 ' . date('m/d H:i', $until) . '）！';
+        $flash = '🔇 已靜音「' . $t_name . '」的 AI 客服 8 小時（至 ' . date('m/d H:i', $until) . '）';
     } elseif ($act === 'unmute' && $t_uid !== '') {
         unset($muted_map[$t_uid]);
         $mute_changed = true;
         $flash = '🤖 已恢復「' . $t_name . '」的 24H AI 智慧客服自動接待！';
     }
 }
+
 if ($mute_changed) {
     @file_put_contents($mute_file, json_encode($muted_map, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
-// Build recent @884klius customer directory (merge recent_users.json + existing chat_*.json files)
-$recent_file = $DATA_DIR . '/line_ai_recent_users.json';
-$recent_map = file_exists($recent_file) ? (json_decode(@file_get_contents($recent_file), true) ?: array()) : array();
-$recent_changed = false;
+// Active chat customer (either ?chat_uid=... or came from HMAC card ?uid=...)
+$chat_uid = trim($_REQUEST['chat_uid'] ?? ($hmac_ok ? $uid : ''));
 
 if ($authed) {
-    // Also ensure focused HMAC uid is included
     if ($hmac_ok && $uid !== '' && !isset($recent_map[$uid])) {
         $recent_map[$uid] = array(
             'uid' => $uid,
@@ -124,15 +217,14 @@ if ($authed) {
         $recent_changed = true;
     }
 
-    // Backfill from existing data/line_chat_history/chat_*.json (up to 30 newest files)
+    // Backfill from existing data/line_chat_history/chat_*.json (up to 30 newest)
     $hist_dir = $DATA_DIR . '/line_chat_history';
     if (is_dir($hist_dir)) {
         $files = glob($hist_dir . '/chat_*.json') ?: array();
         usort($files, function ($a, $b) { return filemtime($b) - filemtime($a); });
         $fetched_profiles = 0;
         foreach (array_slice($files, 0, 30) as $hf) {
-            $bname = basename($hf, '.json');
-            $huid = substr($bname, 5); // strip 'chat_'
+            $huid = substr(basename($hf, '.json'), 5);
             if ($huid === '') continue;
             $mtime = filemtime($hf);
             if (!isset($recent_map[$huid]) || empty($recent_map[$huid]['name']) || $recent_map[$huid]['name'] === 'LINE 客戶') {
@@ -140,7 +232,7 @@ if ($authed) {
                 $last_user_msg = '';
                 if (is_array($hist)) {
                     for ($i = count($hist) - 1; $i >= 0; $i--) {
-                        if (($hist[$i]['role'] ?? '') === 'user' && !empty($hist[$i]['text'])) {
+                        if (!empty($hist[$i]['text'])) {
                             $last_user_msg = mb_substr(trim(preg_replace('/\s+/', ' ', $hist[$i]['text'])), 0, 60, 'UTF-8');
                             break;
                         }
@@ -165,7 +257,6 @@ if ($authed) {
         }
     }
 
-    // Also include any currently muted users
     foreach ($muted_map as $muid => $minfo) {
         if (!isset($recent_map[$muid])) {
             $recent_map[$muid] = array(
@@ -187,6 +278,9 @@ if ($authed) {
 }
 
 $muted_count = count($muted_map);
+$chat_name = ($chat_uid !== '') ? ($recent_map[$chat_uid]['name'] ?? ($name ?: 'LINE 客戶')) : '';
+$chat_muted = ($chat_uid !== '' && isset($muted_map[$chat_uid]) && intval($muted_map[$chat_uid]['until']) > $now);
+$chat_history = ($authed && $chat_uid !== '') ? load_chat_history($DATA_DIR, $chat_uid) : array();
 ?>
 <!DOCTYPE html>
 <html lang="zh-TW">
@@ -194,7 +288,9 @@ $muted_count = count($muted_map);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <title>法寶 @884klius 24H 智慧客服 · 真人接手／單客 AI 靜音總表</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>法寶 @884klius 真人直聊與 AI 控管</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -209,9 +305,9 @@ $muted_count = count($muted_map);
             display: flex; justify-content: space-between; align-items: center; gap: 8px;
             position: sticky; top: 0; z-index: 50;
         }
-        .hdr-bar h1 { font-size: 0.98rem; font-weight: 900; }
+        .hdr-bar h1 { font-size: 0.96rem; font-weight: 900; }
         .hdr-bar a { color: #fde68a; text-decoration: none; font-size: 0.78rem; font-weight: 800; }
-        .wrap { max-width: 560px; margin: 0 auto; padding: 12px; }
+        .wrap { max-width: 580px; margin: 0 auto; padding: 12px; }
         .card {
             background: #fffdf8; border: 1.5px solid #e0d7c6; border-radius: 14px;
             padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.05);
@@ -221,8 +317,9 @@ $muted_count = count($muted_map);
         .badge.active { background: #dcfce7; color: #166534; }
         .flash {
             background: #1f1b16; color: #fde68a; padding: 11px 14px; border-radius: 12px;
-            font-size: 0.86rem; font-weight: 700; line-height: 1.5; margin-bottom: 12px;
+            font-size: 0.85rem; font-weight: 700; line-height: 1.5; margin-bottom: 10px;
         }
+        .flash.err { background: #b91c1c; color: #fff; }
         .btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 4px;
             border: none; border-radius: 10px; padding: 10px 12px; font-size: 0.84rem;
@@ -246,61 +343,148 @@ $muted_count = count($muted_map);
         .cust-msg { font-size: 0.8rem; color: #64748b; margin-bottom: 8px; line-height: 1.45; }
         .act-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
         .filter-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+
+        /* Chat Room UI */
+        .chat-box {
+            background: #e5ddd5; border-radius: 12px; padding: 12px;
+            height: 52vh; min-height: 280px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px;
+        }
+        .msg-row { display: flex; flex-direction: column; max-width: 85%; }
+        .msg-row.user { align-self: flex-start; }
+        .msg-row.model, .msg-row.admin { align-self: flex-end; }
+        .msg-role { font-size: 0.7rem; color: #475569; margin-bottom: 2px; font-weight: 800; }
+        .msg-row.model .msg-role, .msg-row.admin .msg-role { text-align: right; }
+        .msg-bubble {
+            padding: 9px 12px; border-radius: 12px; font-size: 0.88rem; line-height: 1.5;
+            white-space: pre-wrap; word-break: break-word; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .msg-row.user .msg-bubble { background: #ffffff; color: #1f1b16; border-top-left-radius: 4px; }
+        .msg-row.model .msg-bubble { background: #dcfce7; color: #14532d; border-top-right-radius: 4px; }
+        .msg-row.admin .msg-bubble { background: #2563eb; color: #ffffff; border-top-right-radius: 4px; }
+        .composer { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+        .composer textarea {
+            width: 100%; min-height: 46px; max-height: 120px; padding: 10px 12px;
+            border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 0.94rem; font-family: inherit; resize: none;
+        }
     </style>
 </head>
 <body>
     <header class="hdr-bar">
-        <h1>🔇 @884klius 智慧客服控管</h1>
+        <h1>💬 @884klius 客服直聊</h1>
         <div style="display:flex; gap:10px; align-items:center;">
+            <?php if ($authed && $chat_uid !== ''): ?>
+                <a href="/line_ai_mute.php">← 客人總表</a>
+            <?php endif; ?>
             <a href="/erp-mobile">📱 行動ERP</a>
-            <a href="https://manager.line.biz/account/@884klius/chat" target="_blank">💬 聊天室</a>
         </div>
     </header>
 
     <div class="wrap">
         <?php if ($flash): ?>
-            <div class="flash"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></div>
+            <div class="flash <?= $flash_err ? 'err' : '' ?>"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></div>
         <?php endif; ?>
 
         <?php if (!$authed): ?>
             <div class="card" style="text-align:center; padding:24px 16px; margin-top:20px;">
                 <h2 style="font-size:1.12rem; margin-bottom:6px;">🔐 管理員驗證</h2>
-                <p style="font-size:0.82rem; color:#64748b; margin-bottom:14px;">登入後可檢視 @884klius 最近對話客人總表，並單獨靜音或恢復任一位客人的 AI 客服。</p>
+                <p style="font-size:0.82rem; color:#64748b; margin-bottom:14px;">登入後可直接以 @884klius 身分回覆客人訊息，並單獨控制 AI 靜音／恢復。</p>
                 <?php if ($login_err): ?>
                     <div style="color:#dc2626; font-size:0.84rem; font-weight:800; margin-bottom:10px;"><?= htmlspecialchars($login_err, ENT_QUOTES, 'UTF-8') ?></div>
                 <?php endif; ?>
                 <form method="post">
                     <input type="hidden" name="act" value="login">
                     <input type="password" name="password" class="inp" placeholder="請輸入法寶管理密碼" required autofocus>
-                    <button type="submit" class="btn btn-red btn-full">🔐 進入客服控管總表</button>
+                    <button type="submit" class="btn btn-red btn-full">🔐 進入 @884klius 客服直聊</button>
                 </form>
             </div>
-        <?php else: ?>
-            <?php if ($hmac_ok && $uid !== ''):
-                $focus_muted = isset($muted_map[$uid]) && intval($muted_map[$uid]['until']) > $now;
-            ?>
-                <div class="card" style="border-color:#d97706;">
-                    <div class="cust-top" style="margin-bottom:6px;">
-                        <b style="font-size:1rem;">🎯 當前指定客戶：<?= htmlspecialchars($name ?: ($recent_map[$uid]['name'] ?? 'LINE 客戶'), ENT_QUOTES, 'UTF-8') ?></b>
-                        <span class="badge <?= $focus_muted ? 'muted' : 'active' ?>">
-                            <?= $focus_muted ? '🔇 靜音至 ' . date('H:i', intval($muted_map[$uid]['until'])) : '🤖 AI 接待中' ?>
-                        </span>
-                    </div>
-                    <form method="post" class="act-grid">
-                        <input type="hidden" name="uid" value="<?= htmlspecialchars($uid, ENT_QUOTES, 'UTF-8') ?>">
-                        <input type="hidden" name="name" value="<?= htmlspecialchars($name, ENT_QUOTES, 'UTF-8') ?>">
-                        <input type="hidden" name="sig" value="<?= htmlspecialchars($sig, ENT_QUOTES, 'UTF-8') ?>">
-                        <input type="hidden" name="target_uid" value="<?= htmlspecialchars($uid, ENT_QUOTES, 'UTF-8') ?>">
-                        <input type="hidden" name="target_name" value="<?= htmlspecialchars($name ?: ($recent_map[$uid]['name'] ?? 'LINE 客戶'), ENT_QUOTES, 'UTF-8') ?>">
-                        <button type="submit" name="act" value="mute_2h" class="btn btn-red">🔇 靜音 AI 2 小時</button>
-                        <button type="submit" name="act" value="mute_8h" class="btn btn-amber">🔇 靜音 AI 8 小時</button>
-                        <?php if ($focus_muted): ?>
-                            <button type="submit" name="act" value="unmute" class="btn btn-green" style="grid-column:1/-1;">🤖 聊完了！立即恢復此客 AI 接待</button>
+
+        <?php elseif ($chat_uid !== ''): ?>
+            <!-- 1-on-1 LIVE CHAT VIEW -->
+            <div class="card" style="padding:12px;">
+                <div class="cust-top" style="margin-bottom:8px;">
+                    <b style="font-size:1rem;">👤 <?= htmlspecialchars($chat_name, ENT_QUOTES, 'UTF-8') ?></b>
+                    <span id="liveMuteBadge" class="badge <?= $chat_muted ? 'muted' : 'active' ?>">
+                        <?= $chat_muted ? ('🔇 靜音至 ' . date('H:i', intval($muted_map[$chat_uid]['until']))) : '🤖 AI 接待中' ?>
+                    </span>
+                </div>
+
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                    <form method="post" style="flex:1; display:flex; gap:6px;">
+                        <input type="hidden" name="chat_uid" value="<?= htmlspecialchars($chat_uid, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="target_uid" value="<?= htmlspecialchars($chat_uid, ENT_QUOTES, 'UTF-8') ?>">
+                        <input type="hidden" name="target_name" value="<?= htmlspecialchars($chat_name, ENT_QUOTES, 'UTF-8') ?>">
+                        <?php if ($chat_muted): ?>
+                            <button type="submit" name="act" value="unmute" class="btn btn-green" style="flex:1; padding:7px;">🤖 恢復 AI 接待</button>
+                            <button type="submit" name="act" value="mute_8h" class="btn btn-amber" style="flex:1; padding:7px;">⏰ 延長靜音 8h</button>
+                        <?php else: ?>
+                            <button type="submit" name="act" value="mute_2h" class="btn btn-red" style="flex:1; padding:7px;">🔇 先靜音 AI 2h</button>
+                            <button type="submit" name="act" value="mute_8h" class="btn btn-amber" style="flex:1; padding:7px;">🔇 靜音 AI 8h</button>
                         <?php endif; ?>
                     </form>
                 </div>
-            <?php endif; ?>
 
+                <div id="chatBox" class="chat-box">
+                    <?php if (empty($chat_history)): ?>
+                        <div style="text-align:center; color:#475569; font-size:0.84rem; margin:auto;">尚無對話紀錄，可直接於下方打字傳訊給這位客人。</div>
+                    <?php else: ?>
+                        <?php foreach ($chat_history as $m):
+                            $role = $m['role'] ?? 'user';
+                            $rlbl = ($role === 'user') ? $chat_name : (($role === 'admin') ? '👤 法寶真人客服' : '🤖 24H AI 客服');
+                        ?>
+                            <div class="msg-row <?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?>">
+                                <div class="msg-role"><?= htmlspecialchars($rlbl, ENT_QUOTES, 'UTF-8') ?></div>
+                                <div class="msg-bubble"><?= htmlspecialchars($m['text'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
+                            </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
+                <form method="post" class="composer">
+                    <input type="hidden" name="chat_uid" value="<?= htmlspecialchars($chat_uid, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="target_uid" value="<?= htmlspecialchars($chat_uid, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="target_name" value="<?= htmlspecialchars($chat_name, ENT_QUOTES, 'UTF-8') ?>">
+                    <input type="hidden" name="act" value="send_reply">
+                    <textarea name="reply_text" placeholder="直接輸入訊息以 @884klius 身分回覆客人（送出後自動靜音此客 AI 2h）..." required></textarea>
+                    <button type="submit" class="btn btn-blue" style="height:46px; padding:0 16px;">送出 📤</button>
+                </form>
+                <div style="font-size:0.74rem; color:#64748b; margin-top:6px;">
+                    💡 每 6 秒自動更新客人新訊息。傳送文字會使用 @884klius 主動推播（每月免費 200 則）；若長聊也可改用免費的 LINE Official Account App。
+                </div>
+            </div>
+
+            <script>
+                const cb = document.getElementById('chatBox');
+                if (cb) cb.scrollTop = cb.scrollHeight;
+                const CHAT_UID = <?= json_encode($chat_uid) ?>;
+                const CHAT_NAME = <?= json_encode($chat_name) ?>;
+                let lastCount = <?= count($chat_history) ?>;
+                function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+                setInterval(async () => {
+                    try {
+                        const r = await fetch('/line_ai_mute.php?ajax_hist=1&chat_uid=' + encodeURIComponent(CHAT_UID));
+                        const d = await r.json();
+                        if (!d || !d.ok) return;
+                        const badge = document.getElementById('liveMuteBadge');
+                        if (badge) {
+                            badge.className = 'badge ' + (d.is_muted ? 'muted' : 'active');
+                            badge.textContent = d.is_muted ? ('🔇 靜音至 ' + d.until_hm) : '🤖 AI 接待中';
+                        }
+                        if (Array.isArray(d.history) && d.history.length !== lastCount) {
+                            lastCount = d.history.length;
+                            cb.innerHTML = d.history.map(m => {
+                                const role = m.role || 'user';
+                                const lbl = role === 'user' ? CHAT_NAME : (role === 'admin' ? '👤 法寶真人客服' : '🤖 24H AI 客服');
+                                return `<div class="msg-row ${esc(role)}"><div class="msg-role">${esc(lbl)}</div><div class="msg-bubble">${esc(m.text)}</div></div>`;
+                            }).join('');
+                            cb.scrollTop = cb.scrollHeight;
+                        }
+                    } catch (_) {}
+                }, 6000);
+            </script>
+
+        <?php else: ?>
+            <!-- CUSTOMER DIRECTORY VIEW -->
             <div class="card">
                 <div class="cust-top" style="margin-bottom:8px;">
                     <b style="font-size:0.96rem;">📋 @884klius 最近對話客人總表（<?= count($recent_map) ?> 位）</b>
@@ -330,45 +514,42 @@ $muted_count = count($muted_map);
                                 <div class="cust-msg">
                                     🕒 <?= htmlspecialchars(substr($c['last_at'] ?? '', 5, 11), ENT_QUOTES, 'UTF-8') ?> ｜ <?= htmlspecialchars($c['last_msg'] ?? '', ENT_QUOTES, 'UTF-8') ?>
                                 </div>
-                                <form method="post" class="act-grid">
-                                    <input type="hidden" name="target_uid" value="<?= htmlspecialchars($cuid, ENT_QUOTES, 'UTF-8') ?>">
-                                    <input type="hidden" name="target_name" value="<?= htmlspecialchars($cname, ENT_QUOTES, 'UTF-8') ?>">
-                                    <?php if ($is_m): ?>
-                                        <button type="submit" name="act" value="unmute" class="btn btn-green">🤖 恢復 AI 接待</button>
-                                        <button type="submit" name="act" value="mute_8h" class="btn btn-amber">⏰ 延長靜音 8h</button>
-                                    <?php else: ?>
-                                        <button type="submit" name="act" value="mute_2h" class="btn btn-red">🔇 靜音 AI 2h</button>
-                                        <button type="submit" name="act" value="mute_8h" class="btn btn-amber">🔇 靜音 AI 8h</button>
-                                    <?php endif; ?>
-                                </form>
+                                <div class="act-grid">
+                                    <a href="/line_ai_mute.php?chat_uid=<?= urlencode($cuid) ?>" class="btn btn-blue">💬 進入直聊</a>
+                                    <form method="post" style="margin:0;">
+                                        <input type="hidden" name="target_uid" value="<?= htmlspecialchars($cuid, ENT_QUOTES, 'UTF-8') ?>">
+                                        <input type="hidden" name="target_name" value="<?= htmlspecialchars($cname, ENT_QUOTES, 'UTF-8') ?>">
+                                        <?php if ($is_m): ?>
+                                            <button type="submit" name="act" value="unmute" class="btn btn-green" style="width:100%;">🤖 恢復 AI</button>
+                                        <?php else: ?>
+                                            <button type="submit" name="act" value="mute_2h" class="btn btn-red" style="width:100%;">🔇 靜音 2h</button>
+                                        <?php endif; ?>
+                                    </form>
+                                </div>
                             </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
             </div>
 
-            <div style="text-align:center; font-size:0.78rem; color:#64748b; margin-top:6px;">
-                💡 點「靜音 AI」後，請切換手機「LINE Official Account」App（@884klius）即可安靜一對一對話，不影響其他客人。
-            </div>
+            <script>
+                let curFilter = 'all';
+                function setFilter(f) {
+                    curFilter = f;
+                    document.getElementById('fAll').className = 'btn ' + (f === 'all' ? 'btn-red' : 'btn-ghost');
+                    document.getElementById('fMuted').className = 'btn ' + (f === 'muted' ? 'btn-red' : 'btn-ghost');
+                    filterCusts();
+                }
+                function filterCusts() {
+                    const q = (document.getElementById('custSearch')?.value || '').trim().toLowerCase();
+                    document.querySelectorAll('.cust-row').forEach(el => {
+                        const matchQ = !q || (el.getAttribute('data-q') || '').includes(q);
+                        const matchF = curFilter === 'all' || el.getAttribute('data-muted') === '1';
+                        el.style.display = (matchQ && matchF) ? 'block' : 'none';
+                    });
+                }
+            </script>
         <?php endif; ?>
     </div>
-
-    <script>
-        let curFilter = 'all';
-        function setFilter(f) {
-            curFilter = f;
-            document.getElementById('fAll').className = 'btn ' + (f === 'all' ? 'btn-red' : 'btn-ghost');
-            document.getElementById('fMuted').className = 'btn ' + (f === 'muted' ? 'btn-red' : 'btn-ghost');
-            filterCusts();
-        }
-        function filterCusts() {
-            const q = (document.getElementById('custSearch')?.value || '').trim().toLowerCase();
-            document.querySelectorAll('.cust-row').forEach(el => {
-                const matchQ = !q || (el.getAttribute('data-q') || '').includes(q);
-                const matchF = curFilter === 'all' || el.getAttribute('data-muted') === '1';
-                el.style.display = (matchQ && matchF) ? 'block' : 'none';
-            });
-        }
-    </script>
 </body>
 </html>
