@@ -94,6 +94,26 @@ function push_to_admins($messages, $exclude_user_id = null)
     return !empty($res['ok']);
 }
 
+function build_mute_handover_url($user_id, $uname)
+{
+    global $channel_secret;
+    $secret = !empty($channel_secret) ? $channel_secret : 'fapo_ai_mute_secret';
+    $sig = substr(hash_hmac('sha256', (string)$user_id, $secret), 0, 16);
+    return 'https://www.fapolu.com.tw/line_ai_mute.php?uid=' . urlencode((string)$user_id)
+        . '&name=' . urlencode((string)$uname)
+        . '&sig=' . $sig;
+}
+
+function is_ai_muted_for_user($user_id)
+{
+    if (empty($user_id)) return false;
+    $mute_file = __DIR__ . '/data/line_ai_muted.json';
+    if (!file_exists($mute_file)) return false;
+    $map = json_decode(@file_get_contents($mute_file), true);
+    if (!is_array($map) || !isset($map[$user_id])) return false;
+    return intval($map[$user_id]['until'] ?? 0) > time();
+}
+
 function get_user_profile($user_id)
 {
     global $access_token;
@@ -816,6 +836,19 @@ foreach ($data['events'] as $event) {
         $msg_type = isset($event['message']['type']) ? $event['message']['type'] : '';
         $msg_id = isset($event['message']['id']) ? $event['message']['id'] : '';
 
+        // Check per-customer AI mute (真人接手靜音中：不自動回覆，僅保留對話紀錄)
+        $raw_txt_chk = ($msg_type === 'text') ? trim($event['message']['text'] ?? '') : '';
+        if (is_ai_muted_for_user($user_id) && $raw_txt_chk !== '#myid' && $raw_txt_chk !== '#查詢ID' && $raw_txt_chk !== '#登記管理員') {
+            if ($raw_txt_chk !== '') {
+                $history = get_user_history($user_id);
+                $history[] = array('role' => 'user', 'text' => $raw_txt_chk);
+                save_user_history($user_id, $history);
+            }
+            continue;
+        }
+
+        $mute_url = build_mute_handover_url($user_id, $uname);
+
         // -------------------------------------------------------------
         // Case A: Audio / Voice Message (語音訊息聽懂並回覆！)
         // -------------------------------------------------------------
@@ -830,7 +863,7 @@ foreach ($data['events'] as $event) {
             push_to_admins(array(
                 array(
                     'type' => 'text',
-                    'text' => "🎙️【LINE 客戶語音來訊】\n客戶「{$uname}」傳送了一則語音訊息！\n音訊長度：" . ($event['message']['duration'] ?? 0) / 1000 . " 秒\n系統已存檔並已啟動 AI 即時語音理解。"
+                    'text' => "🎙️【LINE 客戶語音來訊】\n客戶「{$uname}」傳送了一則語音訊息！\n音訊長度：" . ($event['message']['duration'] ?? 0) / 1000 . " 秒\n系統已存檔並已啟動 AI 即時語音理解。\n\n🔇 真人接手（靜音此客 AI）：\n{$mute_url}"
                 )
             ), $user_id);
 
@@ -900,7 +933,8 @@ foreach ($data['events'] as $event) {
                         'spacing' => 'sm',
                         'contents' => array(
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔍 開啟高清圖面', 'uri' => $img_url), 'style' => 'primary', 'color' => '#0284c7', 'height' => 'sm'),
-                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'secondary', 'height' => 'sm')
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'secondary', 'height' => 'sm'),
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔇 真人接手（靜音此客 AI）', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
                         )
                     )
                 )
@@ -990,7 +1024,8 @@ foreach ($data['events'] as $event) {
                         'spacing' => 'sm',
                         'contents' => array(
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📄 開啟 / 下載圖面檔案', 'uri' => $file_url), 'style' => 'primary', 'color' => '#0284c7', 'height' => 'sm'),
-                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'secondary', 'height' => 'sm')
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'secondary', 'height' => 'sm'),
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔇 真人接手（靜音此客 AI）', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
                         )
                     )
                 )
@@ -1104,8 +1139,10 @@ foreach ($data['events'] as $event) {
                         'footer' => array(
                             'type' => 'box',
                             'layout' => 'vertical',
+                            'spacing' => 'sm',
                             'contents' => array(
-                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => "📞 馬上致電 {$uname}", 'uri' => 'tel:' . $clean_phone), 'style' => 'primary', 'color' => '#059669', 'height' => 'sm')
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => "📞 馬上致電 {$uname}", 'uri' => 'tel:' . $clean_phone), 'style' => 'primary', 'color' => '#059669', 'height' => 'sm'),
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔇 真人接手（靜音此客 AI）', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
                             )
                         )
                     )
@@ -1179,8 +1216,10 @@ foreach ($data['events'] as $event) {
                         'footer' => array(
                             'type' => 'box',
                             'layout' => 'vertical',
+                            'spacing' => 'sm',
                             'contents' => array(
-                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台檢視', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'primary', 'color' => '#2563eb', 'height' => 'sm')
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台檢視', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'primary', 'color' => '#2563eb', 'height' => 'sm'),
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔇 真人接手（靜音此客 AI）', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
                             )
                         )
                     )
