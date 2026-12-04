@@ -877,6 +877,38 @@ foreach ($data['events'] as $event) {
         $preview_txt = $raw_txt_chk !== '' ? $raw_txt_chk : ('[' . $msg_type . '訊息]');
         record_recent_line_customer($user_id, $uname, $preview_txt);
 
+        // Admin-only quick console trigger inside @884klius (#客服 / #總表 / #直聊) — free reply, never sent to customers
+        if (in_array($user_id, $admin_ids) && ($raw_txt_chk === '#客服' || $raw_txt_chk === '#總表' || $raw_txt_chk === '#直聊')) {
+            $console_flex = array(
+                'type' => 'flex',
+                'altText' => '💬 法寶 @884klius 客人直聊與 AI 靜音總表',
+                'contents' => array(
+                    'type' => 'bubble',
+                    'header' => array(
+                        'type' => 'box',
+                        'layout' => 'vertical',
+                        'backgroundColor' => '#1f1b16',
+                        'paddingAll' => '14px',
+                        'contents' => array(
+                            array('type' => 'text', 'text' => '💬 @884klius 客服直聊控管台', 'weight' => 'bold', 'color' => '#fde68a', 'size' => 'md'),
+                            array('type' => 'text', 'text' => '管理員專用 · 點擊即可直接回覆客人或靜音 AI', 'color' => '#d6cfc2', 'size' => 'xs', 'margin' => 'xs')
+                        )
+                    ),
+                    'footer' => array(
+                        'type' => 'box',
+                        'layout' => 'vertical',
+                        'spacing' => 'sm',
+                        'contents' => array(
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 開啟 @884klius 客人直聊總表', 'uri' => 'https://www.fapolu.com.tw/line_ai_mute.php'), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm'),
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📱 開啟行動版 ERP', 'uri' => 'https://www.fapolu.com.tw/erp-mobile'), 'style' => 'secondary', 'height' => 'sm')
+                        )
+                    )
+                )
+            );
+            reply_messages($reply_token, array($console_flex));
+            continue;
+        }
+
         // Check per-customer AI mute (真人接手靜音中：不自動回覆，僅保留對話紀錄)
         if (is_ai_muted_for_user($user_id) && $raw_txt_chk !== '#myid' && $raw_txt_chk !== '#查詢ID' && $raw_txt_chk !== '#登記管理員') {
             if ($raw_txt_chk !== '') {
