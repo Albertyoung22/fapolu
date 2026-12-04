@@ -202,8 +202,8 @@ if ($mute_changed) {
     @file_put_contents($mute_file, json_encode($muted_map, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
-// Active chat customer (either ?chat_uid=... or came from HMAC card ?uid=...)
-$chat_uid = trim($_REQUEST['chat_uid'] ?? ($hmac_ok ? $uid : ''));
+// Active chat customer (either ?chat_uid=... or came from HMAC card ?uid=..., unless ?list=1 requested directory view)
+$chat_uid = !empty($_REQUEST['list']) ? '' : trim($_REQUEST['chat_uid'] ?? ($hmac_ok ? $uid : ''));
 
 if ($authed) {
     if ($hmac_ok && $uid !== '' && !isset($recent_map[$uid])) {

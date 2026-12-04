@@ -920,6 +920,7 @@ foreach ($data['events'] as $event) {
         }
 
         $mute_url = build_mute_handover_url($user_id, $uname);
+        $list_url = $mute_url . '&list=1';
 
         // -------------------------------------------------------------
         // Case A: Audio / Voice Message (語音訊息聽懂並回覆！)
@@ -963,7 +964,8 @@ foreach ($data['events'] as $event) {
                         'layout' => 'vertical',
                         'spacing' => 'sm',
                         'contents' => array(
-                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm'),
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 開啟 @884klius 客人總表', 'uri' => $list_url), 'style' => 'secondary', 'height' => 'sm')
                         )
                     )
                 )
@@ -1037,7 +1039,8 @@ foreach ($data['events'] as $event) {
                         'contents' => array(
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔍 開啟高清圖面', 'uri' => $img_url), 'style' => 'primary', 'color' => '#0284c7', 'height' => 'sm'),
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'secondary', 'height' => 'sm'),
-                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm'),
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 開啟 @884klius 客人總表', 'uri' => $list_url), 'style' => 'secondary', 'height' => 'sm')
                         )
                     )
                 )
@@ -1128,7 +1131,8 @@ foreach ($data['events'] as $event) {
                         'contents' => array(
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📄 開啟 / 下載圖面檔案', 'uri' => $file_url), 'style' => 'primary', 'color' => '#0284c7', 'height' => 'sm'),
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'secondary', 'height' => 'sm'),
-                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm'),
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 開啟 @884klius 客人總表', 'uri' => $list_url), 'style' => 'secondary', 'height' => 'sm')
                         )
                     )
                 )
@@ -1245,7 +1249,8 @@ foreach ($data['events'] as $event) {
                             'spacing' => 'sm',
                             'contents' => array(
                                 array('type' => 'button', 'action' => array('type' => 'uri', 'label' => "📞 馬上致電 {$uname}", 'uri' => 'tel:' . $clean_phone), 'style' => 'primary', 'color' => '#059669', 'height' => 'sm'),
-                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm'),
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 開啟 @884klius 客人總表', 'uri' => $list_url), 'style' => 'secondary', 'height' => 'sm')
                             )
                         )
                     )
@@ -1322,7 +1327,8 @@ foreach ($data['events'] as $event) {
                             'spacing' => 'sm',
                             'contents' => array(
                                 array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台檢視', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'primary', 'color' => '#2563eb', 'height' => 'sm'),
-                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm'),
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 開啟 @884klius 客人總表', 'uri' => $list_url), 'style' => 'secondary', 'height' => 'sm')
                             )
                         )
                     )
