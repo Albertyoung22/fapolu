@@ -90,7 +90,7 @@ function push_to_admins($messages, $exclude_user_id = null)
 {
     // 改採固定管理員白名單推播 (push/multicast) ＋ 爆額度 (HTTP 429) 自動 Email 備援
     require_once __DIR__ . '/line_notify_helper.php';
-    $res = fapo_send_line_whitelist($messages, 'line_lead', (string)$exclude_user_id);
+    $res = fapo_send_line_whitelist($messages, 'line_lead', (string) $exclude_user_id);
     return !empty($res['ok']);
 }
 
@@ -98,33 +98,38 @@ function build_mute_handover_url($user_id, $uname)
 {
     global $channel_secret;
     $secret = !empty($channel_secret) ? $channel_secret : 'fapo_ai_mute_secret';
-    $sig = substr(hash_hmac('sha256', (string)$user_id, $secret), 0, 16);
-    return 'https://www.fapolu.com.tw/line_ai_mute.php?uid=' . urlencode((string)$user_id)
-        . '&name=' . urlencode((string)$uname)
+    $sig = substr(hash_hmac('sha256', (string) $user_id, $secret), 0, 16);
+    return 'https://www.fapolu.com.tw/line_ai_mute.php?uid=' . urlencode((string) $user_id)
+        . '&name=' . urlencode((string) $uname)
         . '&sig=' . $sig;
 }
 
 function is_ai_muted_for_user($user_id)
 {
-    if (empty($user_id)) return false;
+    if (empty($user_id))
+        return false;
     $mute_file = __DIR__ . '/data/line_ai_muted.json';
-    if (!file_exists($mute_file)) return false;
+    if (!file_exists($mute_file))
+        return false;
     $map = json_decode(@file_get_contents($mute_file), true);
-    if (!is_array($map) || !isset($map[$user_id])) return false;
+    if (!is_array($map) || !isset($map[$user_id]))
+        return false;
     return intval($map[$user_id]['until'] ?? 0) > time();
 }
 
 function record_recent_line_customer($user_id, $uname, $preview = '')
 {
-    if (empty($user_id)) return;
+    if (empty($user_id))
+        return;
     $dir = __DIR__ . '/data';
-    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    if (!is_dir($dir))
+        @mkdir($dir, 0755, true);
     $file = $dir . '/line_ai_recent_users.json';
     $map = file_exists($file) ? (json_decode(@file_get_contents($file), true) ?: array()) : array();
-    $clean_preview = mb_substr(trim(preg_replace('/\s+/', ' ', (string)$preview)), 0, 60, 'UTF-8');
+    $clean_preview = mb_substr(trim(preg_replace('/\s+/', ' ', (string) $preview)), 0, 60, 'UTF-8');
     $map[$user_id] = array(
-        'uid' => (string)$user_id,
-        'name' => (string)$uname,
+        'uid' => (string) $user_id,
+        'name' => (string) $uname,
         'last_msg' => $clean_preview !== '' ? $clean_preview : ($map[$user_id]['last_msg'] ?? ''),
         'last_at' => date('Y-m-d H:i:s'),
         'last_ts' => time()
@@ -132,7 +137,8 @@ function record_recent_line_customer($user_id, $uname, $preview = '')
     uasort($map, function ($a, $b) {
         return intval($b['last_ts'] ?? 0) - intval($a['last_ts'] ?? 0);
     });
-    if (count($map) > 80) $map = array_slice($map, 0, 80, true);
+    if (count($map) > 80)
+        $map = array_slice($map, 0, 80, true);
     @file_put_contents($file, json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
 
@@ -221,18 +227,21 @@ function save_appointment($uname, $user_id, $slot_text, $note = '')
 // ==========================================
 // LLM AI REASONING (Gemini 1.5 Flash 智慧中樞)
 // ==========================================
-function call_groq_ai_fast($prompt, $history, $cfg) {
+function call_groq_ai_fast($prompt, $history, $cfg)
+{
     $groq_key = !empty($cfg['groq_api_key']) ? $cfg['groq_api_key'] : '';
-    if (empty($groq_key)) return null;
+    if (empty($groq_key))
+        return null;
     $groq_model = !empty($cfg['groq_model']) ? $cfg['groq_model'] : 'qwen/qwen3.8-27b';
 
     $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠常備各類鋁合金與 2,557 項標準斷面鋁擠型模具，持續引進日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
-         . "請用親切、務實、專業的繁體中文回答客戶的規格、尺寸、算重與加工問題（直接輸出答案，勿輸出思考過程標籤）。若客戶提供板材或圓棒尺寸可協助試算理論重量（鋁比重約 2.70，7075 約 2.81）。【重要誠實原則】不可承諾「保證有現貨」、「隔日必到貨」或「5分鐘內必報價」，務必說明庫存與裁切排程皆為動態作業，並引導客戶留下電話或傳送 PDF/圖檔留案，由業務專員於營業時間（週一至週五 08:30–17:30）依序核對庫存與回覆正式報價。";
+        . "請用親切、務實、專業的繁體中文回答客戶的規格、尺寸、算重與加工問題（直接輸出答案，勿輸出思考過程標籤）。若客戶提供板材或圓棒尺寸可協助試算理論重量（鋁比重約 2.70，7075 約 2.81）。【重要誠實原則】不可承諾「保證有現貨」、「隔日必到貨」或「5分鐘內必報價」，務必說明庫存與裁切排程皆為動態作業，並引導客戶留下電話或傳送 PDF/圖檔留案，由業務專員於營業時間（週一至週五 08:30–17:30）依序核對庫存與回覆正式報價。";
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
         $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
-        if (!empty($h['text'])) $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
+        if (!empty($h['text']))
+            $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
     }
     $messages[] = array('role' => 'user', 'content' => $prompt);
 
@@ -255,23 +264,27 @@ function call_groq_ai_fast($prompt, $history, $cfg) {
         $j = json_decode($res, true);
         $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
         $txt = trim(preg_replace('/<think>[\s\S]*?<\/think>/i', '', $txt));
-        if ($txt !== '') return $txt;
+        if ($txt !== '')
+            return $txt;
     }
     return null;
 }
 
-function call_github_models_backup($prompt, $history, $cfg) {
+function call_github_models_backup($prompt, $history, $cfg)
+{
     $gh_token = !empty($cfg['github_models_token']) ? $cfg['github_models_token'] : '';
-    if (empty($gh_token)) return null;
+    if (empty($gh_token))
+        return null;
     $gh_model = !empty($cfg['github_models_model']) ? $cfg['github_models_model'] : 'openai/gpt-4o-mini';
 
     $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠 3,071+ 項現貨與 2,557 項標準斷面鋁擠型，最新到港日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
-         . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務專員於營業時間依序核對庫存與回覆報價。";
+        . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務專員於營業時間依序核對庫存與回覆報價。";
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
         $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
-        if (!empty($h['text'])) $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
+        if (!empty($h['text']))
+            $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
     }
     $messages[] = array('role' => 'user', 'content' => $prompt);
 
@@ -298,7 +311,8 @@ function call_github_models_backup($prompt, $history, $cfg) {
     if ($hc === 200 && !empty($res)) {
         $j = json_decode($res, true);
         $txt = isset($j['choices'][0]['message']['content']) ? trim($j['choices'][0]['message']['content']) : '';
-        if ($txt !== '') return $txt;
+        if ($txt !== '')
+            return $txt;
     }
     return null;
 }
@@ -885,13 +899,44 @@ foreach ($data['events'] as $event) {
             $audio_path = $audio_dir . "/voice_{$msg_id}.m4a";
             download_message_content($msg_id, $audio_path);
 
-            // Notify Boss & Sales team that customer sent a voice memo
-            push_to_admins(array(
-                array(
-                    'type' => 'text',
-                    'text' => "🎙️【LINE 客戶語音來訊】\n客戶「{$uname}」傳送了一則語音訊息！\n音訊長度：" . ($event['message']['duration'] ?? 0) / 1000 . " 秒\n系統已存檔並已啟動 AI 即時語音理解。\n\n🔇 真人接手（靜音此客 AI）：\n{$mute_url}"
+            // Notify Boss & Sales team with clickable Flex Card
+            $voice_sec = round(($event['message']['duration'] ?? 0) / 1000, 1);
+            $voice_flex = array(
+                'type' => 'flex',
+                'altText' => "🎙️【LINE 客戶語音來訊】{$uname} 傳送了 {$voice_sec} 秒語音！",
+                'contents' => array(
+                    'type' => 'bubble',
+                    'header' => array(
+                        'type' => 'box',
+                        'layout' => 'vertical',
+                        'backgroundColor' => '#0f172a',
+                        'paddingAll' => '14px',
+                        'contents' => array(
+                            array('type' => 'text', 'text' => '🎙️ LINE 客戶語音來訊！', 'weight' => 'bold', 'color' => '#ffffff', 'size' => 'md'),
+                            array('type' => 'text', 'text' => "音訊長度：{$voice_sec} 秒 · 已存檔", 'color' => '#93c5fd', 'size' => 'xs', 'margin' => 'xs')
+                        )
+                    ),
+                    'body' => array(
+                        'type' => 'box',
+                        'layout' => 'vertical',
+                        'paddingAll' => '16px',
+                        'spacing' => 'sm',
+                        'contents' => array(
+                            array('type' => 'text', 'text' => "👤 客戶：{$uname}", 'size' => 'sm', 'weight' => 'bold'),
+                            array('type' => 'text', 'text' => '點擊下方按鈕即可直接以 @884klius 回覆此客或靜音 AI。', 'size' => 'xs', 'color' => '#64748b', 'wrap' => true)
+                        )
+                    ),
+                    'footer' => array(
+                        'type' => 'box',
+                        'layout' => 'vertical',
+                        'spacing' => 'sm',
+                        'contents' => array(
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                        )
+                    )
                 )
-            ), $user_id);
+            );
+            push_to_admins(array($voice_flex), $user_id);
 
             // Reply indicating AI heard the voice and proactively prompts for follow up
             $voice_reply = "🎙️ 收到 {$uname} 您的語音訊息了！\n\n"
@@ -960,7 +1005,7 @@ foreach ($data['events'] as $event) {
                         'contents' => array(
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔍 開啟高清圖面', 'uri' => $img_url), 'style' => 'primary', 'color' => '#0284c7', 'height' => 'sm'),
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'secondary', 'height' => 'sm'),
-                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔇 真人接手（靜音此客 AI）', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
                         )
                     )
                 )
@@ -1051,7 +1096,7 @@ foreach ($data['events'] as $event) {
                         'contents' => array(
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📄 開啟 / 下載圖面檔案', 'uri' => $file_url), 'style' => 'primary', 'color' => '#0284c7', 'height' => 'sm'),
                             array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'secondary', 'height' => 'sm'),
-                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔇 真人接手（靜音此客 AI）', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                            array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
                         )
                     )
                 )
@@ -1168,7 +1213,7 @@ foreach ($data['events'] as $event) {
                             'spacing' => 'sm',
                             'contents' => array(
                                 array('type' => 'button', 'action' => array('type' => 'uri', 'label' => "📞 馬上致電 {$uname}", 'uri' => 'tel:' . $clean_phone), 'style' => 'primary', 'color' => '#059669', 'height' => 'sm'),
-                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔇 真人接手（靜音此客 AI）', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
                             )
                         )
                     )
@@ -1245,7 +1290,7 @@ foreach ($data['events'] as $event) {
                             'spacing' => 'sm',
                             'contents' => array(
                                 array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 前往管理後台檢視', 'uri' => 'https://www.fapolu.com.tw/admin.html'), 'style' => 'primary', 'color' => '#2563eb', 'height' => 'sm'),
-                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '🔇 真人接手（靜音此客 AI）', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm')
                             )
                         )
                     )
