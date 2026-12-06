@@ -954,11 +954,15 @@
             if (!window.__fapoDeepLinkDone) {
                 window.__fapoDeepLinkDone = true;
                 try {
+                    const validTabs = ['inquiries','specs','news','leads','linechat','linecampaigns'];
                     const sp = new URLSearchParams(window.location.search);
-                    const t = sp.get('tab');
+                    const qTab = sp.get('tab');
+                    const hTab = (window.location.hash || '').replace(/^#/, '');
+                    const sTab = sessionStorage.getItem('fapo_admin_active_tab') || '';
+                    const targetTab = [qTab, hTab, sTab].find(x => x && validTabs.includes(x)) || '';
                     const op = sp.get('open');
-                    if (t && ['inquiries','specs','news','leads','linechat','linecampaigns'].includes(t)) {
-                        setTimeout(() => { if (typeof switchAdminTab === 'function') switchAdminTab(t); }, 120);
+                    if (targetTab && targetTab !== 'inquiries') {
+                        setTimeout(() => { if (typeof switchAdminTab === 'function') switchAdminTab(targetTab); }, 50);
                     }
                     if (op === 'settings') {
                         setTimeout(() => { if (typeof openSettingsModal === 'function') openSettingsModal(); }, 220);
@@ -2495,7 +2499,16 @@ function doPost(e) {
         let currentAdminTab = 'inquiries';
 
         function switchAdminTab(tab) {
-            currentAdminTab = tab;
+            const validTabs = ['inquiries', 'specs', 'news', 'leads', 'linechat', 'linecampaigns'];
+            const normTab = validTabs.includes(tab) ? tab : 'inquiries';
+            currentAdminTab = normTab;
+            try {
+                sessionStorage.setItem('fapo_admin_active_tab', normTab);
+                const u = new URL(window.location.href);
+                u.searchParams.set('tab', normTab);
+                u.hash = '';
+                history.replaceState(null, '', u.pathname + u.search);
+            } catch (_) {}
             const btnInq = document.getElementById('tabBtnInquiries');
             const btnSpecs = document.getElementById('tabBtnSpecs');
             const btnLeads = document.getElementById('tabBtnLeads');

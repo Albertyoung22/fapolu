@@ -1672,15 +1672,33 @@
         }
 
         function switchErpTab(name, btn) {
+            const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines'];
+            if (!valid.includes(name)) name = 'stock';
             document.querySelectorAll('.erp-tab').forEach(t => t.classList.remove('active'));
-            if (btn) btn.classList.add('active');
-            ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines'].forEach(k => {
+            const activeBtn = btn || document.querySelector('.erp-tab[data-tab="' + name + '"]');
+            if (activeBtn) activeBtn.classList.add('active');
+            valid.forEach(k => {
                 const p = document.getElementById('tabPanel' + k.charAt(0).toUpperCase() + k.slice(1));
                 if (p) p.classList.toggle('hidden', k !== name);
             });
+            try {
+                sessionStorage.setItem('fapo_erp_active_tab', name);
+                const u = new URL(window.location.href);
+                u.searchParams.set('tab', name);
+                history.replaceState(null, '', u.pathname + u.search);
+            } catch (_) {}
             if (name === 'cut') renderCutPreview();
             if (name === 'engines') loadSmartAnalytics();
         }
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines'];
+                const qTab = new URLSearchParams(window.location.search).get('tab');
+                const sTab = sessionStorage.getItem('fapo_erp_active_tab') || '';
+                const t = [qTab, sTab].find(x => x && valid.includes(x));
+                if (t && t !== 'stock') setTimeout(() => switchErpTab(t), 80);
+            } catch (_) {}
+        });
 
         function renderStockTable() {
             const q = (document.getElementById('stockSearch').value || '').trim().toLowerCase();
