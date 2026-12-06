@@ -20,6 +20,7 @@ RewriteRule ^(wp-content|wp-includes|pic|img|images)/(.*)$ /old/$1/$2 [L]
 
 # 2.2 程式化 SEO 站點地圖與搜尋引擎指引 (Sitemap & Robots)
 RewriteRule ^robots\.txt$ /robots.txt [L]
+RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^sitemap\.xml$ /sitemap.php [L]
 
 # 2.3 程式化 SEO 規格獨立落地頁面 (Programmatic SEO Landing Pages)

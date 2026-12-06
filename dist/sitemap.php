@@ -5,7 +5,6 @@
  */
 
 header('Content-Type: application/xml; charset=utf-8');
-header('X-Robots-Tag: noindex, follow');
 
 $cache_file = __DIR__ . '/data/sitemap_cache.xml';
 $cache_ttl = 86400; // 24 hours
@@ -40,8 +39,6 @@ $core_pages = array(
     array('loc' => '/about', 'priority' => '0.8', 'changefreq' => 'weekly'),
     array('loc' => '/contact', 'priority' => '0.9', 'changefreq' => 'daily'),
     array('loc' => '/yangtech', 'priority' => '0.85', 'changefreq' => 'weekly'),
-    array('loc' => '/wiki', 'priority' => '0.95', 'changefreq' => 'weekly'),
-    array('loc' => '/lab', 'priority' => '0.9', 'changefreq' => 'weekly'),
 );
 
 foreach ($core_pages as $cp) {
