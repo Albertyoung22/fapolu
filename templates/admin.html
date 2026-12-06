@@ -718,6 +718,7 @@
     .admin-nav-tabs > .sidebar-group-label:nth-of-type(1) { order: 1; }
     .admin-nav-tabs > #tabBtnInquiries { order: 10; }
     .admin-nav-tabs > #tabBtnLeads { order: 20; }
+    .admin-nav-tabs > a[href="/fb-post.html"] { order: 25; }
     .admin-nav-tabs > .sidebar-proof-link { order: 30; }
     .admin-nav-tabs > .sidebar-group-label:nth-of-type(2) { order: 40; }
     .admin-nav-tabs > #tabBtnLineChat { order: 50; }
@@ -730,6 +731,8 @@
     .admin-nav-tabs > a[href="/iso-guide"] { order: 120; }
     .admin-nav-tabs > a[href="/iso-training"] { order: 130; }
     .admin-nav-tabs > a[href="/staff-hub"] { order: 140; }
+    .admin-nav-tabs > .sidebar-group-label:nth-of-type(5) { order: 150; }
+    .admin-nav-tabs > #btnSidebarSqlSettings { order: 160; }
     .admin-tab-btn {
         width: 100%;
         min-block-size: 40px;
@@ -1123,7 +1126,7 @@
                 <span class="badge-count" style="background:#b45309; color:#fff;">5 大封存</span>
             </a>
             <div class="sidebar-group-label">系統與資料庫</div>
-            <button type="button" class="admin-tab-btn" onclick="openSettingsModal()" style="color:#475569; border-color:rgba(71,85,105,0.28); background:rgba(71,85,105,0.05);">
+            <button type="button" id="btnSidebarSqlSettings" class="admin-tab-btn" onclick="openSettingsModal()" style="color:#475569; border-color:rgba(71,85,105,0.28); background:rgba(71,85,105,0.05);">
                 💾 本機 SQL / 雲端與通知設定
             </button>
 
