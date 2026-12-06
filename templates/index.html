@@ -3429,7 +3429,7 @@
                     <div class="hk-grid" id="hkSeriesGrid">
                         <article class="hk-card" data-tags="warp steel">
                             <div class="hk-card-media">
-                                <img src="/static/img_factory/case_semiconductor_chamber.jpg" alt="YH 系列超高精度低殘留應力鋁板（半導體腔體與精密治具應用）" loading="lazy">
+                                <img src="/static/img_hakudo/hk_yh.jpg?v=1" alt="YH 系列超高精度低殘留應力鋁板（YH52 / YH61 / YH75）" loading="lazy">
                                 <span class="hk-card-tag">YH52 / YH61 / YH75</span>
                             </div>
                             <div class="hk-card-body">
@@ -3441,7 +3441,7 @@
                         </article>
                         <article class="hk-card" data-tags="milling warp">
                             <div class="hk-card-media">
-                                <img src="/static/img_factory/prod_korea_precision_plate.jpg" alt="High Spec 系列緊密公差精密鋁板（5052 / 5083 / 6061）" loading="lazy">
+                                <img src="/static/img_hakudo/hk_highspec.jpg?v=1" alt="High Spec 系列緊密公差精密鋁板（5052 / 5083 / 6061）" loading="lazy">
                                 <span class="hk-card-tag">High Spec 5052 / 5083 / 6061</span>
                             </div>
                             <div class="hk-card-body">
@@ -3453,7 +3453,7 @@
                         </article>
                         <article class="hk-card" data-tags="warp">
                             <div class="hk-card-media">
-                                <img src="/static/img/biz_stainless_steel.jpg" alt="HA 系列應力消除退火不鏽鋼與銅合金（HA303 / HA304 / PBC2C）" loading="lazy">
+                                <img src="/static/img_hakudo/hk_ha.jpg?v=1" alt="HA 系列應力消除退火不鏽鋼與銅合金（HA303 / HA304 / PBC2C）" loading="lazy">
                                 <span class="hk-card-tag">HA303 / HA304 / PBC2C</span>
                             </div>
                             <div class="hk-card-body">
@@ -3465,7 +3465,7 @@
                         </article>
                         <article class="hk-card" data-tags="eco">
                             <div class="hk-card-media">
-                                <img src="/static/img/biz_copper_brass.jpg" alt="ECO 系列 RoHS 無鉛黃銅棒與無鈹 Corson 銅合金" loading="lazy">
+                                <img src="/static/img_hakudo/hk_eco.jpg?v=1" alt="ECO 系列 RoHS 無鉛黃銅棒與無鈹 Corson 銅合金" loading="lazy">
                                 <span class="hk-card-tag">RoHS / REACH 無鉛無鈹</span>
                             </div>
                             <div class="hk-card-body">
@@ -5191,6 +5191,140 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Complete 197-Row International Standard Hardness & Mechanical Properties Table (Migrated & Enhanced from Legacy Site) -->
+                    <div id="intlHardnessBlock" style="margin-top:26px;padding-top:22px;border-top:1px solid rgba(112,83,42,.2);">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+                            <div>
+                                <h4 style="font-size:1.15rem;font-weight:900;color:#25221e;margin:0 0 4px;">📊 國際標準鋁合金硬度與典型物理／機械性質對照總表（完整 197 項）</h4>
+                                <p style="font-size:0.84rem;color:var(--text-muted);margin:0;">收錄 1000～8000 系列共 197 組標準合金與調質之張力強度、降伏強度、伸長率、勃氏硬度 (HB)、剪斷強度、疲勞耐力與彈力係數；點擊任一列 <strong>HB 數值</strong>可直接帶入上方換算器。</p>
+                            </div>
+                            <div style="display:flex;gap:6px;align-items:center;">
+                                <span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">強度單位：</span>
+                                <button type="button" id="hbUnitKsi" class="cpsat-add-btn" style="background:#a62c22;color:#fff;border-color:#a62c22;" onclick="setIntlHardnessUnit('ksi')">ksi（原廠）</button>
+                                <button type="button" id="hbUnitMpa" class="cpsat-add-btn" onclick="setIntlHardnessUnit('mpa')">MPa（公制）</button>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                            <input type="text" id="intlHardnessSearch" placeholder="🔍 搜尋合金牌號或調質（如：6061-T6、7075、5052、2024...）" oninput="renderIntlHardnessTable()" style="flex:1;min-width:220px;padding:8px 12px;border:1.5px solid rgba(112,83,42,.28);border-radius:9px;font-size:0.86rem;background:#fff;">
+                            <div id="intlHardnessSeriesBar" style="display:flex;gap:5px;flex-wrap:wrap;">
+                                <button type="button" class="cpsat-add-btn intl-ser-btn" data-ser="all" style="background:#a62c22;color:#fff;border-color:#a62c22;" onclick="setIntlHardnessSeries('all',this)">全部</button>
+                                <button type="button" class="cpsat-add-btn intl-ser-btn" data-ser="1000" onclick="setIntlHardnessSeries('1000',this)">1000系</button>
+                                <button type="button" class="cpsat-add-btn intl-ser-btn" data-ser="2000" onclick="setIntlHardnessSeries('2000',this)">2000系</button>
+                                <button type="button" class="cpsat-add-btn intl-ser-btn" data-ser="3000" onclick="setIntlHardnessSeries('3000',this)">3000系</button>
+                                <button type="button" class="cpsat-add-btn intl-ser-btn" data-ser="5000" onclick="setIntlHardnessSeries('5000',this)">5000系</button>
+                                <button type="button" class="cpsat-add-btn intl-ser-btn" data-ser="6000" onclick="setIntlHardnessSeries('6000',this)">6000系</button>
+                                <button type="button" class="cpsat-add-btn intl-ser-btn" data-ser="7000" onclick="setIntlHardnessSeries('7000',this)">7000系</button>
+                            </div>
+                            <span id="intlHardnessCount" style="font-size:0.78rem;color:#a62c22;font-weight:800;white-space:nowrap;"></span>
+                        </div>
+
+                        <div style="max-height:460px;overflow:auto;border:1px solid rgba(112,83,42,.22);border-radius:11px;background:#fffdf8;">
+                            <table style="width:100%;min-width:780px;border-collapse:collapse;font-size:0.82rem;text-align:center;">
+                                <thead style="position:sticky;top:0;z-index:2;background:#762018;color:#fff;">
+                                    <tr>
+                                        <th style="padding:10px 8px;text-align:left;position:sticky;left:0;background:#762018;z-index:3;">合金及調質</th>
+                                        <th style="padding:10px 6px;">最大抗拉<br><small class="intl-u-lbl">(ksi)</small></th>
+                                        <th style="padding:10px 6px;">降伏強度<br><small class="intl-u-lbl">(ksi)</small></th>
+                                        <th style="padding:10px 6px;">伸長率%<br><small>t=1.6mm</small></th>
+                                        <th style="padding:10px 6px;">伸長率%<br><small>d=12.7mm</small></th>
+                                        <th style="padding:10px 6px;">勃氏硬度<br><small>HB (500kg/10mm)</small></th>
+                                        <th style="padding:10px 6px;">最高剪斷<br><small class="intl-u-lbl">(ksi)</small></th>
+                                        <th style="padding:10px 6px;">疲勞耐力<br><small class="intl-u-lbl">(ksi)</small></th>
+                                        <th style="padding:10px 6px;">彈力係數<br><small>ksi×10³</small></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="intlHardnessTbody">
+                                    <tr><td colspan="9" style="padding:18px;color:var(--text-muted);">載入 197 項國際標準硬度資料中...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <script>
+                        (function () {
+                            let DATA = [];
+                            let CUR_SER = 'all';
+                            let CUR_UNIT = 'ksi';
+                            function fmtStrength(v) {
+                                if (!v || v === '—') return '—';
+                                if (CUR_UNIT === 'ksi') return v;
+                                const n = parseFloat(v);
+                                return isNaN(n) ? v : String(Math.round(n * 6.89476));
+                            }
+                            window.setIntlHardnessUnit = function (u) {
+                                CUR_UNIT = u;
+                                const bk = document.getElementById('hbUnitKsi');
+                                const bm = document.getElementById('hbUnitMpa');
+                                if (bk && bm) {
+                                    bk.style.background = u === 'ksi' ? '#a62c22' : '';
+                                    bk.style.color = u === 'ksi' ? '#fff' : '';
+                                    bm.style.background = u === 'mpa' ? '#a62c22' : '';
+                                    bm.style.color = u === 'mpa' ? '#fff' : '';
+                                }
+                                document.querySelectorAll('.intl-u-lbl').forEach(el => { el.textContent = u === 'ksi' ? '(ksi)' : '(MPa)'; });
+                                window.renderIntlHardnessTable();
+                            };
+                            window.setIntlHardnessSeries = function (ser, btn) {
+                                CUR_SER = ser;
+                                document.querySelectorAll('.intl-ser-btn').forEach(b => {
+                                    const active = b === btn;
+                                    b.style.background = active ? '#a62c22' : '';
+                                    b.style.color = active ? '#fff' : '';
+                                    b.style.borderColor = active ? '#a62c22' : '';
+                                });
+                                window.renderIntlHardnessTable();
+                            };
+                            window.pickIntlHb = function (hbVal) {
+                                const n = parseFloat(hbVal);
+                                if (isNaN(n)) return;
+                                if (typeof applyHbPreset === 'function') applyHbPreset(n);
+                                const el = document.getElementById('calcHbInput');
+                                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            };
+                            window.renderIntlHardnessTable = function () {
+                                const tb = document.getElementById('intlHardnessTbody');
+                                const cnt = document.getElementById('intlHardnessCount');
+                                if (!tb) return;
+                                const kw = ((document.getElementById('intlHardnessSearch') || {}).value || '').trim().toLowerCase();
+                                const rows = DATA.filter(r => {
+                                    if (CUR_SER !== 'all' && r.series !== CUR_SER) return false;
+                                    if (kw && !r.alloy.toLowerCase().includes(kw)) return false;
+                                    return true;
+                                });
+                                if (cnt) cnt.textContent = '顯示 ' + rows.length + ' / ' + DATA.length + ' 筆';
+                                if (!rows.length) {
+                                    tb.innerHTML = '<tr><td colspan="9" style="padding:18px;color:#655d53;">查無符合條件的合金牌號</td></tr>';
+                                    return;
+                                }
+                                tb.innerHTML = rows.map((r, idx) => {
+                                    const bg = idx % 2 === 0 ? '#ffffff' : '#faf6ee';
+                                    const hbNum = parseFloat(r.hb);
+                                    const hbCell = !isNaN(hbNum)
+                                        ? `<button type="button" onclick="pickIntlHb(${hbNum})" title="點此帶入上方硬度換算器" style="border:1px solid #d97706;background:#fffbeb;color:#92400e;font-weight:800;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:0.8rem;">${r.hb}</button>`
+                                        : '—';
+                                    return `<tr style="background:${bg};border-top:1px solid rgba(112,83,42,.12);">
+                                        <td style="padding:7px 8px;text-align:left;font-weight:800;color:#25221e;white-space:nowrap;position:sticky;left:0;background:${bg};">${r.alloy}</td>
+                                        <td style="padding:7px 6px;color:#a62c22;font-weight:700;">${fmtStrength(r.uts)}</td>
+                                        <td style="padding:7px 6px;">${fmtStrength(r.ys)}</td>
+                                        <td style="padding:7px 6px;">${r.el16}</td>
+                                        <td style="padding:7px 6px;">${r.el127}</td>
+                                        <td style="padding:7px 6px;">${hbCell}</td>
+                                        <td style="padding:7px 6px;">${fmtStrength(r.shear)}</td>
+                                        <td style="padding:7px 6px;">${fmtStrength(r.fatigue)}</td>
+                                        <td style="padding:7px 6px;color:#655d53;">${r.modulus}</td>
+                                    </tr>`;
+                                }).join('');
+                            };
+                            fetch('/static/data/intl_hardness.json')
+                                .then(r => r.json())
+                                .then(d => { DATA = Array.isArray(d) ? d : []; window.renderIntlHardnessTable(); })
+                                .catch(() => {
+                                    const tb = document.getElementById('intlHardnessTbody');
+                                    if (tb) tb.innerHTML = '<tr><td colspan="9" style="padding:18px;color:#b91c1c;">無法載入國際標準硬度表，請重新整理。</td></tr>';
+                                });
+                        })();
+                    </script>
                 </div>
 
             </div>
