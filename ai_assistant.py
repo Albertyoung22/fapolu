@@ -11,6 +11,7 @@ Uses `ortools.sat.python.cp_model` to provide:
 import re
 import math
 from ortools.sat.python import cp_model
+import cpsat_qa_engine
 
 
 # ==============================================================================
@@ -571,46 +572,22 @@ def process_ai_chat(message, inventory_data, lang='zh-TW'):
             "voice_script": voice_script
         }
 
-    # 3. Check if user asks about company branch / contact / delivery / mill certificate
-    if any(k in low for k in ["據點", "電話", "地址", "台北", "台中", "台南", "聯絡", "配送", "送貨", "材質證明", "檢驗", "rohs", "branch", "taipei", "phone", "address", "mtr", "cert", "拠点", "ミルシート", "전화", "주소", "밀시트"]):
-        if is_en:
-            reply = (
-                "📍 **FAPO Enterprise Logistics Hubs & Quality Certifications**:\n\n"
-                "• **Taipei Headquarters**: 3F-5, No. 136, Sec. 3, Minquan E. Rd., Taipei ｜ ☎️ `+886-2-2718-3134`\n"
-                "• **Taichung Logistics**: No. 167, Ln. 5, Sec. 4, Taiwan Blvd., Taichung ｜ ☎️ `+886-4-2258-4931`\n"
-                "• **Tainan Dual Plants**: No. 30, Ln. 70, Sec. 3, Majia Rd., Tainan ｜ ☎️ `+886-6-726-3666`\n\n"
-                "✅ **Certified Quality Assurance**: Original Mill Test Sheets (MTR), RoHS 2.0, and REACH SVHC conformity declarations are supplied with all shipments."
-            )
-            voice_script = "FAPO operates logistics hubs in Taipei, Taichung, and Tainan with dedicated delivery fleets and certified mill sheets."
-        elif is_ja:
-            reply = (
-                "📍 **法宝実業 台湾3大物流拠点と品質保証体制**：\n\n"
-                "• **台北本社**：台北市松山区民権東路三段136号3階之5 ｜ ☎️ `+886-2-2718-3134`\n"
-                "• **台中物流センター**：台中市西屯区台湾大道四段五巷167号 ｜ ☎️ `+886-4-2258-4931`\n"
-                "• **台南二大工場**：台南市佳里区麻佳路三段70巷30号 ｜ ☎️ `+886-6-726-3666`\n\n"
-                "✅ **品質保証と検査証明書**：全出荷材に対して原廠ミルシート（MTR）、RoHS 2.0 / REACH 国際環境基準の適合証明を発行いたします。"
-            )
-            voice_script = "法宝実業は台北、台中、台南に直営拠点を構え、全品に原廠ミルシートと環境証明書を添付しております。"
-        elif is_ko:
-            reply = (
-                "📍 **법보실업 전국 3대 직영 물류 거점 및 품질 보증**：\n\n"
-                "• **타이베이 본사**：타이베이시 쑹산구 민취안동로 3단 136호 3층의 5 ｜ ☎️ `+886-2-2718-3134`\n"
-                "• **타이중 물류센터**：타이중시 시툰구 대만대로 4단 5항 167호 ｜ ☎️ `+886-4-2258-4931`\n"
-                "• **타이난 2대 공장**：타이난시 자리구 마자리 3단 70항 30호 ｜ ☎️ `+886-6-726-3666`\n\n"
-                "✅ **품질 검사 및 인증서 제공**：모든 출하 소재에 대해 정품 밀시트(MTR) 및 RoHS 2.0, REACH 환경 인증서가 동봉됩니다."
-            )
-            voice_script = "법보실업은 타이베이, 타이중, 타이난 거점을 통해 정품 밀시트와 함께 신속한 전국 배송을 제공합니다."
-        else:
-            reply = (
-                "📍 **法寶實業全台三大直營樞紐與品質保證**：\n\n"
-                "• **台北總公司**：台北市松山區民權東路三段136號3樓之5 ｜ ☎️ `(02) 2718-3134`\n"
-                "• **台中物流中心**：台中市西屯區台灣大道四段五巷167及167-1號 ｜ ☎️ `(04) 2258-4931`\n"
-                "• **台南雙廠區**：台南市佳里區麻佳路三段70巷30號 ｜ ☎️ `(06) 726-3666`\n\n"
-                "✅ **隨貨檢附證明**：每批出廠鋁材皆可提供原廠材質證明書（Mill Sheet / MTR）、RoHS / REACH 國際無毒環保檢驗報告。"
-            )
-            voice_script = "法寶實業在台北、台中、台南皆設有直營倉儲發貨中心，全台專車配送。每批出廠鋁材均可檢附原廠材質分析證明單及環保認證！"
-
-        return {"reply": reply, "specs": [], "cutting_plan": None, "voice_script": voice_script}
+    # 3. Universal Question-Answering powered by Google OR-Tools CP-SAT Solver
+    # Formulated as a constraint satisfaction & optimization problem to mathematically guarantee NO "問A答B"
+    cpsat_qa = cpsat_qa_engine.solve_universal_qa_cpsat(query_text=msg, history_text="", target_lang=lang)
+    if cpsat_qa.get("success") and cpsat_qa.get("matched_node_id") != "GENERAL_FALLBACK":
+        return {
+            "reply": cpsat_qa["reply"],
+            "chips": cpsat_qa.get("chips", []),
+            "specs": [],
+            "cutting_plan": None,
+            "cpsat_metadata": {
+                "solver": "Google OR-Tools CP-SAT (cp_model)",
+                "status": cpsat_qa["solver_status"],
+                "node_id": cpsat_qa["matched_node_id"],
+                "solve_time_ms": cpsat_qa["solve_time_ms"]
+            }
+        }
 
     # 4. Inventory / Mold Specification Search with CP-SAT Minimal Machining Allowance Matching
     matched_specs = find_optimal_inventory_specs_cpsat(msg, inventory_data)
@@ -645,6 +622,23 @@ def process_ai_chat(message, inventory_data, lang='zh-TW'):
             "specs": matched_specs[:6],
             "cutting_plan": None,
             "voice_script": voice_script
+        }
+
+    # 3. Universal Question-Answering powered by Google OR-Tools CP-SAT Solver
+    # Formulated as a constraint satisfaction & optimization problem to mathematically guarantee NO "問A答B"
+    cpsat_qa = cpsat_qa_engine.solve_universal_qa_cpsat(query_text=msg, history_text="", target_lang=lang)
+    if cpsat_qa.get("success") and cpsat_qa.get("matched_node_id") != "GENERAL_FALLBACK":
+        return {
+            "reply": cpsat_qa["reply"],
+            "chips": cpsat_qa.get("chips", []),
+            "specs": [],
+            "cutting_plan": None,
+            "cpsat_metadata": {
+                "solver": "Google OR-Tools CP-SAT (cp_model)",
+                "status": cpsat_qa["solver_status"],
+                "node_id": cpsat_qa["matched_node_id"],
+                "solve_time_ms": cpsat_qa["solve_time_ms"]
+            }
         }
 
     if is_en:

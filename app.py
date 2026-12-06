@@ -12,7 +12,7 @@ import datetime
 import threading
 import urllib.request
 from functools import wraps
-from flask import Flask, Response, render_template, request, jsonify, session
+from flask import Flask, Response, render_template, request, jsonify, session, send_from_directory
 import edge_tts
 import mailer
 
@@ -926,9 +926,12 @@ def preview_quotation():
 
 @app.route('/admin')
 def admin_dashboard():
-    is_logged_in = bool(session.get('is_admin'))
-    is_render = bool(os.environ.get('RENDER') or os.environ.get('RENDER_EXTERNAL_URL'))
-    return render_template('admin.html', is_logged_in=is_logged_in, is_render=is_render)
+    return send_from_directory(BASE_DIR, 'admin.html')
+
+
+@app.route('/admin.html')
+def admin_html_alias():
+    return send_from_directory(BASE_DIR, 'admin.html')
 
 
 @app.route('/api/admin/login', methods=['POST'])

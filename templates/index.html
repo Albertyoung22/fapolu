@@ -373,6 +373,7 @@
                     <a href="/products" data-nav-page="products"
                         class="subpage-pill "
                         data-i18n="nav.products">旗艦材料</a>
+                     <a href="/hakudo.html" class="subpage-pill">日系高精密材料</a>
                     <a href="/specs" data-nav-page="specs"
                         class="subpage-pill "
                         data-i18n="nav.specs">現貨規格</a>
@@ -475,7 +476,20 @@
 
 
                 
-                <!-- ==========================================================================
+                <!-- Hakudo-inspired service strength block, translated into FAPO's visual language. -->
+                <section class="fapo-strengths" aria-labelledby="fapo-strengths-title">
+                    <div class="fapo-strengths__intro">
+                        <div><p class="fapo-strengths__eyebrow">FAPO Enterprise · Our service</p><h2 class="fapo-strengths__title" id="fapo-strengths-title">從材料到交付，法寶陪你走完每一段</h2></div>
+                        <p class="fapo-strengths__lead">參考白銅官網「強項／商品・服務」的清楚分層，法寶將最常用的採購決策濃縮成三個入口：先找到合適材料，再確認加工方式，最後由北中南服務網絡完成交付。</p>
+                    </div>
+                    <div class="fapo-strengths__grid">
+                        <article class="fapo-strength-card"><span class="fapo-strength-card__num">01 · STOCK</span><h3>現貨材料與規格檢索</h3><p>從常備鋁板、圓棒、鋁管到標準鋁擠型，快速比對牌號、尺寸與可供數量。</p><a href="/specs" data-nav-page="specs">檢視現貨規格 →</a></article>
+                        <article class="fapo-strength-card"><span class="fapo-strength-card__num">02 · PROCESS</span><h3>裁切與精密加工整合</h3><p>依照圖面與用途評估鋸切、銑削、車削及後續表面處理，讓材料更接近可直接上機的狀態。</p><a href="/machining" data-nav-page="machining">了解加工能量 →</a></article>
+                        <article class="fapo-strength-card"><span class="fapo-strength-card__num">03 · DELIVERY</span><h3>北中南服務與配送</h3><p>由台北、台中、台南據點協同備料與配送，讓詢價、確認與交期溝通保持在同一條線上。</p><a href="/network" data-nav-page="network">查看服務網絡 →</a></article>
+                    </div>
+                </section>
+
+                <!-- ========================================================================== 
                      法寶最新消息與營運公告公布欄 (FAPO Latest News & Announcements Bulletin Board)
                      ========================================================================== -->
                 <style>
@@ -860,6 +874,18 @@
                             </button>
                         </div>
                     </div>
+
+                    <aside class="fapo-featured-inquiry" aria-label="AI 圖面快速詢價">
+                        <div class="fapo-featured-inquiry__seal" aria-hidden="true">詢</div>
+                        <div>
+                            <p class="fapo-featured-inquiry__eyebrow">FAPO SMART RFQ · 法寶智慧詢價</p>
+                            <h4 class="fapo-featured-inquiry__title">手繪草圖、PDF 或 CAD，交給法寶快速判讀</h4>
+                            <p class="fapo-featured-inquiry__desc">先選擇材料形狀，再附上尺寸與數量；由專人協助確認牌號、加工方式與交期。</p>
+                        </div>
+                        <button type="button" class="btn btn-primary fapo-featured-inquiry__action" onclick="quickSnapInquiry()">
+                            📸 立即上傳圖面
+                        </button>
+                    </aside>
 
                     <!-- 6 大形狀視覺導覽卡片 (Visual Shape Cards Grid) -->
                     <div class="visual-shape-grid">

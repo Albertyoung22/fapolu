@@ -558,6 +558,71 @@ if ($action === 'reset_traffic_stats') {
     exit;
 }
 
+// ACTION: LIST FAPO FACEBOOK POST LIBRARY
+if ($action === 'list_fapo_fb_posts') {
+    check_admin_auth();
+    $library_dir = __DIR__ . '/fb_post_library';
+    $items = array();
+    if (is_dir($library_dir)) {
+        foreach (glob($library_dir . '/*.txt') as $txt) {
+            $name = basename($txt);
+            $prefix = explode('_', $name, 2)[0];
+            $image = '';
+            foreach (array_merge(glob($library_dir . '/*.jpg'), glob($library_dir . '/*.jpeg'), glob($library_dir . '/*.png')) as $candidate) {
+                if (strpos(basename($candidate), $prefix) === 0) { $image = basename($candidate); break; }
+            }
+            $items[] = array(
+                'id' => pathinfo($name, PATHINFO_FILENAME),
+                'filename' => $name,
+                'title' => trim(strtok(@file_get_contents($txt), "\r\n")),
+                'content' => @file_get_contents($txt),
+                'image_url' => $image ? 'https://www.fapolu.com.tw/fb_post_library/' . rawurlencode($image) : ''
+            );
+        }
+    }
+    usort($items, function($a, $b) { return strnatcasecmp($a['filename'], $b['filename']); });
+    $history_file = $DATA_DIR . '/fapo_fb_post_history.json';
+    $history = get_json($history_file);
+    echo json_encode(array('success' => true, 'posts' => $items, 'posted' => $history), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+// ACTION: AUTO PUBLISH NEXT FAPO FACEBOOK POST
+if ($action === 'publish_next_fapo_fb_post') {
+    check_admin_auth();
+    $library_dir = __DIR__ . '/fb_post_library';
+    $files = is_dir($library_dir) ? glob($library_dir . '/*.txt') : array();
+    usort($files, function($a, $b) { return strnatcasecmp(basename($a), basename($b)); });
+    $history_file = $DATA_DIR . '/fapo_fb_post_history.json';
+    $history = get_json($history_file);
+    $posted = isset($history['posted_files']) && is_array($history['posted_files']) ? $history['posted_files'] : array();
+    $candidate = '';
+    foreach ($files as $file) { if (!in_array(basename($file), $posted, true)) { $candidate = $file; break; } }
+    if (!$candidate && count($files)) { $posted = array(); $candidate = $files[0]; }
+    if (!$candidate) { http_response_code(404); echo json_encode(array('success' => false, 'message' => '貼文庫目前沒有可發布的文章')); exit; }
+
+    $message = trim(@file_get_contents($candidate));
+    $prefix = explode('_', basename($candidate), 2)[0];
+    $image_url = '';
+    foreach (array_merge(glob($library_dir . '/*.jpg'), glob($library_dir . '/*.jpeg'), glob($library_dir . '/*.png')) as $image) {
+        if (strpos(basename($image), $prefix) === 0) { $image_url = 'https://www.fapolu.com.tw/fb_post_library/' . rawurlencode(basename($image)); break; }
+    }
+    $page_id = '1392853940586091';
+    $page_token = '';
+    $cfg_file = __DIR__ . '/fb_config.json';
+    if (file_exists($cfg_file)) { $cfg = json_decode(@file_get_contents($cfg_file), true); $page_id = !empty($cfg['page_id']) ? $cfg['page_id'] : $page_id; $page_token = !empty($cfg['page_access_token']) ? $cfg['page_access_token'] : ''; }
+    if (!$page_token) { http_response_code(500); echo json_encode(array('success' => false, 'message' => '尚未設定 Facebook 粉絲頁權杖')); exit; }
+    $fb_url = $image_url ? "https://graph.facebook.com/v21.0/{$page_id}/photos" : "https://graph.facebook.com/v21.0/{$page_id}/feed";
+    $post_fields = $image_url ? array('caption' => $message, 'url' => $image_url, 'access_token' => $page_token) : array('message' => $message, 'access_token' => $page_token);
+    $ch = curl_init($fb_url); curl_setopt($ch, CURLOPT_POST, true); curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($post_fields)); curl_setopt($ch, CURLOPT_RETURNTRANSFER, true); curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); $res = curl_exec($ch); $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    $res_data = json_decode($res, true);
+    if ($http_code === 200 && (isset($res_data['id']) || isset($res_data['post_id']))) {
+        $post_id = isset($res_data['post_id']) ? $res_data['post_id'] : $res_data['id']; $posted[] = basename($candidate); $history = array('posted_files' => $posted, 'last_post_time' => date('Y-m-d H:i:s'), 'last_post_id' => $post_id); save_json($history_file, $history);
+        echo json_encode(array('success' => true, 'filename' => basename($candidate), 'post_id' => $post_id, 'permalink_url' => "https://www.facebook.com/{$page_id}/posts/{$post_id}"), JSON_UNESCAPED_UNICODE);
+    } else { http_response_code(500); echo json_encode(array('success' => false, 'message' => 'Facebook API 發布失敗', 'debug' => $res_data), JSON_UNESCAPED_UNICODE); }
+    exit;
+}
+
 // ACTION: PUBLISH FB POST (ADMIN)
 if ($action === 'publish_fb_post') {
     check_admin_auth();

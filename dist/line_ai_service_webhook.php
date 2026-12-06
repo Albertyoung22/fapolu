@@ -125,7 +125,7 @@ function record_recent_line_customer($user_id, $uname, $preview = '')
     if (!is_dir($dir))
         @mkdir($dir, 0755, true);
     $file = $dir . '/line_ai_recent_users.json';
-    $map = file_exists($file) ? (json_decode(@file_get_contents($file), true) ?: array()) : array();
+    $map = file_exists($file) ? (json_dcode(@file_get_contents($file), true) ?: array()) : array();
     $clean_preview = mb_substr(trim(preg_replace('/\s+/', ' ', (string) $preview)), 0, 60, 'UTF-8');
     $map[$user_id] = array(
         'uid' => (string) $user_id,

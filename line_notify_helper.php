@@ -130,6 +130,43 @@ function fapo_extract_plain_text_from_messages($messages) {
     return implode("\n", $clean);
 }
 
+/**
+ * Send a campaign to explicitly selected, opted-in LINE user IDs.
+ * This is deliberately separate from the admin notification whitelist.
+ */
+function fapo_send_line_campaign($messages, $recipients) {
+    $lcfg = fapo_load_line_token_cfg();
+    $token = trim((string)($lcfg['channel_access_token'] ?? ''));
+    $clean = array();
+    foreach ((array)$recipients as $uid) {
+        $uid = trim((string)$uid);
+        if (preg_match('/^U[0-9a-fA-F]{16,}$/', $uid)) $clean[] = $uid;
+    }
+    $clean = array_values(array_unique($clean));
+    if ($token === '' || empty($clean)) {
+        return array('ok' => false, 'http_code' => 0, 'recipients' => count($clean), 'error' => 'LINE token or audience is missing');
+    }
+    if (!is_array($messages) || empty($messages)) {
+        return array('ok' => false, 'http_code' => 0, 'recipients' => count($clean), 'error' => 'messages is empty');
+    }
+    $url = count($clean) === 1
+        ? 'https://api.line.me/v2/bot/message/push'
+        : 'https://api.line.me/v2/bot/message/multicast';
+    $payload = array('to' => count($clean) === 1 ? $clean[0] : array_slice($clean, 0, 500), 'messages' => array_slice($messages, 0, 5));
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json', 'Authorization: Bearer ' . $token));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 4);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    $body = (string)@curl_exec($ch);
+    $code = intval(curl_getinfo($ch, CURLINFO_HTTP_CODE));
+    curl_close($ch);
+    return array('ok' => $code === 200, 'http_code' => $code, 'recipients' => count($clean), 'error' => $code === 200 ? '' : $body);
+}
+
 function fapo_send_fallback_email($emails_str, $subject, $body_text) {
     $raw_list = preg_split('/[,;\s]+/', (string)$emails_str, -1, PREG_SPLIT_NO_EMPTY);
     $valid = array();

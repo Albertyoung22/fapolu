@@ -106,6 +106,22 @@ def post_to_facebook(page_id, access_token, message, image_path=None):
     try:
         with urllib.request.urlopen(req) as resp:
             res_data = json.loads(resp.read().decode('utf-8'))
+            # 自動截圖留證存據
+            try:
+                from generate_proof_engine import generate_proof_html, capture_proof_to_image
+                post_id = res_data.get('id') or res_data.get('post_id') or 'FB'
+                lead_info = {
+                    'id': f"FB-{post_id}",
+                    'company_name': 'Facebook 官方粉絲專頁 (法寶金屬有限公司)',
+                    'industry_name': '社群媒體與 B2B 精準受眾推播',
+                    'fb_url': f"https://www.facebook.com/1392853940586091/posts/{post_id}",
+                    'contacted_at': time.strftime('%Y-%m-%d %H:%M:%S')
+                }
+                html_proof = generate_proof_html(lead_info, proof_type='fb', extra_data={'message': message})
+                proof_path = capture_proof_to_image(html_proof, f"proof_fb_{post_id}.png")
+                print(f"[留證成功] 📸 已自動生成 Facebook 貼文留證截圖: {proof_path}")
+            except Exception as e_proof:
+                pass
             return True, res_data
     except urllib.error.HTTPError as e:
         err_msg = e.read().decode('utf-8')
