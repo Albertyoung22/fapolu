@@ -3374,8 +3374,13 @@
                 #hakudo .hk-filter{min-height:38px;padding:7px 14px;border:1px solid rgba(112,83,42,.25);border-radius:999px;color:#655d53;background:#fffdf8;font:700 .84rem 'Noto Sans TC',sans-serif;cursor:pointer;transition:.15s}
                 #hakudo .hk-filter[aria-pressed="true"],#hakudo .hk-filter:hover{border-color:#a62c22;color:#fff;background:#a62c22}
                 #hakudo .hk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-                #hakudo .hk-card{padding:22px;border:1px solid rgba(112,83,42,.2);border-radius:12px;background:#fffdf8;box-shadow:0 6px 20px rgba(60,48,28,.05)}
+                #hakudo .hk-card{padding:0;overflow:hidden;border:1px solid rgba(112,83,42,.2);border-radius:14px;background:#fffdf8;box-shadow:0 6px 20px rgba(60,48,28,.06);display:flex;flex-direction:column}
                 #hakudo .hk-card[hidden]{display:none}
+                #hakudo .hk-card-media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#eee5d4;border-bottom:1px solid rgba(112,83,42,.15)}
+                #hakudo .hk-card-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .45s ease}
+                #hakudo .hk-card:hover .hk-card-media img{transform:scale(1.04)}
+                #hakudo .hk-card-tag{position:absolute;left:12px;top:12px;padding:4px 10px;border-radius:999px;background:rgba(37,34,30,.82);color:#fde68a;font-size:.72rem;font-weight:800;letter-spacing:.06em;backdrop-filter:blur(6px)}
+                #hakudo .hk-card-body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
                 #hakudo .hk-card-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}
                 #hakudo .hk-card-num{color:#b4822d;font:900 1.25rem 'Noto Serif TC',serif}
                 #hakudo .hk-card h4{margin:0;font:900 1.25rem/1.35 'Noto Serif TC',serif;color:#25221e}
@@ -3423,28 +3428,52 @@
                     </div>
                     <div class="hk-grid" id="hkSeriesGrid">
                         <article class="hk-card" data-tags="warp steel">
-                            <div class="hk-card-top"><h4>YH 系列<small>ULTRA-HIGH PRECISION · STRESS-RELIEVED</small></h4><span class="hk-card-num">01</span></div>
-                            <p>超高精度、低殘留應力鋁板，適合深腔切削、半導體腔體與高精度治具底板。</p>
-                            <ul><li>YH52／YH61／YH75 指定型號</li><li>厚度公差與平坦度優於一般標準</li><li>日系專案調貨，依圖面確認交期</li></ul>
-                            <div class="hk-card-foot"><a class="btn btn-primary" href="/contact" onclick="event.preventDefault();if(window.navigateToPage)navigateToPage('contact',{scrollTarget:'quoteFormCard'});">加入專案詢價</a></div>
+                            <div class="hk-card-media">
+                                <img src="/static/img_factory/case_semiconductor_chamber.jpg" alt="YH 系列超高精度低殘留應力鋁板（半導體腔體與精密治具應用）" loading="lazy">
+                                <span class="hk-card-tag">YH52 / YH61 / YH75</span>
+                            </div>
+                            <div class="hk-card-body">
+                                <div class="hk-card-top"><h4>YH 系列<small>ULTRA-HIGH PRECISION · STRESS-RELIEVED</small></h4><span class="hk-card-num">01</span></div>
+                                <p>超高精度、低殘留應力鋁板，適合深腔切削、半導體腔體與高精度治具底板。</p>
+                                <ul><li>YH52／YH61／YH75 指定型號</li><li>厚度公差與平坦度優於一般標準（Ra 2.0μm 級面削）</li><li>日系專案調貨，依圖面確認交期</li></ul>
+                                <div class="hk-card-foot"><a class="btn btn-primary" href="/contact" onclick="event.preventDefault();if(window.navigateToPage)navigateToPage('contact',{scrollTarget:'quoteFormCard'});">加入專案詢價</a></div>
+                            </div>
                         </article>
                         <article class="hk-card" data-tags="milling warp">
-                            <div class="hk-card-top"><h4>High Spec 系列<small>TIGHT-TOLERANCE PRECISION PLATES</small></h4><span class="hk-card-num">02</span></div>
-                            <p>收緊厚度公差與板面平坦度，減少雙面精銑與二次修正工時，提升加工良率。</p>
-                            <ul><li>High Spec 5052／5083／6061／2017</li><li>針對 10mm 厚板規格改善</li><li>適合精密設備平台與治具板</li></ul>
-                            <div class="hk-card-foot"><a class="btn btn-primary" href="/contact" onclick="event.preventDefault();if(window.navigateToPage)navigateToPage('contact',{scrollTarget:'quoteFormCard'});">加入專案詢價</a></div>
+                            <div class="hk-card-media">
+                                <img src="/static/img_factory/prod_korea_precision_plate.jpg" alt="High Spec 系列緊密公差精密鋁板（5052 / 5083 / 6061）" loading="lazy">
+                                <span class="hk-card-tag">High Spec 5052 / 5083 / 6061</span>
+                            </div>
+                            <div class="hk-card-body">
+                                <div class="hk-card-top"><h4>High Spec 系列<small>TIGHT-TOLERANCE PRECISION PLATES</small></h4><span class="hk-card-num">02</span></div>
+                                <p>收緊厚度公差與板面平坦度，減少雙面精銑與二次修正工時，提升加工良率。</p>
+                                <ul><li>High Spec 5052／5083／6061／2017</li><li>針對 10mm 厚板規格改善</li><li>適合精密設備平台與治具板</li></ul>
+                                <div class="hk-card-foot"><a class="btn btn-primary" href="/contact" onclick="event.preventDefault();if(window.navigateToPage)navigateToPage('contact',{scrollTarget:'quoteFormCard'});">加入專案詢價</a></div>
+                            </div>
                         </article>
                         <article class="hk-card" data-tags="warp">
-                            <div class="hk-card-top"><h4>HA 系列<small>STRESS-RELIEVED STAINLESS &amp; COPPER</small></h4><span class="hk-card-num">03</span></div>
-                            <p>為不鏽鋼與銅合金提供應力消除退火方案，降低銑削、鑽孔後的尺寸變形風險。</p>
-                            <ul><li>HA 303／HA 304／PBC2C</li><li>約 800°C、長時間退火處理</li><li>選用前由工程師確認使用環境</li></ul>
-                            <div class="hk-card-foot"><a class="btn btn-primary" href="/contact" onclick="event.preventDefault();if(window.navigateToPage)navigateToPage('contact',{scrollTarget:'quoteFormCard'});">加入專案詢價</a></div>
+                            <div class="hk-card-media">
+                                <img src="/static/img/biz_stainless_steel.jpg" alt="HA 系列應力消除退火不鏽鋼與銅合金（HA303 / HA304 / PBC2C）" loading="lazy">
+                                <span class="hk-card-tag">HA303 / HA304 / PBC2C</span>
+                            </div>
+                            <div class="hk-card-body">
+                                <div class="hk-card-top"><h4>HA 系列<small>STRESS-RELIEVED STAINLESS &amp; COPPER</small></h4><span class="hk-card-num">03</span></div>
+                                <p>為不鏽鋼與銅合金提供應力消除退火方案，降低銑削、鑽孔後的尺寸變形風險。</p>
+                                <ul><li>HA 303／HA 304／PBC2C</li><li>約 800°C、長時間退火處理</li><li>選用前由工程師確認使用環境</li></ul>
+                                <div class="hk-card-foot"><a class="btn btn-primary" href="/contact" onclick="event.preventDefault();if(window.navigateToPage)navigateToPage('contact',{scrollTarget:'quoteFormCard'});">加入專案詢價</a></div>
+                            </div>
                         </article>
                         <article class="hk-card" data-tags="eco">
-                            <div class="hk-card-top"><h4>ECO 系列<small>ROHS COMPLIANT · ECO-FRIENDLY METALS</small></h4><span class="hk-card-num">04</span></div>
-                            <p>面向國際環保規範的無鉛、無鎘、無鈹材料，協助外銷製造商通過綠色供應鏈稽核。</p>
-                            <ul><li>無鉛快削黃銅棒、鋁合金棒</li><li>無鈹高強度 Corson 銅合金</li><li>支援 RoHS／REACH 文件確認</li></ul>
-                            <div class="hk-card-foot"><a class="btn btn-primary" href="/contact" onclick="event.preventDefault();if(window.navigateToPage)navigateToPage('contact',{scrollTarget:'quoteFormCard'});">加入專案詢價</a></div>
+                            <div class="hk-card-media">
+                                <img src="/static/img/biz_copper_brass.jpg" alt="ECO 系列 RoHS 無鉛黃銅棒與無鈹 Corson 銅合金" loading="lazy">
+                                <span class="hk-card-tag">RoHS / REACH 無鉛無鈹</span>
+                            </div>
+                            <div class="hk-card-body">
+                                <div class="hk-card-top"><h4>ECO 系列<small>ROHS COMPLIANT · ECO-FRIENDLY METALS</small></h4><span class="hk-card-num">04</span></div>
+                                <p>面向國際環保規範的無鉛、無鎘、無鈹材料，協助外銷製造商通過綠色供應鏈稽核。</p>
+                                <ul><li>無鉛快削黃銅棒、鋁合金棒</li><li>無鈹高強度 Corson 銅合金</li><li>支援 RoHS／REACH 文件確認</li></ul>
+                                <div class="hk-card-foot"><a class="btn btn-primary" href="/contact" onclick="event.preventDefault();if(window.navigateToPage)navigateToPage('contact',{scrollTarget:'quoteFormCard'});">加入專案詢價</a></div>
+                            </div>
                         </article>
                     </div>
                 </div>
