@@ -13,6 +13,8 @@ Disallow: /iso-training
 Disallow: /iso_training.html
 Disallow: /staff-hub
 Disallow: /staff_hub.html
+Disallow: /system-settings
+Disallow: /system_settings.html
 Disallow: /internal-lab
 Disallow: /physics_lab.html
 Disallow: /lab

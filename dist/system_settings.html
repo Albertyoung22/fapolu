@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>本機 SQL 資料庫・雲端備份與通知設定 ｜ 法寶實業管理系統</title>
+    <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png?v=11.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f6f2ea;
+            --surface: #fffdf8;
+            --surface-2: #efe9dc;
+            --border: #dfd5c2;
+            --text: #1f1b16;
+            --muted: #6b6255;
+            --cinnabar: #a62c22;
+            --cinnabar-dark: #7d1e16;
+            --emerald: #2d6a4f;
+            --blue: #2563eb;
+            --amber: #b45309;
+            --shadow: 0 10px 26px rgba(45, 34, 18, 0.08);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+        .hidden { display: none !important; }
+
+        .login-wrap { width: 100%; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .login-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 18px; padding: 36px 32px; width: 100%; max-width: 430px; box-shadow: var(--shadow); text-align: center; }
+        .login-card img { width: 56px; height: 56px; margin-bottom: 10px; }
+        .login-card h1 { font-size: 1.32rem; font-weight: 900; margin-bottom: 6px; }
+        .login-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
+
+        .sys-header { position: sticky; top: 0; z-index: 50; background: rgba(255,253,248,0.96); backdrop-filter: blur(10px); border-bottom: 1.5px solid var(--border); padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand img { width: 38px; height: 38px; }
+        .brand h1 { font-size: 1.08rem; font-weight: 900; }
+        .brand small { display: block; font-size: 0.75rem; color: var(--muted); }
+        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .btn { appearance: none; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 14px; border-radius: 9px; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; transition: all 0.15s ease; }
+        .btn:hover { border-color: var(--cinnabar); color: var(--cinnabar); }
+        .btn-primary { background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-dark)); color: #fff; border-color: transparent; }
+        .btn-primary:hover { color: #fff; }
+        .btn-emerald { background: linear-gradient(135deg, #2d6a4f, #1f513b); color: #fff; border-color: transparent; }
+        .btn-emerald:hover { color: #fff; }
+        .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border-color: transparent; }
+        .btn-blue:hover { color: #fff; }
+
+        .container { max-width: 1120px; margin: 0 auto; padding: 24px 22px 64px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
+        .card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 18px; }
+        .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+        .card-head h2 { font-size: 1.05rem; font-weight: 900; }
+        .badge { font-size: 0.74rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(166,44,34,0.1); color: var(--cinnabar); }
+        .badge-green { background: rgba(45,106,79,0.14); color: var(--emerald); }
+        .badge-blue { background: rgba(37,99,235,0.12); color: var(--blue); }
+        .badge-amber { background: rgba(180,83,9,0.14); color: var(--amber); }
+
+        .field { margin-bottom: 12px; }
+        .field label { display: block; font-size: 0.82rem; font-weight: 800; color: var(--muted); margin-bottom: 5px; }
+        .input { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 9px; font-size: 0.9rem; font-family: inherit; background: #fff; color: var(--text); }
+        .pwd-wrap { position: relative; }
+        .pwd-wrap .input { padding-right: 44px; }
+        .pwd-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 1.15rem; padding: 4px 8px; color: var(--muted); }
+
+        .status-box { padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; margin-top: 10px; display: none; }
+        .status-ok { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+        .status-err { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    </style>
+</head>
+<body>
+    <!-- Login Gate -->
+    <div id="sysLoginScreen" class="login-wrap hidden">
+        <div class="login-card">
+            <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+            <h1>💾 系統與資料庫設定中心</h1>
+            <p>本機 SQLite 狀態 · GitHub 雲端備份 · Email 通知 · LINE 額度 · 密碼變更<br>請輸入法寶管理員密碼登入</p>
+            <div class="pwd-wrap" style="margin-bottom:12px;">
+                <input type="password" id="sysPwd" class="input" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doSysLogin()">
+                <button type="button" class="pwd-eye" onclick="toggleTempPwd('sysPwd', this)" title="臨時顯示密碼（8秒後自動隱藏）">👁️</button>
+            </div>
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; padding:11px;" onclick="doSysLogin()">🔐 登入系統設定</button>
+            <div id="sysLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="sysMainApp" class="hidden">
+        <header class="sys-header">
+            <div class="brand">
+                <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業">
+                <div>
+                    <h1>法寶實業 · 本機 SQL / 雲端備份與通知設定</h1>
+                    <small>獨立系統管理專頁（資料庫狀態 · GitHub 同步 · SMTP Email · LINE 白名單額度 · 共用密碼）</small>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn btn-primary" onclick="saveAllSettings()">💾 儲存全部設定</button>
+                <a href="/" class="btn">🏠 官網首頁</a>
+                <button type="button" class="btn" style="color:#b42318; border-color:rgba(180,35,24,0.35); background:rgba(180,35,24,0.06);" onclick="doSysLogout()">🚪 登出</button>
+            </div>
+        </header>
+
+        <main class="container">
+            <div id="globalMsg" class="status-box"></div>
+
+            <!-- Card 1: Local SQL & GitHub Cloud Backup -->
+            <section class="card">
+                <div class="card-head">
+                    <h2>💾 本機 SQLite 資料庫 ＆ GitHub 雲端永久備份</h2>
+                    <span id="dbStatusBadge" class="badge badge-blue">檢測中...</span>
+                </div>
+                <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+                    目前法寶詢價、公告、規格與 ERP 資料均 100% 落地於戰國策正式主機 <code>httpdocs/data/</code>（SQLite / JSON / MariaDB）。下方可額外設定 GitHub 異地備份，一鍵同步最新資料檔案。
+                </p>
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="cfgGithubRepo">GitHub 備份倉庫 (GITHUB_REPO)</label>
+                        <input type="text" id="cfgGithubRepo" class="input" placeholder="例如：Albertyoung22/fapolu">
+                    </div>
+                    <div class="field">
+                        <label for="cfgGithubBranch">備份分支 (GITHUB_BRANCH)</label>
+                        <input type="text" id="cfgGithubBranch" class="input" value="main">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="cfgGithubToken">GitHub 存取權杖 (GITHUB_TOKEN)</label>
+                    <div class="pwd-wrap">
+                        <input type="password" id="cfgGithubToken" class="input" placeholder="留空維持原設定，或貼上 ghp_xxxxxx / github_pat_xxxxxx">
+                        <button type="button" class="pwd-eye" onclick="toggleTempPwd('cfgGithubToken', this)" title="臨時顯示權杖">👁️</button>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <button type="button" id="btnSyncGh" class="btn btn-blue" onclick="syncGithubNow()">🐙 測試並立即同步至 GitHub</button>
+                    <span id="ghSyncStatus" style="font-size:0.82rem; font-weight:700; color:var(--muted);"></span>
+                </div>
+            </section>
+
+            <div class="grid-2">
+                <!-- Card 2: SMTP Email Notification -->
+                <section class="card">
+                    <div class="card-head">
+                        <h2>📧 Email 即時通知與 SMTP 寄信設定</h2>
+                        <span id="smtpBadge" class="badge badge-amber">檢測中...</span>
+                    </div>
+                    <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px;">
+                        <div class="field">
+                            <label for="cfgHost">SMTP 伺服器 (SMTP_HOST)</label>
+                            <input type="text" id="cfgHost" class="input" value="smtp.gmail.com">
+                        </div>
+                        <div class="field">
+                            <label for="cfgPort">連接埠 (SMTP_PORT)</label>
+                            <input type="number" id="cfgPort" class="input" value="587">
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="cfgUser">寄件者信箱帳號 (SMTP_USER)</label>
+                        <input type="email" id="cfgUser" class="input" placeholder="例：service@fapolu.com.tw">
+                    </div>
+                    <div class="field">
+                        <label for="cfgPass">信箱應用程式密碼 (SMTP_PASS)</label>
+                        <div class="pwd-wrap">
+                            <input type="password" id="cfgPass" class="input" placeholder="Gmail 請填 16 位應用程式密碼（留空維持原密碼）">
+                            <button type="button" class="pwd-eye" onclick="toggleTempPwd('cfgPass', this)">👁️</button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="cfgNotify">接收通知信箱 (NOTIFY_EMAIL，多組以逗號分隔)</label>
+                        <input type="text" id="cfgNotify" class="input" placeholder="betty@fapolu.com.tw, youngtunchou@gmail.com">
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <button type="button" id="btnTestMail" class="btn btn-emerald" onclick="sendTestEmail()">📧 寄出測試通知信</button>
+                        <span id="mailTestStatus" style="font-size:0.82rem; font-weight:700; color:var(--muted);"></span>
+                    </div>
+                </section>
+
+                <!-- Card 3: Admin Password & LINE Whitelist Overview -->
+                <div>
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>🔐 修改全站共用管理員登入密碼</h2>
+                            <span class="badge">全後台／ERP／專區共用</span>
+                        </div>
+                        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
+                            留空則維持原密碼不變；輸入新密碼並點擊上方「💾 儲存全部設定」即刻生效。
+                        </p>
+                        <div class="field">
+                            <label for="cfgNewAdminPwd">新管理員密碼</label>
+                            <div class="pwd-wrap">
+                                <input type="password" id="cfgNewAdminPwd" class="input" placeholder="欲變更密碼請在此輸入新密碼">
+                                <button type="button" class="pwd-eye" onclick="toggleTempPwd('cfgNewAdminPwd', this)">👁️</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h2>🔔 LINE 推播白名單與本月額度總覽</h2>
+                            <span id="lineQuotaBadge" class="badge badge-green">查詢中...</span>
+                        </div>
+                        <div id="lineWhitelistSummary" style="font-size:0.84rem; color:var(--text); margin-bottom:12px;">載入中...</div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <a href="/admin.html?tab=linechat" class="btn btn-blue">💬 前往 LINE 客服與白名單管理</a>
+                            <button type="button" class="btn btn-emerald" onclick="sendTestLine()">🟢 發送測試推播</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const _pwdTimers = {};
+        function toggleTempPwd(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            clearTimeout(_pwdTimers[inputId]);
+            if (el.type === 'password') {
+                el.type = 'text';
+                btn.textContent = '🙈';
+                _pwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
+            } else {
+                el.type = 'password';
+                btn.textContent = '👁️';
+            }
+            el.focus();
+        }
+
+        function getToken() {
+            return sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_erp_token') || '';
+        }
+        function authHeaders() {
+            return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() };
+        }
+        function showGlobalMsg(txt, isErr = false) {
+            const el = document.getElementById('globalMsg');
+            el.className = 'status-box ' + (isErr ? 'status-err' : 'status-ok');
+            el.textContent = txt;
+            el.style.display = 'block';
+            setTimeout(() => { el.style.display = 'none'; }, 6000);
+        }
+
+        async function verifySysAuth() {
+            const tok = getToken();
+            if (!tok) { document.getElementById('sysLoginScreen').classList.remove('hidden'); return; }
+            try {
+                const r = await fetch('/api/admin/settings', { headers: authHeaders() });
+                if (r.status === 401) { document.getElementById('sysLoginScreen').classList.remove('hidden'); return; }
+                const d = await r.json();
+                if (!d.success) { document.getElementById('sysLoginScreen').classList.remove('hidden'); return; }
+                document.getElementById('sysLoginScreen').classList.add('hidden');
+                document.getElementById('sysMainApp').classList.remove('hidden');
+                populateSettings(d);
+                loadLineSummary();
+            } catch (_) {
+                document.getElementById('sysLoginScreen').classList.remove('hidden');
+            }
+        }
+
+        async function doSysLogin() {
+            const pwEl = document.getElementById('sysPwd');
+            pwEl.type = 'password';
+            const pw = pwEl.value.trim();
+            const err = document.getElementById('sysLoginErr');
+            err.textContent = '';
+            try {
+                const r = await fetch('/api/admin/login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pw })
+                });
+                const d = await r.json();
+                if (d.success) {
+                    const tok = d.token || pw;
+                    sessionStorage.setItem('fapo_admin_token', tok);
+                    localStorage.setItem('fapo_admin_token', tok);
+                    localStorage.setItem('fapo_erp_token', tok);
+                    verifySysAuth();
+                } else {
+                    err.textContent = d.error || '管理密碼錯誤';
+                }
+            } catch (_) { err.textContent = '網路連線異常'; }
+        }
+
+        async function doSysLogout() {
+            ['fapo_admin_token', 'fapo_erp_token'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
+            try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (_) {}
+            document.getElementById('sysPwd').value = '';
+            document.getElementById('sysMainApp').classList.add('hidden');
+            document.getElementById('sysLoginScreen').classList.remove('hidden');
+        }
+
+        function populateSettings(d) {
+            document.getElementById('cfgHost').value = d.smtp_host || 'smtp.gmail.com';
+            document.getElementById('cfgPort').value = d.smtp_port || 587;
+            document.getElementById('cfgUser').value = d.smtp_user || '';
+            document.getElementById('cfgNotify').value = d.notify_email || 'betty@fapolu.com.tw, youngtunchou@gmail.com';
+            document.getElementById('cfgGithubRepo').value = d.github_repo || 'Albertyoung22/fapolu';
+            document.getElementById('cfgGithubBranch').value = d.github_branch || 'main';
+            const dbBadge = document.getElementById('dbStatusBadge');
+            if (d.has_github_token) {
+                dbBadge.className = 'badge badge-green';
+                dbBadge.textContent = '✅ 本機 SQLite ＋ GitHub 雲端備份已就緒';
+            } else {
+                dbBadge.className = 'badge badge-blue';
+                dbBadge.textContent = '💾 本機 SQLite / 戰國策主機持久化運作中';
+            }
+            const smtpBadge = document.getElementById('smtpBadge');
+            if (d.smtp_user && d.has_smtp_pass) {
+                smtpBadge.className = 'badge badge-green';
+                smtpBadge.textContent = '✅ Email 即時通知已啟用';
+            } else {
+                smtpBadge.className = 'badge badge-amber';
+                smtpBadge.textContent = '⚙️ 主機內建寄信 / 可補填 SMTP';
+            }
+        }
+
+        async function loadLineSummary() {
+            try {
+                const r = await fetch('/api/admin/line-whitelist', { headers: authHeaders() });
+                const d = await r.json();
+                if (!d.success) return;
+                const q = d.quota || {};
+                const qb = document.getElementById('lineQuotaBadge');
+                qb.textContent = q.ok ? `${q.account || '@884klius'}：本月已用 ${q.used} / ${q.limit} 則` : 'LINE 額度待查';
+                const admins = (d.settings && d.settings.admins) || [];
+                const active = admins.filter(a => a.enabled);
+                document.getElementById('lineWhitelistSummary').innerHTML =
+                    `<div><strong>啟用中之白名單管理員（${active.length} 位）：</strong>${active.map(a => `${a.name}`).join('、') || '尚未設定'}</div>` +
+                    `<div style="color:var(--muted); margin-top:4px;"><strong>額度滿自動備援信箱：</strong>${(d.settings && d.settings.fallback_emails) || '—'}</div>` +
+                    `<div style="color:var(--muted); margin-top:4px;"><strong>最近狀態：</strong>${(d.settings && d.settings.last_status) || '運作正常'}</div>`;
+            } catch (_) {}
+        }
+
+        async function saveAllSettings() {
+            try {
+                const r = await fetch('/api/admin/settings', {
+                    method: 'POST', headers: authHeaders(),
+                    body: JSON.stringify({
+                        smtp_host: document.getElementById('cfgHost').value.trim(),
+                        smtp_port: document.getElementById('cfgPort').value.trim(),
+                        smtp_user: document.getElementById('cfgUser').value.trim(),
+                        smtp_pass: document.getElementById('cfgPass').value.trim(),
+                        notify_email: document.getElementById('cfgNotify').value.trim(),
+                        github_repo: document.getElementById('cfgGithubRepo').value.trim(),
+                        github_branch: document.getElementById('cfgGithubBranch').value.trim(),
+                        github_token: document.getElementById('cfgGithubToken').value.trim(),
+                        new_admin_password: document.getElementById('cfgNewAdminPwd').value.trim()
+                    })
+                });
+                const d = await r.json();
+                if (d.success) {
+                    showGlobalMsg('✅ 系統與通知設定已儲存生效！');
+                    document.getElementById('cfgPass').value = '';
+                    document.getElementById('cfgGithubToken').value = '';
+                    document.getElementById('cfgNewAdminPwd').value = '';
+                    verifySysAuth();
+                } else {
+                    showGlobalMsg('❌ 儲存失敗：' + (d.error || '未知錯誤'), true);
+                }
+            } catch (e) { showGlobalMsg('❌ 連線異常：' + e.message, true); }
+        }
+
+        async function syncGithubNow() {
+            const st = document.getElementById('ghSyncStatus');
+            st.textContent = '同步中...';
+            try {
+                const r = await fetch('/api/admin/sync-github', {
+                    method: 'POST', headers: authHeaders(),
+                    body: JSON.stringify({
+                        github_repo: document.getElementById('cfgGithubRepo').value.trim(),
+                        github_branch: document.getElementById('cfgGithubBranch').value.trim(),
+                        github_token: document.getElementById('cfgGithubToken').value.trim()
+                    })
+                });
+                const d = await r.json();
+                st.style.color = d.success ? 'var(--emerald)' : 'var(--cinnabar)';
+                st.textContent = d.success ? ('✅ ' + (d.message || '同步完成')) : ('❌ ' + (d.error || '同步失敗'));
+            } catch (e) { st.style.color = 'var(--cinnabar)'; st.textContent = '❌ 連線失敗'; }
+        }
+
+        async function sendTestEmail() {
+            const st = document.getElementById('mailTestStatus');
+            st.textContent = '寄送測試信中...';
+            try {
+                const r = await fetch('/api/admin/test-email', {
+                    method: 'POST', headers: authHeaders(),
+                    body: JSON.stringify({
+                        smtp_host: document.getElementById('cfgHost').value.trim(),
+                        smtp_port: document.getElementById('cfgPort').value.trim(),
+                        smtp_user: document.getElementById('cfgUser').value.trim(),
+                        smtp_pass: document.getElementById('cfgPass').value.trim(),
+                        notify_email: document.getElementById('cfgNotify').value.trim()
+                    })
+                });
+                const d = await r.json();
+                st.style.color = d.success ? 'var(--emerald)' : 'var(--cinnabar)';
+                st.textContent = d.success ? ('✅ ' + (d.message || '測試信已寄出')) : ('❌ ' + (d.error || '寄送失敗'));
+            } catch (_) { st.style.color = 'var(--cinnabar)'; st.textContent = '❌ 寄送異常'; }
+        }
+
+        async function sendTestLine() {
+            try {
+                const r = await fetch('/api/admin/test-line', { method: 'POST', headers: authHeaders(), body: JSON.stringify({}) });
+                const d = await r.json();
+                showGlobalMsg(d.success ? '✅ 已發送 LINE 系統檢測通知給白名單管理員！' : ('❌ ' + (d.error || '發送失敗')), !d.success);
+                loadLineSummary();
+            } catch (_) { showGlobalMsg('❌ LINE 測試發送失敗', true); }
+        }
+
+        verifySysAuth();
+    </script>
+    <script src="/static/js/fapo_admin_nav.js?v=1.0"></script>
+</body>
+</html>

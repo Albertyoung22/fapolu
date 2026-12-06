@@ -333,6 +333,7 @@
         .dlg-body p { margin-bottom: 10px; }
         .dlg-body ul { padding-left: 20px; margin-bottom: 10px; }
     </style>
+    <link rel="stylesheet" href="/static/css/fapo-unified-shell.css?v=20261211">
 </head>
 <body>
     <!-- Internal Staff Login Gate -->
@@ -361,11 +362,6 @@
                 </div>
             </div>
             <div class="header-actions">
-                <a href="/erp" class="btn btn-emerald">🏭 金屬 ERP</a>
-                <a href="/erp-mobile" target="_blank" class="btn btn-blue">📱 廠區行動版</a>
-                <a href="/iso-training" target="_blank" class="btn btn-primary">🎓 ISO 教育訓練課</a>
-                <a href="/iso-guide" target="_blank" class="btn">🏅 ISO 內部指引</a>
-                <a href="/admin.html" class="btn">📋 詢價後台</a>
                 <a href="/" class="btn">🏠 官網首頁</a>
                 <button type="button" class="btn" style="color:#b42318; border-color:rgba(180,35,24,0.35); background:rgba(180,35,24,0.06);" onclick="doHubLogout()">🚪 登出</button>
             </div>
@@ -715,5 +711,7 @@
 
         verifyHubAuth();
     </script>
+    <script src="/static/js/fapo-unified-shell.js?v=20261210"></script>
+    <script src="/static/js/fapo_admin_nav.js?v=1.0"></script>
 </body>
 </html>

@@ -62,6 +62,7 @@ RewriteRule ^iso-guide/?$ /iso_guide.html [L,QSA]
 RewriteRule ^iso-training/?$ /iso_training.html [L,QSA]
 RewriteRule ^staff-hub/?$ /staff_hub.html [L,QSA]
 RewriteRule ^internal-lab/?$ /physics_lab.html [L,QSA]
+RewriteRule ^system-settings/?$ /system_settings.html [L,QSA]
 
 # 5.5 Android 廠區專用 APK 下載 MIME 型別
 AddType application/vnd.android.package-archive .apk

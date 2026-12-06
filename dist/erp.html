@@ -328,6 +328,7 @@
         }
         .hidden { display: none !important; }
     </style>
+    <link rel="stylesheet" href="/static/css/fapo-unified-shell.css?v=20261211">
 </head>
 <body>
 
@@ -360,14 +361,9 @@
                 </div>
             </div>
             <div class="erp-header-actions">
-                <a href="/erp-mobile" target="_blank" class="btn btn-blue">📱 廠區行動版</a>
                 <button type="button" class="btn btn-emerald" onclick="document.getElementById('apkDownloadModal').showModal()">🤖 下載 Android APK</button>
-                <a href="/iso-training" target="_blank" class="btn">🎓 ISO 教育訓練</a>
-                <a href="/iso-guide" target="_blank" class="btn">🏅 ISO 內部指引</a>
-                <a href="/staff-hub" target="_blank" class="btn">🎓 內部專區</a>
                 <button type="button" class="btn" onclick="loadErpDashboard()">🔄 即時刷新</button>
-                <button type="button" class="btn btn-emerald" onclick="downloadErpCsv('inventory')">📥 匯出庫存 CSV</button>
-                <a href="/admin.html" class="btn">📋 回詢價後台</a>
+                <button type="button" class="btn btn-blue" onclick="downloadErpCsv('inventory')">📥 匯出庫存 CSV</button>
                 <a href="/" class="btn">🏠 官網首頁</a>
                 <button type="button" class="btn" style="color:#b42318; border-color:rgba(180,35,24,0.35); background:rgba(180,35,24,0.06);" onclick="doErpLogout()">🚪 登出</button>
             </div>
@@ -3381,5 +3377,7 @@
             document.getElementById('erpLoginScreen').classList.remove('hidden');
         }
     </script>
+    <script src="/static/js/fapo-unified-shell.js?v=20261210"></script>
+    <script src="/static/js/fapo_admin_nav.js?v=1.0"></script>
 </body>
 </html>
