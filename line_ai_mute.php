@@ -349,14 +349,28 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
         /* Split-pane desktop layout */
         .split-shell {
             flex: 1; min-height: 0;
-            display: grid; grid-template-columns: 320px minmax(0, 1fr);
+            display: grid; grid-template-columns: var(--list-w, 320px) 6px minmax(0, 1fr);
             background: #fff; overflow: hidden;
         }
+        .split-resizer {
+            width: 6px; cursor: col-resize; background: #e0d7c6;
+            position: relative; user-select: none; touch-action: none;
+            transition: background 0.15s;
+        }
+        .split-resizer::after {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px; height: 34px; border-radius: 2px;
+            background: #94a3b8; opacity: 0.75;
+        }
+        .split-resizer:hover, .split-resizer.dragging { background: #93c5fd; }
+        .split-resizer:hover::after, .split-resizer.dragging::after { background: #1d4ed8; opacity: 1; }
+        body.is-resizing { cursor: col-resize !important; user-select: none !important; }
 
         /* Left pane: customer directory */
         .pane-list {
-            display: flex; flex-direction: column; min-height: 0;
-            border-right: 1.5px solid #e0d7c6; background: #fffdf8;
+            display: flex; flex-direction: column; min-height: 0; min-width: 0;
+            background: #fffdf8;
         }
         .list-head {
             padding: 10px 10px 8px; border-bottom: 1px solid #e6decb; flex-shrink: 0;
@@ -428,6 +442,7 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
         /* Mobile responsive: toggle between list and chat */
         @media (max-width: 768px) {
             .split-shell { grid-template-columns: 1fr; }
+            .split-resizer { display: none; }
             .split-shell:not(.mobile-chat-open) .pane-chat { display: none; }
             .split-shell.mobile-chat-open .pane-list { display: none; }
             .split-shell.mobile-chat-open ~ .mobile-back,
@@ -503,6 +518,8 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
                 </div>
             </aside>
 
+            <div id="splitResizer" class="split-resizer" title="左右拖曳調整列表寬度（雙擊還原預設）"></div>
+
             <!-- RIGHT PANE: LIVE 1-ON-1 CHAT + AI MUTE CONTROLS -->
             <main class="pane-chat">
                 <?php if ($flash): ?>
@@ -568,6 +585,53 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
 
         <script>
             let curFilter = 'all';
+            (function initSplitter() {
+                const shell = document.querySelector('.split-shell');
+                const resizer = document.getElementById('splitResizer');
+                if (!shell || !resizer) return;
+                const KEY = 'fapo_line_chat_list_w';
+                const applyW = (w) => {
+                    const maxW = Math.max(260, Math.min(620, window.innerWidth - 320));
+                    const clamped = Math.max(210, Math.min(maxW, Math.round(w)));
+                    shell.style.setProperty('--list-w', clamped + 'px');
+                    return clamped;
+                };
+                try {
+                    const saved = parseInt(localStorage.getItem(KEY) || '', 10);
+                    if (saved >= 210) applyW(saved);
+                } catch (_) {}
+
+                let dragging = false;
+                resizer.addEventListener('pointerdown', (e) => {
+                    dragging = true;
+                    resizer.classList.add('dragging');
+                    document.body.classList.add('is-resizing');
+                    resizer.setPointerCapture(e.pointerId);
+                    e.preventDefault();
+                });
+                resizer.addEventListener('pointermove', (e) => {
+                    if (!dragging) return;
+                    const rect = shell.getBoundingClientRect();
+                    applyW(e.clientX - rect.left);
+                });
+                const endDrag = (e) => {
+                    if (!dragging) return;
+                    dragging = false;
+                    resizer.classList.remove('dragging');
+                    document.body.classList.remove('is-resizing');
+                    try { resizer.releasePointerCapture(e.pointerId); } catch (_) {}
+                    const cur = parseInt(getComputedStyle(shell).getPropertyValue('--list-w'), 10);
+                    if (cur >= 210) {
+                        try { localStorage.setItem(KEY, String(cur)); } catch (_) {}
+                    }
+                };
+                resizer.addEventListener('pointerup', endDrag);
+                resizer.addEventListener('pointercancel', endDrag);
+                resizer.addEventListener('dblclick', () => {
+                    applyW(320);
+                    try { localStorage.removeItem(KEY); } catch (_) {}
+                });
+            })();
             function setFilter(f) {
                 curFilter = f;
                 document.getElementById('fAll').className = 'btn ' + (f === 'all' ? 'btn-red' : 'btn-ghost');
