@@ -777,6 +777,386 @@ if ($route === 'admin/line-campaigns') {
         http_response_code(400); echo json_encode(array('success' => false, 'error' => 'Unknown campaign action')); exit;
     }
 }
+
+// =========================================================================
+//  Social Radar Prospecting & Outreach API (/api/admin/social-hunter)
+// =========================================================================
+if ($route === 'admin/social-hunter') {
+    check_admin_auth();
+    $prospects_file = $DATA_DIR . '/social_prospects.json';
+    $cfg_file = $DATA_DIR . '/social_hunter_config.json';
+    $prospects = get_json_data($prospects_file);
+    $hunter_cfg = get_json_data($cfg_file);
+    if (!is_array($hunter_cfg) || empty($hunter_cfg)) {
+        $hunter_cfg = array(
+            'keywords' => array('6061 鋁板 CNC 加工 台灣', '鋁擠型 自動化設備 機台 台灣', '7075 鋁合金 銑床 零件'),
+            'platforms' => array('facebook', 'instagram', 'x', 'threads', 'linkedin'),
+            'region' => '台灣',
+            'daily_email_limit' => 20
+        );
+    }
+
+    if (!function_exists('fapo_sh_detect_platform')) {
+        function fapo_sh_detect_platform($url) {
+            $u = strtolower((string)$url);
+            if (strpos($u, 'facebook.com') !== false || strpos($u, 'fb.com') !== false) return 'facebook';
+            if (strpos($u, 'instagram.com') !== false) return 'instagram';
+            if (strpos($u, 'x.com') !== false || strpos($u, 'twitter.com') !== false) return 'x';
+            if (strpos($u, 'threads.net') !== false || strpos($u, 'threads.com') !== false) return 'threads';
+            if (strpos($u, 'linkedin.com') !== false) return 'linkedin';
+            return 'web';
+        }
+        function fapo_sh_infer_tags($text) {
+            $t = mb_strtolower((string)$text, 'UTF-8');
+            $tags = array();
+            $map = array(
+                '6061鋁板' => array('6061', '鋁板', '鋁塊'),
+                '7075航太鋁' => array('7075', '航太', '高強度'),
+                '5052鈑金鋁' => array('5052', '鈑金', '折彎'),
+                '鋁擠型/擠壓' => array('鋁擠型', '擠型', '機台外框', '鋁條'),
+                '無縫鋁管' => array('鋁管', '圓管', '中空管'),
+                'CNC加工廠' => array('cnc', '銑床', '車床', '加工廠', '五軸', '精密加工'),
+                '自動化設備' => array('自動化', '機構', '設備', '機械設計', '治具', '夾具'),
+                '模具/表面處理' => array('模具', '陽極', '放電', '散熱'),
+                '銅合金' => array('紅銅', '黃銅', '銅棒', '銅板', 'c1100', 'c3604')
+            );
+            foreach ($map as $lbl => $kws) {
+                foreach ($kws as $kw) {
+                    if (strpos($t, $kw) !== false) { $tags[] = $lbl; break; }
+                }
+            }
+            if (empty($tags)) $tags[] = '潛在金屬買家';
+            return array_slice($tags, 0, 4);
+        }
+        function fapo_sh_bing_rss_search($query, $required_domains = array(), $limit = 10) {
+            $spam_re = '/娛樂城|百家樂|現金版|運彩|博弈|老虎機|六合彩|彩票|球版|賭場|色情/u';
+            $out = array();
+            $seen = array();
+            $add_hit = function($title, $link, $desc) use (&$out, &$seen, $required_domains, $spam_re, $limit) {
+                if (count($out) >= $limit) return;
+                $title = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string)$title), ENT_QUOTES, 'UTF-8')));
+                $desc = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string)$desc), ENT_QUOTES, 'UTF-8')));
+                $link = trim(html_entity_decode((string)$link, ENT_QUOTES, 'UTF-8'));
+                if ($link === '' || $title === '' || strpos($link, 'http') !== 0) return;
+                if (preg_match($spam_re, $title . ' ' . $desc)) return;
+                if (!empty($required_domains)) {
+                    $host = strtolower((string)(parse_url($link, PHP_URL_HOST) ?? ''));
+                    $ok_dom = false;
+                    foreach ($required_domains as $d) {
+                        if ($host === $d || substr($host, -strlen('.' . $d)) === '.' . $d) { $ok_dom = true; break; }
+                    }
+                    if (!$ok_dom) return;
+                }
+                $norm = rtrim(strtolower($link), '/');
+                if (isset($seen[$norm])) return;
+                $seen[$norm] = true;
+                $out[] = array('title' => $title, 'url' => $link, 'snippet' => $desc);
+            };
+
+            // Source 1: DuckDuckGo HTML (respects site:facebook.com / instagram.com / x.com strictly!)
+            $ddg_url = 'https://html.duckduckgo.com/html/?q=' . urlencode($query) . '&kl=tw-tzh';
+            $ch = curl_init($ddg_url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10);
+            curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array('Accept-Language: zh-TW,zh;q=0.9'));
+            $html = curl_exec($ch);
+            $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($code === 200 && $html) {
+                if (preg_match_all('/<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<a[^>]+class="result__snippet"[^>]*>([\s\S]*?)<\/a>)?/i', $html, $ms, PREG_SET_ORDER)) {
+                    foreach ($ms as $m) {
+                        $href = html_entity_decode($m[1], ENT_QUOTES, 'UTF-8');
+                        if (strpos($href, 'uddg=') !== false) {
+                            $qs = parse_url($href, PHP_URL_QUERY);
+                            parse_str((string)$qs, $qp);
+                            if (!empty($qp['uddg'])) $href = $qp['uddg'];
+                        }
+                        $add_hit($m[2], $href, $m[3] ?? '');
+                    }
+                }
+            }
+
+            // Source 2: Bing RSS fallback (strictly domain-filtered!)
+            if (count($out) < $limit) {
+                $url = 'https://www.bing.com/search?format=rss&mkt=zh-TW&setlang=zh-Hant&q=' . urlencode($query);
+                $ch = curl_init($url);
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+                curl_setopt($ch, CURLOPT_TIMEOUT, 8);
+                curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+                $xml_str = curl_exec($ch);
+                $bcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+                if ($bcode === 200 && $xml_str && preg_match_all('/<item>([\s\S]*?)<\/item>/i', $xml_str, $matches)) {
+                    foreach ($matches[1] as $item_xml) {
+                        $t = preg_match('/<title>([\s\S]*?)<\/title>/i', $item_xml, $m1) ? $m1[1] : '';
+                        $l = preg_match('/<link>([\s\S]*?)<\/link>/i', $item_xml, $m2) ? $m2[1] : '';
+                        $d = preg_match('/<description>([\s\S]*?)<\/description>/i', $item_xml, $m3) ? $m3[1] : '';
+                        $add_hit($t, $l, $d);
+                    }
+                }
+            }
+            return $out;
+        }
+        function fapo_sh_build_dm($p, $tone = 'pro') {
+            $name = trim((string)($p['name'] ?? '您好'));
+            $short_name = mb_substr(preg_replace('/\s*[-|｜].*$/u', '', $name), 0, 18, 'UTF-8') ?: '您好';
+            $tags = !empty($p['tags']) && is_array($p['tags']) ? implode('、', array_slice($p['tags'], 0, 2)) : '鋁合金板材與棒管';
+            if ($tone === 'urgent') {
+                return "{$short_name} 您好！看到貴司近期在關注 {$tags} 相關加工與設計，打擾您 10 秒鐘～\n\n我們是【法寶實業】，北中南四廠直營（台北／台中／台南）鋁合金與銅材現貨供應商，專做 6061／7075／5052 鋁板、無縫鋁管、鋁擠型與客製精準裁切，小量打樣與急件都可當日／隔日發貨。\n\n若後續有急料調度或想比價試算重量，歡迎直接加我們 24H 智慧估價官方 LINE：@884klius（傳圖或打尺寸就會自動報價），祝您生意興隆！";
+            }
+            if ($tone === 'line') {
+                return "嗨 {$short_name} 您好！我們是台灣在地 30 年鋁合金材料商【法寶實業】，專門供應 {$tags} 常用規格（6061/7075/5052 現貨＋精切，附原廠材質證明）。\n\n最近我們上線了 24H LINE 智慧試算工具（ID：@884klius），平常設計或打樣需要快速查庫存、算料重或估價都能直接傳尺寸查詢，提供給您備用參考，有需要隨時找我們！";
+            }
+            return "{$short_name} 您好！在社群上看到貴司／您的專業分享，與我們服務的 {$tags} 產業高度相關，冒昧向您打聲招呼。\n\n我們是【法寶實業有限公司】，在台北、台中、台南設有四座倉儲與精切廠，長期供應 CNC 加工廠與自動化設備商 6061-T6／7075-T6／5052 鋁板、圓棒、無縫鋁管與工業鋁擠型，支援 1 片起切、客製尺寸與全島車隊配送。\n\n若未來有材料採購、替代規格或打樣需求，歡迎加入官方 LINE：@884klius 或來訊索取現貨規格表，期待有機會成為貴司的備援料倉！";
+        }
+    }
+
+    if ($method === 'GET') {
+        $stats = array('total' => count($prospects), 'facebook' => 0, 'instagram' => 0, 'x' => 0, 'threads' => 0, 'linkedin' => 0, 'contacted' => 0, 'replied' => 0, 'with_email' => 0);
+        foreach ($prospects as $p) {
+            $pl = $p['platform'] ?? 'web';
+            if (isset($stats[$pl])) $stats[$pl]++;
+            $st = $p['status'] ?? 'new';
+            if (in_array($st, array('dm_sent', 'replied', 'line_added', 'quoted'))) $stats['contacted']++;
+            if (in_array($st, array('replied', 'line_added', 'quoted'))) $stats['replied']++;
+            if (!empty($p['email'])) $stats['with_email']++;
+        }
+        echo json_encode(array('success' => true, 'prospects' => array_values($prospects), 'stats' => $stats, 'config' => $hunter_cfg), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($method === 'POST') {
+        $action = trim((string)($json_input['action'] ?? ''));
+
+        if ($action === 'scan') {
+            $keyword = trim((string)($json_input['keyword'] ?? '6061 鋁板 CNC 加工'));
+            $region = trim((string)($json_input['region'] ?? '台灣'));
+            $platforms = (array)($json_input['platforms'] ?? array('facebook', 'instagram', 'x'));
+            $site_map = array(
+                'facebook' => array('site' => 'site:facebook.com', 'domains' => array('facebook.com', 'm.facebook.com', 'www.facebook.com')),
+                'instagram' => array('site' => 'site:instagram.com', 'domains' => array('instagram.com', 'www.instagram.com')),
+                'x' => array('site' => 'site:x.com', 'domains' => array('x.com', 'twitter.com', 'www.x.com')),
+                'threads' => array('site' => 'site:threads.net', 'domains' => array('threads.net', 'threads.com', 'www.threads.net', 'www.threads.com')),
+                'linkedin' => array('site' => 'site:linkedin.com', 'domains' => array('linkedin.com', 'tw.linkedin.com', 'www.linkedin.com'))
+            );
+            $existing_urls = array();
+            foreach ($prospects as $ep) {
+                $eu = rtrim(strtolower((string)($ep['url'] ?? '')), '/');
+                if ($eu !== '') $existing_urls[$eu] = true;
+            }
+            $added = array();
+            foreach ($platforms as $pl) {
+                if (!isset($site_map[$pl])) continue;
+                $q = $site_map[$pl]['site'] . ' ' . $keyword . ($region !== '' ? (' ' . $region) : '');
+                $hits = fapo_sh_bing_rss_search($q, $site_map[$pl]['domains'], 8);
+                foreach ($hits as $h) {
+                    $norm_u = rtrim(strtolower($h['url']), '/');
+                    if ($norm_u === '' || isset($existing_urls[$norm_u])) continue;
+                    $existing_urls[$norm_u] = true;
+                    $combined = $h['title'] . ' ' . $h['snippet'];
+                    $email = '';
+                    if (preg_match('/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/', $combined, $em)) {
+                        $email = strtolower($em[0]);
+                    }
+                    $item = array(
+                        'id' => 'SH-' . date('YmdHis') . '-' . substr(md5($norm_u), 0, 5),
+                        'name' => mb_substr($h['title'], 0, 80, 'UTF-8'),
+                        'platform' => fapo_sh_detect_platform($h['url']),
+                        'url' => $h['url'],
+                        'snippet' => mb_substr($h['snippet'], 0, 240, 'UTF-8'),
+                        'email' => $email,
+                        'phone' => '',
+                        'tags' => fapo_sh_infer_tags($combined),
+                        'status' => 'new',
+                        'source_query' => $keyword,
+                        'discovered_at' => date('Y-m-d H:i:s'),
+                        'last_contacted_at' => '',
+                        'dm_draft' => '',
+                        'note' => ''
+                    );
+                    array_unshift($prospects, $item);
+                    $added[] = $item;
+                }
+            }
+            if (count($prospects) > 400) $prospects = array_slice($prospects, 0, 400);
+            save_json_data($prospects_file, $prospects);
+            echo json_encode(array('success' => true, 'added_count' => count($added), 'added' => $added, 'total' => count($prospects)), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'save_prospect') {
+            $id = trim((string)($json_input['id'] ?? ''));
+            $name = trim((string)($json_input['name'] ?? ''));
+            $url = trim((string)($json_input['url'] ?? ''));
+            if ($name === '') { http_response_code(422); echo json_encode(array('success' => false, 'error' => '請輸入客戶／帳號名稱'), JSON_UNESCAPED_UNICODE); exit; }
+            $platform = trim((string)($json_input['platform'] ?? ''));
+            if ($platform === '') $platform = fapo_sh_detect_platform($url);
+            $tags_in = $json_input['tags'] ?? array();
+            if (is_string($tags_in)) $tags_in = array_map('trim', explode(',', $tags_in));
+            $tags_clean = array_values(array_filter($tags_in));
+            if (empty($tags_clean)) $tags_clean = fapo_sh_infer_tags($name . ' ' . ($json_input['snippet'] ?? ''));
+            $found = false;
+            if ($id !== '') {
+                foreach ($prospects as $i => $old) {
+                    if (($old['id'] ?? '') === $id) {
+                        $prospects[$i]['name'] = $name;
+                        $prospects[$i]['platform'] = $platform;
+                        $prospects[$i]['url'] = $url;
+                        $prospects[$i]['email'] = trim((string)($json_input['email'] ?? ($old['email'] ?? '')));
+                        $prospects[$i]['phone'] = trim((string)($json_input['phone'] ?? ($old['phone'] ?? '')));
+                        $prospects[$i]['snippet'] = trim((string)($json_input['snippet'] ?? ($old['snippet'] ?? '')));
+                        $prospects[$i]['tags'] = $tags_clean;
+                        $prospects[$i]['note'] = trim((string)($json_input['note'] ?? ($old['note'] ?? '')));
+                        $found = true;
+                        break;
+                    }
+                }
+            }
+            if (!$found) {
+                $item = array(
+                    'id' => 'SH-' . date('YmdHis') . '-' . substr(md5($name . microtime()), 0, 5),
+                    'name' => $name,
+                    'platform' => $platform,
+                    'url' => $url,
+                    'snippet' => trim((string)($json_input['snippet'] ?? '')),
+                    'email' => trim((string)($json_input['email'] ?? '')),
+                    'phone' => trim((string)($json_input['phone'] ?? '')),
+                    'tags' => $tags_clean,
+                    'status' => 'new',
+                    'source_query' => '手動建檔',
+                    'discovered_at' => date('Y-m-d H:i:s'),
+                    'last_contacted_at' => '',
+                    'dm_draft' => '',
+                    'note' => trim((string)($json_input['note'] ?? ''))
+                );
+                array_unshift($prospects, $item);
+            }
+            save_json_data($prospects_file, $prospects);
+            echo json_encode(array('success' => true, 'total' => count($prospects)), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'update_status') {
+            $id = trim((string)($json_input['id'] ?? ''));
+            $status = trim((string)($json_input['status'] ?? ''));
+            $allowed_st = array('new', 'dm_sent', 'replied', 'line_added', 'quoted', 'ignored');
+            if ($id === '' || !in_array($status, $allowed_st)) { http_response_code(422); echo json_encode(array('success' => false, 'error' => '無效的狀態參數'), JSON_UNESCAPED_UNICODE); exit; }
+            foreach ($prospects as $i => $old) {
+                if (($old['id'] ?? '') === $id) {
+                    $prospects[$i]['status'] = $status;
+                    if ($status === 'dm_sent' || $status === 'replied') {
+                        $prospects[$i]['last_contacted_at'] = date('Y-m-d H:i:s');
+                    }
+                    if (isset($json_input['dm_draft'])) $prospects[$i]['dm_draft'] = trim((string)$json_input['dm_draft']);
+                    if (isset($json_input['note'])) $prospects[$i]['note'] = trim((string)$json_input['note']);
+                    save_json_data($prospects_file, $prospects);
+                    echo json_encode(array('success' => true, 'prospect' => $prospects[$i]), JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            }
+            http_response_code(404); echo json_encode(array('success' => false, 'error' => '找不到該潛在客戶'), JSON_UNESCAPED_UNICODE); exit;
+        }
+
+        if ($action === 'delete_prospect') {
+            $id = trim((string)($json_input['id'] ?? ''));
+            $prospects = array_values(array_filter($prospects, function($p) use ($id) { return ($p['id'] ?? '') !== $id; }));
+            save_json_data($prospects_file, $prospects);
+            echo json_encode(array('success' => true, 'total' => count($prospects)), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'generate_dm') {
+            $id = trim((string)($json_input['id'] ?? ''));
+            $tone = trim((string)($json_input['tone'] ?? 'pro'));
+            $target = null;
+            foreach ($prospects as $p) { if (($p['id'] ?? '') === $id) { $target = $p; break; } }
+            if (!$target) { http_response_code(404); echo json_encode(array('success' => false, 'error' => '找不到潛在客戶'), JSON_UNESCAPED_UNICODE); exit; }
+            $draft = fapo_sh_build_dm($target, $tone);
+            // Try AI refinement via Groq if configured (fast <2s), fall back cleanly to template
+            $ai_cfg_path = __DIR__ . '/line_ai_config.json';
+            if (file_exists($ai_cfg_path)) {
+                $ai_cfg = json_decode(@file_get_contents($ai_cfg_path), true) ?: array();
+                $gkey = trim((string)($ai_cfg['groq_api_key'] ?? ''));
+                if ($gkey !== '') {
+                    $tone_desc = $tone === 'urgent' ? '切入小量打樣與急件精切交期' : ($tone === 'line' ? '輕鬆分享 24H LINE 智慧估價工具 @884klius' : '專業工業材料顧問禮貌破冰');
+                    $prompt = "請用繁體中文幫台灣鋁合金供應商【法寶實業】寫一則 120 字以內的社群私訊（語氣：{$tone_desc}），自然不推銷、不浮誇，結尾附官方 LINE @884klius。\n對象名稱：{$target['name']}\n平台：{$target['platform']}\n簡介/貼文：{$target['snippet']}\n可能需求：" . implode('、', (array)($target['tags'] ?? array()));
+                    $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
+                    curl_setopt($ch, CURLOPT_POST, true);
+                    curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type: application/json', 'Authorization: Bearer ' . $gkey));
+                    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(array(
+                        'model' => 'llama-3.3-70b-versatile',
+                        'messages' => array(array('role' => 'user', 'content' => $prompt)),
+                        'temperature' => 0.65,
+                        'max_tokens' => 260
+                    ), JSON_UNESCAPED_UNICODE));
+                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                    curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+                    $res = curl_exec($ch);
+                    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    curl_close($ch);
+                    if ($code === 200 && $res) {
+                        $j = json_decode($res, true);
+                        $ai_txt = trim((string)($j['choices'][0]['message']['content'] ?? ''));
+                        if (mb_strlen($ai_txt, 'UTF-8') >= 30) $draft = $ai_txt;
+                    }
+                }
+            }
+            foreach ($prospects as $i => $old) {
+                if (($old['id'] ?? '') === $id) { $prospects[$i]['dm_draft'] = $draft; break; }
+            }
+            save_json_data($prospects_file, $prospects);
+            echo json_encode(array('success' => true, 'draft' => $draft), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'send_email') {
+            $ids = (array)($json_input['ids'] ?? array());
+            if (!empty($json_input['id'])) $ids[] = trim((string)$json_input['id']);
+            $ids = array_values(array_unique(array_filter($ids)));
+            $custom_subject = trim((string)($json_input['subject'] ?? '【法寶實業】北中南四廠鋁合金現貨精切・誠摯毛遂自薦'));
+            $custom_body = trim((string)($json_input['body'] ?? ''));
+            $sent = 0; $skipped = 0; $errors = array();
+            foreach ($prospects as $i => $p) {
+                if (!in_array($p['id'] ?? '', $ids)) continue;
+                $to = trim((string)($p['email'] ?? ''));
+                if (!filter_var($to, FILTER_VALIDATE_EMAIL)) { $skipped++; continue; }
+                $body = $custom_body !== '' ? $custom_body : (!empty($p['dm_draft']) ? $p['dm_draft'] : fapo_sh_build_dm($p, 'pro'));
+                $subj_enc = '=?UTF-8?B?' . base64_encode($custom_subject) . '?=';
+                $headers = "From: =?UTF-8?B?" . base64_encode('法寶實業有限公司 FAPO') . "?= <noreply@fapolu.com.tw>\r\n"
+                         . "Reply-To: betty@fapolu.com.tw\r\n"
+                         . "MIME-Version: 1.0\r\n"
+                         . "Content-Type: text/plain; charset=UTF-8\r\n";
+                $ok = @mail($to, $subj_enc, $body, $headers);
+                if ($ok) {
+                    $sent++;
+                    $prospects[$i]['status'] = 'dm_sent';
+                    $prospects[$i]['last_contacted_at'] = date('Y-m-d H:i:s');
+                    $prospects[$i]['dm_draft'] = $body;
+                } else {
+                    $errors[] = $to;
+                }
+            }
+            save_json_data($prospects_file, $prospects);
+            echo json_encode(array('success' => $sent > 0, 'sent' => $sent, 'skipped' => $skipped, 'errors' => $errors), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'save_config') {
+            $hunter_cfg['keywords'] = array_values(array_filter(array_map('trim', (array)($json_input['keywords'] ?? $hunter_cfg['keywords']))));
+            $hunter_cfg['platforms'] = array_values(array_filter(array_map('trim', (array)($json_input['platforms'] ?? $hunter_cfg['platforms']))));
+            $hunter_cfg['region'] = trim((string)($json_input['region'] ?? '台灣'));
+            $hunter_cfg['daily_email_limit'] = max(1, min(100, intval($json_input['daily_email_limit'] ?? 20)));
+            save_json_data($cfg_file, $hunter_cfg);
+            echo json_encode(array('success' => true, 'config' => $hunter_cfg), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        http_response_code(400); echo json_encode(array('success' => false, 'error' => 'Unknown social-hunter action')); exit;
+    }
+}
 /* legacy duplicate block retained below for reference
 if ($route === 'admin/line-campaigns') {
     check_admin_auth();

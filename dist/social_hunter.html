@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>社群雷達自動找客 (FB / IG / X / Threads / LinkedIn)｜法寶實業</title>
+    <link rel="icon" type="image/png" href="/static/images/logo.png">
+    <style>
+        :root {
+            --bg: #f4f1ea;
+            --card: #fffdf8;
+            --border: #dfd5c2;
+            --ink: #1f1b16;
+            --muted: #6b6154;
+            --brand: #0f766e;
+            --brand-dark: #115e59;
+            --accent: #2563eb;
+            --danger: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Noto Sans TC', 'Microsoft JhengHei', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+        .top-hdr {
+            position: sticky; top: 0; z-index: 60; height: 64px;
+            background: #fffdf8; border-bottom: 1.5px solid var(--border);
+            padding: 0 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .top-hdr-left { display: flex; align-items: center; gap: 10px; }
+        .top-hdr img { width: 34px; height: 34px; border-radius: 50%; }
+        .top-hdr h1 { font-size: 1.05rem; font-weight: 900; color: var(--ink); }
+        .top-hdr .sub { font-size: 0.74rem; color: var(--muted); }
+        .top-hdr-right { display: flex; align-items: center; gap: 8px; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            border: 1px solid #cbd5e1; background: #fff; color: #1e293b;
+            border-radius: 8px; padding: 7px 12px; font-size: 0.82rem; font-weight: 700;
+            cursor: pointer; text-decoration: none; font-family: inherit; transition: all 0.14s; white-space: nowrap;
+        }
+        .btn:hover { background: #f1f5f9; }
+        .btn-sm { padding: 4px 9px; font-size: 0.75rem; }
+        .btn-teal { background: var(--brand); color: #fff; border-color: var(--brand); }
+        .btn-teal:hover { background: var(--brand-dark); }
+        .btn-blue { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .btn-blue:hover { background: #1d4ed8; }
+        .btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
+        .btn-amber:hover { background: #b45309; }
+        .btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+        .btn-danger:hover { background: #fee2e2; }
+
+        .main-wrap { max-width: 1320px; margin: 0 auto; padding: 18px 20px 40px; }
+        .hero-banner {
+            background: linear-gradient(135deg, #0f766e, #115e59);
+            color: #fff; border-radius: 14px; padding: 18px 22px; margin-bottom: 14px;
+            display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+        }
+        .hero-banner h2 { font-size: 1.2rem; font-weight: 900; margin-bottom: 4px; }
+        .hero-banner p { font-size: 0.83rem; opacity: 0.92; line-height: 1.5; }
+
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px; margin-bottom: 14px;
+        }
+        .kpi-card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 11px;
+            padding: 11px 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .kpi-label { font-size: 0.73rem; color: var(--muted); font-weight: 700; }
+        .kpi-val { font-size: 1.45rem; font-weight: 900; color: var(--ink); margin-top: 2px; }
+        .kpi-sub { font-size: 0.7rem; color: var(--brand); margin-top: 2px; font-weight: 700; }
+
+        .card {
+            background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+            padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .card-title { font-size: 0.98rem; font-weight: 900; color: var(--brand-dark); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .inp, select.inp, textarea.inp {
+            width: 100%; padding: 8px 10px; border: 1.5px solid #d5cbb8; border-radius: 8px;
+            font-size: 0.84rem; font-family: inherit; background: #fff; color: var(--ink);
+        }
+        .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+        .preset-chip {
+            border: 1px solid #99f6e4; background: #f0fdfa; color: #0f766e;
+            border-radius: 99px; padding: 4px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+        }
+        .preset-chip:hover { background: #ccfbf1; }
+
+        .plat-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; font-size: 0.82rem; font-weight: 700; }
+        .plat-row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 5px 10px; }
+
+        .scan-bar { display: grid; grid-template-columns: 1.8fr 0.6fr auto; gap: 8px; align-items: center; }
+        .native-links { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #dfd5c2; font-size: 0.78rem; color: var(--muted); }
+
+        .policy-bar {
+            background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+            border-radius: 10px; padding: 10px 14px; font-size: 0.78rem; line-height: 1.5; margin-bottom: 14px;
+        }
+
+        .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+        .tbl-wrap { border: 1px solid #e2e8f0; border-radius: 10px; overflow-x: auto; background: #fff; }
+        table.sh-tbl { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+        table.sh-tbl th {
+            background: #f8fafc; color: #475569; font-weight: 800; text-align: left;
+            padding: 8px 10px; border-bottom: 1.5px solid #e2e8f0; white-space: nowrap;
+        }
+        table.sh-tbl td {
+            padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle;
+        }
+        table.sh-tbl tr:hover td { background: #f9fafb; }
+
+        .pl-badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 0.7rem; font-weight: 800; color: #fff; white-space: nowrap; }
+        .pl-facebook { background: #1877f2; }
+        .pl-instagram { background: #e1306c; }
+        .pl-x { background: #0f172a; }
+        .pl-threads { background: #334155; }
+        .pl-linkedin { background: #0a66c2; }
+        .pl-web { background: #64748b; }
+
+        .tag-pill { display: inline-block; padding: 1px 6px; border-radius: 99px; font-size: 0.69rem; font-weight: 700; background: #ccfbf1; color: #0f766e; margin: 1px 2px 1px 0; white-space: nowrap; }
+
+        /* Login gate */
+        #loginGate {
+            position: fixed; inset: 0; z-index: 200; background: rgba(244,241,234,0.97);
+            display: none; align-items: center; justify-content: center; padding: 16px;
+        }
+        .login-box {
+            width: 100%; max-width: 390px; background: #fffdf8; border: 1.5px solid var(--border);
+            border-radius: 16px; padding: 28px 24px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+        }
+
+        /* Modal */
+        .modal-bg {
+            position: fixed; inset: 0; z-index: 180; background: rgba(15,23,42,0.52);
+            display: none; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-card {
+            width: 100%; max-width: 620px; background: #fff; border-radius: 14px;
+            padding: 18px 20px; box-shadow: 0 16px 40px rgba(0,0,0,0.2); max-height: 92vh; overflow-y: auto;
+        }
+        @media (max-width: 760px) {
+            .scan-bar { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-hdr">
+        <div class="top-hdr-left">
+            <img src="/static/images/logo.png" alt="FAPO">
+            <div>
+                <h1>🛰️ 社群雷達自動找客中心（FB / IG / X / Threads / LinkedIn）</h1>
+                <div class="sub">法寶實業 B2B 潛在買家探索・AI 破冰私訊・自動開發信工作台</div>
+            </div>
+        </div>
+        <div class="top-hdr-right">
+            <button type="button" class="btn btn-sm" onclick="loadProspects()">🔄 重新整理</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="logoutHunter()">登出</button>
+        </div>
+    </header>
+
+    <!-- Login Gate -->
+    <div id="loginGate">
+        <div class="login-box">
+            <img src="/static/images/logo.png" alt="FAPO" style="width:52px;height:52px;border-radius:50%;margin-bottom:10px;">
+            <h2 style="font-size:1.15rem;margin-bottom:6px;">🔐 法寶內部登入驗證</h2>
+            <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">請輸入管理後台密碼以使用社群雷達找客與發訊功能</p>
+            <div style="position:relative;margin-bottom:10px;">
+                <input id="gatePwd" type="password" class="inp" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter')doGateLogin()">
+                <button type="button" onclick="toggleGatePwd(this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;font-size:1rem;">👁️</button>
+            </div>
+            <div id="gateErr" style="color:#dc2626;font-size:0.78rem;font-weight:700;margin-bottom:8px;"></div>
+            <button type="button" class="btn btn-teal" style="width:100%;padding:10px;" onclick="doGateLogin()">登入系統</button>
+        </div>
+    </div>
+
+    <main class="main-wrap">
+        <div class="hero-banner">
+            <div>
+                <h2>🛰️ 跨社群精準找客（CNC 加工・自動化設備・鋁擠型・模具・航太無人機）</h2>
+                <p>自動搜尋 FB、IG、X、Threads、LinkedIn 上公開討論或從事鋁合金／CNC／機構設計的潛在買家，一鍵生成 AI 破冰私訊，並支援有公開 Email 者後端自動發送開發信。</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-amber" onclick="openManualAdd()">➕ 手動建檔潛客</button>
+                <a href="/admin.html?tab=linecampaigns" class="btn" style="background:#fff;color:#0f766e;border-color:#fff;">📣 前往 LINE 群發</a>
+            </div>
+        </div>
+
+        <div class="policy-bar">
+            💡 <b>防封號安全機制說明：</b>Facebook／Instagram／X 官方政策禁止對陌生人使用機器人自動群發冷私訊（強制外掛發送極易被鎖帳號）。本系統採業界最安全的<b>「雙軌模式」</b>：① <b>後端自動雷達找客＋入庫</b>；② 社群平台採用<b>「AI 客製話術 ➔ 1 鍵複製並直開私訊頁」</b>安全手動發送，而具備公開 Email 的潛客則可直接<b>後端自動寄出開發信</b>，並引導客戶加入 <b>@884klius</b> 進入 LINE 長期追蹤。
+        </div>
+
+        <!-- KPI Strip -->
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">總潛客庫</div><div class="kpi-val" id="kpiTotal">0</div><div class="kpi-sub">跨 5 大社群平台</div></div>
+            <div class="kpi-card"><div class="kpi-label">Facebook / IG</div><div class="kpi-val" id="kpiMeta">0</div><div class="kpi-sub" id="kpiMetaSub">FB 0 · IG 0</div></div>
+            <div class="kpi-card"><div class="kpi-label">X / Threads / LI</div><div class="kpi-val" id="kpiOther">0</div><div class="kpi-sub" id="kpiOtherSub">X 0 · Th 0 · LI 0</div></div>
+            <div class="kpi-card"><div class="kpi-label">含公開 Email</div><div class="kpi-val" id="kpiEmail">0</div><div class="kpi-sub">支援後端自動寄信</div></div>
+            <div class="kpi-card"><div class="kpi-label">已私訊／已寄信</div><div class="kpi-val" id="kpiContacted">0</div><div class="kpi-sub" id="kpiRepliedSub">已回覆／轉單 0</div></div>
+        </div>
+
+        <!-- Section 1: Social Radar Scanner -->
+        <section class="card">
+            <div class="card-title">
+                <span>🎯 第一步：設定目標產業關鍵字 ➔ 啟動跨社群雷達掃描</span>
+                <span id="scanStatus" style="font-size:0.78rem;color:#0f766e;"></span>
+            </div>
+            <div class="preset-row">
+                <button type="button" class="preset-chip" onclick="usePreset('6061 鋁板 CNC 加工')">⚙️ CNC 精密加工廠 (6061/7075)</button>
+                <button type="button" class="preset-chip" onclick="usePreset('自動化設備 機構設計 鋁擠型')">🤖 自動化設備／機構工程師</button>
+                <button type="button" class="preset-chip" onclick="usePreset('鋁擠型 機台外框 無塵室')">📐 鋁擠型／機台外框</button>
+                <button type="button" class="preset-chip" onclick="usePreset('治具 夾具 模具 陽極處理')">🛠️ 模具／治具／陽極廠</button>
+                <button type="button" class="preset-chip" onclick="usePreset('7075 鋁合金 無人機 自行車 零件')">🛸 無人機／自行車／電動車</button>
+                <button type="button" class="preset-chip" onclick="usePreset('半導體設備 散熱模組 銅板 鋁塊')">🔬 半導體／光電／散熱模組</button>
+            </div>
+            <div class="plat-row">
+                <span style="color:var(--muted);">掃描平台：</span>
+                <label><input type="checkbox" class="scan-plat" value="facebook" checked> 📘 Facebook</label>
+                <label><input type="checkbox" class="scan-plat" value="instagram" checked> 📸 Instagram</label>
+                <label><input type="checkbox" class="scan-plat" value="x" checked> 𝕏 X (Twitter)</label>
+                <label><input type="checkbox" class="scan-plat" value="threads" checked> 🧵 Threads</label>
+                <label><input type="checkbox" class="scan-plat" value="linkedin" checked> 💼 LinkedIn</label>
+            </div>
+            <div class="scan-bar">
+                <input id="scanKeyword" class="inp" value="6061 鋁板 CNC 加工" placeholder="輸入產品或目標產業關鍵字，例如：6061 鋁板 CNC 加工、鋁擠型 自動化...">
+                <input id="scanRegion" class="inp" value="台灣" placeholder="地區（如：台灣、台中、台南）">
+                <button type="button" id="btnRunScan" class="btn btn-teal" style="padding:9px 16px;" onclick="runRadarScan()">🚀 立即雷達掃描入庫</button>
+            </div>
+            <div class="native-links">
+                <span>🔎 <b>直開各平台原生搜尋</b>（適合瀏覽私密社團／最新動態後手動建檔）：</span>
+                <button type="button" class="btn btn-sm" onclick="openNativeSearch('facebook')">📘 FB 搜尋</button>
+                <button type="button" class="btn btn-sm" onclick="openNativeSearch('instagram')">📸 IG 搜尋</button>
+                <button type="button" class="btn btn-sm" onclick="openNativeSearch('x')">𝕏 X 搜尋</button>
+                <button type="button" class="btn btn-sm" onclick="openNativeSearch('threads')">🧵 Threads 搜尋</button>
+                <button type="button" class="btn btn-sm" onclick="openNativeSearch('linkedin')">💼 LinkedIn 搜尋</button>
+            </div>
+        </section>
+
+        <!-- Section 2: Prospect CRM & Manual/Auto Outreach -->
+        <section class="card">
+            <div class="card-title">
+                <span>📋 第二步：潛在買家開發總表 ＆ 手動／自動發訊工作台</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-blue" onclick="bulkSendEmail()">📧 批量自動寄開發信（已勾選有 Email 者）</button>
+                </div>
+            </div>
+            <div class="filter-bar">
+                <input id="filterSearch" class="inp" style="flex:1;min-width:180px;" placeholder="🔍 搜尋名稱、簡介、Email、標籤..." oninput="renderTable()">
+                <select id="filterPlat" class="inp" style="width:auto;" onchange="renderTable()">
+                    <option value="">全部平台</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="x">X (Twitter)</option>
+                    <option value="threads">Threads</option>
+                    <option value="linkedin">LinkedIn</option>
+                </select>
+                <select id="filterStatus" class="inp" style="width:auto;" onchange="renderTable()">
+                    <option value="">全部狀態</option>
+                    <option value="new">🆕 新發現</option>
+                    <option value="dm_sent">✉️ 已私訊／寄信</option>
+                    <option value="replied">💬 已回覆</option>
+                    <option value="line_added">🟢 已加 @884klius</option>
+                    <option value="quoted">📄 已轉報價</option>
+                    <option value="ignored">⛔ 略過</option>
+                </select>
+                <button type="button" class="btn btn-sm" onclick="toggleAllRows(true)">☑️ 全選</button>
+                <button type="button" class="btn btn-sm" onclick="toggleAllRows(false)">☐ 清除</button>
+            </div>
+
+            <div class="tbl-wrap">
+                <table class="sh-tbl">
+                    <thead>
+                        <tr>
+                            <th style="width:32px;">選</th>
+                            <th style="width:86px;">平台</th>
+                            <th>潛在客戶／粉專／貼文</th>
+                            <th style="width:155px;">可能需求標籤</th>
+                            <th style="width:145px;">狀態追蹤</th>
+                            <th style="width:210px;">手動／自動發訊操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prospectTbody">
+                        <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">載入中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Outreach Composer Modal -->
+    <div id="dmModal" class="modal-bg" onclick="if(event.target===this)closeDmModal()">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="font-size:1rem;color:var(--brand-dark);">✨ AI 客製化開發訊息 ＆ 一鍵發送</h3>
+                <button type="button" class="btn btn-sm" onclick="closeDmModal()">✕</button>
+            </div>
+            <div id="dmTargetInfo" style="font-size:0.8rem;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:10px;"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <button type="button" class="btn btn-sm btn-teal" onclick="generateAiDm('pro')">🤖 AI 生成：專業破冰</button>
+                <button type="button" class="btn btn-sm btn-amber" onclick="generateAiDm('urgent')">⚡ AI 生成：急料／小量精切</button>
+                <button type="button" class="btn btn-sm btn-blue" onclick="generateAiDm('line')">💬 AI 生成：引導加 @884klius</button>
+            </div>
+            <textarea id="dmText" class="inp" rows="7" placeholder="點上方按鈕由 AI 自動撰寫，或直接修改開發話術..."></textarea>
+            <div id="dmEmailRow" style="margin-top:8px;display:none;">
+                <input id="dmEmailSubj" class="inp" value="【法寶實業】北中南四廠鋁合金現貨精切・誠摯毛遂自薦" placeholder="Email 主旨">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end;">
+                <button type="button" class="btn" onclick="copyOnlyDm()">📋 僅複製文字</button>
+                <button type="button" class="btn btn-teal" onclick="copyAndOpenSocial()">🚀 複製並開社群頁私訊（標記已私訊）</button>
+                <button type="button" id="btnModalSendEmail" class="btn btn-blue" style="display:none;" onclick="sendSingleEmail()">📧 自動寄出 Email</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Add Modal -->
+    <div id="addModal" class="modal-bg" onclick="if(event.target===this)closeManualAdd()">
+        <div class="modal-card" style="max-width:480px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="font-size:1rem;color:var(--brand-dark);">➕ 手動建檔社群潛客</h3>
+                <button type="button" class="btn btn-sm" onclick="closeManualAdd()">✕</button>
+            </div>
+            <div style="display:grid;gap:8px;">
+                <input id="addName" class="inp" placeholder="姓名／公司／粉專名稱（必填）">
+                <select id="addPlatform" class="inp">
+                    <option value="facebook">Facebook</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="x">X (Twitter)</option>
+                    <option value="threads">Threads</option>
+                    <option value="linkedin">LinkedIn</option>
+                </select>
+                <input id="addUrl" class="inp" placeholder="社群主頁或貼文網址（https://...）">
+                <input id="addEmail" class="inp" placeholder="公開 Email（選填，填寫即可自動寄開發信）">
+                <input id="addTags" class="inp" placeholder="需求標籤（逗號分隔，如：6061鋁板,CNC加工廠）">
+                <textarea id="addSnippet" class="inp" rows="3" placeholder="備註／該對象的貼文內容或需求描述"></textarea>
+                <button type="button" class="btn btn-teal" style="padding:9px;" onclick="saveManualProspect()">💾 儲存入庫</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/fapo_admin_nav.js"></script>
+    <script>
+        let PROSPECTS = [];
+        let ACTIVE_DM_ID = '';
+        let _pwdTimer = null;
+
+        function getTok() {
+            return sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
+        }
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+        function toggleGatePwd(btn) {
+            const el = document.getElementById('gatePwd');
+            clearTimeout(_pwdTimer);
+            if (el.type === 'password') {
+                el.type = 'text';
+                btn.textContent = '🙈';
+                _pwdTimer = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
+            } else {
+                el.type = 'password';
+                btn.textContent = '👁️';
+            }
+        }
+        async function doGateLogin() {
+            const pw = document.getElementById('gatePwd').value.trim();
+            if (!pw) return;
+            const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+            const d = await r.json();
+            if (d.token) {
+                sessionStorage.setItem('fapo_admin_token', d.token);
+                localStorage.setItem('fapo_admin_token', d.token);
+                document.getElementById('loginGate').style.display = 'none';
+                loadProspects();
+            } else {
+                document.getElementById('gateErr').textContent = d.error || '密碼錯誤';
+            }
+        }
+        function logoutHunter() {
+            ['fapo_admin_token', 'fapo_erp_token', 'fapo_iso_token', 'fapo_staff_token'].forEach(k => {
+                sessionStorage.removeItem(k); localStorage.removeItem(k);
+            });
+            document.getElementById('loginGate').style.display = 'flex';
+        }
+
+        async function hunterApi(payload) {
+            const opts = { headers: { 'Authorization': 'Bearer ' + getTok() } };
+            if (payload) {
+                opts.method = 'POST';
+                opts.headers['Content-Type'] = 'application/json';
+                opts.body = JSON.stringify(payload);
+            }
+            const r = await fetch('/api/admin/social-hunter', opts);
+            if (r.status === 401) {
+                document.getElementById('loginGate').style.display = 'flex';
+                return { success: false, auth: false };
+            }
+            return r.json();
+        }
+
+        function usePreset(kw) {
+            document.getElementById('scanKeyword').value = kw;
+        }
+        function openNativeSearch(plat) {
+            const kw = (document.getElementById('scanKeyword').value || '6061 鋁板 CNC 加工').trim();
+            const reg = (document.getElementById('scanRegion').value || '').trim();
+            const q = encodeURIComponent((kw + ' ' + reg).trim());
+            const urls = {
+                facebook: 'https://www.facebook.com/search/posts/?q=' + q,
+                instagram: 'https://www.google.com/search?q=' + encodeURIComponent('site:instagram.com ' + kw + ' ' + reg),
+                x: 'https://x.com/search?q=' + q + '&f=live',
+                threads: 'https://www.threads.net/search?q=' + q,
+                linkedin: 'https://www.linkedin.com/search/results/all/?keywords=' + q
+            };
+            window.open(urls[plat] || urls.facebook, '_blank', 'noopener');
+        }
+
+        async function runRadarScan() {
+            const kw = document.getElementById('scanKeyword').value.trim();
+            const reg = document.getElementById('scanRegion').value.trim();
+            const plats = [...document.querySelectorAll('.scan-plat:checked')].map(el => el.value);
+            if (!kw || !plats.length) return alert('請輸入關鍵字並至少勾選一個平台');
+            const btn = document.getElementById('btnRunScan');
+            const st = document.getElementById('scanStatus');
+            btn.disabled = true;
+            btn.textContent = '🛰️ 雷達掃描中...';
+            st.textContent = '正在跨平台擷取公開買家資訊...';
+            try {
+                const d = await hunterApi({ action: 'scan', keyword: kw, region: reg, platforms: plats });
+                if (d.success) {
+                    st.textContent = `✅ 掃描完成！本次新發現 ${d.added_count} 筆潛客（總庫 ${d.total} 筆）`;
+                    await loadProspects();
+                } else if (d.auth !== false) {
+                    st.textContent = '❌ 掃描失敗：' + (d.error || '未知錯誤');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 立即雷達掃描入庫';
+            }
+        }
+
+        async function loadProspects() {
+            const d = await hunterApi();
+            if (!d || !d.success) return;
+            PROSPECTS = d.prospects || [];
+            const s = d.stats || {};
+            document.getElementById('kpiTotal').textContent = s.total || 0;
+            document.getElementById('kpiMeta').textContent = (s.facebook || 0) + (s.instagram || 0);
+            document.getElementById('kpiMetaSub').textContent = `FB ${s.facebook || 0} · IG ${s.instagram || 0}`;
+            document.getElementById('kpiOther').textContent = (s.x || 0) + (s.threads || 0) + (s.linkedin || 0);
+            document.getElementById('kpiOtherSub').textContent = `X ${s.x || 0} · Th ${s.threads || 0} · LI ${s.linkedin || 0}`;
+            document.getElementById('kpiEmail').textContent = s.with_email || 0;
+            document.getElementById('kpiContacted').textContent = s.contacted || 0;
+            document.getElementById('kpiRepliedSub').textContent = `已回覆／轉單 ${s.replied || 0}`;
+            renderTable();
+        }
+
+        const PL_LABEL = { facebook: '📘 FB', instagram: '📸 IG', x: '𝕏 X', threads: '🧵 Threads', linkedin: '💼 LinkedIn', web: '🌐 Web' };
+
+        function renderTable() {
+            const tb = document.getElementById('prospectTbody');
+            const kw = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
+            const pf = document.getElementById('filterPlat').value;
+            const sf = document.getElementById('filterStatus').value;
+            const rows = PROSPECTS.filter(p => {
+                if (pf && p.platform !== pf) return false;
+                if (sf && (p.status || 'new') !== sf) return false;
+                if (kw) {
+                    const hay = ((p.name || '') + ' ' + (p.snippet || '') + ' ' + (p.email || '') + ' ' + (p.tags || []).join(' ')).toLowerCase();
+                    if (!hay.includes(kw)) return false;
+                }
+                return true;
+            });
+            if (!rows.length) {
+                tb.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">尚無潛客資料，請點擊上方「🚀 立即雷達掃描入庫」開始自動找客！</td></tr>';
+                return;
+            }
+            tb.innerHTML = rows.map(p => {
+                const pl = p.platform || 'web';
+                const tagsHtml = (p.tags || []).map(t => `<span class="tag-pill">${esc(t)}</span>`).join('');
+                const emailHtml = p.email ? `<div style="font-size:0.72rem;color:#2563eb;margin-top:2px;">📧 ${esc(p.email)}</div>` : '';
+                const st = p.status || 'new';
+                return `<tr>
+                    <td><input type="checkbox" class="sh-chk" data-id="${esc(p.id)}"></td>
+                    <td><span class="pl-badge pl-${esc(pl)}">${PL_LABEL[pl] || pl}</span></td>
+                    <td style="max-width:380px;">
+                        <div style="font-weight:800;color:#0f172a;line-height:1.35;">
+                            ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:#0f172a;text-decoration:none;">${esc(p.name)} ↗</a>` : esc(p.name)}
+                        </div>
+                        <div style="font-size:0.73rem;color:#64748b;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" title="${esc(p.snippet)}">${esc(p.snippet || '—')}</div>
+                        ${emailHtml}
+                    </td>
+                    <td>${tagsHtml}</td>
+                    <td>
+                        <select class="inp" style="padding:4px 6px;font-size:0.75rem;" onchange="changeStatus('${esc(p.id)}', this.value)">
+                            <option value="new" ${st==='new'?'selected':''}>🆕 新發現</option>
+                            <option value="dm_sent" ${st==='dm_sent'?'selected':''}>✉️ 已私訊／寄信</option>
+                            <option value="replied" ${st==='replied'?'selected':''}>💬 已回覆</option>
+                            <option value="line_added" ${st==='line_added'?'selected':''}>🟢 已加 @884klius</option>
+                            <option value="quoted" ${st==='quoted'?'selected':''}>📄 已轉報價</option>
+                            <option value="ignored" ${st==='ignored'?'selected':''}>⛔ 略過</option>
+                        </select>
+                        ${p.last_contacted_at ? `<div style="font-size:0.66rem;color:#94a3b8;margin-top:2px;">聯繫：${esc(p.last_contacted_at.slice(5,16))}</div>` : ''}
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-sm btn-teal" onclick="openDmModal('${esc(p.id)}')">✨ AI 發訊</button>
+                            ${p.email ? `<button type="button" class="btn btn-sm btn-blue" onclick="quickSendEmail('${esc(p.id)}')">📧 寄信</button>` : ''}
+                            <button type="button" class="btn btn-sm btn-danger" onclick="deleteProspect('${esc(p.id)}')">🗑️</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function toggleAllRows(checked) {
+            document.querySelectorAll('.sh-chk').forEach(el => { el.checked = checked; });
+        }
+
+        async function changeStatus(id, status) {
+            const d = await hunterApi({ action: 'update_status', id, status });
+            if (d.success) loadProspects();
+        }
+        async function deleteProspect(id) {
+            if (!confirm('確定刪除此筆潛客資料？')) return;
+            const d = await hunterApi({ action: 'delete_prospect', id });
+            if (d.success) loadProspects();
+        }
+
+        function openDmModal(id) {
+            const p = PROSPECTS.find(x => x.id === id);
+            if (!p) return;
+            ACTIVE_DM_ID = id;
+            document.getElementById('dmTargetInfo').innerHTML = `<b>${esc(p.name)}</b>（${PL_LABEL[p.platform] || p.platform}）${p.email ? ' · 📧 ' + esc(p.email) : ''}<br><span style="color:#64748b;">${esc(p.snippet || '')}</span>`;
+            document.getElementById('dmText').value = p.dm_draft || '';
+            const hasEmail = !!(p.email && p.email.includes('@'));
+            document.getElementById('dmEmailRow').style.display = hasEmail ? 'block' : 'none';
+            document.getElementById('btnModalSendEmail').style.display = hasEmail ? 'inline-flex' : 'none';
+            document.getElementById('dmModal').style.display = 'flex';
+            if (!p.dm_draft) generateAiDm('pro');
+        }
+        function closeDmModal() { document.getElementById('dmModal').style.display = 'none'; }
+
+        async function generateAiDm(tone) {
+            if (!ACTIVE_DM_ID) return;
+            const ta = document.getElementById('dmText');
+            ta.value = '⏳ AI 正在根據該客戶背景撰寫客製化開發訊息...';
+            const d = await hunterApi({ action: 'generate_dm', id: ACTIVE_DM_ID, tone });
+            if (d.success) {
+                ta.value = d.draft || '';
+                const p = PROSPECTS.find(x => x.id === ACTIVE_DM_ID);
+                if (p) p.dm_draft = d.draft || '';
+            } else {
+                ta.value = '生成失敗，請重試。';
+            }
+        }
+        async function copyOnlyDm() {
+            const txt = document.getElementById('dmText').value.trim();
+            if (!txt) return;
+            await navigator.clipboard.writeText(txt);
+            alert('已複製訊息到剪貼簿！');
+        }
+        async function copyAndOpenSocial() {
+            const p = PROSPECTS.find(x => x.id === ACTIVE_DM_ID);
+            const txt = document.getElementById('dmText').value.trim();
+            if (!p || !txt) return;
+            try { await navigator.clipboard.writeText(txt); } catch (_) {}
+            await hunterApi({ action: 'update_status', id: p.id, status: 'dm_sent', dm_draft: txt });
+            if (p.url) window.open(p.url, '_blank', 'noopener');
+            closeDmModal();
+            loadProspects();
+        }
+        async function sendSingleEmail() {
+            const txt = document.getElementById('dmText').value.trim();
+            const subj = document.getElementById('dmEmailSubj').value.trim();
+            if (!ACTIVE_DM_ID || !txt) return;
+            if (!confirm('確定立即寄出開發信給這位潛在客戶？')) return;
+            const d = await hunterApi({ action: 'send_email', id: ACTIVE_DM_ID, subject: subj, body: txt });
+            alert(d.success ? '✅ 開發信已成功自動寄出！' : '❌ 寄送失敗，請確認該客戶具備有效 Email');
+            if (d.success) { closeDmModal(); loadProspects(); }
+        }
+        async function quickSendEmail(id) {
+            if (!confirm('確定自動寄出客製化開發信給這位客戶？')) return;
+            const d = await hunterApi({ action: 'send_email', id });
+            alert(d.success ? '✅ 開發信已寄出！' : '❌ 寄送失敗');
+            if (d.success) loadProspects();
+        }
+        async function bulkSendEmail() {
+            const ids = [...document.querySelectorAll('.sh-chk:checked')].map(el => el.dataset.id);
+            if (!ids.length) return alert('請先勾選要寄信的潛客');
+            if (!confirm(`確定批量自動寄出開發信給已勾選名單中具備 Email 的潛客（共勾選 ${ids.length} 筆）？`)) return;
+            const d = await hunterApi({ action: 'send_email', ids });
+            alert(`完成！成功寄出 ${d.sent || 0} 封，無 Email 略過 ${d.skipped || 0} 筆。`);
+            loadProspects();
+        }
+
+        function openManualAdd() { document.getElementById('addModal').style.display = 'flex'; }
+        function closeManualAdd() { document.getElementById('addModal').style.display = 'none'; }
+        async function saveManualProspect() {
+            const name = document.getElementById('addName').value.trim();
+            if (!name) return alert('請輸入名稱');
+            const d = await hunterApi({
+                action: 'save_prospect',
+                name,
+                platform: document.getElementById('addPlatform').value,
+                url: document.getElementById('addUrl').value.trim(),
+                email: document.getElementById('addEmail').value.trim(),
+                tags: document.getElementById('addTags').value.trim(),
+                snippet: document.getElementById('addSnippet').value.trim()
+            });
+            if (d.success) {
+                ['addName','addUrl','addEmail','addTags','addSnippet'].forEach(id => document.getElementById(id).value = '');
+                closeManualAdd();
+                loadProspects();
+            } else {
+                alert(d.error || '儲存失敗');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!getTok()) {
+                document.getElementById('loginGate').style.display = 'flex';
+            } else {
+                loadProspects();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -13,6 +13,7 @@
             items: [
                 { id: 'inquiries', icon: '📋', text: '客戶詢價管理 (RFQ CRM)', href: '/admin.html?tab=inquiries' },
                 { id: 'leads', icon: '🎯', text: 'B2B 獵線與拓客留證', href: '/admin.html?tab=leads' },
+                { id: 'socialhunter', icon: '🛰️', text: '社群雷達自動找客 (FB/IG/X)', href: '/social-hunter', match: ['/social-hunter', '/social_hunter.html'], badge: '拓客' },
                 { id: 'fbpost', icon: '📢', text: '法寶粉絲頁自動發文', href: '/fb-post.html', match: ['/fb-post.html', '/fb-post'] }
             ]
         },
