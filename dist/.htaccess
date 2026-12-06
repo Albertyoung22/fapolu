@@ -37,10 +37,11 @@ RewriteRule ^api/specs/?$ /api_specs.php [QSA,L]
 # 3. 完美同源代理：將其他 /api/ 請求交由本機 api_proxy.php 代理至最新雲端運算節點
 RewriteRule ^api/(.*)$ /api_proxy.php?route=$1 [QSA,L]
 
-# 4. 乾淨網址支援：點擊 /about, /products, /specs 等自動對應到首頁
+# 4. 乾淨網址支援：點擊 /about, /products, /hakudo, /specs 等自動對應到首頁
+RewriteRule ^hakudo\.html$ /hakudo [R=301,L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^(about|network|products|specs|machining|cases|tech|contact)/?$ /index.html [L,QSA]
+RewriteRule ^(about|network|products|hakudo|specs|machining|cases|tech|contact)/?$ /index.html [L,QSA]
 
 # 4.5 揚州數位轉型整合專屬介紹頁面
 RewriteRule ^yangtech/admin/?$ /yangtech_admin.html [L,QSA]

@@ -2383,6 +2383,7 @@ const PORTAL_PAGES = [
     { id: 'about', path: '/about', short: '關於我們', label: '關於我們 · 成立概要與願景' },
     { id: 'network', path: '/network', short: '服務網絡', label: '全台北中南服務網絡' },
     { id: 'products', path: '/products', short: '旗艦材料', label: '精選旗艦材料與壓花板圖鑑' },
+    { id: 'hakudo', path: '/hakudo', short: '日系高精密材料', label: '日系高精密材料專區 · YH / High Spec / HA / ECO' },
     { id: 'specs', path: '/specs', short: '現貨規格', label: '現貨規格與現有模具檢索' },
     { id: 'machining', path: '/machining', short: '精密加工', label: '高階精密加工與實品圖鑑' },
     { id: 'cases', path: '/cases', short: '代表實績', label: '半導體與航太代表實績' },
@@ -2400,6 +2401,7 @@ window.getPageLabel = function (pageId, type = 'label') {
             'about': { short: '關於我們', label: '關於我們 · 成立概要與願景' },
             'network': { short: '服務網絡', label: '全台北中南服務網絡' },
             'products': { short: '旗艦材料', label: '精選旗艦材料與壓花板圖鑑' },
+            'hakudo': { short: '日系高精密材料', label: '日系高精密材料專區 · YH / High Spec / HA / ECO' },
             'specs': { short: '現貨規格', label: '現貨規格與現有模具檢索' },
             'machining': { short: '精密加工', label: '高階精密加工與實品圖鑑' },
             'cases': { short: '代表實績', label: '半導體與航太代表實績' },
@@ -2411,6 +2413,7 @@ window.getPageLabel = function (pageId, type = 'label') {
             'about': { short: 'About Us', label: 'About FAPO · History & Vision' },
             'network': { short: 'Network', label: 'Nationwide Logistics & Branches' },
             'products': { short: 'Materials', label: 'Flagship Aluminum & Alloys' },
+            'hakudo': { short: 'JP Precision', label: 'Japanese High-Precision Materials · YH / High Spec / HA / ECO' },
             'specs': { short: 'Stock Specs', label: 'Inventory & Mold Specs Explorer' },
             'machining': { short: 'Machining', label: 'High-End Precision Machining' },
             'cases': { short: 'Case Studies', label: 'Track Record & Industry Cases' },
@@ -2422,6 +2425,7 @@ window.getPageLabel = function (pageId, type = 'label') {
             'about': { short: '会社概要', label: '会社概要 · 沿革と将来ビジョン' },
             'network': { short: '拠点網', label: '台湾全域サービス物流拠点' },
             'products': { short: '旗艦材料', label: '厳選旗艦アルミニウム材料' },
+            'hakudo': { short: '日系高精密', label: '日系高精密材料特設 · YH / High Spec / HA / ECO' },
             'specs': { short: '在庫規格', label: '常備在庫・金型スペック検索' },
             'machining': { short: '精密加工', label: '高度精密加工・表面エンジニアリング' },
             'cases': { short: '実績紹介', label: '半導体・航空宇宙主要実績' },
@@ -2433,6 +2437,7 @@ window.getPageLabel = function (pageId, type = 'label') {
             'about': { short: '회사소개', label: '회사소개 · 연혁 및 비전' },
             'network': { short: '거점망', label: '대만 전국 물류 및 서비스 거점' },
             'products': { short: '주요소재', label: '엄선된 주요 알루미늄 합금' },
+            'hakudo': { short: '일본 정밀소재', label: '일본 고정밀 알루미늄 소재 · YH / High Spec / HA / ECO' },
             'specs': { short: '재고규격', label: '재고 규격 및 보유 금형 검색' },
             'machining': { short: '정밀가공', label: '초정밀 가공 및 표면처리' },
             'cases': { short: '대표실적', label: '반도체 및 항공우주 주요실적' },
@@ -2491,6 +2496,9 @@ function initPageRouter() {
             return { pageId: hashId, replaceUrl: true };
         }
         const cleanPath = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+        if (cleanPath === '/hakudo.html') {
+            return { pageId: 'hakudo', replaceUrl: true };
+        }
         const matched = PORTAL_PAGES.find(p => p.path === cleanPath);
         if (matched) {
             return { pageId: matched.id, replaceUrl: false };
