@@ -185,10 +185,12 @@
                 <p>自動搜尋 FB、IG、X、Threads、LinkedIn 上日常工作或創作會用到鋁合金／銅材／鋁擠型的<b>個人（工程師、改裝玩家、露營 DIY、創客、個人工作室）與企業買家</b>，一鍵生成 AI 破冰私訊或自動寄出開發信。</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-amber" onclick="openManualAdd()">➕ 手動建檔潛客</button>
-                <a href="/admin.html?tab=linecampaigns" class="btn" style="background:#fff;color:#0f766e;border-color:#fff;">📣 前往 LINE 群發</a>
+                <button type="button" id="btnAutoPilot" class="btn" style="background:#f59e0b;color:#1f1b16;border-color:#f59e0b;font-weight:900;padding:9px 15px;" onclick="runAutoPilot()">⚡ 一鍵全自動找客＋寫訊＋寄信</button>
+                <button type="button" class="btn" style="background:#2563eb;color:#fff;border-color:#2563eb;" onclick="openRapidDmQueue()">🚀 極速連發待私訊佇列</button>
+                <button type="button" class="btn" style="background:#fff;color:#0f766e;border-color:#fff;" onclick="openManualAdd()">➕ 手動建檔</button>
             </div>
         </div>
+        <div id="autoPilotBanner" style="display:none;background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46;border-radius:11px;padding:11px 14px;margin-bottom:12px;font-size:0.84rem;font-weight:700;"></div>
 
         <div class="policy-bar">
             💡 <b>防封號安全機制說明：</b>Facebook／Instagram／X 官方政策禁止對陌生人使用機器人自動群發冷私訊（強制外掛發送極易被鎖帳號）。本系統採業界最安全的<b>「雙軌模式」</b>：① <b>後端自動雷達找客＋入庫</b>；② 社群平台採用<b>「AI 客製話術 ➔ 1 鍵複製並直開私訊頁」</b>安全手動發送，而具備公開 Email 的潛客則可直接<b>後端自動寄出開發信</b>，並引導客戶加入 <b>@884klius</b> 進入 LINE 長期追蹤。
@@ -324,8 +326,9 @@
                 <input id="dmEmailSubj" class="inp" value="【法寶實業】北中南四廠鋁合金現貨精切・誠摯毛遂自薦" placeholder="Email 主旨">
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end;">
-                <button type="button" class="btn" onclick="copyOnlyDm()">📋 僅複製文字</button>
-                <button type="button" class="btn btn-teal" onclick="copyAndOpenSocial()">🚀 複製並開社群頁私訊（標記已私訊）</button>
+                <button type="button" class="btn" onclick="copyOnlyDm()">📋 僅複製</button>
+                <button type="button" class="btn btn-teal" onclick="copyAndOpenSocial(false)">🚀 複製並開社群頁私訊</button>
+                <button type="button" class="btn btn-amber" onclick="copyAndOpenSocial(true)">⏭️ 送出並跳下一位</button>
                 <button type="button" id="btnModalSendEmail" class="btn btn-blue" style="display:none;" onclick="sendSingleEmail()">📧 自動寄出 Email</button>
             </div>
         </div>
@@ -588,15 +591,20 @@
             await navigator.clipboard.writeText(txt);
             alert('已複製訊息到剪貼簿！');
         }
-        async function copyAndOpenSocial() {
+        async function copyAndOpenSocial(advanceNext = false) {
             const p = PROSPECTS.find(x => x.id === ACTIVE_DM_ID);
             const txt = document.getElementById('dmText').value.trim();
             if (!p || !txt) return;
             try { await navigator.clipboard.writeText(txt); } catch (_) {}
             await hunterApi({ action: 'update_status', id: p.id, status: 'dm_sent', dm_draft: txt });
             if (p.url) window.open(p.url, '_blank', 'noopener');
+            await loadProspects();
+            if (advanceNext) {
+                const next = PROSPECTS.find(x => (x.status || 'new') === 'new');
+                if (next) { openDmModal(next.id); return; }
+                alert('🎉 佇列中的所有潛客都已處理完畢！');
+            }
             closeDmModal();
-            loadProspects();
         }
         async function sendSingleEmail() {
             const txt = document.getElementById('dmText').value.trim();
@@ -644,6 +652,41 @@
             } else {
                 alert(d.error || '儲存失敗');
             }
+        }
+
+        async function runAutoPilot() {
+            const btn = document.getElementById('btnAutoPilot');
+            const banner = document.getElementById('autoPilotBanner');
+            const plats = [...document.querySelectorAll('.scan-plat:checked')].map(el => el.value);
+            const reg = (document.getElementById('scanRegion').value || '台灣').trim();
+            btn.disabled = true;
+            btn.textContent = '⚡ 全自動掃描＋AI 寫訊中...';
+            banner.style.display = 'block';
+            banner.textContent = '🛰️ 正在自動輪詢企業＋個人買家關鍵字（CNC、鋁板、鋁擠型、改裝/露營 DIY），自動去重、產出專屬破冰話術，並對含 Email 名單自動寄出開發信...';
+            try {
+                const d = await hunterApi({
+                    action: 'autopilot',
+                    region: reg,
+                    platforms: plats.length ? plats : ['facebook', 'instagram', 'x', 'linkedin'],
+                    auto_send_email: true,
+                    max_emails: 10
+                });
+                if (d.success) {
+                    banner.innerHTML = `✅ <b>一鍵全自動執行完成！</b>新抓入 <b>${d.added_count}</b> 筆潛客、自動備妥 <b>${d.drafted_count}</b> 則專屬話術、自動寄出 <b>${d.emailed_count}</b> 封開發信；目前尚有 <b>${d.dm_ready}</b> 位社群潛客已寫好話術，點右上「<b>🚀 極速連發待私訊佇列</b>」即可 1 鍵逐位送出！`;
+                    await loadProspects();
+                } else if (d.auth !== false) {
+                    banner.textContent = '❌ 執行失敗：' + (d.error || '未知錯誤');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '⚡ 一鍵全自動找客＋寫訊＋寄信';
+            }
+        }
+
+        function openRapidDmQueue() {
+            const next = PROSPECTS.find(p => (p.status || 'new') === 'new');
+            if (!next) return alert('目前所有潛客都已聯繫完畢！請按「⚡ 一鍵全自動找客」補充新名單。');
+            openDmModal(next.id);
         }
 
         window.addEventListener('DOMContentLoaded', () => {

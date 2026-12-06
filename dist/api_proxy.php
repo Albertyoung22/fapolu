@@ -1166,6 +1166,111 @@ if ($route === 'admin/social-hunter') {
             exit;
         }
 
+        if ($action === 'autopilot') {
+            $auto_send_email = !empty($json_input['auto_send_email']);
+            $max_emails = max(1, min(30, intval($json_input['max_emails'] ?? 10)));
+            $region = trim((string)($json_input['region'] ?? ($hunter_cfg['region'] ?? '台灣')));
+            $default_packs = array(
+                'CNC 鋁合金 加工',
+                '6061 鋁板 裁切',
+                '鋁擠型 自動化設備',
+                '機車改裝 CNC 鋁塊',
+                '露營車 鋁擠型 DIY'
+            );
+            $packs = !empty($json_input['keywords']) && is_array($json_input['keywords'])
+                ? array_slice(array_values(array_filter(array_map('trim', $json_input['keywords']))), 0, 4)
+                : array_slice($default_packs, 0, 3);
+            $platforms = !empty($json_input['platforms']) && is_array($json_input['platforms'])
+                ? array_values($json_input['platforms'])
+                : array('facebook', 'instagram', 'x', 'linkedin');
+            $site_map = array(
+                'facebook' => array('site' => 'site:facebook.com', 'domains' => array('facebook.com', 'm.facebook.com', 'www.facebook.com')),
+                'instagram' => array('site' => 'site:instagram.com', 'domains' => array('instagram.com', 'www.instagram.com')),
+                'x' => array('site' => 'site:x.com', 'domains' => array('x.com', 'twitter.com', 'www.x.com')),
+                'threads' => array('site' => 'site:threads.net', 'domains' => array('threads.net', 'threads.com', 'www.threads.net', 'www.threads.com')),
+                'linkedin' => array('site' => 'site:linkedin.com', 'domains' => array('linkedin.com', 'tw.linkedin.com', 'www.linkedin.com'))
+            );
+            $existing_urls = array();
+            foreach ($prospects as $ep) {
+                $eu = rtrim(strtolower((string)($ep['url'] ?? '')), '/');
+                if ($eu !== '') $existing_urls[$eu] = true;
+            }
+            $added_count = 0; $drafted_count = 0; $emailed_count = 0;
+            foreach ($packs as $kw) {
+                foreach ($platforms as $pl) {
+                    if (!isset($site_map[$pl])) continue;
+                    $q = $site_map[$pl]['site'] . ' ' . $kw . ($region !== '' ? (' ' . $region) : '');
+                    $hits = fapo_sh_bing_rss_search($q, $site_map[$pl]['domains'], 5);
+                    foreach ($hits as $h) {
+                        $norm_u = rtrim(strtolower($h['url']), '/');
+                        if ($norm_u === '' || isset($existing_urls[$norm_u])) continue;
+                        $existing_urls[$norm_u] = true;
+                        $combined = $h['title'] . ' ' . $h['snippet'];
+                        $email = '';
+                        if (preg_match('/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/', $combined, $em)) {
+                            $email = strtolower($em[0]);
+                        }
+                        $ttype = fapo_sh_detect_target_type($h['title'], $h['url'], $h['snippet']);
+                        $item = array(
+                            'id' => 'SH-' . date('YmdHis') . '-' . substr(md5($norm_u), 0, 5),
+                            'name' => mb_substr($h['title'], 0, 80, 'UTF-8'),
+                            'target_type' => $ttype,
+                            'platform' => fapo_sh_detect_platform($h['url']),
+                            'url' => $h['url'],
+                            'snippet' => mb_substr($h['snippet'], 0, 240, 'UTF-8'),
+                            'email' => $email,
+                            'phone' => '',
+                            'tags' => fapo_sh_infer_tags($combined),
+                            'status' => 'new',
+                            'source_query' => $kw,
+                            'discovered_at' => date('Y-m-d H:i:s'),
+                            'last_contacted_at' => '',
+                            'dm_draft' => '',
+                            'note' => ''
+                        );
+                        $item['dm_draft'] = fapo_sh_build_dm($item, $ttype === 'individual' ? 'personal' : 'pro');
+                        $drafted_count++;
+                        array_unshift($prospects, $item);
+                        $added_count++;
+                    }
+                }
+            }
+            // Also auto-draft any existing 'new' prospects that don't have a draft yet, and optionally auto-send emails
+            foreach ($prospects as $i => $p) {
+                if (($p['status'] ?? 'new') !== 'new') continue;
+                if (empty($p['dm_draft'])) {
+                    $tt = ($p['target_type'] ?? 'company') === 'individual' ? 'personal' : 'pro';
+                    $prospects[$i]['dm_draft'] = fapo_sh_build_dm($p, $tt);
+                    $drafted_count++;
+                }
+                if ($auto_send_email && $emailed_count < $max_emails && !empty($p['email']) && filter_var($p['email'], FILTER_VALIDATE_EMAIL)) {
+                    $subj = '=?UTF-8?B?' . base64_encode('【法寶實業】鋁合金現貨精切（1片起切）・誠摯毛遂自薦') . '?=';
+                    $headers = "From: =?UTF-8?B?" . base64_encode('法寶實業有限公司 FAPO') . "?= <noreply@fapolu.com.tw>\r\n"
+                             . "Reply-To: betty@fapolu.com.tw\r\n"
+                             . "MIME-Version: 1.0\r\n"
+                             . "Content-Type: text/plain; charset=UTF-8\r\n";
+                    if (@mail($p['email'], $subj, $prospects[$i]['dm_draft'], $headers)) {
+                        $prospects[$i]['status'] = 'dm_sent';
+                        $prospects[$i]['last_contacted_at'] = date('Y-m-d H:i:s');
+                        $emailed_count++;
+                    }
+                }
+            }
+            if (count($prospects) > 400) $prospects = array_slice($prospects, 0, 400);
+            save_json_data($prospects_file, $prospects);
+            $dm_ready = 0;
+            foreach ($prospects as $p) { if (($p['status'] ?? 'new') === 'new') $dm_ready++; }
+            echo json_encode(array(
+                'success' => true,
+                'added_count' => $added_count,
+                'drafted_count' => $drafted_count,
+                'emailed_count' => $emailed_count,
+                'dm_ready' => $dm_ready,
+                'total' => count($prospects)
+            ), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
         if ($action === 'save_config') {
             $hunter_cfg['keywords'] = array_values(array_filter(array_map('trim', (array)($json_input['keywords'] ?? $hunter_cfg['keywords']))));
             $hunter_cfg['platforms'] = array_values(array_filter(array_map('trim', (array)($json_input['platforms'] ?? $hunter_cfg['platforms']))));
