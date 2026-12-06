@@ -1547,26 +1547,32 @@
                 <div style="font-size:1.25rem;font-weight:900;">📣 LINE 行銷群發中心</div>
                 <div style="opacity:.9;font-size:.86rem;margin-top:5px;">受眾分群、訊息預覽、立即發送與活動紀錄。只有已同意接收的聯絡人會進入可發送名單。</div>
             </div>
-            <div style="display:grid;grid-template-columns:minmax(280px,.9fr) minmax(360px,1.1fr);gap:16px;align-items:start;">
-                <section style="background:#fff;border:1px solid #d8e7e4;border-radius:12px;padding:16px;">
+            <div style="display:grid;grid-template-columns:minmax(420px,1.15fr) minmax(340px,.85fr);gap:16px;align-items:start;">
+                <section style="background:#fff;border:1px solid #d8e7e4;border-radius:12px;padding:14px;">
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                        <h3 style="margin:0;color:#115e59;">📋 @884klius 最近對話客人總表 ＆ 受眾</h3>
-                        <button class="btn btn-sm" type="button" onclick="loadLineCampaigns()">🔄 同步最新客人</button>
+                        <h3 style="margin:0;color:#115e59;font-size:1rem;">📋 @884klius 最近對話客人總表 ＆ 受眾</h3>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                            <span id="campaignAudienceCount" style="font-size:.78rem;color:#0f766e;font-weight:700;white-space:nowrap;"></span>
+                            <button class="btn btn-sm" type="button" onclick="loadLineCampaigns()">🔄 同步</button>
+                        </div>
                     </div>
-                    <div style="display:grid;gap:8px;margin-bottom:14px;">
-                        <input id="campaignContactName" class="input-control" placeholder="顯示名稱（點下方客人「✏️ 標記」可自動帶入）">
-                        <input id="campaignContactUid" class="input-control" placeholder="LINE User ID（U 開頭）">
-                        <input id="campaignContactTags" class="input-control" placeholder="標籤，例如：VIP熟客,鋁板,CNC加工">
-                        <label style="font-size:.85rem;display:flex;gap:8px;align-items:center;"><input id="campaignContactOptIn" type="checkbox" checked> 允許接收行銷推播訊息</label>
-                        <button class="btn btn-emerald" type="button" onclick="saveCampaignContact()">💾 儲存標籤／受眾狀態</button>
+                    <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+                        <input id="campaignContactSearch" class="input-control" style="flex:1;min-width:120px;padding:5px 8px;font-size:.8rem;" placeholder="🔍 搜尋姓名／訊息..." oninput="renderCampaignContacts()">
+                        <select id="campaignTagFilter" class="input-control" style="width:auto;min-width:120px;padding:5px 8px;font-size:.8rem;" onchange="renderCampaignContacts()"><option value="">全部標籤</option></select>
+                        <button class="btn btn-sm" type="button" style="padding:4px 8px;font-size:.76rem;" onclick="toggleAllCampaignRecipients(true)">☑️ 全選</button>
+                        <button class="btn btn-sm" type="button" style="padding:4px 8px;font-size:.76rem;" onclick="toggleAllCampaignRecipients(false)">☐ 清除</button>
                     </div>
-                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
-                        <select id="campaignTagFilter" class="input-control" style="flex:1;min-width:130px;" onchange="renderCampaignContacts()"><option value="">全部標籤</option></select>
-                        <button class="btn btn-sm" type="button" onclick="toggleAllCampaignRecipients(true)">☑️ 全選</button>
-                        <button class="btn btn-sm" type="button" onclick="toggleAllCampaignRecipients(false)">☐ 清除</button>
-                        <span id="campaignAudienceCount" style="font-size:.8rem;color:#0f766e;font-weight:700;white-space:nowrap;"></span>
-                    </div>
-                    <div id="campaignContactsList" style="display:grid;gap:7px;max-height:460px;overflow:auto;"></div>
+                    <div id="campaignContactsList" style="border:1px solid #d8e7e4;border-radius:9px;max-height:420px;overflow-y:auto;background:#fff;"></div>
+                    <details id="campaignContactEditor" style="margin-top:10px;border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;background:#f8fafc;">
+                        <summary style="cursor:pointer;font-size:.82rem;font-weight:700;color:#0f766e;">✏️ 編輯客人標籤／手動新增聯絡人</summary>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+                            <input id="campaignContactName" class="input-control" style="padding:6px 8px;font-size:.8rem;" placeholder="顯示名稱">
+                            <input id="campaignContactUid" class="input-control" style="padding:6px 8px;font-size:.8rem;" placeholder="LINE User ID（U 開頭）">
+                            <input id="campaignContactTags" class="input-control" style="grid-column:1 / -1;padding:6px 8px;font-size:.8rem;" placeholder="標籤（逗號分隔），例如：VIP熟客,鋁板,CNC加工">
+                            <label style="font-size:.8rem;display:flex;gap:6px;align-items:center;"><input id="campaignContactOptIn" type="checkbox" checked> 允許接收推播</label>
+                            <button class="btn btn-emerald btn-sm" type="button" onclick="saveCampaignContact()">💾 儲存標記</button>
+                        </div>
+                    </details>
                 </section>
                 <section style="background:#fff;border:1px solid #d8e7e4;border-radius:12px;padding:16px;">
                     <h3 style="margin:0 0 12px;color:#115e59;">建立訊息活動</h3>
@@ -4007,6 +4013,8 @@ function doPost(e) {
         function pickCampaignContactForEdit(uid) {
             const c = LINE_CAMPAIGN_CONTACTS.find(x => x.user_id === uid);
             if (!c) return;
+            const ed = document.getElementById('campaignContactEditor');
+            if (ed) ed.open = true;
             document.getElementById('campaignContactName').value = c.name || '';
             document.getElementById('campaignContactUid').value = c.user_id || '';
             document.getElementById('campaignContactTags').value = (c.tags || []).join(', ');
@@ -4018,22 +4026,35 @@ function doPost(e) {
         }
         function renderCampaignContacts() {
             const box = document.getElementById('campaignContactsList'); if (!box) return;
-            const tag = document.getElementById('campaignTagFilter').value;
-            const list = LINE_CAMPAIGN_CONTACTS.filter(c => !tag || (c.tags || []).includes(tag));
+            const tag = (document.getElementById('campaignTagFilter') || {}).value || '';
+            const kw = ((document.getElementById('campaignContactSearch') || {}).value || '').trim().toLowerCase();
+            const list = LINE_CAMPAIGN_CONTACTS.filter(c => {
+                if (tag && !(c.tags || []).includes(tag)) return false;
+                if (kw) {
+                    const hay = ((c.name || '') + ' ' + (c.last_msg || '') + ' ' + (c.tags || []).join(' ')).toLowerCase();
+                    if (!hay.includes(kw)) return false;
+                }
+                return true;
+            });
             document.getElementById('campaignAudienceCount').textContent = '共 ' + list.length + ' 位（' + list.filter(c => c.opted_in).length + ' 位可發）';
-            box.innerHTML = list.length ? list.map(c => {
-                const msgPreview = c.last_msg ? '<div style="font-size:.74rem;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;">💬 ' + escapeHtml(c.last_msg) + '</div>' : '';
-                const timeBadge = c.last_at ? '<span style="font-size:.7rem;color:#94a3b8;margin-left:6px;">' + escapeHtml(String(c.last_at).slice(5, 16)) + '</span>' : '';
-                return '<div style="display:flex;gap:8px;align-items:flex-start;border:1px solid #d8e7e4;border-radius:9px;padding:9px;background:' + (c.opted_in ? '#f0fdfa' : '#f8fafc') + '">' +
-                    '<input type="checkbox" class="campaign-recipient" style="margin-top:4px;" data-uid="' + escapeHtml(c.user_id) + '" ' + (c.opted_in ? '' : 'disabled') + '>' +
-                    '<div style="flex:1;min-width:0;">' +
-                        '<div><b>' + escapeHtml(c.name || 'LINE 客戶') + '</b>' + timeBadge + '</div>' +
-                        '<div style="font-size:.74rem;color:#0f766e;margin-top:2px;">🏷️ ' + (escapeHtml((c.tags || []).join(' · ')) || '未分類') + ' ｜ ' + (c.opted_in ? '✅ 可發送' : '⛔ 已排除') + '</div>' +
-                        msgPreview +
-                    '</div>' +
-                    '<button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:.73rem;flex-shrink:0;" onclick="pickCampaignContactForEdit(\'' + escapeHtml(c.user_id) + '\')">✏️ 標記</button>' +
+            box.innerHTML = list.length ? list.map((c, i) => {
+                const tagsArr = (c.tags || []).filter(t => t !== '@884klius最近對話');
+                const tagHtml = tagsArr.length
+                    ? tagsArr.slice(0, 2).map(t => '<span style="font-size:.68rem;padding:1px 5px;border-radius:99px;background:#ccfbf1;color:#0f766e;white-space:nowrap;">' + escapeHtml(t) + '</span>').join('')
+                    : '<span style="font-size:.68rem;padding:1px 5px;border-radius:99px;background:#f1f5f9;color:#64748b;white-space:nowrap;">對話客</span>';
+                const timeStr = c.last_at ? escapeHtml(String(c.last_at).slice(5, 16)) : '';
+                const msgText = c.last_msg ? escapeHtml(c.last_msg) : '';
+                const rowBg = !c.opted_in ? '#f8fafc' : (i % 2 === 0 ? '#ffffff' : '#f7fdfb');
+                return '<div style="display:flex;align-items:center;gap:7px;padding:6px 9px;border-bottom:1px solid #e6f0ee;background:' + rowBg + ';font-size:.8rem;line-height:1.25;">' +
+                    '<input type="checkbox" class="campaign-recipient" style="margin:0;flex-shrink:0;" data-uid="' + escapeHtml(c.user_id) + '" ' + (c.opted_in ? '' : 'disabled') + '>' +
+                    '<span title="' + escapeHtml(c.name || 'LINE 客戶') + '" style="font-weight:700;color:#0f172a;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;">' + escapeHtml(c.name || 'LINE 客戶') + '</span>' +
+                    tagHtml +
+                    '<span title="' + msgText + '" style="flex:1;min-width:0;color:#64748b;font-size:.73rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (msgText || '—') + '</span>' +
+                    '<span style="font-size:.68rem;color:#94a3b8;white-space:nowrap;flex-shrink:0;">' + timeStr + '</span>' +
+                    '<span title="' + (c.opted_in ? '可發送' : '已排除') + '" style="font-size:.75rem;flex-shrink:0;">' + (c.opted_in ? '✅' : '⛔') + '</span>' +
+                    '<button type="button" class="btn btn-sm" title="編輯標籤／推播狀態" style="padding:1px 6px;font-size:.7rem;line-height:1.3;flex-shrink:0;" onclick="pickCampaignContactForEdit(\'' + escapeHtml(c.user_id) + '\')">✏️</button>' +
                 '</div>';
-            }).join('') : '<div style="color:#64748b;padding:16px;text-align:center;">尚無符合條件的受眾。</div>';
+            }).join('') : '<div style="color:#64748b;padding:14px;text-align:center;font-size:.82rem;">尚無符合條件的受眾。</div>';
         }
         function renderCampaignHistory() { const box = document.getElementById('campaignHistory'); if (!box) return; box.innerHTML = LINE_CAMPAIGNS.slice(0, 8).map(c => '<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;font-size:.82rem;"><b>' + escapeHtml(c.title || '未命名活動') + '</b> <span style="color:#0f766e">' + escapeHtml(c.status || '') + '</span><br><span style="color:#64748b">' + escapeHtml(c.sent_at || c.created_at || '') + ' · ' + (c.recipient_count || 0) + ' 位</span></div>').join('') || '<div style="color:#64748b">尚無發送紀錄。</div>'; }
         function updateCampaignPreview() { const e = document.getElementById('campaignPreview'), t = document.getElementById('campaignText'); if (e && t) e.textContent = t.value.trim() || '訊息預覽會顯示在這裡'; }
