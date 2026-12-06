@@ -818,15 +818,32 @@ if ($route === 'admin/social-hunter') {
                 'CNC加工廠' => array('cnc', '銑床', '車床', '加工廠', '五軸', '精密加工'),
                 '自動化設備' => array('自動化', '機構', '設備', '機械設計', '治具', '夾具'),
                 '模具/表面處理' => array('模具', '陽極', '放電', '散熱'),
-                '銅合金' => array('紅銅', '黃銅', '銅棒', '銅板', 'c1100', 'c3604')
+                '銅合金' => array('紅銅', '黃銅', '銅棒', '銅板', 'c1100', 'c3604'),
+                '汽機車改裝DIY' => array('改裝', '重機', '機車', '汽車', '卡鉗', '後移', '避震'),
+                '露營/車宿DIY' => array('露營', '車宿', '床架', '置物架', '貨車', 'diy'),
+                '創客/工程師' => array('創客', 'maker', '3d列印', '機器人', '無人機', 'solidworks', '工程師', '專題', '打樣')
             );
             foreach ($map as $lbl => $kws) {
                 foreach ($kws as $kw) {
                     if (strpos($t, $kw) !== false) { $tags[] = $lbl; break; }
                 }
             }
-            if (empty($tags)) $tags[] = '潛在金屬買家';
+            if (empty($tags)) $tags[] = '潛在鋁材買家';
             return array_slice($tags, 0, 4);
+        }
+        function fapo_sh_detect_target_type($title, $url, $snippet) {
+            $all = mb_strtolower($title . ' ' . $snippet, 'UTF-8');
+            if (preg_match('/有限公司|股份有限公司|企業社|工業社|精密工業|科技有限公司|製造廠|機械廠|加工廠/u', $all)) {
+                return 'company';
+            }
+            $u = strtolower((string)$url);
+            if (strpos($u, 'instagram.com') !== false || strpos($u, 'x.com') !== false || strpos($u, 'threads.net') !== false || strpos($u, 'linkedin.com/in/') !== false) {
+                return 'individual';
+            }
+            if (preg_match('/diy|改裝|露營|車宿|創客|maker|工程師|專題|玩家|個人|分享|開箱|自製/u', $all)) {
+                return 'individual';
+            }
+            return 'company';
         }
         function fapo_sh_bing_rss_search($query, $required_domains = array(), $limit = 10) {
             $spam_re = '/娛樂城|百家樂|現金版|運彩|博弈|老虎機|六合彩|彩票|球版|賭場|色情/u';
@@ -904,6 +921,9 @@ if ($route === 'admin/social-hunter') {
             $name = trim((string)($p['name'] ?? '您好'));
             $short_name = mb_substr(preg_replace('/\s*[-|｜].*$/u', '', $name), 0, 18, 'UTF-8') ?: '您好';
             $tags = !empty($p['tags']) && is_array($p['tags']) ? implode('、', array_slice($p['tags'], 0, 2)) : '鋁合金板材與棒管';
+            if ($tone === 'personal') {
+                return "嗨 {$short_name} 您好！看到您的分享很有共鳴，與 {$tags} 很相關，順手打聲招呼～\n\n我們是【法寶實業】，專賣 6061／7075／5052 鋁板、鋁棒、鋁管與工業鋁擠型，最方便的是「1 片、1 支就能零切」，沒有最低起訂量，個人打樣、改裝或 DIY 都能直接幫您裁好寄出！\n\n平常如果需要查尺寸重量或快速問價，可以加我們 24H LINE 智慧估價：@884klius（打尺寸或傳草圖就會自動回覆），留著備用參考！";
+            }
             if ($tone === 'urgent') {
                 return "{$short_name} 您好！看到貴司近期在關注 {$tags} 相關加工與設計，打擾您 10 秒鐘～\n\n我們是【法寶實業】，北中南四廠直營（台北／台中／台南）鋁合金與銅材現貨供應商，專做 6061／7075／5052 鋁板、無縫鋁管、鋁擠型與客製精準裁切，小量打樣與急件都可當日／隔日發貨。\n\n若後續有急料調度或想比價試算重量，歡迎直接加我們 24H 智慧估價官方 LINE：@884klius（傳圖或打尺寸就會自動報價），祝您生意興隆！";
             }
@@ -964,6 +984,7 @@ if ($route === 'admin/social-hunter') {
                     $item = array(
                         'id' => 'SH-' . date('YmdHis') . '-' . substr(md5($norm_u), 0, 5),
                         'name' => mb_substr($h['title'], 0, 80, 'UTF-8'),
+                        'target_type' => fapo_sh_detect_target_type($h['title'], $h['url'], $h['snippet']),
                         'platform' => fapo_sh_detect_platform($h['url']),
                         'url' => $h['url'],
                         'snippet' => mb_substr($h['snippet'], 0, 240, 'UTF-8'),
@@ -1019,6 +1040,7 @@ if ($route === 'admin/social-hunter') {
                 $item = array(
                     'id' => 'SH-' . date('YmdHis') . '-' . substr(md5($name . microtime()), 0, 5),
                     'name' => $name,
+                    'target_type' => trim((string)($json_input['target_type'] ?? 'individual')),
                     'platform' => $platform,
                     'url' => $url,
                     'snippet' => trim((string)($json_input['snippet'] ?? '')),
@@ -1081,7 +1103,7 @@ if ($route === 'admin/social-hunter') {
                 $ai_cfg = json_decode(@file_get_contents($ai_cfg_path), true) ?: array();
                 $gkey = trim((string)($ai_cfg['groq_api_key'] ?? ''));
                 if ($gkey !== '') {
-                    $tone_desc = $tone === 'urgent' ? '切入小量打樣與急件精切交期' : ($tone === 'line' ? '輕鬆分享 24H LINE 智慧估價工具 @884klius' : '專業工業材料顧問禮貌破冰');
+                    $tone_desc = $tone === 'personal' ? '輕鬆友善、對個人工程師/玩家/工作室介紹 1 片也能零切不限最低量（不要稱呼貴司）' : ($tone === 'urgent' ? '切入小量打樣與急件精切交期' : ($tone === 'line' ? '輕鬆分享 24H LINE 智慧估價工具 @884klius' : '專業工業材料顧問禮貌破冰'));
                     $prompt = "請用繁體中文幫台灣鋁合金供應商【法寶實業】寫一則 120 字以內的社群私訊（語氣：{$tone_desc}），自然不推銷、不浮誇，結尾附官方 LINE @884klius。\n對象名稱：{$target['name']}\n平台：{$target['platform']}\n簡介/貼文：{$target['snippet']}\n可能需求：" . implode('、', (array)($target['tags'] ?? array()));
                     $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
                     curl_setopt($ch, CURLOPT_POST, true);

@@ -181,8 +181,8 @@
     <main class="main-wrap">
         <div class="hero-banner">
             <div>
-                <h2>🛰️ 跨社群精準找客（CNC 加工・自動化設備・鋁擠型・模具・航太無人機）</h2>
-                <p>自動搜尋 FB、IG、X、Threads、LinkedIn 上公開討論或從事鋁合金／CNC／機構設計的潛在買家，一鍵生成 AI 破冰私訊，並支援有公開 Email 者後端自動發送開發信。</p>
+                <h2>🛰️ 跨社群精準找客（企業工廠 ＋ 個人工程師／玩家／工作室）</h2>
+                <p>自動搜尋 FB、IG、X、Threads、LinkedIn 上日常工作或創作會用到鋁合金／銅材／鋁擠型的<b>個人（工程師、改裝玩家、露營 DIY、創客、個人工作室）與企業買家</b>，一鍵生成 AI 破冰私訊或自動寄出開發信。</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-amber" onclick="openManualAdd()">➕ 手動建檔潛客</button>
@@ -210,12 +210,21 @@
                 <span id="scanStatus" style="font-size:0.78rem;color:#0f766e;"></span>
             </div>
             <div class="preset-row">
-                <button type="button" class="preset-chip" onclick="usePreset('6061 鋁板 CNC 加工')">⚙️ CNC 精密加工廠 (6061/7075)</button>
-                <button type="button" class="preset-chip" onclick="usePreset('自動化設備 機構設計 鋁擠型')">🤖 自動化設備／機構工程師</button>
+                <span style="font-size:0.75rem;font-weight:800;color:#475569;align-self:center;">🏭 企業／工廠：</span>
+                <button type="button" class="preset-chip" onclick="usePreset('6061 鋁板 CNC 加工')">⚙️ CNC 精密加工廠</button>
+                <button type="button" class="preset-chip" onclick="usePreset('自動化設備 機構設計 鋁擠型')">🤖 自動化設備商</button>
                 <button type="button" class="preset-chip" onclick="usePreset('鋁擠型 機台外框 無塵室')">📐 鋁擠型／機台外框</button>
                 <button type="button" class="preset-chip" onclick="usePreset('治具 夾具 模具 陽極處理')">🛠️ 模具／治具／陽極廠</button>
-                <button type="button" class="preset-chip" onclick="usePreset('7075 鋁合金 無人機 自行車 零件')">🛸 無人機／自行車／電動車</button>
-                <button type="button" class="preset-chip" onclick="usePreset('半導體設備 散熱模組 銅板 鋁塊')">🔬 半導體／光電／散熱模組</button>
+                <button type="button" class="preset-chip" onclick="usePreset('半導體設備 散熱模組 銅板 鋁塊')">🔬 半導體／散熱模組</button>
+            </div>
+            <div class="preset-row">
+                <span style="font-size:0.75rem;font-weight:800;color:#7c2d12;align-self:center;">👤 個人／玩家：</span>
+                <button type="button" class="preset-chip" style="border-color:#fed7aa;background:#fff7ed;color:#9a3412;" onclick="usePreset('機構工程師 SolidWorks 鋁板 打樣')">👨‍🔧 機構工程師 / RD 打樣</button>
+                <button type="button" class="preset-chip" style="border-color:#fed7aa;background:#fff7ed;color:#9a3412;" onclick="usePreset('機車改裝 CNC 6061 7075 鋁塊')">🏍️ 汽機車改裝 / CNC 零件</button>
+                <button type="button" class="preset-chip" style="border-color:#fed7aa;background:#fff7ed;color:#9a3412;" onclick="usePreset('露營車 車宿 鋁擠型 DIY 架')">🏕️ 露營車 / 車宿鋁擠型 DIY</button>
+                <button type="button" class="preset-chip" style="border-color:#fed7aa;background:#fff7ed;color:#9a3412;" onclick="usePreset('創客 Maker 鋁擠型 鋁板 DIY')">🤖 創客 Maker / 3D列印 / 機器人</button>
+                <button type="button" class="preset-chip" style="border-color:#fed7aa;background:#fff7ed;color:#9a3412;" onclick="usePreset('無人機 自行車 7075 鋁合金 自製')">🛸 無人機 / 自行車 / 專題</button>
+                <button type="button" class="preset-chip" style="border-color:#fed7aa;background:#fff7ed;color:#9a3412;" onclick="usePreset('個人工作室 CNC 鋁料 裁切')">🔧 個人 CNC 工作室 / 零切</button>
             </div>
             <div class="plat-row">
                 <span style="color:var(--muted);">掃描平台：</span>
@@ -250,6 +259,11 @@
             </div>
             <div class="filter-bar">
                 <input id="filterSearch" class="inp" style="flex:1;min-width:180px;" placeholder="🔍 搜尋名稱、簡介、Email、標籤..." oninput="renderTable()">
+                <select id="filterType" class="inp" style="width:auto;" onchange="renderTable()">
+                    <option value="">個人＋企業</option>
+                    <option value="individual">👤 個人／玩家／工程師</option>
+                    <option value="company">🏭 企業／工廠</option>
+                </select>
                 <select id="filterPlat" class="inp" style="width:auto;" onchange="renderTable()">
                     <option value="">全部平台</option>
                     <option value="facebook">Facebook</option>
@@ -300,9 +314,10 @@
             </div>
             <div id="dmTargetInfo" style="font-size:0.8rem;color:var(--muted);background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;margin-bottom:10px;"></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                <button type="button" class="btn btn-sm btn-teal" onclick="generateAiDm('pro')">🤖 AI 生成：專業破冰</button>
-                <button type="button" class="btn btn-sm btn-amber" onclick="generateAiDm('urgent')">⚡ AI 生成：急料／小量精切</button>
-                <button type="button" class="btn btn-sm btn-blue" onclick="generateAiDm('line')">💬 AI 生成：引導加 @884klius</button>
+                <button type="button" class="btn btn-sm" style="background:#ea580c;color:#fff;border-color:#ea580c;" onclick="generateAiDm('personal')">🙋 AI：個人／1片起切</button>
+                <button type="button" class="btn btn-sm btn-teal" onclick="generateAiDm('pro')">🤖 AI：企業專業破冰</button>
+                <button type="button" class="btn btn-sm btn-amber" onclick="generateAiDm('urgent')">⚡ AI：急料／小量精切</button>
+                <button type="button" class="btn btn-sm btn-blue" onclick="generateAiDm('line')">💬 AI：引導加 @884klius</button>
             </div>
             <textarea id="dmText" class="inp" rows="7" placeholder="點上方按鈕由 AI 自動撰寫，或直接修改開發話術..."></textarea>
             <div id="dmEmailRow" style="margin-top:8px;display:none;">
@@ -324,7 +339,11 @@
                 <button type="button" class="btn btn-sm" onclick="closeManualAdd()">✕</button>
             </div>
             <div style="display:grid;gap:8px;">
-                <input id="addName" class="inp" placeholder="姓名／公司／粉專名稱（必填）">
+                <input id="addName" class="inp" placeholder="姓名／帳號／公司名稱（必填）">
+                <select id="addTargetType" class="inp">
+                    <option value="individual">👤 個人（工程師／玩家／個人工作室）</option>
+                    <option value="company">🏭 企業／工廠／公司粉專</option>
+                </select>
                 <select id="addPlatform" class="inp">
                     <option value="facebook">Facebook</option>
                     <option value="instagram">Instagram</option>
@@ -463,9 +482,11 @@
         function renderTable() {
             const tb = document.getElementById('prospectTbody');
             const kw = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
+            const tf = (document.getElementById('filterType') || {}).value || '';
             const pf = document.getElementById('filterPlat').value;
             const sf = document.getElementById('filterStatus').value;
             const rows = PROSPECTS.filter(p => {
+                if (tf && (p.target_type || 'company') !== tf) return false;
                 if (pf && p.platform !== pf) return false;
                 if (sf && (p.status || 'new') !== sf) return false;
                 if (kw) {
@@ -480,12 +501,16 @@
             }
             tb.innerHTML = rows.map(p => {
                 const pl = p.platform || 'web';
+                const isInd = (p.target_type === 'individual');
+                const typeBadge = isInd
+                    ? '<span style="display:inline-block;margin-top:3px;padding:1px 6px;border-radius:99px;font-size:0.67rem;font-weight:800;background:#ffedd5;color:#9a3412;">👤 個人</span>'
+                    : '<span style="display:inline-block;margin-top:3px;padding:1px 6px;border-radius:99px;font-size:0.67rem;font-weight:800;background:#e0f2fe;color:#0369a1;">🏭 企業</span>';
                 const tagsHtml = (p.tags || []).map(t => `<span class="tag-pill">${esc(t)}</span>`).join('');
                 const emailHtml = p.email ? `<div style="font-size:0.72rem;color:#2563eb;margin-top:2px;">📧 ${esc(p.email)}</div>` : '';
                 const st = p.status || 'new';
                 return `<tr>
                     <td><input type="checkbox" class="sh-chk" data-id="${esc(p.id)}"></td>
-                    <td><span class="pl-badge pl-${esc(pl)}">${PL_LABEL[pl] || pl}</span></td>
+                    <td><span class="pl-badge pl-${esc(pl)}">${PL_LABEL[pl] || pl}</span><br>${typeBadge}</td>
                     <td style="max-width:380px;">
                         <div style="font-weight:800;color:#0f172a;line-height:1.35;">
                             ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:#0f172a;text-decoration:none;">${esc(p.name)} ↗</a>` : esc(p.name)}
@@ -540,7 +565,7 @@
             document.getElementById('dmEmailRow').style.display = hasEmail ? 'block' : 'none';
             document.getElementById('btnModalSendEmail').style.display = hasEmail ? 'inline-flex' : 'none';
             document.getElementById('dmModal').style.display = 'flex';
-            if (!p.dm_draft) generateAiDm('pro');
+            if (!p.dm_draft) generateAiDm(p.target_type === 'individual' ? 'personal' : 'pro');
         }
         function closeDmModal() { document.getElementById('dmModal').style.display = 'none'; }
 
@@ -605,6 +630,7 @@
             const d = await hunterApi({
                 action: 'save_prospect',
                 name,
+                target_type: document.getElementById('addTargetType').value,
                 platform: document.getElementById('addPlatform').value,
                 url: document.getElementById('addUrl').value.trim(),
                 email: document.getElementById('addEmail').value.trim(),
