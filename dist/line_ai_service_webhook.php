@@ -911,11 +911,25 @@ foreach ($data['events'] as $event) {
 
         // Check per-customer AI mute (真人接手靜音中：不自動回覆，僅保留對話紀錄)
         if (is_ai_muted_for_user($user_id) && $raw_txt_chk !== '#myid' && $raw_txt_chk !== '#查詢ID' && $raw_txt_chk !== '#登記管理員') {
+            $history = get_user_history($user_id);
+            $now_str = date('Y-m-d H:i:s');
             if ($raw_txt_chk !== '') {
-                $history = get_user_history($user_id);
-                $history[] = array('role' => 'user', 'text' => $raw_txt_chk);
-                save_user_history($user_id, $history);
+                $history[] = array('role' => 'user', 'text' => $raw_txt_chk, 'at' => $now_str);
+            } elseif ($msg_type === 'image') {
+                $upload_dir = __DIR__ . '/static/uploads/drawings';
+                if (!file_exists($upload_dir)) @mkdir($upload_dir, 0755, true);
+                $filename = "line_{$msg_id}.jpg";
+                download_message_content($msg_id, $upload_dir . '/' . $filename);
+                $history[] = array('role' => 'user', 'text' => '📸 [客戶傳圖]', 'img_url' => "https://www.fapolu.com.tw/static/uploads/drawings/{$filename}", 'at' => $now_str);
+            } elseif ($msg_type === 'audio') {
+                $audio_dir = __DIR__ . '/static/uploads/audios';
+                if (!file_exists($audio_dir)) @mkdir($audio_dir, 0755, true);
+                download_message_content($msg_id, $audio_dir . "/voice_{$msg_id}.m4a");
+                $history[] = array('role' => 'user', 'text' => '🎙️ [語音訊息]', 'audio_url' => "https://www.fapolu.com.tw/static/uploads/audios/voice_{$msg_id}.m4a", 'at' => $now_str);
+            } else {
+                $history[] = array('role' => 'user', 'text' => $preview_txt, 'at' => $now_str);
             }
+            save_user_history($user_id, $history);
             continue;
         }
 
@@ -979,6 +993,11 @@ foreach ($data['events'] as $event) {
                 . "或是請您留下方便通話的【電話號碼】，我們業務專員將於營業時間盡速與您聯繫核對報價！";
 
             reply_messages($reply_token, array(array('type' => 'text', 'text' => $voice_reply)));
+            $history = get_user_history($user_id);
+            $now_str = date('Y-m-d H:i:s');
+            $history[] = array('role' => 'user', 'text' => "🎙️ [語音訊息 {$voice_sec}秒]", 'audio_url' => "https://www.fapolu.com.tw/static/uploads/audios/voice_{$msg_id}.m4a", 'at' => $now_str);
+            $history[] = array('role' => 'model', 'text' => $voice_reply, 'at' => $now_str);
+            save_user_history($user_id, $history);
             continue;
         }
 
@@ -1054,6 +1073,11 @@ foreach ($data['events'] as $event) {
                 . "2. 送貨地點在哪一個【縣市】呢？\n"
                 . "3. 能否留下您的【聯絡電話】，業務專員將於營業時間依序核對庫存與回覆報價！";
             reply_messages($reply_token, array(array('type' => 'text', 'text' => $reply_text)));
+            $history = get_user_history($user_id);
+            $now_str = date('Y-m-d H:i:s');
+            $history[] = array('role' => 'user', 'text' => "📸 [客戶傳圖] 案件 {$tid}", 'img_url' => $img_url, 'at' => $now_str);
+            $history[] = array('role' => 'model', 'text' => $reply_text, 'at' => $now_str);
+            save_user_history($user_id, $history);
             continue;
         }
 
@@ -1156,8 +1180,9 @@ foreach ($data['events'] as $event) {
 
             // Save to chat history
             $history = get_user_history($user_id);
-            $history[] = array('role' => 'user', 'text' => "[傳送檔案] {$orig_name}");
-            $history[] = array('role' => 'model', 'text' => $reply_text);
+            $now_str = date('Y-m-d H:i:s');
+            $history[] = array('role' => 'user', 'text' => "📄 [傳送檔案] {$orig_name} ({$size_kb})", 'file_url' => $file_url, 'at' => $now_str);
+            $history[] = array('role' => 'model', 'text' => $reply_text, 'at' => $now_str);
             save_user_history($user_id, $history);
             continue;
         }

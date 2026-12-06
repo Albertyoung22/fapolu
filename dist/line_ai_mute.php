@@ -113,6 +113,7 @@ if ($hmac_ok || $token_ok) {
     $_SESSION['fapo_line_mute_authed'] = true;
 }
 $authed = !empty($_SESSION['fapo_line_mute_authed']);
+$tok_qs = ($token_ok && $req_token !== '') ? ('&token=' . urlencode($req_token)) : '';
 
 // Load muted map & purge expired
 $mute_file = $DATA_DIR . '/line_ai_muted.json';
@@ -502,7 +503,7 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
                             $cname = $c['name'] ?? 'LINE 客戶';
                             $cmsg = $c['last_msg'] ?? '';
                         ?>
-                            <a href="/line_ai_mute.php?chat_uid=<?= urlencode($cuid) ?>"
+                            <a href="/line_ai_mute.php?chat_uid=<?= urlencode($cuid) . $tok_qs ?>"
                                class="cust-item <?= $is_act ? 'active' : '' ?> <?= $is_m ? 'is-muted' : '' ?>"
                                data-muted="<?= $is_m ? '1' : '0' ?>"
                                data-q="<?= htmlspecialchars(mb_strtolower($cname . ' ' . $cmsg, 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>">
@@ -539,6 +540,7 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
                             </span>
                         </div>
                         <form method="post" class="chat-head-acts" style="margin:0;">
+                            <?php if ($token_ok && $req_token !== ''): ?><input type="hidden" name="token" value="<?= htmlspecialchars($req_token, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
                             <input type="hidden" name="chat_uid" value="<?= htmlspecialchars($active_uid, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="target_uid" value="<?= htmlspecialchars($active_uid, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="target_name" value="<?= htmlspecialchars($chat_name, ENT_QUOTES, 'UTF-8') ?>">
@@ -559,10 +561,22 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
                             <?php foreach ($chat_history as $m):
                                 $role = $m['role'] ?? 'user';
                                 $rlbl = ($role === 'user') ? $chat_name : (($role === 'admin') ? '👤 法寶真人客服' : '🤖 24H AI 客服');
+                                $mat = !empty($m['at']) ? (' · ' . substr($m['at'], 5, 11)) : '';
                             ?>
                                 <div class="msg-row <?= htmlspecialchars($role, ENT_QUOTES, 'UTF-8') ?>">
-                                    <div class="msg-role"><?= htmlspecialchars($rlbl, ENT_QUOTES, 'UTF-8') ?></div>
-                                    <div class="msg-bubble"><?= htmlspecialchars($m['text'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
+                                    <div class="msg-role"><?= htmlspecialchars($rlbl . $mat, ENT_QUOTES, 'UTF-8') ?></div>
+                                    <div class="msg-bubble">
+                                        <?= htmlspecialchars($m['text'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                                        <?php if (!empty($m['img_url'])): ?>
+                                            <div style="margin-top:6px;"><a href="<?= htmlspecialchars($m['img_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank"><img src="<?= htmlspecialchars($m['img_url'], ENT_QUOTES, 'UTF-8') ?>" alt="圖面" style="max-width:240px; max-height:200px; border-radius:8px; display:block; border:1px solid #cbd5e1;"></a></div>
+                                        <?php endif; ?>
+                                        <?php if (!empty($m['audio_url'])): ?>
+                                            <div style="margin-top:6px;"><audio controls preload="none" src="<?= htmlspecialchars($m['audio_url'], ENT_QUOTES, 'UTF-8') ?>" style="max-width:240px; height:32px;"></audio></div>
+                                        <?php endif; ?>
+                                        <?php if (!empty($m['file_url'])): ?>
+                                            <div style="margin-top:6px;"><a href="<?= htmlspecialchars($m['file_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" style="color:#0284c7; font-weight:700;">📎 開啟／下載附件</a></div>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             <?php endforeach; ?>
                         <?php endif; ?>
@@ -570,6 +584,7 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
 
                     <div class="composer-bar">
                         <form method="post" id="replyForm" class="composer">
+                            <?php if ($token_ok && $req_token !== ''): ?><input type="hidden" name="token" value="<?= htmlspecialchars($req_token, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
                             <input type="hidden" name="chat_uid" value="<?= htmlspecialchars($active_uid, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="target_uid" value="<?= htmlspecialchars($active_uid, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="target_name" value="<?= htmlspecialchars($chat_name, ENT_QUOTES, 'UTF-8') ?>">
@@ -661,12 +676,13 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
 
             const CHAT_UID = <?= json_encode($active_uid) ?>;
             const CHAT_NAME = <?= json_encode($chat_name) ?>;
+            const TOK_QS = <?= json_encode($tok_qs) ?>;
             let lastCount = <?= count($chat_history) ?>;
             function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
             if (CHAT_UID) {
                 setInterval(async () => {
                     try {
-                        const r = await fetch('/line_ai_mute.php?ajax_hist=1&chat_uid=' + encodeURIComponent(CHAT_UID));
+                        const r = await fetch('/line_ai_mute.php?ajax_hist=1&chat_uid=' + encodeURIComponent(CHAT_UID) + TOK_QS);
                         const d = await r.json();
                         if (!d || !d.ok) return;
                         const badge = document.getElementById('liveMuteBadge');
@@ -678,8 +694,11 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
                             lastCount = d.history.length;
                             cb.innerHTML = d.history.map(m => {
                                 const role = m.role || 'user';
-                                const lbl = role === 'user' ? CHAT_NAME : (role === 'admin' ? '👤 法寶真人客服' : '🤖 24H AI 客服');
-                                return `<div class="msg-row ${esc(role)}"><div class="msg-role">${esc(lbl)}</div><div class="msg-bubble">${esc(m.text)}</div></div>`;
+                                const lbl = (role === 'user' ? CHAT_NAME : (role === 'admin' ? '👤 法寶真人客服' : '🤖 24H AI 客服')) + (m.at ? (' · ' + String(m.at).slice(5, 16)) : '');
+                                const imgHtml = m.img_url ? `<div style="margin-top:6px;"><a href="${esc(m.img_url)}" target="_blank"><img src="${esc(m.img_url)}" alt="圖面" style="max-width:240px;max-height:200px;border-radius:8px;display:block;border:1px solid #cbd5e1;"></a></div>` : '';
+                                const audHtml = m.audio_url ? `<div style="margin-top:6px;"><audio controls preload="none" src="${esc(m.audio_url)}" style="max-width:240px;height:32px;"></audio></div>` : '';
+                                const fileHtml = m.file_url ? `<div style="margin-top:6px;"><a href="${esc(m.file_url)}" target="_blank" style="color:#0284c7;font-weight:700;">📎 開啟／下載附件</a></div>` : '';
+                                return `<div class="msg-row ${esc(role)}"><div class="msg-role">${esc(lbl)}</div><div class="msg-bubble">${esc(m.text)}${imgHtml}${audHtml}${fileHtml}</div></div>`;
                             }).join('');
                             cb.scrollTop = cb.scrollHeight;
                         }
