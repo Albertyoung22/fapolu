@@ -1549,16 +1549,24 @@
             </div>
             <div style="display:grid;grid-template-columns:minmax(280px,.9fr) minmax(360px,1.1fr);gap:16px;align-items:start;">
                 <section style="background:#fff;border:1px solid #d8e7e4;border-radius:12px;padding:16px;">
-                    <h3 style="margin:0 0 12px;color:#115e59;">受眾名單</h3>
-                    <div style="display:grid;gap:8px;margin-bottom:14px;">
-                        <input id="campaignContactName" class="input-control" placeholder="顯示名稱">
-                        <input id="campaignContactUid" class="input-control" placeholder="LINE User ID（U 開頭）">
-                        <input id="campaignContactTags" class="input-control" placeholder="標籤，例如：詢價客戶,鋁板">
-                        <label style="font-size:.85rem;display:flex;gap:8px;align-items:center;"><input id="campaignContactOptIn" type="checkbox"> 已取得行銷訊息同意</label>
-                        <button class="btn btn-emerald" type="button" onclick="saveCampaignContact()">加入／更新受眾</button>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                        <h3 style="margin:0;color:#115e59;">📋 @884klius 最近對話客人總表 ＆ 受眾</h3>
+                        <button class="btn btn-sm" type="button" onclick="loadLineCampaigns()">🔄 同步最新客人</button>
                     </div>
-                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;"><select id="campaignTagFilter" class="input-control" onchange="renderCampaignContacts()"><option value="">全部標籤</option></select><span id="campaignAudienceCount" style="font-size:.8rem;color:#64748b;white-space:nowrap;"></span></div>
-                    <div id="campaignContactsList" style="display:grid;gap:7px;max-height:430px;overflow:auto;"></div>
+                    <div style="display:grid;gap:8px;margin-bottom:14px;">
+                        <input id="campaignContactName" class="input-control" placeholder="顯示名稱（點下方客人「✏️ 標記」可自動帶入）">
+                        <input id="campaignContactUid" class="input-control" placeholder="LINE User ID（U 開頭）">
+                        <input id="campaignContactTags" class="input-control" placeholder="標籤，例如：VIP熟客,鋁板,CNC加工">
+                        <label style="font-size:.85rem;display:flex;gap:8px;align-items:center;"><input id="campaignContactOptIn" type="checkbox" checked> 允許接收行銷推播訊息</label>
+                        <button class="btn btn-emerald" type="button" onclick="saveCampaignContact()">💾 儲存標籤／受眾狀態</button>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+                        <select id="campaignTagFilter" class="input-control" style="flex:1;min-width:130px;" onchange="renderCampaignContacts()"><option value="">全部標籤</option></select>
+                        <button class="btn btn-sm" type="button" onclick="toggleAllCampaignRecipients(true)">☑️ 全選</button>
+                        <button class="btn btn-sm" type="button" onclick="toggleAllCampaignRecipients(false)">☐ 清除</button>
+                        <span id="campaignAudienceCount" style="font-size:.8rem;color:#0f766e;font-weight:700;white-space:nowrap;"></span>
+                    </div>
+                    <div id="campaignContactsList" style="display:grid;gap:7px;max-height:460px;overflow:auto;"></div>
                 </section>
                 <section style="background:#fff;border:1px solid #d8e7e4;border-radius:12px;padding:16px;">
                     <h3 style="margin:0 0 12px;color:#115e59;">建立訊息活動</h3>
@@ -3989,15 +3997,51 @@ function doPost(e) {
         const campaignToken = () => sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
         async function campaignApi(body) { const o = { headers: { Authorization: 'Bearer ' + campaignToken() } }; if (body) { o.method = 'POST'; o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); } return (await fetch('/api/admin/line-campaigns', o)).json(); }
         async function loadLineCampaigns() { const d = await campaignApi(); if (!d.success) return; LINE_CAMPAIGN_CONTACTS = d.contacts || []; LINE_CAMPAIGNS = d.campaigns || []; const b = document.getElementById('tabLineCampaignsBadge'); if (b) b.textContent = LINE_CAMPAIGN_CONTACTS.filter(c => c.opted_in).length; renderCampaignTags(); renderCampaignContacts(); renderCampaignHistory(); updateCampaignPreview(); }
-        function renderCampaignTags() { const e = document.getElementById('campaignTagFilter'); if (!e) return; const ts = [...new Set(LINE_CAMPAIGN_CONTACTS.flatMap(c => c.tags || []))].sort(); e.innerHTML = '<option value="">All tags</option>' + ts.map(t => '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>').join(''); }
-        function renderCampaignContacts() { const box = document.getElementById('campaignContactsList'); if (!box) return; const tag = document.getElementById('campaignTagFilter').value; const list = LINE_CAMPAIGN_CONTACTS.filter(c => !tag || (c.tags || []).includes(tag)); document.getElementById('campaignAudienceCount').textContent = list.filter(c => c.opted_in).length + ' opted-in'; box.innerHTML = list.length ? list.map(c => '<label style="display:flex;gap:8px;align-items:flex-start;border:1px solid #e2e8f0;border-radius:8px;padding:8px;background:' + (c.opted_in ? '#f0fdfa' : '#f8fafc') + '"><input type="checkbox" class="campaign-recipient" data-uid="' + escapeHtml(c.user_id) + '" ' + (c.opted_in ? '' : 'disabled') + '><span style="flex:1"><b>' + escapeHtml(c.name || 'LINE contact') + '</b><br><small style="color:#64748b">' + (escapeHtml((c.tags || []).join(' / ')) || 'untagged') + ' / ' + (c.opted_in ? 'opted-in' : 'not opted-in') + '</small></span></label>').join('') : '<div style="color:#64748b;padding:16px;text-align:center;">No contacts yet.</div>'; }
-        function renderCampaignHistory() { const box = document.getElementById('campaignHistory'); if (!box) return; box.innerHTML = LINE_CAMPAIGNS.slice(0, 8).map(c => '<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;font-size:.82rem;"><b>' + escapeHtml(c.title || 'Untitled') + '</b> <span style="color:#0f766e">' + escapeHtml(c.status || '') + '</span><br><span style="color:#64748b">' + escapeHtml(c.sent_at || c.created_at || '') + ' / ' + (c.recipient_count || 0) + ' recipients</span></div>').join('') || '<div style="color:#64748b">No campaign history.</div>'; }
-        function updateCampaignPreview() { const e = document.getElementById('campaignPreview'), t = document.getElementById('campaignText'); if (e && t) e.textContent = t.value.trim() || 'Preview'; }
-        async function saveCampaignContact() { const d = await campaignApi({ action: 'save_contact', name: document.getElementById('campaignContactName').value.trim(), user_id: document.getElementById('campaignContactUid').value.trim(), tags: document.getElementById('campaignContactTags').value.split(',').map(x => x.trim()).filter(Boolean), opted_in: document.getElementById('campaignContactOptIn').checked }); if (!d.success) { alert(d.error || 'Save failed'); return; } await loadLineCampaigns(); }
+        function renderCampaignTags() {
+            const e = document.getElementById('campaignTagFilter'); if (!e) return;
+            const prev = e.value;
+            const ts = [...new Set(LINE_CAMPAIGN_CONTACTS.flatMap(c => c.tags || []))].sort();
+            e.innerHTML = '<option value="">全部受眾（含 @884klius 對話客）</option>' + ts.map(t => '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>').join('');
+            if (prev) e.value = prev;
+        }
+        function pickCampaignContactForEdit(uid) {
+            const c = LINE_CAMPAIGN_CONTACTS.find(x => x.user_id === uid);
+            if (!c) return;
+            document.getElementById('campaignContactName').value = c.name || '';
+            document.getElementById('campaignContactUid').value = c.user_id || '';
+            document.getElementById('campaignContactTags').value = (c.tags || []).join(', ');
+            document.getElementById('campaignContactOptIn').checked = !!c.opted_in;
+            document.getElementById('campaignContactTags').focus();
+        }
+        function toggleAllCampaignRecipients(checked) {
+            document.querySelectorAll('.campaign-recipient:not(:disabled)').forEach(el => { el.checked = checked; });
+        }
+        function renderCampaignContacts() {
+            const box = document.getElementById('campaignContactsList'); if (!box) return;
+            const tag = document.getElementById('campaignTagFilter').value;
+            const list = LINE_CAMPAIGN_CONTACTS.filter(c => !tag || (c.tags || []).includes(tag));
+            document.getElementById('campaignAudienceCount').textContent = '共 ' + list.length + ' 位（' + list.filter(c => c.opted_in).length + ' 位可發）';
+            box.innerHTML = list.length ? list.map(c => {
+                const msgPreview = c.last_msg ? '<div style="font-size:.74rem;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px;">💬 ' + escapeHtml(c.last_msg) + '</div>' : '';
+                const timeBadge = c.last_at ? '<span style="font-size:.7rem;color:#94a3b8;margin-left:6px;">' + escapeHtml(String(c.last_at).slice(5, 16)) + '</span>' : '';
+                return '<div style="display:flex;gap:8px;align-items:flex-start;border:1px solid #d8e7e4;border-radius:9px;padding:9px;background:' + (c.opted_in ? '#f0fdfa' : '#f8fafc') + '">' +
+                    '<input type="checkbox" class="campaign-recipient" style="margin-top:4px;" data-uid="' + escapeHtml(c.user_id) + '" ' + (c.opted_in ? '' : 'disabled') + '>' +
+                    '<div style="flex:1;min-width:0;">' +
+                        '<div><b>' + escapeHtml(c.name || 'LINE 客戶') + '</b>' + timeBadge + '</div>' +
+                        '<div style="font-size:.74rem;color:#0f766e;margin-top:2px;">🏷️ ' + (escapeHtml((c.tags || []).join(' · ')) || '未分類') + ' ｜ ' + (c.opted_in ? '✅ 可發送' : '⛔ 已排除') + '</div>' +
+                        msgPreview +
+                    '</div>' +
+                    '<button type="button" class="btn btn-sm" style="padding:3px 8px;font-size:.73rem;flex-shrink:0;" onclick="pickCampaignContactForEdit(\'' + escapeHtml(c.user_id) + '\')">✏️ 標記</button>' +
+                '</div>';
+            }).join('') : '<div style="color:#64748b;padding:16px;text-align:center;">尚無符合條件的受眾。</div>';
+        }
+        function renderCampaignHistory() { const box = document.getElementById('campaignHistory'); if (!box) return; box.innerHTML = LINE_CAMPAIGNS.slice(0, 8).map(c => '<div style="border:1px solid #e2e8f0;border-radius:8px;padding:8px;font-size:.82rem;"><b>' + escapeHtml(c.title || '未命名活動') + '</b> <span style="color:#0f766e">' + escapeHtml(c.status || '') + '</span><br><span style="color:#64748b">' + escapeHtml(c.sent_at || c.created_at || '') + ' · ' + (c.recipient_count || 0) + ' 位</span></div>').join('') || '<div style="color:#64748b">尚無發送紀錄。</div>'; }
+        function updateCampaignPreview() { const e = document.getElementById('campaignPreview'), t = document.getElementById('campaignText'); if (e && t) e.textContent = t.value.trim() || '訊息預覽會顯示在這裡'; }
+        async function saveCampaignContact() { const d = await campaignApi({ action: 'save_contact', name: document.getElementById('campaignContactName').value.trim(), user_id: document.getElementById('campaignContactUid').value.trim(), tags: document.getElementById('campaignContactTags').value.split(',').map(x => x.trim()).filter(Boolean), opted_in: document.getElementById('campaignContactOptIn').checked }); if (!d.success) { alert(d.error || '儲存失敗'); return; } await loadLineCampaigns(); }
         function selectedCampaignIds() { return [...document.querySelectorAll('.campaign-recipient:checked')].map(e => e.dataset.uid); }
-        function campaignPayload() { return { title: document.getElementById('campaignTitle').value.trim() || 'Untitled campaign', text: document.getElementById('campaignText').value.trim(), schedule_at: document.getElementById('campaignScheduleAt').value }; }
-        async function saveCampaignDraft() { const p = campaignPayload(); if (!p.text) return alert('Enter a message first.'); const d = await campaignApi({ action: 'save_campaign', ...p, tags: [] }); alert(d.success ? 'Campaign saved.' : (d.error || 'Save failed')); if (d.success) loadLineCampaigns(); }
-        async function sendCampaignNow() { const p = campaignPayload(), ids = selectedCampaignIds(); if (!p.text || !ids.length) return alert('Enter a message and select opted-in contacts.'); if (!confirm('Send to ' + ids.length + ' contacts?')) return; const d = await campaignApi({ action: 'send', ...p, user_ids: ids }); alert(d.success ? 'Campaign sent.' : (d.error || 'LINE send failed')); if (d.success) loadLineCampaigns(); }
+        function campaignPayload() { return { title: document.getElementById('campaignTitle').value.trim() || '未命名活動', text: document.getElementById('campaignText').value.trim(), schedule_at: document.getElementById('campaignScheduleAt').value }; }
+        async function saveCampaignDraft() { const p = campaignPayload(); if (!p.text) return alert('請先輸入訊息內容'); const d = await campaignApi({ action: 'save_campaign', ...p, tags: [] }); alert(d.success ? '活動已保存！' : (d.error || '保存失敗')); if (d.success) loadLineCampaigns(); }
+        async function sendCampaignNow() { const p = campaignPayload(), ids = selectedCampaignIds(); if (!p.text || !ids.length) return alert('請輸入訊息並勾選至少一位可發送受眾'); if (!confirm('確定立即發送給已勾選的 ' + ids.length + ' 位 LINE 客戶？（將扣除 ' + ids.length + ' 則本月推播額度）')) return; const d = await campaignApi({ action: 'send', ...p, user_ids: ids }); alert(d.success ? '已成功發送給 ' + ids.length + ' 位受眾！' : (d.error || 'LINE 發送失敗')); if (d.success) loadLineCampaigns(); }
     </script>
     <!--
         let LINE_CAMPAIGN_CONTACTS = [];

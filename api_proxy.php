@@ -693,6 +693,138 @@ if ($route === 'admin/line-settings') {
     }
 }
 
+// LINE campaign endpoint (auto-includes @884klius recent chat customer directory + custom tags, drafts & sends).
+if ($route === 'admin/line-campaigns') {
+    check_admin_auth();
+    $contacts_file = $DATA_DIR . '/line_campaign_contacts.json';
+    $campaigns_file = $DATA_DIR . '/line_campaigns.json';
+    $recent_file = $DATA_DIR . '/line_ai_recent_users.json';
+    $contacts = get_json_data($contacts_file);
+    $campaigns = get_json_data($campaigns_file);
+    $recent_raw = file_exists($recent_file) ? (json_decode(@file_get_contents($recent_file), true) ?: array()) : array();
+
+    // Build merged audience: manual saved contacts + auto-synced @884klius recent chat customers
+    $by_uid = array();
+    foreach ($contacts as $c) {
+        $u = trim((string)($c['user_id'] ?? ''));
+        if ($u !== '') $by_uid[$u] = $c;
+    }
+    foreach ($recent_raw as $ruid => $rinfo) {
+        $u = trim((string)($rinfo['uid'] ?? $ruid));
+        if (!preg_match('/^U[0-9a-fA-F]{16,}$/', $u)) continue;
+        $rname = trim((string)($rinfo['name'] ?? 'LINE 訪客'));
+        $rlast_msg = trim((string)($rinfo['last_msg'] ?? ''));
+        $rlast_at = trim((string)($rinfo['last_at'] ?? ''));
+        $rlast_ts = intval($rinfo['last_ts'] ?? 0);
+        if (isset($by_uid[$u])) {
+            if (empty($by_uid[$u]['name']) || $by_uid[$u]['name'] === 'LINE contact') $by_uid[$u]['name'] = $rname;
+            $by_uid[$u]['last_msg'] = $rlast_msg;
+            $by_uid[$u]['last_at'] = $rlast_at;
+            $by_uid[$u]['last_ts'] = $rlast_ts;
+            $by_uid[$u]['from_884'] = true;
+        } else {
+            $by_uid[$u] = array(
+                'user_id' => $u,
+                'name' => $rname,
+                'tags' => array('@884klius最近對話'),
+                'opted_in' => true,
+                'from_884' => true,
+                'last_msg' => $rlast_msg,
+                'last_at' => $rlast_at,
+                'last_ts' => $rlast_ts,
+                'updated_at' => $rlast_at
+            );
+        }
+    }
+    $merged_contacts = array_values($by_uid);
+    usort($merged_contacts, function($a, $b) {
+        return intval($b['last_ts'] ?? 0) <=> intval($a['last_ts'] ?? 0);
+    });
+
+    if ($method === 'GET') {
+        echo json_encode(array(
+            'success' => true,
+            'contacts' => $merged_contacts,
+            'recent_count' => count($recent_raw),
+            'campaigns' => array_values(array_reverse($campaigns))
+        ), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if ($method === 'POST') {
+        $action = trim((string)($json_input['action'] ?? ''));
+        if ($action === 'save_contact') {
+            $uid = trim((string)($json_input['user_id'] ?? ''));
+            if (!preg_match('/^U[0-9a-fA-F]{16,}$/', $uid)) { http_response_code(422); echo json_encode(array('success' => false, 'error' => '無效的 LINE User ID'), JSON_UNESCAPED_UNICODE); exit; }
+            $item = array('user_id' => $uid, 'name' => trim((string)($json_input['name'] ?? 'LINE 客戶')), 'tags' => array_values(array_filter(array_map('trim', (array)($json_input['tags'] ?? array())))), 'opted_in' => !empty($json_input['opted_in']), 'updated_at' => date('Y-m-d H:i:s'));
+            $found = false; foreach ($contacts as $i => $old) { if (($old['user_id'] ?? '') === $uid) { $contacts[$i] = array_merge($old, $item); $found = true; break; } }
+            if (!$found) $contacts[] = $item; save_json_data($contacts_file, $contacts); echo json_encode(array('success' => true, 'contact' => $item), JSON_UNESCAPED_UNICODE); exit;
+        }
+        if ($action === 'save_campaign') {
+            $text = trim((string)($json_input['text'] ?? ''));
+            if ($text === '' || mb_strlen($text) > 5000) { http_response_code(422); echo json_encode(array('success' => false, 'error' => '訊息需為 1～5000 字'), JSON_UNESCAPED_UNICODE); exit; }
+            $scheduled = trim((string)($json_input['schedule_at'] ?? ''));
+            $campaign = array('id' => 'LC-' . date('YmdHis'), 'title' => trim((string)($json_input['title'] ?? '未命名活動')), 'text' => $text, 'schedule_at' => $scheduled, 'status' => $scheduled !== '' ? 'scheduled' : 'draft', 'created_at' => date('Y-m-d H:i:s'));
+            $campaigns[] = $campaign; save_json_data($campaigns_file, $campaigns); echo json_encode(array('success' => true, 'campaign' => $campaign), JSON_UNESCAPED_UNICODE); exit;
+        }
+        if ($action === 'send') {
+            $ids = array_values(array_unique(array_filter(array_map('trim', (array)($json_input['user_ids'] ?? array()))))); $allowed = array();
+            foreach ($merged_contacts as $c) { if (!empty($c['opted_in'])) $allowed[$c['user_id']] = true; }
+            $ids = array_values(array_filter($ids, function($id) use ($allowed) { return isset($allowed[$id]); })); $text = trim((string)($json_input['text'] ?? ''));
+            if ($text === '' || empty($ids)) { http_response_code(422); echo json_encode(array('success' => false, 'error' => '請勾選至少一位可發送受眾並輸入訊息'), JSON_UNESCAPED_UNICODE); exit; }
+            $res = fapo_send_line_campaign(array(array('type' => 'text', 'text' => mb_substr($text, 0, 5000))), $ids); $campaign = array('id' => 'LC-' . date('YmdHis'), 'title' => trim((string)($json_input['title'] ?? '即時群發')), 'text' => $text, 'recipient_count' => count($ids), 'status' => !empty($res['ok']) ? 'sent' : 'failed', 'sent_at' => date('Y-m-d H:i:s'), 'http_code' => $res['http_code']);
+            $campaigns[] = $campaign; save_json_data($campaigns_file, $campaigns); echo json_encode(array('success' => !empty($res['ok']), 'campaign' => $campaign, 'line' => $res)); exit;
+        }
+        http_response_code(400); echo json_encode(array('success' => false, 'error' => 'Unknown campaign action')); exit;
+    }
+}
+/* legacy duplicate block retained below for reference
+if ($route === 'admin/line-campaigns') {
+    check_admin_auth();
+    $contacts_file = $DATA_DIR . '/line_campaign_contacts.json';
+    $campaigns_file = $DATA_DIR . '/line_campaigns.json';
+    $contacts = get_json_data($contacts_file);
+    $campaigns = get_json_data($campaigns_file);
+    if ($method === 'GET') {
+        echo json_encode(array('success' => true, 'contacts' => array_values($contacts), 'campaigns' => array_values(array_reverse($campaigns))), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if ($method === 'POST') {
+        $action = trim((string)($json_input['action'] ?? ''));
+        if ($action === 'save_contact') {
+            $uid = trim((string)($json_input['user_id'] ?? ''));
+            if (!preg_match('/^U[0-9a-fA-F]{16,}$/', $uid)) {
+                http_response_code(422); echo json_encode(array('success' => false, 'error' => 'LINE User ID 格式不正確'), JSON_UNESCAPED_UNICODE); exit;
+            }
+            $item = array('user_id' => $uid, 'name' => trim((string)($json_input['name'] ?? 'LINE 客戶')), 'tags' => array_values(array_filter(array_map('trim', (array)($json_input['tags'] ?? array())))), 'opted_in' => !empty($json_input['opted_in']), 'updated_at' => date('Y-m-d H:i:s'));
+            $found = false;
+            foreach ($contacts as $i => $old) { if (($old['user_id'] ?? '') === $uid) { $contacts[$i] = array_merge($old, $item); $found = true; break; } }
+            if (!$found) $contacts[] = $item;
+            save_json_data($contacts_file, $contacts);
+            echo json_encode(array('success' => true, 'contact' => $item), JSON_UNESCAPED_UNICODE); exit;
+        }
+        if ($action === 'save_campaign') {
+            $text = trim((string)($json_input['text'] ?? ''));
+            if ($text === '' || mb_strlen($text) > 5000) { http_response_code(422); echo json_encode(array('success' => false, 'error' => '訊息不可為空，且最多 5000 字'), JSON_UNESCAPED_UNICODE); exit; }
+            $campaign = array('id' => 'LC-' . date('YmdHis'), 'title' => trim((string)($json_input['title'] ?? '未命名活動')), 'text' => $text, 'tags' => array_values(array_filter(array_map('trim', (array)($json_input['tags'] ?? array())))), 'schedule_at' => trim((string)($json_input['schedule_at'] ?? '')), 'status' => trim((string)($json_input['schedule_at'] ?? '')) !== '' ? 'scheduled' : 'draft', 'created_at' => date('Y-m-d H:i:s'), 'sent_at' => '');
+            $campaigns[] = $campaign; save_json_data($campaigns_file, $campaigns);
+            echo json_encode(array('success' => true, 'campaign' => $campaign), JSON_UNESCAPED_UNICODE); exit;
+        }
+        if ($action === 'send') {
+            $ids = array_values(array_unique(array_filter(array_map('trim', (array)($json_input['user_ids'] ?? array())))));
+            $allowed = array(); foreach ($contacts as $c) { if (!empty($c['opted_in'])) $allowed[$c['user_id']] = true; }
+            $ids = array_values(array_filter($ids, function($id) use ($allowed) { return isset($allowed[$id]); }));
+            $text = trim((string)($json_input['text'] ?? ''));
+            if ($text === '' || empty($ids)) { http_response_code(422); echo json_encode(array('success' => false, 'error' => '請選擇已同意接收行銷訊息的受眾，並填寫訊息'), JSON_UNESCAPED_UNICODE); exit; }
+            $res = fapo_send_line_campaign(array(array('type' => 'text', 'text' => mb_substr($text, 0, 5000))), $ids);
+            $campaign = array('id' => 'LC-' . date('YmdHis'), 'title' => trim((string)($json_input['title'] ?? '即時群發')), 'text' => $text, 'recipient_count' => count($ids), 'status' => !empty($res['ok']) ? 'sent' : 'failed', 'sent_at' => date('Y-m-d H:i:s'), 'http_code' => $res['http_code']);
+            $campaigns[] = $campaign; save_json_data($campaigns_file, $campaigns);
+            echo json_encode(array('success' => !empty($res['ok']), 'campaign' => $campaign, 'line' => $res), JSON_UNESCAPED_UNICODE); exit;
+        }
+        http_response_code(400); echo json_encode(array('success' => false, 'error' => '未知的 campaign action'), JSON_UNESCAPED_UNICODE); exit;
+    }
+}
+
+*/
 if ($route === 'admin/logout' && $method === 'POST') {
     $_SESSION['is_admin'] = false;
     unset($_SESSION['is_admin']);
