@@ -1369,6 +1369,328 @@ if ($route === 'admin/erp-metalplus') {
         exit;
     }
 }
+
+// =========================================================================
+//  FAPO AI Swarm & Adaptive Customer Memory API (/api/admin/ai-swarm)
+// =========================================================================
+if ($route === 'admin/ai-swarm') {
+    check_admin_auth();
+    $mem_file = $DATA_DIR . '/customer_memory.json';
+    $state_file = $DATA_DIR . '/ai_swarm_state.json';
+    $memories = get_json_data($mem_file);
+    $state = get_json_data($state_file);
+
+    if (!is_array($state) || empty($state['agents'])) {
+        $state = array(
+            'agents' => array(
+                'quote_remnant' => array('name' => '報價與餘料配對代理', 'enabled' => true, 'last_run' => '', 'runs' => 0, 'last_summary' => '待執行'),
+                'followup'      => array('name' => '熟客關係與回購代理', 'enabled' => true, 'last_run' => '', 'runs' => 0, 'last_summary' => '待執行'),
+                'social_hunter' => array('name' => '社群拓客雷達代理',   'enabled' => true, 'last_run' => '', 'runs' => 0, 'last_summary' => '待執行'),
+                'morning_brief' => array('name' => '廠務庫存與晨報代理', 'enabled' => true, 'last_run' => '', 'runs' => 0, 'last_summary' => '待執行')
+            ),
+            'pending_actions' => array(),
+            'logs' => array()
+        );
+    }
+
+    if (!function_exists('fapo_swarm_extract_alloys')) {
+        function fapo_swarm_extract_alloys($text) {
+            $t = strtoupper((string)$text);
+            $found = array();
+            foreach (array('6061', '7075', '5052', '5083', '2024', '1050', '6063', 'YH52', 'YH75', 'SUS304', 'C1100', 'C3604') as $code) {
+                if (strpos($t, $code) !== false) $found[] = $code;
+            }
+            if (strpos((string)$text, '鋁擠') !== false || strpos((string)$text, '擠型') !== false) $found[] = '鋁擠型';
+            if (strpos((string)$text, '陽極') !== false) $found[] = '陽極處理';
+            return array_values(array_unique($found));
+        }
+        function fapo_swarm_extract_wh($text) {
+            $s = (string)$text;
+            if (strpos($s, '台中') !== false || strpos($s, '彰化') !== false) return '台中廠';
+            if (strpos($s, '台南') !== false || strpos($s, '高雄') !== false) return '台南廠';
+            if (strpos($s, '台北') !== false || strpos($s, '新北') !== false || strpos($s, '桃園') !== false || strpos($s, '新竹') !== false) return '台北總公司';
+            return '';
+        }
+        function fapo_swarm_sync_memories($data_dir, $memories) {
+            $by_id = array();
+            foreach ($memories as $m) {
+                $k = trim((string)($m['id'] ?? $m['user_id'] ?? ''));
+                if ($k !== '') $by_id[$k] = $m;
+            }
+            $recent_file = $data_dir . '/line_ai_recent_users.json';
+            $recent = file_exists($recent_file) ? (json_decode(@file_get_contents($recent_file), true) ?: array()) : array();
+            $new_cnt = 0;
+            foreach ($recent as $uid => $info) {
+                if (!is_array($info) || !preg_match('/^U[0-9a-fA-F]{16,}$/', (string)$uid)) continue;
+                $safe = preg_replace('/[^A-Za-z0-9_-]/', '', (string)$uid);
+                $chat_f = $data_dir . '/line_chats/chat_' . $safe . '.json';
+                $chat_txt = (string)($info['last_msg'] ?? '');
+                if (file_exists($chat_f)) {
+                    $hist = json_decode(@file_get_contents($chat_f), true);
+                    if (is_array($hist)) {
+                        foreach (array_slice($hist, -15) as $hm) {
+                            if (($hm['role'] ?? '') === 'user') $chat_txt .= ' ' . (string)($hm['text'] ?? '');
+                        }
+                    }
+                }
+                $alloys = fapo_swarm_extract_alloys($chat_txt);
+                $wh = fapo_swarm_extract_wh($chat_txt);
+                $need_mtr = (stripos($chat_txt, 'MTR') !== false || strpos($chat_txt, '材質證明') !== false);
+                if (isset($by_id[$uid])) {
+                    $by_id[$uid]['name'] = $by_id[$uid]['name'] ?: ($info['name'] ?? 'LINE 客戶');
+                    $by_id[$uid]['last_seen'] = $info['last_at'] ?? ($by_id[$uid]['last_seen'] ?? '');
+                    $by_id[$uid]['last_msg'] = mb_substr((string)($info['last_msg'] ?? ''), 0, 80, 'UTF-8');
+                    $by_id[$uid]['alloys'] = array_values(array_unique(array_merge((array)($by_id[$uid]['alloys'] ?? array()), $alloys)));
+                    if (empty($by_id[$uid]['warehouse']) && $wh !== '') $by_id[$uid]['warehouse'] = $wh;
+                    if ($need_mtr) $by_id[$uid]['require_mtr'] = true;
+                } else {
+                    $by_id[$uid] = array(
+                        'id' => (string)$uid,
+                        'user_id' => (string)$uid,
+                        'name' => trim((string)($info['name'] ?? 'LINE 客戶')),
+                        'company' => '',
+                        'alloys' => $alloys,
+                        'warehouse' => $wh,
+                        'require_mtr' => $need_mtr,
+                        'payment_terms' => '現金／匯款',
+                        'notes' => '',
+                        'last_msg' => mb_substr((string)($info['last_msg'] ?? ''), 0, 80, 'UTF-8'),
+                        'last_seen' => (string)($info['last_at'] ?? date('Y-m-d H:i:s')),
+                        'updated_at' => date('Y-m-d H:i:s')
+                    );
+                    $new_cnt++;
+                }
+            }
+            $out = array_values($by_id);
+            usort($out, function($a, $b) { return strcmp((string)($b['last_seen'] ?? ''), (string)($a['last_seen'] ?? '')); });
+            return array('memories' => $out, 'added' => $new_cnt);
+        }
+    }
+
+    if (empty($memories)) {
+        $synced = fapo_swarm_sync_memories($DATA_DIR, $memories);
+        $memories = $synced['memories'];
+        save_json_data($mem_file, $memories);
+    }
+
+    if ($method === 'GET') {
+        echo json_encode(array(
+            'success' => true,
+            'memories' => array_values($memories),
+            'agents' => $state['agents'],
+            'pending_actions' => array_values($state['pending_actions'] ?? array()),
+            'logs' => array_slice(array_values($state['logs'] ?? array()), 0, 30)
+        ), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($method === 'POST') {
+        $action = trim((string)($json_input['action'] ?? ''));
+
+        if ($action === 'sync_memories') {
+            $synced = fapo_swarm_sync_memories($DATA_DIR, $memories);
+            $memories = $synced['memories'];
+            save_json_data($mem_file, $memories);
+            array_unshift($state['logs'], array('at' => date('Y-m-d H:i:s'), 'agent' => '記憶庫同步', 'msg' => '已從 @884klius 對話萃取熟客畫像，共 ' . count($memories) . ' 位（新增 ' . $synced['added'] . ' 位）'));
+            $state['logs'] = array_slice($state['logs'], 0, 50);
+            save_json_data($state_file, $state);
+            echo json_encode(array('success' => true, 'total' => count($memories), 'added' => $synced['added'], 'memories' => $memories), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'save_memory') {
+            $id = trim((string)($json_input['id'] ?? $json_input['user_id'] ?? ''));
+            $name = trim((string)($json_input['name'] ?? ''));
+            if ($name === '') { http_response_code(422); echo json_encode(array('success' => false, 'error' => '請輸入客戶名稱'), JSON_UNESCAPED_UNICODE); exit; }
+            if ($id === '') $id = 'MEM-' . date('YmdHis');
+            $alloys_in = $json_input['alloys'] ?? array();
+            if (is_string($alloys_in)) $alloys_in = array_map('trim', explode(',', $alloys_in));
+            $alloys_clean = array_values(array_filter($alloys_in));
+            $found = false;
+            foreach ($memories as $i => $old) {
+                if (($old['id'] ?? '') === $id || ($old['user_id'] ?? '') === $id) {
+                    $memories[$i]['name'] = $name;
+                    $memories[$i]['company'] = trim((string)($json_input['company'] ?? ($old['company'] ?? '')));
+                    $memories[$i]['alloys'] = $alloys_clean;
+                    $memories[$i]['warehouse'] = trim((string)($json_input['warehouse'] ?? ($old['warehouse'] ?? '')));
+                    $memories[$i]['require_mtr'] = !empty($json_input['require_mtr']);
+                    $memories[$i]['payment_terms'] = trim((string)($json_input['payment_terms'] ?? ($old['payment_terms'] ?? '現金／匯款')));
+                    $memories[$i]['notes'] = trim((string)($json_input['notes'] ?? ($old['notes'] ?? '')));
+                    $memories[$i]['updated_at'] = date('Y-m-d H:i:s');
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) {
+                array_unshift($memories, array(
+                    'id' => $id,
+                    'user_id' => preg_match('/^U[0-9a-fA-F]{16,}$/', $id) ? $id : '',
+                    'name' => $name,
+                    'company' => trim((string)($json_input['company'] ?? '')),
+                    'alloys' => $alloys_clean,
+                    'warehouse' => trim((string)($json_input['warehouse'] ?? '')),
+                    'require_mtr' => !empty($json_input['require_mtr']),
+                    'payment_terms' => trim((string)($json_input['payment_terms'] ?? '現金／匯款')),
+                    'notes' => trim((string)($json_input['notes'] ?? '')),
+                    'last_msg' => '',
+                    'last_seen' => date('Y-m-d H:i:s'),
+                    'updated_at' => date('Y-m-d H:i:s')
+                ));
+            }
+            save_json_data($mem_file, $memories);
+            echo json_encode(array('success' => true, 'memories' => $memories), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'toggle_agent') {
+            $aid = trim((string)($json_input['agent_id'] ?? ''));
+            if (!isset($state['agents'][$aid])) { http_response_code(404); echo json_encode(array('success' => false, 'error' => '找不到代理'), JSON_UNESCAPED_UNICODE); exit; }
+            $state['agents'][$aid]['enabled'] = !empty($json_input['enabled']);
+            save_json_data($state_file, $state);
+            echo json_encode(array('success' => true, 'agents' => $state['agents']), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'run_agent') {
+            $aid = trim((string)($json_input['agent_id'] ?? 'all'));
+            $send_line = !empty($json_input['send_line']);
+            $now_s = date('Y-m-d H:i:s');
+            $results = array();
+
+            $run_list = ($aid === 'all') ? array('quote_remnant', 'followup', 'social_hunter', 'morning_brief') : array($aid);
+            foreach ($run_list as $ag) {
+                if (!isset($state['agents'][$ag])) continue;
+                if ($ag === 'quote_remnant') {
+                    $inv = get_json_data($DATA_DIR . '/erp_inventory.json');
+                    $rems = array_filter($inv, function($it) { return !empty($it['is_remnant']) && floatval($it['qty'] ?? 0) > 0; });
+                    $msg = '已掃描 ERP 餘料專區（共 ' . count($rems) . ' 筆可用餘料）並同步至 @884klius AI 優先推薦清單';
+                    $state['agents'][$ag]['last_summary'] = $msg;
+                    $results[$ag] = $msg;
+                } elseif ($ag === 'followup') {
+                    $synced = fapo_swarm_sync_memories($DATA_DIR, $memories);
+                    $memories = $synced['memories'];
+                    save_json_data($mem_file, $memories);
+                    $existing_uids = array();
+                    foreach ($state['pending_actions'] as $pa) {
+                        if (($pa['status'] ?? 'pending') === 'pending') $existing_uids[$pa['user_id'] ?? ''] = true;
+                    }
+                    $queued = 0;
+                    foreach ($memories as $m) {
+                        $uid = (string)($m['user_id'] ?? '');
+                        if ($uid === '' || isset($existing_uids[$uid])) continue;
+                        $ls_ts = strtotime((string)($m['last_seen'] ?? ''));
+                        if ($ls_ts && (time() - $ls_ts) >= 2 * 86400 && $queued < 3) {
+                            $alloy_str = !empty($m['alloys']) ? implode('／', array_slice($m['alloys'], 0, 2)) : '鋁合金板材與棒管';
+                            $wh_str = !empty($m['warehouse']) ? "（{$m['warehouse']}常備現貨）" : '（北中南四廠現貨）';
+                            $draft = "{$m['name']} 您好！法寶實業跟您問候一聲～\n最近廠內 {$alloy_str} 現貨與精切餘料齊全{$wh_str}，若近期有加工排程、急料零切或需要比價試算，直接回覆尺寸或傳圖給我就幫您優先安排！";
+                            array_unshift($state['pending_actions'], array(
+                                'id' => 'ACT-' . date('YmdHis') . '-' . substr(md5($uid), 0, 4),
+                                'agent' => 'followup',
+                                'user_id' => $uid,
+                                'customer_name' => $m['name'],
+                                'reason' => '距上次對話已超過 ' . max(2, floor((time() - $ls_ts) / 86400)) . ' 天',
+                                'message' => $draft,
+                                'status' => 'pending',
+                                'created_at' => $now_s
+                            ));
+                            $existing_uids[$uid] = true;
+                            $queued++;
+                        }
+                    }
+                    $msg = "已巡檢 " . count($memories) . " 位熟客記憶，新產生 {$queued} 則待審核關懷跟進訊息";
+                    $state['agents'][$ag]['last_summary'] = $msg;
+                    $results[$ag] = $msg;
+                } elseif ($ag === 'social_hunter') {
+                    $sp = get_json_data($DATA_DIR . '/social_prospects.json');
+                    $new_sp = count(array_filter($sp, function($x) { return ($x['status'] ?? 'new') === 'new'; }));
+                    $msg = "社群潛客庫目前共 " . count($sp) . " 筆（其中 {$new_sp} 筆待聯繫，可至 /social-hunter 1 鍵連發）";
+                    $state['agents'][$ag]['last_summary'] = $msg;
+                    $results[$ag] = $msg;
+                } elseif ($ag === 'morning_brief') {
+                    $inv = get_json_data($DATA_DIR . '/erp_inventory.json');
+                    $low_cnt = count(array_filter($inv, function($it) { return empty($it['is_remnant']) && floatval($it['safety_qty'] ?? 0) > 0 && floatval($it['qty'] ?? 0) <= floatval($it['safety_qty']); }));
+                    $rem_cnt = count(array_filter($inv, function($it) { return !empty($it['is_remnant']) && floatval($it['qty'] ?? 0) > 0; }));
+                    $inq = get_json_data($DATA_DIR . '/metal_inquiries.json');
+                    $pending_inq = count(array_filter($inq, function($x) { return ($x['status'] ?? 'pending') === 'pending'; }));
+                    $sp = get_json_data($DATA_DIR . '/social_prospects.json');
+                    $os = get_json_data($DATA_DIR . '/erp_outsource.json');
+                    $os_active = count(array_filter($os, function($x) { return ($x['status'] ?? '') !== 'done'; }));
+                    $brief = "📋【法寶 AI 戰隊 · 每日營運晨報】\n"
+                           . "⏰ " . date('Y-m-d H:i') . "\n"
+                           . "━━━━━━━━━━━━━━\n"
+                           . "📥 待處理官網詢價：{$pending_inq} 筆\n"
+                           . "⚠️ 低於安全水位料號：{$low_cnt} 項\n"
+                           . "🧩 待優先消化餘料：{$rem_cnt} 筆\n"
+                           . "🧪 委外陽極／加工進行中：{$os_active} 單\n"
+                           . "🧠 熟客記憶建檔：" . count($memories) . " 位\n"
+                           . "🛰️ 社群拓客總名單：" . count($sp) . " 筆\n"
+                           . "━━━━━━━━━━━━━━\n"
+                           . "👉 管理指揮中心：https://www.fapolu.com.tw/ai-swarm";
+                    $pushed = false;
+                    if ($send_line) {
+                        $ns = get_json_data($DATA_DIR . '/line_notify_settings.json');
+                        $admin_uids = array();
+                        if (!empty($ns['whitelist']) && is_array($ns['whitelist'])) {
+                            foreach ($ns['whitelist'] as $w) {
+                                if (!empty($w['enabled']) && !empty($w['user_id'])) $admin_uids[] = $w['user_id'];
+                            }
+                        }
+                        if (!empty($admin_uids)) {
+                            $pres = fapo_send_line_campaign(array(array('type' => 'text', 'text' => $brief)), $admin_uids);
+                            $pushed = !empty($pres['ok']);
+                        }
+                    }
+                    $msg = "晨報彙整完成（待辦詢價 {$pending_inq}、低水位 {$low_cnt}、餘料 {$rem_cnt}）" . ($send_line ? ($pushed ? '｜已推播至管理員 LINE' : '｜LINE 推播未成功') : '');
+                    $state['agents'][$ag]['last_summary'] = $msg;
+                    $results[$ag] = $msg;
+                    $results['brief_text'] = $brief;
+                }
+                $state['agents'][$ag]['last_run'] = $now_s;
+                $state['agents'][$ag]['runs'] = intval($state['agents'][$ag]['runs'] ?? 0) + 1;
+                array_unshift($state['logs'], array('at' => $now_s, 'agent' => $state['agents'][$ag]['name'], 'msg' => $state['agents'][$ag]['last_summary']));
+            }
+            $state['logs'] = array_slice($state['logs'], 0, 50);
+            save_json_data($state_file, $state);
+            echo json_encode(array('success' => true, 'results' => $results, 'agents' => $state['agents'], 'pending_actions' => array_values($state['pending_actions'])), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        if ($action === 'approve_action') {
+            $act_id = trim((string)($json_input['id'] ?? ''));
+            $custom_msg = trim((string)($json_input['message'] ?? ''));
+            foreach ($state['pending_actions'] as $i => $pa) {
+                if (($pa['id'] ?? '') === $act_id) {
+                    $txt = $custom_msg !== '' ? $custom_msg : (string)($pa['message'] ?? '');
+                    $uid = (string)($pa['user_id'] ?? '');
+                    if ($uid === '' || $txt === '') { http_response_code(422); echo json_encode(array('success' => false, 'error' => '缺少對象或訊息'), JSON_UNESCAPED_UNICODE); exit; }
+                    $res = fapo_send_line_campaign(array(array('type' => 'text', 'text' => $txt)), array($uid));
+                    if (!empty($res['ok'])) {
+                        $state['pending_actions'][$i]['status'] = 'sent';
+                        $state['pending_actions'][$i]['sent_at'] = date('Y-m-d H:i:s');
+                        $state['pending_actions'][$i]['message'] = $txt;
+                        array_unshift($state['logs'], array('at' => date('Y-m-d H:i:s'), 'agent' => '熟客關係代理', 'msg' => '已核准並透過 @884klius 發送關懷訊息給「' . ($pa['customer_name'] ?? '') . '」'));
+                        save_json_data($state_file, $state);
+                        echo json_encode(array('success' => true, 'line' => $res), JSON_UNESCAPED_UNICODE);
+                        exit;
+                    }
+                    echo json_encode(array('success' => false, 'error' => 'LINE 發送失敗 (HTTP ' . ($res['http_code'] ?? 0) . ')'), JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            }
+            http_response_code(404); echo json_encode(array('success' => false, 'error' => '找不到該待審核項目'), JSON_UNESCAPED_UNICODE); exit;
+        }
+
+        if ($action === 'dismiss_action') {
+            $act_id = trim((string)($json_input['id'] ?? ''));
+            $state['pending_actions'] = array_values(array_filter($state['pending_actions'], function($x) use ($act_id) { return ($x['id'] ?? '') !== $act_id; }));
+            save_json_data($state_file, $state);
+            echo json_encode(array('success' => true), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        http_response_code(400); echo json_encode(array('success' => false, 'error' => 'Unknown ai-swarm action'), JSON_UNESCAPED_UNICODE); exit;
+    }
+}
 /* legacy duplicate block retained below for reference
 if ($route === 'admin/line-campaigns') {
     check_admin_auth();

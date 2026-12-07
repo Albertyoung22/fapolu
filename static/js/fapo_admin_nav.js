@@ -21,7 +21,8 @@
             label: 'LINE 營運中心',
             items: [
                 { id: 'linechat', icon: '💬', text: '@884klius 客服直聊／靜音 AI', href: '/admin.html?tab=linechat', badge: '24H', pill: 'pill-amber' },
-                { id: 'linecampaigns', icon: '📣', text: 'LINE 行銷群發', href: '/admin.html?tab=linecampaigns', pill: 'pill-teal' }
+                { id: 'linecampaigns', icon: '📣', text: 'LINE 行銷群發', href: '/admin.html?tab=linecampaigns', pill: 'pill-teal' },
+                { id: 'aiswarm', icon: '🤖', text: 'AI 戰隊與熟客記憶中心', href: '/ai-swarm', match: ['/ai-swarm', '/ai_swarm.html'], badge: '4代理', pill: 'pill-teal' }
             ]
         },
         {

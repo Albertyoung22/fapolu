@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>AI 戰隊與熟客長期記憶中心｜法寶實業 FAPO</title>
+    <link rel="icon" type="image/png" href="/static/images/logo.png">
+    <style>
+        :root{--bg:#f4f1ea;--card:#fffdf8;--border:#dfd5c2;--ink:#1f1b16;--muted:#6b6154;--brand:#0f766e;--brand-dark:#115e59;--accent:#2563eb;--danger:#dc2626}
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+        .top-hdr{position:sticky;top:0;z-index:60;height:64px;background:#fffdf8;border-bottom:1.5px solid var(--border);padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .top-hdr-left{display:flex;align-items:center;gap:10px}
+        .top-hdr img{width:34px;height:34px;border-radius:50%}
+        .top-hdr h1{font-size:1.05rem;font-weight:900}
+        .top-hdr .sub{font-size:.74rem;color:var(--muted)}
+        .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;border-radius:8px;padding:7px 12px;font-size:.81rem;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit;white-space:nowrap}
+        .btn:hover{background:#f1f5f9}
+        .btn-sm{padding:4px 9px;font-size:.75rem}
+        .btn-teal{background:var(--brand);color:#fff;border-color:var(--brand)}
+        .btn-blue{background:var(--accent);color:#fff;border-color:var(--accent)}
+        .btn-amber{background:#d97706;color:#fff;border-color:#d97706}
+        .btn-danger{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+        .main-wrap{max-width:1320px;margin:0 auto;padding:18px 20px 44px}
+        .hero{background:linear-gradient(135deg,#1e293b,#0f766e);color:#fff;border-radius:14px;padding:18px 22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+        .hero h2{font-size:1.2rem;font-weight:900;margin-bottom:4px}
+        .hero p{font-size:.83rem;opacity:.92;line-height:1.5}
+        .agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-bottom:16px}
+        .agent-card{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+        .agent-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+        .agent-title{font-size:.94rem;font-weight:900;color:#0f172a}
+        .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.7rem;font-weight:800}
+        .pill-on{background:#dcfce7;color:#166534}
+        .pill-off{background:#f1f5f9;color:#64748b}
+        .card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;margin-bottom:16px}
+        .card-title{font-size:.98rem;font-weight:900;color:var(--brand-dark);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+        .inp,select.inp,textarea.inp{width:100%;padding:7px 10px;border:1.5px solid #d5cbb8;border-radius:8px;font-size:.83rem;font-family:inherit;background:#fff}
+        .tbl-wrap{border:1px solid #e2e8f0;border-radius:10px;overflow-x:auto;background:#fff}
+        table{width:100%;border-collapse:collapse;font-size:.81rem}
+        th{background:#f8fafc;color:#475569;font-weight:800;text-align:left;padding:8px 10px;border-bottom:1.5px solid #e2e8f0;white-space:nowrap}
+        td{padding:8px 10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+        .tag{display:inline-block;padding:1px 6px;border-radius:99px;font-size:.69rem;font-weight:700;background:#ccfbf1;color:#0f766e;margin:1px 2px 1px 0}
+        .queue-item{border:1px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:8px;background:#fff}
+        #loginGate{position:fixed;inset:0;z-index:200;background:rgba(244,241,234,.97);display:none;align-items:center;justify-content:center;padding:16px}
+        .login-box{width:100%;max-width:380px;background:#fffdf8;border:1.5px solid var(--border);border-radius:16px;padding:26px 22px;text-align:center}
+        .modal-bg{position:fixed;inset:0;z-index:180;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px}
+        .modal-card{width:100%;max-width:520px;background:#fff;border-radius:14px;padding:18px 20px;max-height:92vh;overflow-y:auto}
+    </style>
+</head>
+<body>
+    <header class="top-hdr">
+        <div class="top-hdr-left">
+            <img src="/static/images/logo.png" alt="FAPO">
+            <div>
+                <h1>🤖 法寶 AI 戰隊 ＆ 熟客長期記憶中心</h1>
+                <div class="sub">多代理分工協作（餘料配對・熟客跟進・拓客雷達・營運晨報）＋ @884klius 熟客記憶庫</div>
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-sm" onclick="loadSwarm()">🔄 重新整理</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="logoutSwarm()">登出</button>
+        </div>
+    </header>
+
+    <div id="loginGate">
+        <div class="login-box">
+            <img src="/static/images/logo.png" alt="FAPO" style="width:50px;height:50px;border-radius:50%;margin-bottom:8px;">
+            <h2 style="font-size:1.12rem;margin-bottom:6px;">🔐 法寶內部登入驗證</h2>
+            <div style="position:relative;margin:12px 0;">
+                <input id="gatePwd" type="password" class="inp" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter')doGateLogin()">
+                <button type="button" onclick="toggleGatePwd(this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;cursor:pointer;">👁️</button>
+            </div>
+            <div id="gateErr" style="color:#dc2626;font-size:.78rem;font-weight:700;margin-bottom:8px;"></div>
+            <button type="button" class="btn btn-teal" style="width:100%;padding:10px;" onclick="doGateLogin()">登入系統</button>
+        </div>
+    </div>
+
+    <main class="main-wrap">
+        <div class="hero">
+            <div>
+                <h2>🧠 4 大專職 AI 代理 ＋ 熟客長期記憶（已串接 @884klius）</h2>
+                <p>熟客再次於 @884klius 詢價時，AI 會自動帶入此處記錄的常用合金、偏好廠區、MTR 證明要求與廠內可配對餘料；同時可一鍵巡檢熟客回購與推播每日營運晨報。</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn" style="background:#f59e0b;color:#1f1b16;border-color:#f59e0b;font-weight:900;" onclick="runAgent('all', false)">⚡ 全部代理立即巡檢</button>
+                <button type="button" class="btn btn-blue" onclick="runAgent('morning_brief', true)">📣 發送營運晨報到管理員 LINE</button>
+            </div>
+        </div>
+
+        <!-- 4 Agent Cards -->
+        <div class="agent-grid" id="agentGrid"></div>
+
+        <!-- Pending Human-in-the-Loop Approval Queue -->
+        <section class="card">
+            <div class="card-title">
+                <span>📬 待審核 AI 跟進訊息佇列（Human-in-the-Loop・核准才發送）</span>
+                <button type="button" class="btn btn-sm btn-teal" onclick="runAgent('followup', false)">🔍 立即掃描待跟進熟客</button>
+            </div>
+            <div id="pendingQueueBox"><div style="color:var(--muted);font-size:.83rem;">載入中...</div></div>
+        </section>
+
+        <!-- Adaptive Customer Memory Table -->
+        <section class="card">
+            <div class="card-title">
+                <span>🗄️ 熟客長期記憶庫（@884klius 對話自動帶入參考）</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm btn-teal" onclick="syncMemories()">🔄 從 @884klius 對話自動萃取記憶</button>
+                    <button type="button" class="btn btn-sm btn-amber" onclick="openMemModal()">➕ 手動新增熟客記憶</button>
+                </div>
+            </div>
+            <div style="margin-bottom:10px;">
+                <input id="memSearch" class="inp" style="max-width:360px;" placeholder="🔍 搜尋客戶名稱、公司、常用合金、備註..." oninput="renderMemories()">
+            </div>
+            <div class="tbl-wrap">
+                <table>
+                    <thead>
+                        <tr><th>客戶名稱／公司</th><th>常用合金／偏好</th><th>偏好廠區</th><th>特殊要求</th><th>業務備忘（AI 必讀）</th><th>最近互動</th><th>操作</th></tr>
+                    </thead>
+                    <tbody id="memTbody"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted);">載入中...</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Activity Log -->
+        <section class="card">
+            <div class="card-title"><span>📜 AI 戰隊執行紀錄（最近 30 筆）</span></div>
+            <div id="swarmLogs" style="font-size:.8rem;color:#475569;display:grid;gap:5px;max-height:220px;overflow-y:auto;"></div>
+        </section>
+    </main>
+
+    <!-- Edit Customer Memory Modal -->
+    <div id="memModal" class="modal-bg" onclick="if(event.target===this)closeMemModal()">
+        <div class="modal-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="font-size:1rem;color:var(--brand-dark);">🧠 編輯熟客 AI 長期記憶卡</h3>
+                <button type="button" class="btn btn-sm" onclick="closeMemModal()">✕</button>
+            </div>
+            <div style="display:grid;gap:8px;">
+                <input type="hidden" id="mId">
+                <input id="mName" class="inp" placeholder="客戶名稱（必填）">
+                <input id="mCompany" class="inp" placeholder="公司寶號（選填）">
+                <input id="mAlloys" class="inp" placeholder="常用合金／加工（逗號分隔，如：6061, 7075, 陽極處理）">
+                <select id="mWarehouse" class="inp">
+                    <option value="">偏好廠區（未指定）</option>
+                    <option value="台北總公司">台北總公司</option>
+                    <option value="台中廠">台中廠</option>
+                    <option value="台南廠">台南廠（一廠／二廠）</option>
+                </select>
+                <input id="mPay" class="inp" placeholder="付款條件（如：現金／匯款、月結30天）">
+                <label style="font-size:.82rem;display:flex;gap:6px;align-items:center;"><input id="mMtr" type="checkbox"> 每批必附原廠 MTR 材質證明書</label>
+                <textarea id="mNotes" class="inp" rows="3" placeholder="給 @884klius AI 的專屬備忘（例如：常買 15mm 厚板、習慣先問餘料優惠、偏好台中自取）"></textarea>
+                <button type="button" class="btn btn-teal" style="padding:9px;" onclick="saveMemory()">💾 儲存至 AI 長期記憶庫</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/fapo_admin_nav.js"></script>
+    <script>
+        let SWARM_DATA = { memories: [], agents: {}, pending_actions: [], logs: [] };
+        let _pwdTimer = null;
+        const getTok = () => sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
+        const esc = s => String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+        function toggleGatePwd(btn) {
+            const el = document.getElementById('gatePwd');
+            clearTimeout(_pwdTimer);
+            if (el.type === 'password') { el.type = 'text'; btn.textContent = '🙈'; _pwdTimer = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000); }
+            else { el.type = 'password'; btn.textContent = '👁️'; }
+        }
+        async function doGateLogin() {
+            const pw = document.getElementById('gatePwd').value.trim();
+            const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+            const d = await r.json();
+            if (d.token) { sessionStorage.setItem('fapo_admin_token', d.token); localStorage.setItem('fapo_admin_token', d.token); document.getElementById('loginGate').style.display = 'none'; loadSwarm(); }
+            else document.getElementById('gateErr').textContent = d.error || '密碼錯誤';
+        }
+        function logoutSwarm() {
+            ['fapo_admin_token','fapo_erp_token','fapo_iso_token','fapo_staff_token'].forEach(k => { sessionStorage.removeItem(k); localStorage.removeItem(k); });
+            document.getElementById('loginGate').style.display = 'flex';
+        }
+        async function swarmApi(payload) {
+            const o = { headers: { Authorization: 'Bearer ' + getTok() } };
+            if (payload) { o.method = 'POST'; o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(payload); }
+            const r = await fetch('/api/admin/ai-swarm', o);
+            if (r.status === 401) { document.getElementById('loginGate').style.display = 'flex'; return { success: false }; }
+            return r.json();
+        }
+
+        async function loadSwarm() {
+            const d = await swarmApi();
+            if (!d || !d.success) return;
+            SWARM_DATA = d;
+            renderAgents();
+            renderQueue();
+            renderMemories();
+            renderLogs();
+        }
+
+        const AGENT_ICONS = { quote_remnant: '1️⃣', followup: '2️⃣', social_hunter: '3️⃣', morning_brief: '4️⃣' };
+        function renderAgents() {
+            const box = document.getElementById('agentGrid');
+            const ags = SWARM_DATA.agents || {};
+            box.innerHTML = Object.keys(ags).map(k => {
+                const a = ags[k];
+                return `<div class="agent-card">
+                    <div class="agent-head">
+                        <span class="agent-title">${AGENT_ICONS[k] || '🤖'} ${esc(a.name)}</span>
+                        <span class="pill ${a.enabled ? 'pill-on' : 'pill-off'}">${a.enabled ? '啟用中' : '已暫停'}</span>
+                    </div>
+                    <div style="font-size:.78rem;color:#475569;min-height:36px;">${esc(a.last_summary || '待執行')}</div>
+                    <div style="font-size:.72rem;color:#94a3b8;">累計執行 ${a.runs || 0} 次 ｜ 最後：${esc(a.last_run || '尚未執行')}</div>
+                    <div style="display:flex;gap:6px;margin-top:auto;">
+                        <button type="button" class="btn btn-sm btn-teal" style="flex:1;" onclick="runAgent('${k}', false)">⚡ 立即執行</button>
+                        <button type="button" class="btn btn-sm" onclick="toggleAgent('${k}', ${!a.enabled})">${a.enabled ? '暫停' : '啟用'}</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderQueue() {
+            const box = document.getElementById('pendingQueueBox');
+            const list = (SWARM_DATA.pending_actions || []).filter(x => (x.status || 'pending') === 'pending');
+            if (!list.length) {
+                box.innerHTML = '<div style="color:var(--muted);font-size:.83rem;padding:8px 0;">目前無待審核訊息。可點擊右上「🔍 立即掃描待跟進熟客」由 AI 自動起草關懷話術。</div>';
+                return;
+            }
+            box.innerHTML = list.map(pa => `<div class="queue-item">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                    <div><b>👤 ${esc(pa.customer_name)}</b> <span class="tag">${esc(pa.reason)}</span></div>
+                    <span style="font-size:.72rem;color:#94a3b8;">${esc(pa.created_at)}</span>
+                </div>
+                <textarea id="paMsg_${esc(pa.id)}" class="inp" rows="3" style="margin-bottom:8px;">${esc(pa.message)}</textarea>
+                <div style="display:flex;gap:6px;justify-content:flex-end;">
+                    <button type="button" class="btn btn-sm btn-danger" onclick="dismissAction('${esc(pa.id)}')">✕ 略過</button>
+                    <button type="button" class="btn btn-sm btn-teal" onclick="approveAction('${esc(pa.id)}')">✅ 核准並透過 @884klius 送出</button>
+                </div>
+            </div>`).join('');
+        }
+
+        function renderMemories() {
+            const tb = document.getElementById('memTbody');
+            const kw = (document.getElementById('memSearch').value || '').trim().toLowerCase();
+            const rows = (SWARM_DATA.memories || []).filter(m => !kw || ((m.name || '') + ' ' + (m.company || '') + ' ' + (m.alloys || []).join(' ') + ' ' + (m.notes || '')).toLowerCase().includes(kw));
+            tb.innerHTML = rows.map(m => `<tr>
+                <td><b>${esc(m.name)}</b>${m.company ? `<div style="font-size:.73rem;color:var(--muted);">${esc(m.company)}</div>` : ''}</td>
+                <td>${(m.alloys || []).map(a => `<span class="tag">${esc(a)}</span>`).join('') || '<span style="color:#94a3b8;">未標記</span>'}</td>
+                <td>${esc(m.warehouse || '—')}</td>
+                <td style="font-size:.76rem;">${m.require_mtr ? '✅ 必附MTR<br>' : ''}${esc(m.payment_terms || '')}</td>
+                <td style="max-width:260px;font-size:.77rem;color:#334155;">${esc(m.notes || m.last_msg || '—')}</td>
+                <td style="font-size:.74rem;color:#64748b;white-space:nowrap;">${esc((m.last_seen || '').slice(5, 16))}</td>
+                <td><button type="button" class="btn btn-sm" onclick="openMemModal('${esc(m.id)}')">✏️ 編輯記憶</button></td>
+            </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted);">尚無熟客記憶資料</td></tr>';
+        }
+
+        function renderLogs() {
+            const box = document.getElementById('swarmLogs');
+            box.innerHTML = (SWARM_DATA.logs || []).map(l => `<div><span style="color:#94a3b8;">[${esc(l.at)}]</span> <b style="color:#0f766e;">${esc(l.agent)}</b>：${esc(l.msg)}</div>`).join('') || '<div>尚無執行紀錄</div>';
+        }
+
+        async function syncMemories() {
+            const d = await swarmApi({ action: 'sync_memories' });
+            if (d.success) { alert(`✅ 熟客記憶同步完成！共 ${d.total} 位（新增 ${d.added} 位）。`); loadSwarm(); }
+        }
+        async function toggleAgent(aid, enabled) {
+            await swarmApi({ action: 'toggle_agent', agent_id: aid, enabled });
+            loadSwarm();
+        }
+        async function runAgent(aid, sendLine) {
+            if (sendLine && !confirm('確定立即彙整並推播「法寶 AI 每日營運晨報」給白名單管理員 LINE？')) return;
+            const d = await swarmApi({ action: 'run_agent', agent_id: aid, send_line: sendLine });
+            if (d.success) {
+                const msg = (d.results && d.results.brief_text) ? d.results.brief_text : Object.values(d.results || {}).join('\n');
+                alert('✅ 執行完成！\n\n' + msg);
+                loadSwarm();
+            }
+        }
+        async function approveAction(id) {
+            const txt = (document.getElementById('paMsg_' + id) || {}).value || '';
+            if (!confirm('確定透過 @884klius 發送此則關懷訊息給該熟客？')) return;
+            const d = await swarmApi({ action: 'approve_action', id, message: txt });
+            alert(d.success ? '✅ 已透過 @884klius 成功送出！' : ('❌ ' + (d.error || '發送失敗')));
+            loadSwarm();
+        }
+        async function dismissAction(id) {
+            await swarmApi({ action: 'dismiss_action', id });
+            loadSwarm();
+        }
+
+        function openMemModal(id) {
+            const m = id ? (SWARM_DATA.memories || []).find(x => x.id === id) : null;
+            document.getElementById('mId').value = m ? m.id : '';
+            document.getElementById('mName').value = m ? (m.name || '') : '';
+            document.getElementById('mCompany').value = m ? (m.company || '') : '';
+            document.getElementById('mAlloys').value = m ? (m.alloys || []).join(', ') : '';
+            document.getElementById('mWarehouse').value = m ? (m.warehouse || '') : '';
+            document.getElementById('mPay').value = m ? (m.payment_terms || '現金／匯款') : '現金／匯款';
+            document.getElementById('mMtr').checked = !!(m && m.require_mtr);
+            document.getElementById('mNotes').value = m ? (m.notes || '') : '';
+            document.getElementById('memModal').style.display = 'flex';
+        }
+        function closeMemModal() { document.getElementById('memModal').style.display = 'none'; }
+        async function saveMemory() {
+            const d = await swarmApi({
+                action: 'save_memory',
+                id: document.getElementById('mId').value,
+                name: document.getElementById('mName').value.trim(),
+                company: document.getElementById('mCompany').value.trim(),
+                alloys: document.getElementById('mAlloys').value.trim(),
+                warehouse: document.getElementById('mWarehouse').value,
+                payment_terms: document.getElementById('mPay').value.trim(),
+                require_mtr: document.getElementById('mMtr').checked,
+                notes: document.getElementById('mNotes').value.trim()
+            });
+            if (d.success) { closeMemModal(); loadSwarm(); }
+            else alert(d.error || '儲存失敗');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!getTok()) document.getElementById('loginGate').style.display = 'flex';
+            else loadSwarm();
+        });
+    </script>
+</body>
+</html>

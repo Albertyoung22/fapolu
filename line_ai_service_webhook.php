@@ -125,7 +125,7 @@ function record_recent_line_customer($user_id, $uname, $preview = '')
     if (!is_dir($dir))
         @mkdir($dir, 0755, true);
     $file = $dir . '/line_ai_recent_users.json';
-    $map = file_exists($file) ? (json_decode(@file_get_contents($file), true) ?: array()) : array();
+    $map = file_exists($file) ? (json_dcode(@file_get_contents($file), true) ?: array()) : array();
     $clean_preview = mb_substr(trim(preg_replace('/\s+/', ' ', (string) $preview)), 0, 60, 'UTF-8');
     $map[$user_id] = array(
         'uid' => (string) $user_id,
@@ -1369,9 +1369,49 @@ foreach ($data['events'] as $event) {
                 continue;
             }
 
-            // 3. Conversational AI Reasoning
+            // 3. Conversational AI Reasoning (+ Adaptive Customer Memory & ERP Remnant Matching)
             $history = get_user_history($user_id);
             $ai_reply = null;
+            $mem_ctx_lines = array();
+            $mem_path = __DIR__ . '/data/customer_memory.json';
+            if (file_exists($mem_path)) {
+                $mems = json_decode(@file_get_contents($mem_path), true);
+                if (is_array($mems)) {
+                    foreach ($mems as $mi => $mm) {
+                        if (($mm['user_id'] ?? '') === $user_id || ($mm['id'] ?? '') === $user_id) {
+                            $parts = array();
+                            if (!empty($mm['company'])) $parts[] = '公司：' . $mm['company'];
+                            if (!empty($mm['alloys'])) $parts[] = '常用合金：' . implode('、', (array)$mm['alloys']);
+                            if (!empty($mm['warehouse'])) $parts[] = '偏好廠區：' . $mm['warehouse'];
+                            if (!empty($mm['require_mtr'])) $parts[] = '必附原廠MTR材質證明';
+                            if (!empty($mm['payment_terms'])) $parts[] = '付款條件：' . $mm['payment_terms'];
+                            if (!empty($mm['notes'])) $parts[] = '業務備忘：' . $mm['notes'];
+                            if (!empty($parts)) $mem_ctx_lines[] = '【熟客長期記憶】' . implode('｜', $parts);
+                            $mems[$mi]['last_seen'] = date('Y-m-d H:i:s');
+                            @file_put_contents($mem_path, json_encode($mems, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+                            break;
+                        }
+                    }
+                }
+            }
+            $inv_path = __DIR__ . '/data/erp_inventory.json';
+            if (file_exists($inv_path) && preg_match('/(6061|7075|5052|5083|2024|1050|6063)/i', $user_text, $am)) {
+                $target_alloy = strtoupper($am[1]);
+                $inv_rows = json_decode(@file_get_contents($inv_path), true);
+                if (is_array($inv_rows)) {
+                    $rem_hits = array();
+                    foreach ($inv_rows as $ir) {
+                        if (!empty($ir['is_remnant']) && floatval($ir['qty'] ?? 0) > 0 && stripos((string)($ir['alloy'] ?? ''), $target_alloy) !== false) {
+                            $rem_hits[] = ($ir['warehouse'] ?? '') . ' ' . ($ir['alloy'] ?? '') . ' ' . ($ir['thick'] ?? '') . 'x' . ($ir['width'] ?? '') . 'x' . ($ir['length'] ?? '') . 'mm(' . ($ir['qty'] ?? 1) . '件)';
+                            if (count($rem_hits) >= 3) break;
+                        }
+                    }
+                    if (!empty($rem_hits)) {
+                        $mem_ctx_lines[] = '【廠內可優先推薦餘料】' . implode('；', $rem_hits) . '（若尺寸合適可主動提供餘料優惠方案）';
+                    }
+                }
+            }
+            $ai_prompt = !empty($mem_ctx_lines) ? (implode("\n", $mem_ctx_lines) . "\n\n客戶訊息：" . $user_text) : $user_text;
 
             // Priority 0: Check Acoustic Impedance Tube BOM Query (13 items / Kundt tube)
             if (is_impedance_tube_bom_query($user_text, $history)) {
@@ -1388,13 +1428,13 @@ foreach ($data['events'] as $event) {
 
             // Priority 2: Gemini Flash Lite AI
             if (empty($ai_reply) && !empty($cfg['groq_api_key'])) {
-                $ai_reply = call_groq_ai_fast($user_text, $history, $cfg);
+                $ai_reply = call_groq_ai_fast($ai_prompt, $history, $cfg);
             }
             if (empty($ai_reply) && !empty($cfg['github_models_token'])) {
-                $ai_reply = call_github_models_backup($user_text, $history, $cfg);
+                $ai_reply = call_github_models_backup($ai_prompt, $history, $cfg);
             }
             if (empty($ai_reply) && !empty($gemini_api_key)) {
-                $ai_reply = call_gemini_ai($user_text, $history, $gemini_api_key);
+                $ai_reply = call_gemini_ai($ai_prompt, $history, $gemini_api_key);
             }
 
             // Priority 3: Fallback to Proactive Closing State Machine
