@@ -1232,7 +1232,7 @@
                     </div>
 
                     <div class="search-group" style="margin-left: auto;">
-                        <input type="text" id="searchInput" class="input-control" autocomplete="off" placeholder="🔍 搜尋單號、公司、聯絡人、電話、鋁材規格、縣市..." oninput="renderTable()" style="min-width: 260px;">
+                        <input type="search" id="searchInput" name="fapo_rfq_filter_q" class="input-control" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="🔍 搜尋單號、公司、聯絡人、電話、鋁材規格、縣市..." oninput="renderTable()" style="min-width: 260px;">
                         <button class="btn btn-emerald btn-sm" type="button" onclick="exportCsv()">📥 匯出 Excel (CSV)</button>
                     </div>
                 </div>
@@ -1309,7 +1309,7 @@
                     </select>
                 </div>
                 <div class="search-group" style="min-width: 280px;">
-                    <input type="text" id="specsSearchInput" class="input-control" placeholder="🔍 搜尋序號、合金代號、厚度/外徑、尺寸、備註..." oninput="debounceSpecsSearch()">
+                    <input type="search" id="specsSearchInput" name="fapo_specs_filter_q" class="input-control" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="🔍 搜尋序號、合金代號、厚度/外徑、尺寸、備註..." oninput="debounceSpecsSearch()">
                 </div>
             </div>
 
@@ -1529,7 +1529,7 @@
 
             <!-- Search, Industry Filter and Actions -->
             <div class="filter-bar" style="margin-bottom: 16px; background: #fffdf8; padding: 14px 18px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-                <input type="search" id="leadSearchInput" name="lead-search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="🔍 搜尋公司名稱、電話、信箱、備註..." style="flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" oninput="renderLeadsTable()">
+                <input type="search" id="leadSearchInput" name="fapo_lead_filter_q" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" autocapitalize="off" spellcheck="false" placeholder="🔍 搜尋公司名稱、電話、信箱、備註..." style="flex: 1; min-width: 220px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" oninput="renderLeadsTable()">
                 
                 <select id="leadIndustryFilter" style="padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.9rem;" onchange="renderLeadsTable()">
                     <option value="all">🌐 全部目標產業</option>
