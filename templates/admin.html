@@ -676,7 +676,7 @@
         --ui-blue-dark: #0d3d73;
         --ui-surface: #fffdf8;
         --ui-border: #e5dfd2;
-        --ui-sidebar-width: 244px;
+        --ui-sidebar-width: 248px;
     }
     .admin-shell {
         min-height: calc(100vh - 64px);
@@ -710,7 +710,7 @@
     .admin-nav-tabs {
         display: flex;
         flex-direction: column;
-        gap: 3px;
+        gap: 6px;
         margin: 0;
         padding: 0;
         border: 0;
@@ -737,31 +737,43 @@
     .admin-nav-tabs > #btnSidebarSqlSettings { order: 160; }
     .admin-tab-btn {
         width: 100%;
-        min-block-size: 38px;
+        min-block-size: 40px;
         justify-content: flex-start;
         align-items: center;
         gap: 6px;
-        padding: 8px 10px;
-        border: 1px solid transparent;
-        border-radius: 9px;
-        background: transparent;
-        color: #3f4b5b;
+        padding: 8px 11px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #1e3a5f;
         font-size: .83rem;
-        font-weight: 700;
+        font-weight: 800;
         line-height: 1.35;
         text-align: left;
         text-decoration: none;
         white-space: normal;
-        transition: background .15s ease, color .15s ease, border-color .15s ease;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: transform .12s ease, box-shadow .15s ease, filter .15s ease;
     }
-    .admin-tab-btn:hover { background: #f1f5f9; color: var(--ui-blue); border-color: transparent; }
+    .admin-tab-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+        filter: brightness(0.98);
+    }
     .admin-tab-btn.active {
         margin: 0;
-        border-color: #c9dbef;
-        border-bottom-width: 1px;
-        background: #eaf2fb;
-        color: var(--ui-blue-dark);
+        border-color: #2563eb !important;
+        border-bottom-width: 1.5px;
+        background: #dbeafe !important;
+        color: #1e3a8a !important;
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
     }
+    /* Unified Tinted Pill Themes */
+    .admin-tab-btn.pill-blue { color: #1d4ed8; border-color: rgba(37,99,235,0.34); background: rgba(37,99,235,0.06); }
+    .admin-tab-btn.pill-teal { color: #0f766e; border-color: rgba(15,118,110,0.36); background: rgba(15,118,110,0.06); }
+    .admin-tab-btn.pill-green { color: #2d6a4f; border-color: rgba(45,106,79,0.36); background: rgba(45,106,79,0.06); }
+    .admin-tab-btn.pill-amber { color: #b45309; border-color: rgba(217,119,6,0.40); background: rgba(217,119,6,0.07); }
+    .admin-tab-btn.pill-slate { color: #475569; border-color: rgba(71,85,105,0.30); background: rgba(71,85,105,0.06); }
     .admin-tab-btn .badge-count {
         margin-inline-start: auto;
         background: #eef1f4 !important;
@@ -1118,56 +1130,56 @@
         <!-- Admin Navigation Tabs -->
         <div class="admin-nav-tabs">
             <div class="sidebar-group-label">業務與拓客</div>
-            <button id="tabBtnInquiries" class="admin-tab-btn active" onclick="switchAdminTab('inquiries')">
+            <button id="tabBtnInquiries" class="admin-tab-btn pill-blue active" onclick="switchAdminTab('inquiries')">
                 📋 客戶詢價管理 (RFQ CRM)
                 <span class="badge-count" id="tabInqBadge">0</span>
             </button>
-            <button id="tabBtnSpecs" class="admin-tab-btn" onclick="switchAdminTab('specs')">
+            <button id="tabBtnSpecs" class="admin-tab-btn pill-green" onclick="switchAdminTab('specs')">
                 📦 現貨與模具規格庫
                 <span class="badge-count" id="tabSpecsBadge">3,071</span>
             </button>
-            <button id="tabBtnNews" class="admin-tab-btn" onclick="switchAdminTab('news')">
+            <button id="tabBtnNews" class="admin-tab-btn pill-blue" onclick="switchAdminTab('news')">
                 📢 最新消息公布欄
                 <span class="badge-count" id="tabNewsBadge">0</span>
             </button>
-            <a href="/social-hunter" class="admin-tab-btn">🛰️ 社群雷達自動找客 (FB/IG/X) <span class="badge-count">拓客</span></a>
-            <a href="/fb-post.html" class="admin-tab-btn">📢 法寶粉絲頁自動發文</a>
-            <button id="tabBtnLeads" class="admin-tab-btn" onclick="switchAdminTab('leads')">
+            <a href="/social-hunter" class="admin-tab-btn pill-teal">🛰️ 社群雷達自動找客 (FB/IG/X) <span class="badge-count">拓客</span></a>
+            <a href="/fb-post.html" class="admin-tab-btn pill-blue">📢 法寶粉絲頁自動發文</a>
+            <button id="tabBtnLeads" class="admin-tab-btn pill-blue" onclick="switchAdminTab('leads')">
                 🎯 B2B 獵線與拓客留證
                 <span class="badge-count" id="tabLeadsBadge">0</span>
                 <span class="badge-count leads-proof-badge">留證 80</span>
             </button>
             <div class="sidebar-group-label">LINE 營運中心</div>
-            <button id="tabBtnLineChat" class="admin-tab-btn" onclick="switchAdminTab('linechat')">
+            <button id="tabBtnLineChat" class="admin-tab-btn pill-amber" onclick="switchAdminTab('linechat')">
                 💬 @884klius 客服直聊／靜音 AI
                 <span class="badge-count">24H</span>
             </button>
-            <button id="tabBtnLineCampaigns" class="admin-tab-btn" onclick="switchAdminTab('linecampaigns')">
+            <button id="tabBtnLineCampaigns" class="admin-tab-btn pill-teal" onclick="switchAdminTab('linecampaigns')">
                 📣 LINE 行銷群發
                 <span class="badge-count" id="tabLineCampaignsBadge">0</span>
             </button>
             <div class="sidebar-group-label">產銷與庫存</div>
-            <a href="/erp" class="admin-tab-btn">
+            <a href="/erp" class="admin-tab-btn pill-green">
                 🏭 金屬進銷存 ERP（餘料・報價・派工）
                 <span class="badge-count">全五期</span>
             </a>
-            <a href="/erp-mobile" target="_blank" class="admin-tab-btn">
+            <a href="/erp-mobile" target="_blank" class="admin-tab-btn pill-blue">
                 📱 廠區手機行動版
             </a>
             <div class="sidebar-group-label">官網與內部專區</div>
-            <a href="/iso-guide" target="_blank" class="admin-tab-btn">
+            <a href="/iso-guide" target="_blank" class="admin-tab-btn pill-blue">
                 🏅 ISO 內部指引
                 <span class="badge-count">7 大作法</span>
             </a>
-            <a href="/iso-training" target="_blank" class="admin-tab-btn">
+            <a href="/iso-training" target="_blank" class="admin-tab-btn pill-blue">
                 🎓 ISO 教育訓練課
             </a>
-            <a href="/staff-hub" target="_blank" class="admin-tab-btn">
+            <a href="/staff-hub" target="_blank" class="admin-tab-btn pill-amber">
                 🎓 內部同仁專區
                 <span class="badge-count">5 大封存</span>
             </a>
             <div class="sidebar-group-label">系統與資料庫</div>
-            <a id="btnSidebarSqlSettings" href="/system-settings" class="admin-tab-btn">
+            <a id="btnSidebarSqlSettings" href="/system-settings" class="admin-tab-btn pill-slate">
                 💾 本機 SQL / 雲端與通知設定
             </a>
 
