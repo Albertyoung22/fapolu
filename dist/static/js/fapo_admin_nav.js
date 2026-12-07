@@ -99,8 +99,9 @@
             border-radius: 10px;
             background: #f8fafc;
             color: #1e3a5f;
+            font-family: inherit;
             font-size: 0.83rem;
-            font-weight: 800;
+            font-weight: 700;
             line-height: 1.35;
             text-decoration: none;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
