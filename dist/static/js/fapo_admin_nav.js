@@ -76,7 +76,7 @@
             padding: 14px 10px 24px;
             background: #fffdf8;
             border-right: 1px solid #dfd5c2;
-            font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+            font-family: 'Microsoft JhengHei', 'PingFang TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             transition: width 0.18s ease, padding 0.18s ease;
         }
         .fapo-nav-group {
@@ -99,9 +99,9 @@
             border-radius: 10px;
             background: #f8fafc;
             color: #1e3a5f;
-            font-family: inherit;
-            font-size: 0.83rem;
-            font-weight: 700;
+            font-family: 'Microsoft JhengHei', 'PingFang TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
             line-height: 1.35;
             text-decoration: none;
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -121,6 +121,7 @@
             background: #dbeafe !important;
             border-color: #2563eb !important;
             color: #1e3a8a !important;
+            font-weight: 700 !important;
             box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
         }
         .fapo-nav-badge {

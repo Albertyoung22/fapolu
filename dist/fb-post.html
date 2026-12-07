@@ -27,4 +27,4 @@ async function publishSelected(){const message=$('postText').value.trim();if(!me
 async function publishNext(){if(!confirm('系統將自動選取下一篇未發布文章並發布到法寶粉絲頁，確定嗎？'))return;try{const d=await api('publish_next_fapo_fb_post',{});show('自動發布成功：'+d.filename+' '+(d.permalink_url||''),true);loadPosts()}catch(e){show('自動發布失敗：'+e.message)}}
 function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 loadPosts();
-</script><script src="/static/js/fapo_admin_nav.js?v=2.0"></script></body></html>
+</script><script src="/static/js/fapo_admin_nav.js?v=2.1"></script></body></html>
