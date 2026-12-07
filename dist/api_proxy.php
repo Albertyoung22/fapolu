@@ -1284,6 +1284,91 @@ if ($route === 'admin/social-hunter') {
         http_response_code(400); echo json_encode(array('success' => false, 'error' => 'Unknown social-hunter action')); exit;
     }
 }
+
+// =========================================================================
+//  DinGey-Grade Metal ERP Extensions API (/api/admin/erp-metalplus)
+//  Persists Outsource Surface Treatment (陽極/噴砂/烤漆/熱處理) & CAD SHOW-圖
+// =========================================================================
+if ($route === 'admin/erp-metalplus') {
+    check_admin_auth();
+    $os_file = $DATA_DIR . '/erp_outsource.json';
+    $orders = get_json_data($os_file);
+
+    if ($method === 'GET') {
+        echo json_encode(array('success' => true, 'outsource' => array_values($orders)), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if ($method === 'POST') {
+        $action = trim((string)($json_input['action'] ?? ''));
+        if ($action === 'save') {
+            $id = trim((string)($json_input['id'] ?? ''));
+            $customer = trim((string)($json_input['customer'] ?? ''));
+            $spec = trim((string)($json_input['spec'] ?? ''));
+            $vendor = trim((string)($json_input['vendor'] ?? ''));
+            if ($spec === '' || $vendor === '') {
+                http_response_code(422);
+                echo json_encode(array('success' => false, 'error' => '請填寫材料規格與委外加工廠名稱'), JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+            $item = array(
+                'id' => $id !== '' ? $id : ('OS-' . date('YmdHis')),
+                'customer' => $customer ?: '廠內備料',
+                'spec' => $spec,
+                'qty' => max(1, intval($json_input['qty'] ?? 1)),
+                'weight_kg' => round(floatval($json_input['weight_kg'] ?? 0), 2),
+                'vendor' => $vendor,
+                'process' => trim((string)($json_input['process'] ?? '本色陽極')),
+                'sent_date' => trim((string)($json_input['sent_date'] ?? date('Y-m-d'))),
+                'due_date' => trim((string)($json_input['due_date'] ?? date('Y-m-d', strtotime('+3 days')))),
+                'status' => trim((string)($json_input['status'] ?? 'processing')),
+                'defect_qty' => max(0, intval($json_input['defect_qty'] ?? 0)),
+                'drawing_url' => trim((string)($json_input['drawing_url'] ?? '')),
+                'note' => trim((string)($json_input['note'] ?? '')),
+                'updated_at' => date('Y-m-d H:i:s')
+            );
+            $found = false;
+            foreach ($orders as $i => $old) {
+                if (($old['id'] ?? '') === $item['id']) {
+                    $orders[$i] = array_merge($old, $item);
+                    $found = true;
+                    break;
+                }
+            }
+            if (!$found) array_unshift($orders, $item);
+            save_json_data($os_file, $orders);
+            echo json_encode(array('success' => true, 'item' => $item, 'outsource' => array_values($orders)), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        if ($action === 'update_status') {
+            $id = trim((string)($json_input['id'] ?? ''));
+            $status = trim((string)($json_input['status'] ?? ''));
+            $defect = isset($json_input['defect_qty']) ? max(0, intval($json_input['defect_qty'])) : null;
+            foreach ($orders as $i => $old) {
+                if (($old['id'] ?? '') === $id) {
+                    if ($status !== '') $orders[$i]['status'] = $status;
+                    if ($defect !== null) $orders[$i]['defect_qty'] = $defect;
+                    $orders[$i]['updated_at'] = date('Y-m-d H:i:s');
+                    save_json_data($os_file, $orders);
+                    echo json_encode(array('success' => true, 'item' => $orders[$i]), JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            }
+            http_response_code(404);
+            echo json_encode(array('success' => false, 'error' => '找不到該託外單'), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        if ($action === 'delete') {
+            $id = trim((string)($json_input['id'] ?? ''));
+            $orders = array_values(array_filter($orders, function($o) use ($id) { return ($o['id'] ?? '') !== $id; }));
+            save_json_data($os_file, $orders);
+            echo json_encode(array('success' => true, 'outsource' => $orders), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        http_response_code(400);
+        echo json_encode(array('success' => false, 'error' => 'Unknown erp-metalplus action'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
 /* legacy duplicate block retained below for reference
 if ($route === 'admin/line-campaigns') {
     check_admin_auth();

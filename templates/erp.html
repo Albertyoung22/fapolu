@@ -447,6 +447,9 @@
                 <button type="button" class="erp-tab" data-tab="engines" onclick="switchErpTab('engines', this)">
                     🧠 智慧引擎（AI報價・ABC補貨・LME） <span class="badge badge-green">v5.0</span>
                 </button>
+                <button type="button" class="erp-tab" data-tab="metalplus" onclick="switchErpTab('metalplus', this)">
+                    ⚙️ 1D鋸切・陽極託外・實磅・月結 <span class="badge badge-blue">鼎基級</span>
+                </button>
             </div>
 
             <!-- TAB 1: Multi-Warehouse Stock Ledger -->
@@ -1292,6 +1295,107 @@
                     </div>
                 </div>
             </section>
+
+            <!-- TAB 11: DinGey-Grade Metal ERP Extensions -->
+            <section id="tabPanelMetalplus" class="panel-card hidden">
+                <div style="display:grid; gap:18px;">
+                    <div style="background:#fffdf8; border:1.5px solid #dfd5c2; border-radius:12px; padding:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                            <div>
+                                <h3 style="margin:0; font-size:1.05rem; color:#115e59;">📏 1D 鋁擠型／圓棒／鋁管「最省料鋸切優化器」</h3>
+                                <div style="font-size:0.8rem; color:var(--muted);">輸入原支母料長度（如 6000mm）、鋸路損耗與各段需求長度，自動計算最省料排法、所需支數與餘料清單。</div>
+                            </div>
+                            <button type="button" class="btn btn-sm" onclick="print1dCutPlan()">🖨️ 列印鋸床派工單</button>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; margin-bottom:10px;">
+                            <div><label style="font-size:0.74rem; font-weight:800; color:var(--muted);">原支長度 (mm)</label><input id="mp1dStockLen" type="number" class="input" value="6000" min="500"></div>
+                            <div><label style="font-size:0.74rem; font-weight:800; color:var(--muted);">鋸片刀路損耗 (mm)</label><input id="mp1dKerf" type="number" class="input" value="3" min="0" step="0.5"></div>
+                            <div><label style="font-size:0.74rem; font-weight:800; color:var(--muted);">材料名稱／斷面</label><input id="mp1dMatName" type="text" class="input" value="6061-T6 圓棒 Ø50 / 4040鋁擠型"></div>
+                            <div><label style="font-size:0.74rem; font-weight:800; color:var(--muted);">新增需求長度 (mm)</label><input id="mp1dAddLen" type="number" class="input" placeholder="如：1250"></div>
+                            <div><label style="font-size:0.74rem; font-weight:800; color:var(--muted);">支數</label><input id="mp1dAddQty" type="number" class="input" value="4" min="1"></div>
+                            <div style="display:flex; align-items:end; gap:6px;">
+                                <button type="button" class="btn btn-primary btn-sm" style="height:36px;" onclick="add1dDemand()">＋ 加入</button>
+                                <button type="button" class="btn btn-sm" style="height:36px; background:#0f766e; color:#fff; border-color:#0f766e;" onclick="solve1dCutting()">⚡ 算最省料</button>
+                            </div>
+                        </div>
+                        <div id="mp1dDemandChips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+                        <div id="mp1dResultBox" style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;"></div>
+                    </div>
+
+                    <div style="background:#fffdf8; border:1.5px solid #dfd5c2; border-radius:12px; padding:16px;">
+                        <h3 style="margin:0 0 10px; font-size:1.05rem; color:#115e59;">⚖️ 出貨「地磅實重 vs. 理論重」差異核價試算</h3>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; align-items:end;">
+                            <div><label style="font-size:0.74rem; font-weight:800; color:var(--muted);">理論計算重 (kg)</label><input id="mpTheoKg" type="number" class="input" value="125.4" step="0.1" oninput="calcScaleVariance()"></div>
+                            <div><label style="font-size:0.74rem; font-weight:800; color:var(--muted);">地磅實際重 (kg)</label><input id="mpActualKg" type="number" class="input" value="127.8" step="0.1" oninput="calcScaleVariance()"></div>
+                            <div><label style="font-size:0.74rem; font-weight:800; color:var(--muted);">單價 (NT$/kg)</label><input id="mpUnitPrice" type="number" class="input" value="165" step="1" oninput="calcScaleVariance()"></div>
+                            <div>
+                                <label style="font-size:0.74rem; font-weight:800; color:var(--muted);">計價基準</label>
+                                <select id="mpPriceMode" class="select" onchange="calcScaleVariance()">
+                                    <option value="actual">以地磅實重計價（推薦）</option>
+                                    <option value="theo">以理論重計價</option>
+                                </select>
+                            </div>
+                            <div id="mpScaleResult" style="grid-column:span 2; background:#f0fdfa; border:1px solid #99f6e4; border-radius:9px; padding:9px 12px; font-size:0.84rem; font-weight:700; color:#0f766e;"></div>
+                        </div>
+                    </div>
+
+                    <div style="background:#fffdf8; border:1.5px solid #dfd5c2; border-radius:12px; padding:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <h3 style="margin:0; font-size:1.05rem; color:#115e59;">🧪 委外表面處理追蹤台帳（陽極／硬陽／噴砂／烤漆／熱處理）＋ CAD SHOW 圖</h3>
+                                <div style="font-size:0.8rem; color:var(--muted);">追蹤送往合作陽極廠／熱處理廠的批號、顏色、回廠交期、不良率與圖檔預覽。</div>
+                            </div>
+                            <button type="button" class="btn btn-sm" onclick="loadOutsourceOrders()">🔄 同步台帳</button>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-bottom:10px;">
+                            <input id="osCustomer" class="input" placeholder="客戶名稱（如：台積協力廠）">
+                            <input id="osSpec" class="input" placeholder="材質與規格（如：6061 15x200x300）">
+                            <input id="osQty" type="number" class="input" value="10" min="1" placeholder="數量">
+                            <input id="osVendor" class="input" placeholder="委外廠商（如：大雅陽極廠）">
+                            <select id="osProcess" class="select">
+                                <option value="本色陽極">本色陽極</option>
+                                <option value="霧黑陽極">霧黑陽極</option>
+                                <option value="硬質陽極">硬質陽極</option>
+                                <option value="噴砂＋陽極">噴砂＋陽極</option>
+                                <option value="粉體烤漆">粉體烤漆</option>
+                                <option value="T6／消應力熱處理">T6／消應力熱處理</option>
+                            </select>
+                            <input id="osDueDate" type="date" class="input" title="預計回廠日">
+                            <input id="osDrawingUrl" class="input" placeholder="圖檔/CAD 連結（選填 SHOW 圖）">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="saveOutsourceOrder()">＋ 新增託外單</button>
+                        </div>
+                        <div class="table-wrap" style="background:#fff; border:1px solid var(--border); border-radius:10px; max-height:300px; overflow:auto;">
+                            <table>
+                                <thead>
+                                    <tr><th>託外單號</th><th>客戶／規格</th><th>數量</th><th>委外廠／工序</th><th>預計回廠</th><th>狀態／不良數</th><th>SHOW 圖</th><th>操作</th></tr>
+                                </thead>
+                                <tbody id="osTableBody"><tr><td colspan="8" style="text-align:center; padding:16px; color:var(--muted);">尚無託外紀錄</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="background:#fffdf8; border:1.5px solid #dfd5c2; border-radius:12px; padding:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <h3 style="margin:0; font-size:1.05rem; color:#115e59;">🧾 客戶月結請款對帳單一鍵彙整（A4 列印）</h3>
+                                <div style="font-size:0.8rem; color:var(--muted);">依「客戶＋月份」自動彙整該月銷貨／報價單據、5% 營業稅與未收餘額，一鍵列印正式對帳單給客戶會計請款。</div>
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="printMonthlyStatement()">🖨️ 列印 A4 月結對帳單</button>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                            <select id="msCustomerSel" class="select" style="min-width:200px;" onchange="renderMonthlyStatement()"><option value="">全部客戶</option></select>
+                            <input id="msMonthInp" type="month" class="input" style="width:auto;" onchange="renderMonthlyStatement()">
+                            <span id="msSummaryBadge" style="font-size:0.84rem; font-weight:800; color:#a62c22;"></span>
+                        </div>
+                        <div class="table-wrap" style="background:#fff; border:1px solid var(--border); border-radius:10px; max-height:260px; overflow:auto;">
+                            <table>
+                                <thead><tr><th>單號</th><th>日期</th><th>客戶名稱</th><th>品項摘要</th><th>未稅金額</th><th>狀態</th></tr></thead>
+                                <tbody id="msTableBody"><tr><td colspan="6" style="text-align:center; padding:16px; color:var(--muted);">選擇月份即可彙整對帳明細</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -1672,7 +1776,7 @@
         }
 
         function switchErpTab(name, btn) {
-            const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines'];
+            const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines', 'metalplus'];
             if (!valid.includes(name)) name = 'stock';
             document.querySelectorAll('.erp-tab').forEach(t => t.classList.remove('active'));
             const activeBtn = btn || document.querySelector('.erp-tab[data-tab="' + name + '"]');
@@ -1689,10 +1793,11 @@
             } catch (_) {}
             if (name === 'cut') renderCutPreview();
             if (name === 'engines') loadSmartAnalytics();
+            if (name === 'metalplus') initMetalPlusTab();
         }
         window.addEventListener('DOMContentLoaded', () => {
             try {
-                const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines'];
+                const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines', 'metalplus'];
                 const qTab = new URLSearchParams(window.location.search).get('tab');
                 const sTab = sessionStorage.getItem('fapo_erp_active_tab') || '';
                 const t = [qTab, sTab].find(x => x && valid.includes(x));
@@ -3385,6 +3490,241 @@
             showToast('已匯出 ROP / EOQ 智慧補貨建議 CSV！');
         }
 
+        // DinGey-Grade Metal ERP Extensions
+        let MP_1D_DEMANDS = [{ len: 1250, qty: 5 }, { len: 880, qty: 6 }, { len: 2100, qty: 3 }];
+        let MP_1D_LAST_BINS = [];
+        let MP_OUTSOURCE_LIST = [];
+
+        function initMetalPlusTab() {
+            render1dChips();
+            solve1dCutting();
+            calcScaleVariance();
+            const mInp = document.getElementById('msMonthInp');
+            if (mInp && !mInp.value) mInp.value = new Date().toISOString().slice(0, 7);
+            const dInp = document.getElementById('osDueDate');
+            if (dInp && !dInp.value) {
+                const d = new Date(Date.now() + 3 * 86400000);
+                dInp.value = d.toISOString().slice(0, 10);
+            }
+            loadOutsourceOrders();
+            populateMonthlyCustomers();
+            renderMonthlyStatement();
+        }
+        function render1dChips() {
+            const box = document.getElementById('mp1dDemandChips');
+            if (!box) return;
+            box.innerHTML = MP_1D_DEMANDS.map((d, i) =>
+                `<span style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:#e0f2fe;color:#0369a1;font-size:0.78rem;font-weight:800;">${d.len}mm × ${d.qty}支 <button type="button" onclick="MP_1D_DEMANDS.splice(${i},1);render1dChips();solve1dCutting();" style="border:none;background:none;color:#0369a1;cursor:pointer;font-weight:900;">✕</button></span>`
+            ).join('') || '<span style="font-size:0.8rem;color:var(--muted);">請新增需求段長</span>';
+        }
+        function add1dDemand() {
+            const len = parseFloat(document.getElementById('mp1dAddLen').value);
+            const qty = parseInt(document.getElementById('mp1dAddQty').value, 10) || 1;
+            if (!len || len <= 0) return showToast('請輸入有效長度 (mm)', true);
+            MP_1D_DEMANDS.push({ len, qty });
+            document.getElementById('mp1dAddLen').value = '';
+            render1dChips();
+            solve1dCutting();
+        }
+        function solve1dCutting() {
+            const stockLen = Math.max(100, parseFloat(document.getElementById('mp1dStockLen').value) || 6000);
+            const kerf = Math.max(0, parseFloat(document.getElementById('mp1dKerf').value) || 0);
+            const pieces = [];
+            MP_1D_DEMANDS.forEach(d => { for (let i = 0; i < d.qty; i++) pieces.push(d.len); });
+            pieces.sort((a, b) => b - a);
+            const bins = [];
+            for (const p of pieces) {
+                if (p > stockLen) { showToast(`需求長度 ${p}mm 超過原支 ${stockLen}mm！`, true); return; }
+                let placed = false;
+                for (const b of bins) {
+                    const need = p + (b.cuts.length > 0 ? kerf : 0);
+                    if (b.rem >= need) { b.cuts.push(p); b.rem -= need; placed = true; break; }
+                }
+                if (!placed) bins.push({ cuts: [p], rem: stockLen - p });
+            }
+            MP_1D_LAST_BINS = bins;
+            const totalUsed = pieces.reduce((s, x) => s + x, 0);
+            const totalStock = bins.length * stockLen;
+            const util = totalStock > 0 ? ((totalUsed / totalStock) * 100).toFixed(1) : '0.0';
+            const colors = ['#0f766e', '#2563eb', '#d97706', '#7c3aed', '#db2777', '#059669'];
+            const colorMap = {};
+            [...new Set(pieces)].forEach((len, i) => { colorMap[len] = colors[i % colors.length]; });
+            const box = document.getElementById('mp1dResultBox');
+            if (!box) return;
+            box.innerHTML = `<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.86rem;font-weight:800;margin-bottom:10px;color:#0f172a;">
+                <span>📦 共需原支：<b style="color:#a62c22;font-size:1.05rem;">${bins.length} 支</b>（${stockLen}mm）</span>
+                <span>✂️ 總切段數：${pieces.length} 段</span>
+                <span>📊 材料利用率：<b style="color:#0f766e;">${util}%</b></span>
+            </div>` + bins.map((b, idx) => {
+                const segs = b.cuts.map(c => {
+                    const pct = ((c / stockLen) * 100).toFixed(2);
+                    return `<div title="${c}mm" style="width:${pct}%;background:${colorMap[c]};color:#fff;font-size:0.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;border-right:1px solid #fff;overflow:hidden;white-space:nowrap;">${c}</div>`;
+                }).join('');
+                const remPct = Math.max(0, (b.rem / stockLen) * 100).toFixed(2);
+                const remSeg = b.rem > 0 ? `<div title="餘料 ${Math.round(b.rem)}mm" style="width:${remPct}%;background:#e2e8f0;color:#475569;font-size:0.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;">餘${Math.round(b.rem)}</div>` : '';
+                return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                    <span style="width:52px;font-size:0.76rem;font-weight:800;color:#475569;">第 ${idx + 1} 支</span>
+                    <div style="flex:1;height:24px;display:flex;border-radius:6px;overflow:hidden;border:1px solid #cbd5e1;">${segs}${remSeg}</div>
+                    <span style="width:74px;text-align:right;font-size:0.74rem;color:#64748b;">餘 ${Math.round(b.rem)}mm</span>
+                </div>`;
+            }).join('');
+        }
+        function print1dCutPlan() {
+            const mat = document.getElementById('mp1dMatName').value || '鋁材';
+            const stockLen = document.getElementById('mp1dStockLen').value || 6000;
+            const w = window.open('', '_blank', 'width=820,height=640');
+            if (!w) return;
+            const rows = MP_1D_LAST_BINS.map((b, i) => `<tr><td>第 ${i + 1} 支</td><td>${b.cuts.join(' + ')} mm</td><td>${Math.round(b.rem)} mm</td></tr>`).join('');
+            w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>1D 鋸床派工單</title><style>body{font-family:'Microsoft JhengHei',sans-serif;padding:20px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #333;padding:8px;text-align:left}</style></head><body><h2>法寶實業 · 1D 棒管／鋁擠型鋸床排料派工單</h2><p>材料：<b>${mat}</b> ｜ 原支長：<b>${stockLen} mm</b> ｜ 領料總數：<b>${MP_1D_LAST_BINS.length} 支</b> ｜ 列印時間：${new Date().toLocaleString()}</p><table><thead><tr><th>原支編號</th><th>鋸切明細 (mm)</th><th>預計餘料</th></tr></thead><tbody>${rows}</tbody></table><script>window.print();<\/script></body></html>`);
+            w.document.close();
+        }
+        function calcScaleVariance() {
+            const theo = parseFloat(document.getElementById('mpTheoKg').value) || 0;
+            const act = parseFloat(document.getElementById('mpActualKg').value) || 0;
+            const price = parseFloat(document.getElementById('mpUnitPrice').value) || 0;
+            const mode = document.getElementById('mpPriceMode').value;
+            const diff = act - theo;
+            const pct = theo > 0 ? ((diff / theo) * 100) : 0;
+            const billKg = mode === 'actual' ? act : theo;
+            const sub = Math.round(billKg * price);
+            const tax = Math.round(sub * 0.05);
+            const badge = Math.abs(pct) <= 2 ? '✅ 正常範圍' : (Math.abs(pct) <= 5 ? '⚠️ 微幅誤差' : '🔴 誤差超過 5% 請複磅');
+            const box = document.getElementById('mpScaleResult');
+            if (box) box.innerHTML = `磅差：${diff >= 0 ? '+' : ''}${diff.toFixed(2)} kg（${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% ${badge}）｜ 未稅：NT$${sub.toLocaleString()} ＋ 5%稅 NT$${tax.toLocaleString()} ＝ <b style="color:#a62c22;">含稅 NT$${(sub + tax).toLocaleString()}</b>`;
+        }
+        async function loadOutsourceOrders() {
+            try {
+                const r = await fetch('/api/admin/erp-metalplus', { headers: { Authorization: 'Bearer ' + getToken() } });
+                const d = await r.json();
+                if (!d.success) return;
+                MP_OUTSOURCE_LIST = d.outsource || [];
+                renderOutsourceTable();
+            } catch (_) {}
+        }
+        function renderOutsourceTable() {
+            const tb = document.getElementById('osTableBody');
+            if (!tb) return;
+            if (!MP_OUTSOURCE_LIST.length) {
+                tb.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:16px;color:var(--muted);">尚無委外表面處理紀錄，可由上方新增。</td></tr>';
+                return;
+            }
+            tb.innerHTML = MP_OUTSOURCE_LIST.map(o => {
+                const yieldPct = o.qty > 0 ? (((o.qty - (o.defect_qty || 0)) / o.qty) * 100).toFixed(1) : '100.0';
+                const st = o.status || 'processing';
+                const showImg = o.drawing_url ? `<a href="${o.drawing_url}" target="_blank" class="btn btn-sm" style="padding:2px 7px;">🖼️ SHOW圖</a>` : '<span style="color:#94a3b8;font-size:0.75rem;">無圖</span>';
+                return `<tr>
+                    <td style="font-weight:800;font-size:0.76rem;">${o.id}</td>
+                    <td><b>${o.customer}</b><br><span style="font-size:0.75rem;color:var(--muted);">${o.spec}</span></td>
+                    <td>${o.qty} 件</td>
+                    <td><b>${o.vendor}</b><br><span class="badge badge-blue">${o.process}</span></td>
+                    <td style="font-size:0.78rem;">${o.due_date || '—'}</td>
+                    <td>
+                        <select class="select" style="padding:3px 6px;font-size:0.75rem;" onchange="updateOutsourceStatus('${o.id}', this.value)">
+                            <option value="pending" ${st==='pending'?'selected':''}>待送廠</option>
+                            <option value="processing" ${st==='processing'?'selected':''}>🔥 加工中</option>
+                            <option value="partial" ${st==='partial'?'selected':''}>部分回廠</option>
+                            <option value="done" ${st==='done'?'selected':''}>✅ 已回廠驗收</option>
+                        </select>
+                        <div style="font-size:0.7rem;color:#0f766e;margin-top:2px;">良率 ${yieldPct}%（不良 ${o.defect_qty || 0}）</div>
+                    </td>
+                    <td>${showImg}</td>
+                    <td><button type="button" class="btn btn-sm" style="color:#dc2626;" onclick="deleteOutsourceOrder('${o.id}')">🗑️</button></td>
+                </tr>`;
+            }).join('');
+        }
+        async function saveOutsourceOrder() {
+            const payload = {
+                action: 'save',
+                customer: document.getElementById('osCustomer').value.trim(),
+                spec: document.getElementById('osSpec').value.trim(),
+                qty: parseInt(document.getElementById('osQty').value, 10) || 1,
+                vendor: document.getElementById('osVendor').value.trim(),
+                process: document.getElementById('osProcess').value,
+                due_date: document.getElementById('osDueDate').value,
+                drawing_url: document.getElementById('osDrawingUrl').value.trim()
+            };
+            const r = await fetch('/api/admin/erp-metalplus', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+                body: JSON.stringify(payload)
+            });
+            const d = await r.json();
+            if (!d.success) return showToast(d.error || '新增失敗', true);
+            ['osCustomer','osSpec','osVendor','osDrawingUrl'].forEach(id => document.getElementById(id).value = '');
+            MP_OUTSOURCE_LIST = d.outsource || [];
+            renderOutsourceTable();
+            showToast('✅ 已新增委外表面處理託外單！');
+        }
+        async function updateOutsourceStatus(id, status) {
+            await fetch('/api/admin/erp-metalplus', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+                body: JSON.stringify({ action: 'update_status', id, status })
+            });
+            showToast('已更新託外狀態');
+            loadOutsourceOrders();
+        }
+        async function deleteOutsourceOrder(id) {
+            if (!confirm('確定刪除此託外紀錄？')) return;
+            const r = await fetch('/api/admin/erp-metalplus', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
+                body: JSON.stringify({ action: 'delete', id })
+            });
+            const d = await r.json();
+            if (d.success) { MP_OUTSOURCE_LIST = d.outsource || []; renderOutsourceTable(); }
+        }
+        function getStatementRows() {
+            const all = [].concat(ERP_DATA.invoices || [], ERP_DATA.quotes || []);
+            const cust = (document.getElementById('msCustomerSel') || {}).value || '';
+            const ym = (document.getElementById('msMonthInp') || {}).value || '';
+            return all.filter(r => {
+                const dt = String(r.date || r.created_at || r.timestamp || '');
+                const cname = String(r.customer || r.partner_name || r.company || '');
+                if (cust && cname !== cust) return false;
+                if (ym && dt && !dt.startsWith(ym)) return false;
+                return true;
+            });
+        }
+        function populateMonthlyCustomers() {
+            const sel = document.getElementById('msCustomerSel');
+            if (!sel) return;
+            const prev = sel.value;
+            const names = [...new Set([].concat(ERP_DATA.invoices || [], ERP_DATA.quotes || []).map(r => r.customer || r.partner_name || r.company || '').filter(Boolean))].sort();
+            sel.innerHTML = '<option value="">全部客戶</option>' + names.map(n => `<option value="${n}">${n}</option>`).join('');
+            if (prev) sel.value = prev;
+        }
+        function renderMonthlyStatement() {
+            const tb = document.getElementById('msTableBody');
+            const badge = document.getElementById('msSummaryBadge');
+            if (!tb) return;
+            const rows = getStatementRows();
+            let sub = 0;
+            tb.innerHTML = rows.map(r => {
+                const amt = Number(r.subtotal || r.total_amount || r.amount || 0);
+                sub += amt;
+                return `<tr><td>${r.id || r.quote_no || '—'}</td><td>${String(r.date || r.created_at || '').slice(0, 10)}</td><td><b>${r.customer || r.partner_name || '—'}</b></td><td style="font-size:0.78rem;">${r.summary || r.spec || r.note || '鋁材銷貨'}</td><td style="font-weight:800;">NT$${Math.round(amt).toLocaleString()}</td><td>${r.status || '已開立'}</td></tr>`;
+            }).join('') || '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--muted);">此月份尚無符合條件之銷貨／報價明細</td></tr>';
+            const tax = Math.round(sub * 0.05);
+            if (badge) badge.textContent = `共 ${rows.length} 筆 ｜ 未稅 NT$${Math.round(sub).toLocaleString()} ＋ 5%稅 NT$${tax.toLocaleString()} ＝ 含稅總計 NT$${(Math.round(sub) + tax).toLocaleString()}`;
+        }
+        function printMonthlyStatement() {
+            const rows = getStatementRows();
+            const cust = (document.getElementById('msCustomerSel') || {}).value || '全部客戶';
+            const ym = (document.getElementById('msMonthInp') || {}).value || new Date().toISOString().slice(0, 7);
+            let sub = 0;
+            const trs = rows.map(r => {
+                const amt = Number(r.subtotal || r.total_amount || r.amount || 0);
+                sub += amt;
+                return `<tr><td>${r.id || r.quote_no || ''}</td><td>${String(r.date || r.created_at || '').slice(0, 10)}</td><td>${r.customer || r.partner_name || ''}</td><td>${r.summary || r.spec || '鋁合金材料'}</td><td style="text-align:right;">NT$${Math.round(amt).toLocaleString()}</td></tr>`;
+            }).join('');
+            const tax = Math.round(sub * 0.05);
+            const w = window.open('', '_blank', 'width=860,height=700');
+            if (!w) return;
+            w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>月結請款對帳單 ${ym}</title><style>body{font-family:'Microsoft JhengHei',sans-serif;padding:24px;color:#111}h2{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #333;padding:7px 9px}th{background:#f3f4f6}.tot{margin-top:14px;text-align:right;font-size:15px;font-weight:bold}</style></head><body><h2>法寶實業有限公司 · 客戶月結請款對帳單</h2><div>帳款月份：<b>${ym}</b> ｜ 客戶名稱：<b>${cust}</b> ｜ 電話：04-2258-4931 / 06-726-3666</div><table><thead><tr><th>單號</th><th>日期</th><th>客戶</th><th>品項摘要</th><th style="text-align:right;">未稅金額</th></tr></thead><tbody>${trs || '<tr><td colspan="5" style="text-align:center;">無明細</td></tr>'}</tbody></table><div class="tot">未稅合計：NT$${Math.round(sub).toLocaleString()}　｜　5% 營業稅：NT$${tax.toLocaleString()}　｜　本期應付總額：NT$${(Math.round(sub) + tax).toLocaleString()}</div><script>window.print();<\/script></body></html>`);
+            w.document.close();
+        }
+
         renderNestPartsList();
 
         // Boot
@@ -3394,6 +3734,6 @@
             document.getElementById('erpLoginScreen').classList.remove('hidden');
         }
     </script>
-    <script src="/static/js/fapo_admin_nav.js?v=1.0"></script>
+    <script src="/static/js/fapo_admin_nav.js?v=2.1"></script>
 </body>
 </html>
