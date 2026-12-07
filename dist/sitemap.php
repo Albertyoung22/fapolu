@@ -31,6 +31,7 @@ $core_pages = array(
     array('loc' => '/hardness', 'priority' => '0.95', 'changefreq' => 'weekly'),
     array('loc' => '/cut-1pc', 'priority' => '0.95', 'changefreq' => 'weekly'),
     array('loc' => '/faq', 'priority' => '0.95', 'changefreq' => 'weekly'),
+    array('loc' => '/cad-quote', 'priority' => '0.95', 'changefreq' => 'weekly'),
     array('loc' => '/hakudo', 'priority' => '0.92', 'changefreq' => 'weekly'),
     array('loc' => '/network', 'priority' => '0.85', 'changefreq' => 'weekly'),
     array('loc' => '/products', 'priority' => '0.9', 'changefreq' => 'weekly'),

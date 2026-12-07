@@ -54,6 +54,7 @@ RewriteRule ^calc/?$ /calc.html [L,QSA]
 RewriteRule ^hardness/?$ /hardness.html [L,QSA]
 RewriteRule ^cut-1pc/?$ /cut_1pc.html [L,QSA]
 RewriteRule ^faq/?$ /faq.html [L,QSA]
+RewriteRule ^cad-quote/?$ /cad_quote.html [L,QSA]
 
 # 4.8 報價單系統直連
 RewriteRule ^quotation/([^/]+)/?$ /quotation.html?id=$1 [L,QSA]
