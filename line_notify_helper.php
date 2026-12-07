@@ -175,18 +175,92 @@ function fapo_send_fallback_email($emails_str, $subject, $body_text) {
     }
     if (empty($valid)) return false;
 
-    $encoded_subject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-    $headers = "From: =?UTF-8?B?" . base64_encode('法寶實業通知中心') . "?= <service@fapolu.com.tw>\r\n"
-             . "MIME-Version: 1.0\r\n"
-             . "Content-Type: text/plain; charset=UTF-8\r\n";
+    $cfg_file = fapo_line_data_dir() . '/admin_config.json';
+    $ac = file_exists($cfg_file) ? (json_decode(@file_get_contents($cfg_file), true) ?: array()) : array();
+    $host = trim((string)($ac['smtp_host'] ?? '127.0.0.1'));
+    $port = intval($ac['smtp_port'] ?? 25);
+    $user = trim((string)($ac['smtp_user'] ?? 'service@fapolu.com.tw'));
+    $pass = trim((string)($ac['smtp_pass'] ?? ''));
 
-    $sent_any = false;
-    foreach ($valid as $to) {
-        if (@mail($to, $encoded_subject, $body_text, $headers)) {
-            $sent_any = true;
+    $encoded_subject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    $from_hdr = '=?UTF-8?B?' . base64_encode('法寶實業通知中心') . '?= <' . ($user ?: 'service@fapolu.com.tw') . '>';
+
+    // Primary: Direct SMTP Socket (works on Zhan Guo Ce where PHP mail() is disabled)
+    if ($host !== '' && $user !== '' && $pass !== '') {
+        $proto = ($port === 465) ? 'ssl://' : '';
+        $ctx = stream_context_create(array('ssl' => array('verify_peer' => false, 'verify_peer_name' => false)));
+        $fp = @stream_socket_client($proto . $host . ':' . $port, $errno, $errstr, 10, STREAM_CLIENT_CONNECT, $ctx);
+        if ($fp) {
+            stream_set_timeout($fp, 10);
+            $read = function() use ($fp) {
+                $r = '';
+                while ($line = @fgets($fp, 515)) {
+                    $r .= $line;
+                    if (isset($line[3]) && $line[3] === ' ') break;
+                }
+                return trim($r);
+            };
+            $read(); // 220 banner
+            @fwrite($fp, "EHLO www.fapolu.com.tw\r\n");
+            $ehlo = $read();
+            if ($port === 587 && stripos($ehlo, 'STARTTLS') !== false) {
+                @fwrite($fp, "STARTTLS\r\n");
+                $tls = $read();
+                if (strpos($tls, '220') === 0) {
+                    @stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
+                    @fwrite($fp, "EHLO www.fapolu.com.tw\r\n");
+                    $read();
+                }
+            }
+            @fwrite($fp, "AUTH LOGIN\r\n"); $read();
+            @fwrite($fp, base64_encode($user) . "\r\n"); $read();
+            @fwrite($fp, base64_encode($pass) . "\r\n");
+            $auth_res = $read();
+            if (strpos($auth_res, '235') === 0) {
+                $sent_any = false;
+                foreach ($valid as $to) {
+                    @fwrite($fp, "MAIL FROM:<{$user}>\r\n");
+                    $mf = $read();
+                    if (strpos($mf, '250') !== 0) { @fwrite($fp, "RSET\r\n"); $read(); continue; }
+                    @fwrite($fp, "RCPT TO:<{$to}>\r\n");
+                    $rt = $read();
+                    if (strpos($rt, '250') !== 0 && strpos($rt, '251') !== 0) { @fwrite($fp, "RSET\r\n"); $read(); continue; }
+                    @fwrite($fp, "DATA\r\n");
+                    $dt = $read();
+                    if (strpos($dt, '354') !== 0) { @fwrite($fp, "RSET\r\n"); $read(); continue; }
+                    $msg = "Date: " . date('r') . "\r\n"
+                         . "From: {$from_hdr}\r\n"
+                         . "To: <{$to}>\r\n"
+                         . "Subject: {$encoded_subject}\r\n"
+                         . "MIME-Version: 1.0\r\n"
+                         . "Content-Type: text/plain; charset=UTF-8\r\n"
+                         . "Content-Transfer-Encoding: base64\r\n\r\n"
+                         . chunk_split(base64_encode($body_text))
+                         . "\r\n.\r\n";
+                    @fwrite($fp, $msg);
+                    $end_res = $read();
+                    if (strpos($end_res, '250') === 0) $sent_any = true;
+                }
+                @fwrite($fp, "QUIT\r\n");
+                @fclose($fp);
+                if ($sent_any) return true;
+            } else {
+                @fwrite($fp, "QUIT\r\n");
+                @fclose($fp);
+            }
         }
     }
-    return $sent_any;
+
+    // Last-resort fallback: PHP mail() if enabled
+    if (function_exists('mail')) {
+        $headers = "From: {$from_hdr}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+        $sent_any = false;
+        foreach ($valid as $to) {
+            if (@mail($to, $encoded_subject, $body_text, $headers)) $sent_any = true;
+        }
+        return $sent_any;
+    }
+    return false;
 }
 
 function fapo_get_line_quota_status() {
