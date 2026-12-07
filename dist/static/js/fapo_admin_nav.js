@@ -11,40 +11,40 @@
         {
             label: '業務與拓客',
             items: [
-                { id: 'inquiries', icon: '📋', text: '客戶詢價管理 (RFQ CRM)', href: '/admin.html?tab=inquiries' },
-                { id: 'leads', icon: '🎯', text: 'B2B 獵線與拓客留證', href: '/admin.html?tab=leads' },
-                { id: 'socialhunter', icon: '🛰️', text: '社群雷達自動找客 (FB/IG/X)', href: '/social-hunter', match: ['/social-hunter', '/social_hunter.html'], badge: '拓客' },
-                { id: 'fbpost', icon: '📢', text: '法寶粉絲頁自動發文', href: '/fb-post.html', match: ['/fb-post.html', '/fb-post'] }
+                { id: 'inquiries', icon: '📋', text: '客戶詢價管理 (RFQ CRM)', href: '/admin.html?tab=inquiries', pill: 'pill-blue' },
+                { id: 'leads', icon: '🎯', text: 'B2B 獵線與拓客留證', href: '/admin.html?tab=leads', pill: 'pill-blue' },
+                { id: 'socialhunter', icon: '🛰️', text: '社群雷達自動找客 (FB/IG/X)', href: '/social-hunter', match: ['/social-hunter', '/social_hunter.html'], badge: '拓客', pill: 'pill-teal' },
+                { id: 'fbpost', icon: '📢', text: '法寶粉絲頁自動發文', href: '/fb-post.html', match: ['/fb-post.html', '/fb-post'], pill: 'pill-blue' }
             ]
         },
         {
             label: 'LINE 營運中心',
             items: [
-                { id: 'linechat', icon: '💬', text: '@884klius 客服直聊／靜音 AI', href: '/admin.html?tab=linechat', badge: '24H' },
-                { id: 'linecampaigns', icon: '📣', text: 'LINE 行銷群發', href: '/admin.html?tab=linecampaigns' }
+                { id: 'linechat', icon: '💬', text: '@884klius 客服直聊／靜音 AI', href: '/admin.html?tab=linechat', badge: '24H', pill: 'pill-amber' },
+                { id: 'linecampaigns', icon: '📣', text: 'LINE 行銷群發', href: '/admin.html?tab=linecampaigns', pill: 'pill-teal' }
             ]
         },
         {
             label: '產銷與庫存',
             items: [
-                { id: 'specs', icon: '📦', text: '現貨與模具規格庫', href: '/admin.html?tab=specs', badge: '3,071' },
-                { id: 'erp', icon: '🏭', text: '金屬進銷存 ERP（餘料・報價・派工）', href: '/erp', match: ['/erp', '/erp.html'], badge: '全五期' },
-                { id: 'erpmobile', icon: '📱', text: '廠區手機行動版', href: '/erp-mobile', target: '_blank' }
+                { id: 'specs', icon: '📦', text: '現貨與模具規格庫', href: '/admin.html?tab=specs', badge: '3,071', pill: 'pill-green' },
+                { id: 'erp', icon: '🏭', text: '金屬進銷存 ERP（餘料・報價・派工）', href: '/erp', match: ['/erp', '/erp.html'], badge: '全五期', pill: 'pill-green' },
+                { id: 'erpmobile', icon: '📱', text: '廠區手機行動版', href: '/erp-mobile', target: '_blank', pill: 'pill-blue' }
             ]
         },
         {
             label: '官網與內部專區',
             items: [
-                { id: 'news', icon: '📢', text: '最新消息公布欄', href: '/admin.html?tab=news' },
-                { id: 'isoguide', icon: '🏅', text: 'ISO 內部指引', href: '/iso-guide', match: ['/iso-guide', '/iso_guide.html'], badge: '7 大作法' },
-                { id: 'isotraining', icon: '🎓', text: 'ISO 教育訓練課', href: '/iso-training', match: ['/iso-training', '/iso_training.html'] },
-                { id: 'staffhub', icon: '🎓', text: '內部同仁專區', href: '/staff-hub', match: ['/staff-hub', '/staff_hub.html'], badge: '5 大封存' }
+                { id: 'news', icon: '📢', text: '最新消息公布欄', href: '/admin.html?tab=news', pill: 'pill-blue' },
+                { id: 'isoguide', icon: '🏅', text: 'ISO 內部指引', href: '/iso-guide', match: ['/iso-guide', '/iso_guide.html'], badge: '7 大作法', pill: 'pill-blue' },
+                { id: 'isotraining', icon: '🎓', text: 'ISO 教育訓練課', href: '/iso-training', match: ['/iso-training', '/iso_training.html'], pill: 'pill-blue' },
+                { id: 'staffhub', icon: '🎓', text: '內部同仁專區', href: '/staff-hub', match: ['/staff-hub', '/staff_hub.html'], badge: '5 大封存', pill: 'pill-amber' }
             ]
         },
         {
             label: '系統與資料庫',
             items: [
-                { id: 'settings', icon: '💾', text: '本機 SQL / 雲端與通知設定', href: '/system-settings', match: ['/system-settings', '/system_settings.html'] }
+                { id: 'settings', icon: '💾', text: '本機 SQL / 雲端與通知設定', href: '/system-settings', match: ['/system-settings', '/system_settings.html'], pill: 'pill-slate' }
             ]
         }
     ];
@@ -90,42 +90,54 @@
         .fapo-nav-link {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             width: 100%;
-            min-height: 39px;
-            padding: 8px 10px;
-            margin-bottom: 3px;
-            border: 1px solid transparent;
-            border-radius: 9px;
-            color: #4b5563;
+            min-height: 40px;
+            padding: 8px 11px;
+            margin-bottom: 6px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+            color: #1e3a5f;
             font-size: 0.83rem;
-            font-weight: 700;
+            font-weight: 800;
             line-height: 1.35;
             text-decoration: none;
-            transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
         }
         .fapo-nav-link:hover {
-            background: #f1f5f9;
-            color: #1769d2;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+            filter: brightness(0.98);
         }
+        .fapo-nav-link.pill-blue { color: #1d4ed8; border-color: rgba(37,99,235,0.34); background: rgba(37,99,235,0.06); }
+        .fapo-nav-link.pill-teal { color: #0f766e; border-color: rgba(15,118,110,0.36); background: rgba(15,118,110,0.06); }
+        .fapo-nav-link.pill-green { color: #2d6a4f; border-color: rgba(45,106,79,0.36); background: rgba(45,106,79,0.06); }
+        .fapo-nav-link.pill-amber { color: #b45309; border-color: rgba(217,119,6,0.40); background: rgba(217,119,6,0.07); }
+        .fapo-nav-link.pill-slate { color: #475569; border-color: rgba(71,85,105,0.30); background: rgba(71,85,105,0.06); }
         .fapo-nav-link.active {
-            background: #eaf2fb;
-            border-color: #c9dbef;
-            color: #1251a3;
+            background: #dbeafe !important;
+            border-color: #2563eb !important;
+            color: #1e3a8a !important;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.18);
         }
         .fapo-nav-badge {
             margin-left: auto;
             background: #eef1f4;
-            color: #52606d;
-            font-size: 0.7rem;
+            color: #4b5563;
+            border: 1px solid #d9dee5;
+            font-size: 0.68rem;
             font-weight: 800;
             padding: 2px 7px;
             border-radius: 999px;
             white-space: nowrap;
+            flex-shrink: 0;
         }
         .fapo-nav-link.active .fapo-nav-badge {
-            background: #d8e8fa;
-            color: #1251a3;
+            background: #bfdbfe;
+            border-color: #93c5fd;
+            color: #1e3a8a;
         }
         .fapo-unified-shell > main {
             min-width: 0;
@@ -203,7 +215,8 @@
                 const isActive = Array.isArray(it.match) && it.match.includes(curPath);
                 const tgt = it.target ? ` target="${it.target}" rel="noopener"` : '';
                 const bdg = it.badge ? `<span class="fapo-nav-badge">${it.badge}</span>` : '';
-                html += `<a class="fapo-nav-link${isActive ? ' active' : ''}" href="${it.href}"${tgt}><span>${it.icon}</span><span>${it.text}</span>${bdg}</a>`;
+                const pillCls = it.pill ? ` ${it.pill}` : '';
+                html += `<a class="fapo-nav-link${pillCls}${isActive ? ' active' : ''}" href="${it.href}"${tgt}><span>${it.icon}</span><span>${it.text}</span>${bdg}</a>`;
             });
         });
         aside.innerHTML = html;
