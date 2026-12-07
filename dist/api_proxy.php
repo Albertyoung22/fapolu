@@ -1411,6 +1411,20 @@ if ($route === 'admin/ai-swarm') {
             if (strpos($s, '台北') !== false || strpos($s, '新北') !== false || strpos($s, '桃園') !== false || strpos($s, '新竹') !== false) return '台北總公司';
             return '';
         }
+        function fapo_format_salutation($name, $custom_title = '') {
+            $n = trim((string)$name);
+            $t = trim((string)$custom_title);
+            if ($n === '') return '貴賓 您好';
+            if ($t === 'none') return $n . ' 您好';
+            if ($t !== '') return $n . ' ' . $t . '您好';
+            if (preg_match('/(先生|小姐|女士|老闆|總經理|經理|副總|主任|課長|廠長|工程師|師傅|先進|工廠|公司|企業|行|廠)$/u', $n)) {
+                return $n . ' 您好';
+            }
+            if (preg_match('/^[\x{4e00}-\x{9fff}]{2,4}$/u', $n)) {
+                return $n . ' 先生／小姐您好';
+            }
+            return $n . ' 您好';
+        }
         function fapo_swarm_sync_memories($data_dir, $memories) {
             $by_id = array();
             foreach ($memories as $m) {
@@ -1448,6 +1462,7 @@ if ($route === 'admin/ai-swarm') {
                         'id' => (string)$uid,
                         'user_id' => (string)$uid,
                         'name' => trim((string)($info['name'] ?? 'LINE 客戶')),
+                        'title' => '',
                         'company' => '',
                         'alloys' => $alloys,
                         'warehouse' => $wh,
@@ -1510,6 +1525,7 @@ if ($route === 'admin/ai-swarm') {
             foreach ($memories as $i => $old) {
                 if (($old['id'] ?? '') === $id || ($old['user_id'] ?? '') === $id) {
                     $memories[$i]['name'] = $name;
+                    $memories[$i]['title'] = trim((string)($json_input['title'] ?? ($old['title'] ?? '')));
                     $memories[$i]['company'] = trim((string)($json_input['company'] ?? ($old['company'] ?? '')));
                     $memories[$i]['alloys'] = $alloys_clean;
                     $memories[$i]['warehouse'] = trim((string)($json_input['warehouse'] ?? ($old['warehouse'] ?? '')));
@@ -1526,6 +1542,7 @@ if ($route === 'admin/ai-swarm') {
                     'id' => $id,
                     'user_id' => preg_match('/^U[0-9a-fA-F]{16,}$/', $id) ? $id : '',
                     'name' => $name,
+                    'title' => trim((string)($json_input['title'] ?? '')),
                     'company' => trim((string)($json_input['company'] ?? '')),
                     'alloys' => $alloys_clean,
                     'warehouse' => trim((string)($json_input['warehouse'] ?? '')),
@@ -1582,7 +1599,8 @@ if ($route === 'admin/ai-swarm') {
                         if ($ls_ts && (time() - $ls_ts) >= 2 * 86400 && $queued < 3) {
                             $alloy_str = !empty($m['alloys']) ? implode('／', array_slice($m['alloys'], 0, 2)) : '鋁合金板材與棒管';
                             $wh_str = !empty($m['warehouse']) ? "（{$m['warehouse']}常備現貨）" : '（北中南四廠現貨）';
-                            $draft = "{$m['name']} 您好！法寶實業跟您問候一聲～\n最近廠內 {$alloy_str} 現貨與精切餘料齊全{$wh_str}，若近期有加工排程、急料零切或需要比價試算，直接回覆尺寸或傳圖給我就幫您優先安排！";
+                            $salut = fapo_format_salutation($m['name'], $m['title'] ?? '');
+                            $draft = "{$salut}！法寶實業跟您問候一聲～\n最近廠內 {$alloy_str} 現貨與精切餘料齊全{$wh_str}，若近期有加工排程、急料零切或需要比價試算，直接回覆尺寸或傳圖給我就幫您優先安排！";
                             array_unshift($state['pending_actions'], array(
                                 'id' => 'ACT-' . date('YmdHis') . '-' . substr(md5($uid), 0, 4),
                                 'agent' => 'followup',

@@ -138,7 +138,21 @@
             </div>
             <div style="display:grid;gap:8px;">
                 <input type="hidden" id="mId">
-                <input id="mName" class="inp" placeholder="客戶名稱（必填）">
+                <div style="display:grid;grid-template-columns:1.2fr .8fr;gap:8px;">
+                    <input id="mName" class="inp" placeholder="客戶名稱（必填）">
+                    <select id="mTitle" class="inp" title="尊稱稱謂">
+                        <option value="">稱謂：自動（先生／小姐）</option>
+                        <option value="先生">先生</option>
+                        <option value="小姐">小姐</option>
+                        <option value="老闆">老闆</option>
+                        <option value="總經理">總經理</option>
+                        <option value="經理">經理</option>
+                        <option value="主任">主任</option>
+                        <option value="工程師">工程師</option>
+                        <option value="先進">先進</option>
+                        <option value="none">不加稱謂（公司/英文名）</option>
+                    </select>
+                </div>
                 <input id="mCompany" class="inp" placeholder="公司寶號（選填）">
                 <input id="mAlloys" class="inp" placeholder="常用合金／加工（逗號分隔，如：6061, 7075, 陽極處理）">
                 <select id="mWarehouse" class="inp">
@@ -243,7 +257,7 @@
             const kw = (document.getElementById('memSearch').value || '').trim().toLowerCase();
             const rows = (SWARM_DATA.memories || []).filter(m => !kw || ((m.name || '') + ' ' + (m.company || '') + ' ' + (m.alloys || []).join(' ') + ' ' + (m.notes || '')).toLowerCase().includes(kw));
             tb.innerHTML = rows.map(m => `<tr>
-                <td><b>${esc(m.name)}</b>${m.company ? `<div style="font-size:.73rem;color:var(--muted);">${esc(m.company)}</div>` : ''}</td>
+                <td><b>${esc(m.name)}</b>${m.title && m.title !== 'none' ? ` <span style="font-size:.73rem;color:#0f766e;font-weight:800;">${esc(m.title)}</span>` : ''}${m.company ? `<div style="font-size:.73rem;color:var(--muted);">${esc(m.company)}</div>` : ''}</td>
                 <td>${(m.alloys || []).map(a => `<span class="tag">${esc(a)}</span>`).join('') || '<span style="color:#94a3b8;">未標記</span>'}</td>
                 <td>${esc(m.warehouse || '—')}</td>
                 <td style="font-size:.76rem;">${m.require_mtr ? '✅ 必附MTR<br>' : ''}${esc(m.payment_terms || '')}</td>
@@ -291,6 +305,7 @@
             const m = id ? (SWARM_DATA.memories || []).find(x => x.id === id) : null;
             document.getElementById('mId').value = m ? m.id : '';
             document.getElementById('mName').value = m ? (m.name || '') : '';
+            document.getElementById('mTitle').value = m ? (m.title || '') : '';
             document.getElementById('mCompany').value = m ? (m.company || '') : '';
             document.getElementById('mAlloys').value = m ? (m.alloys || []).join(', ') : '';
             document.getElementById('mWarehouse').value = m ? (m.warehouse || '') : '';
@@ -305,6 +320,7 @@
                 action: 'save_memory',
                 id: document.getElementById('mId').value,
                 name: document.getElementById('mName').value.trim(),
+                title: document.getElementById('mTitle').value,
                 company: document.getElementById('mCompany').value.trim(),
                 alloys: document.getElementById('mAlloys').value.trim(),
                 warehouse: document.getElementById('mWarehouse').value,

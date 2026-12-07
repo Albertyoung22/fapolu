@@ -1380,6 +1380,7 @@ foreach ($data['events'] as $event) {
                     foreach ($mems as $mi => $mm) {
                         if (($mm['user_id'] ?? '') === $user_id || ($mm['id'] ?? '') === $user_id) {
                             $parts = array();
+                            if (!empty($mm['title']) && $mm['title'] !== 'none') $parts[] = '尊稱稱謂：請稱呼對方「' . ($mm['name'] ?? $uname) . ' ' . $mm['title'] . '」';
                             if (!empty($mm['company'])) $parts[] = '公司：' . $mm['company'];
                             if (!empty($mm['alloys'])) $parts[] = '常用合金：' . implode('、', (array)$mm['alloys']);
                             if (!empty($mm['warehouse'])) $parts[] = '偏好廠區：' . $mm['warehouse'];
