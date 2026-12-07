@@ -34,7 +34,7 @@
     .brand strong{display:block;font:900 1rem var(--serif)}
     .brand small{display:block;font-size:.66rem;color:var(--muted)}
     nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-    nav a{padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:700}
+    nav a{padding:5px 8px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.8rem;font-weight:700;white-space:nowrap}
     nav a:hover,nav a.active{color:var(--red);background:rgba(166,44,34,.09)}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:.9rem;text-decoration:none;cursor:pointer;font-family:inherit}
     .btn-red{background:var(--red);color:#fff;border-color:var(--red)}
@@ -60,21 +60,35 @@
   <header>
     <div class="shell hdr-in">
       <a class="brand" href="/">
-        <img src="/static/img_crawled/fapo_logo.png?v=11.0" alt="法寶實業">
-        <span><strong>法寶實業有限公司</strong><small>FAPO ENTERPRISE · 1 片起切精準裁切</small></span>
+        <img src="/static/img_crawled/fapo_logo.png?v=11.0" alt="法寶實業有限公司">
+        <span><strong>法寶實業有限公司</strong><small>FAPO ENTERPRISE CO., LTD. · 創立於 1986</small></span>
       </a>
-      <nav>
+      <nav aria-label="全站主要導覽選單">
         <a href="/">首頁</a>
+        <a href="/about">關於我們</a>
+        <a href="/network">服務網絡</a>
         <a href="/products">旗艦材料</a>
-        <a href="/hakudo">日系高精密</a>
+        <a href="/hakudo">日系高精密材料</a>
         <a href="/specs">現貨規格</a>
-        <a href="/calc">重量計算器</a>
-        <a href="/hardness">硬度對照表</a>
-        <a href="/cut-1pc" class="active">1片起切</a>
+        <a href="/machining">精密加工</a>
+        <a href="/tech" class="active">技術知識庫</a>
+        <a href="/contact">聯絡諮詢</a>
         <a href="/contact" class="btn btn-red" style="padding:6px 12px;color:#fff;">立即詢價</a>
       </nav>
     </div>
   </header>
+  <div style="background:rgba(255,253,248,.85);border-bottom:1px solid rgba(112,83,42,.18);padding:7px 0;font-size:.78rem;">
+    <div class="shell" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <span style="color:#655d53;">🔧 <strong>免費工程工具列：</strong></span>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/cad-quote" style="text-decoration:none;font-weight:800;color:#655d53;">🧊 3D CAD看圖算料</a>
+        <a href="/calc" style="text-decoration:none;font-weight:800;color:#655d53;">⚖️ 重量計算器</a>
+        <a href="/hardness" style="text-decoration:none;font-weight:800;color:#655d53;">⚡ 國際標準硬度表(197)</a>
+        <a href="/cut-1pc" style="text-decoration:none;font-weight:800;color:#a62c22;">📐 1片起切專區</a>
+        <a href="/faq" style="text-decoration:none;font-weight:800;color:#655d53;">📚 鋁材採購 Q&amp;A</a>
+      </div>
+    </div>
+  </div>
 
   <main class="shell">
     <section class="hero">
