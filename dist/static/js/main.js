@@ -1696,12 +1696,135 @@ function initSpecsExplorer() {
         }
     }
 
+    // 法寶實業-台製鋁扁條現貨規格表 (118項：NO / 寬度 / 厚度 mm；原舊表資料保留於 inventory_specs.json 但不呈現)
+    const TW_FLAT_BAR_MATRIX = [
+        [1,'12','3'],[2,'12.7','6.4'],[3,'12.7','9.5'],[4,'16','9.5'],[5,'19','6.4'],
+        [6,'19.1','9.5'],[7,'19.1','12.7'],[8,'20','13'],[9,'25.4','6.4'],[10,'25.4','9.5'],
+        [11,'25.4','12.7'],[12,'25.4','16'],[13,'25.4','19.05'],[14,'25.4','22.2'],[15,'32','6.4'],
+        [16,'32','9.5'],[17,'32','12.7'],[18,'32','16'],[19,'32','19'],[20,'32','22.2'],
+        [21,'32','25.4'],[22,'38','6.4'],[23,'38','9.5'],[24,'38','12.7'],[25,'38','16'],
+        [26,'38','19'],[27,'38','22.2'],[28,'38','25.4'],[29,'38.1','32'],[30,'44.5','6.4'],
+        [31,'44.5','9.5'],[32,'44.5','12.7'],[33,'44.5','16'],[34,'44.5','19'],[35,'44.5','22.2'],
+        [36,'44.5','25.4'],[37,'44.5','31.8'],[38,'44.5','38'],[39,'50.8','6.4'],[40,'50.8','9.5'],
+        [41,'50.8','12.7'],[42,'50.8','16'],[43,'50.8','19.1'],[44,'50.8','22.2'],[45,'50.8','25.4'],
+        [46,'50.8','32'],[47,'50.8','38.1'],[48,'50.8','44.5'],[49,'51','29'],[50,'53','22.2'],
+        [51,'54','38'],[52,'57','12.7'],[53,'57.1','16'],[54,'57','38.1'],[55,'63.5','6.4'],
+        [56,'63.5','9.5'],[57,'63.5','12.7'],[58,'63.5','16'],[59,'63.5','19'],[60,'63.5','22.2'],
+        [61,'63.5','25.4'],[62,'63.5','32'],[63,'63.5','38'],[64,'63.5','50.8'],[65,'76.2','6.4'],
+        [66,'76.2','9.5'],[67,'76.2','12.7'],[68,'76.2','16'],[69,'76.2','19'],[70,'76.2','22.2'],
+        [71,'76.2','25.4'],[72,'76.2','32'],[73,'76.2','35.1'],[74,'76.2','38.1'],[75,'76.2','44.5'],
+        [76,'76.2','50.8'],[77,'89','6.4'],[78,'89','9.5'],[79,'89','12.7'],[80,'89','16'],
+        [81,'89','19'],[82,'89','22.2'],[83,'89','25.4'],[84,'89','32'],[85,'89','38.1'],
+        [86,'89','50.8'],[87,'101.6','6.4'],[88,'101.6','9.5'],[89,'101.6','12.7'],[90,'101.6','16'],
+        [91,'101.6','19'],[92,'101.6','25.4'],[93,'101.6','32'],[94,'101.6','38.1'],[95,'101.6','50.8'],
+        [96,'101.6','76.2'],[97,'127','6.4'],[98,'127','9.5'],[99,'127','12.7'],[100,'127','15.9'],
+        [101,'127','19.05'],[102,'127','22.2'],[103,'127','25.4'],[104,'127','31.8'],[105,'127','38.1'],
+        [106,'127','44.5'],[107,'127','50.8'],[108,'152.4','6.4'],[109,'152.4','9.5'],[110,'152.4','12.7'],
+        [111,'152.4','15.9'],[112,'152.4','19.05'],[113,'152.4','25.4'],[114,'152.4','32'],[115,'152.4','38.1'],
+        [116,'152.4','50.8'],[117,'200','23'],[118,'203','18']
+    ];
+
+    function renderTwFlatBarMatrix(wrapEl, q, curLang) {
+        const isEn = curLang === 'en';
+        const isJa = curLang === 'ja';
+        const isKo = curLang === 'ko';
+        const title = isEn ? 'FAPO Taiwan-Made Aluminum Flat Bar Stock Specification Table'
+            : isJa ? '法宝実業・台湾製アルミ平角棒 常備在庫規格表'
+            : isKo ? 'FAPO 대만산 알루미늄 평각봉 상시 재고 규격표'
+            : '法寶實業-台製鋁扁條現貨規格表';
+        const hW = isEn ? 'Width' : isJa ? '幅' : isKo ? '폭' : '寬度';
+        const hT = isEn ? 'Thick' : isJa ? '厚さ' : isKo ? '두께' : '厚度';
+        const hint = isEn ? 'Unit: mm · Click any specification to add directly to your RFQ'
+            : isJa ? '単位：mm・各規格をクリックすると見積りリストへ追加できます'
+            : isKo ? '단위: mm · 규격을 클릭하면 견적서에 바로 추가됩니다'
+            : '單位：mm ・ 點擊任一規格即可直接加入詢價單（共 118 項現貨）';
+        const viewImgLbl = isEn ? '🔍 View Original Chart' : isJa ? '🔍 原表画像を見る' : isKo ? '🔍 원본 표 보기' : '🔍 檢視原圖表';
+
+        const cols = 6;
+        const rowsPerCol = 20;
+        const cartNames = new Set((window.inquiryCart || []).map(ci => ci.name));
+        let matchCount = 0;
+
+        let headCells = '';
+        for (let c = 0; c < cols; c++) {
+            headCells += `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">NO</th>` +
+                `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">${hW}</th>` +
+                `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">${hT}</th>`;
+        }
+
+        let bodyRows = '';
+        for (let r = 0; r < rowsPerCol; r++) {
+            bodyRows += '<tr>';
+            for (let c = 0; c < cols; c++) {
+                const idx = c * rowsPerCol + r;
+                const item = TW_FLAT_BAR_MATRIX[idx];
+                if (!item) {
+                    bodyRows += '<td style="border:1px solid #94a3b8;background:#f8fafc;"></td><td style="border:1px solid #94a3b8;background:#f8fafc;"></td><td style="border:1px solid #94a3b8;background:#f8fafc;"></td>';
+                    continue;
+                }
+                const [no, w, t] = item;
+                const specLabel = `台製鋁扁條現貨 #${no}（寬 ${w} × 厚 ${t} mm）`;
+                const safeSpec = specLabel.replace(/'/g, "\\'");
+                const inCart = cartNames.has(specLabel);
+                const isMatch = q ? (`#${no} ${no} ${w} ${t} ${w}x${t} ${w}*${t}`.toLowerCase().includes(q)) : true;
+                if (isMatch) matchCount++;
+
+                const bg = inCart ? '#dcfce7' : (q && isMatch ? '#fef08a' : (r % 2 === 1 ? '#f8fafc' : '#ffffff'));
+                const opacity = (q && !isMatch) ? '0.28' : '1';
+                const cellCommon = `border:1px solid #64748b;padding:5px 4px;text-align:center;font-size:0.85rem;font-variant-numeric:tabular-nums;background:${bg};opacity:${opacity};cursor:pointer;transition:background 0.15s;white-space:nowrap;`;
+                const clickAttr = `onclick="addSpecToQuote('${safeSpec}', this); this.closest('tr') && setTimeout(()=>document.getElementById('specsCatSelect')?.dispatchEvent(new Event('change')), 60);" title="${inCart ? '已在詢價單' : '點擊加入詢價：' + specLabel}"`;
+
+                bodyRows += `<td style="${cellCommon}color:#155398;font-weight:700;" ${clickAttr}>${no}</td>` +
+                    `<td style="${cellCommon}color:#1e293b;font-weight:600;" ${clickAttr}>${w}</td>` +
+                    `<td style="${cellCommon}color:#1e293b;font-weight:600;" ${clickAttr}>${t}</td>`;
+            }
+            bodyRows += '</tr>';
+        }
+
+        wrapEl.innerHTML = `
+            <div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px 16px 16px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+                    <div style="flex:1;min-width:240px;text-align:center;">
+                        <h3 style="margin:0;font-size:1.45rem;font-weight:900;color:#0f172a;letter-spacing:0.06em;font-family:'Noto Serif TC','DFKai-SB','Microsoft JhengHei',serif;">${title}</h3>
+                        <div style="font-size:0.8rem;color:#64748b;margin-top:4px;">${hint}${q ? ` · 篩選符合 <strong style="color:#b8332a;">${matchCount}</strong> 項` : ''}</div>
+                    </div>
+                    <button type="button" onclick="openImageLightbox('/static/images/fapo_tw_flat_bar_specs.jpg', '法寶實業-台製鋁扁條現貨規格表')" style="padding:7px 14px;border-radius:8px;border:1px solid #155398;background:#eff6ff;color:#155398;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;">${viewImgLbl}</button>
+                </div>
+                <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+                    <table style="width:100%;min-width:860px;border-collapse:collapse;border:2px solid #1e3a5f;">
+                        <thead><tr>${headCells}</tr></thead>
+                        <tbody>${bodyRows}</tbody>
+                    </table>
+                </div>
+            </div>`;
+    }
+
     function renderTable() {
         const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
         const cat = catSelect ? catSelect.value : currentCategory;
         const curLang = window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW';
+        const flatBarMatrixWrap = document.getElementById('flatBarMatrixWrap');
+        const tableContainer = document.querySelector('.specs-table-container');
+        const paginationEl = document.querySelector('.specs-pagination');
+
+        // 當選擇「台製鋁扁條現貨規格表」(原 6061 鋁扁條現貨) 時，隱藏舊表並呈現新 6 欄總覽規格表
+        if (cat === '6061 鋁扁條現貨' && flatBarMatrixWrap) {
+            if (tableContainer) tableContainer.style.display = 'none';
+            if (paginationEl) paginationEl.style.display = 'none';
+            flatBarMatrixWrap.style.display = 'block';
+            renderTwFlatBarMatrix(flatBarMatrixWrap, q, curLang);
+            return;
+        } else {
+            if (flatBarMatrixWrap) flatBarMatrixWrap.style.display = 'none';
+            if (tableContainer) tableContainer.style.display = '';
+            if (paginationEl) paginationEl.style.display = '';
+        }
 
         let filtered = specsData.filter(item => {
+            // 原舊版 6061 鋁扁條現貨資料保留於 JSON，但不在舊表呈現
+            if (item.category === '6061 鋁扁條現貨') {
+                return false;
+            }
             if (currentGroup !== 'all' && item.group !== currentGroup) {
                 return false;
             }
