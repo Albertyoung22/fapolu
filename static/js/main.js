@@ -1039,6 +1039,7 @@ function selectChapter(index, autoPlay = false) {
     if (chapterSelect) chapterSelect.value = index;
 
     if (curLang === 'zh-TW') {
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
         const targetSrc = getChapterAudioUrl(ch);
         audioTourState.audio.pause();
         audioTourState.audio.src = targetSrc;
@@ -1058,68 +1059,60 @@ function selectChapter(index, autoPlay = false) {
             updatePlayButtonUI();
         }
     } else {
-        // Multi-language Neural TTS synthesis
-        let voice = audioTourState.voice;
-        if (!voice || (curLang === 'en' && !voice.startsWith('en-')) || (curLang === 'ja' && !voice.startsWith('ja-')) || (curLang === 'ko' && !voice.startsWith('ko-'))) {
-            if (curLang === 'en') voice = 'en-US-JennyNeural';
-            else if (curLang === 'ja') voice = 'ja-JP-NanamiNeural';
-            else if (curLang === 'ko') voice = 'ko-KR-SunHiNeural';
-            audioTourState.voice = voice;
-        }
-
+        // Multi-language Voice Guide: directly use native browser Neural TTS in the exact selected language (en-US / ja-JP / ko-KR)
         audioTourState.audio.pause();
+        try { audioTourState.audio.removeAttribute('src'); audioTourState.audio.load(); } catch (_) {}
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+
         if (autoPlay) {
             audioTourState.isPlaying = true;
             updatePlayButtonUI();
             highlightAndScrollToSection(ch.section_id);
-        }
-
-        const url = `/api/tts?text=${encodeURIComponent(localizedCh.script)}&voice=${encodeURIComponent(voice)}`;
-        fetch(url)
-            .then(res => res.json())
-            .then(data => {
-                if (data && data.url) {
-                    audioTourState.audio.src = data.url;
-                    audioTourState.audio.playbackRate = audioTourState.speed || 1.0;
-                    if (autoPlay) {
-                        audioTourState.audio.play().then(() => {
-                            audioTourState.isPlaying = true;
-                            audioTourState.audio.playbackRate = audioTourState.speed || 1.0;
-                            updatePlayButtonUI();
-                        }).catch(err => console.warn("Auto-play prevented:", err));
+            speakWithBrowserTTS(localizedCh.script, () => {
+                if (audioTourState.isPlaying) {
+                    const nextIdx = (audioTourState.currentChapter + 1) % audioTourState.chapters.length;
+                    if (nextIdx > 0) {
+                        selectChapter(nextIdx, true);
+                    } else {
+                        audioTourState.isPlaying = false;
+                        updatePlayButtonUI();
                     }
                 }
-            })
-            .catch(err => {
-                console.error("Failed to load localized audio tour:", err);
-            });
+            }, null, curLang);
+        } else {
+            audioTourState.isPlaying = false;
+            updatePlayButtonUI();
+        }
     }
 }
 
 function togglePlay() {
     clearChimeTimer();
     stopCardAudio();
+    const curLang = window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW';
     if (audioTourState.isPlaying) {
         StudioBgmEngine.standaloneMode = false;
+        audioTourState.isPlaying = false;
         audioTourState.audio.pause();
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+        updatePlayButtonUI();
     } else {
         if (StudioBgmEngine.bgmEnabled && StudioBgmEngine.currentTrack !== 'off') {
             StudioBgmEngine.startAmbient(true);
         }
-        const curLang = window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW';
-        if (curLang !== 'zh-TW' && (!audioTourState.audio.src || !audioTourState.audio.src.includes('tts_'))) {
+        if (curLang !== 'zh-TW') {
             selectChapter(audioTourState.currentChapter, true);
         } else {
             const ch = audioTourState.chapters[audioTourState.currentChapter];
-            if (curLang === 'zh-TW') {
-                const expectedUrl = getChapterAudioUrl(ch);
-                if (!audioTourState.audio.src || !audioTourState.audio.src.endsWith(expectedUrl)) {
-                    audioTourState.audio.src = expectedUrl;
-                }
+            const expectedUrl = getChapterAudioUrl(ch);
+            if (!audioTourState.audio.src || !audioTourState.audio.src.endsWith(expectedUrl)) {
+                audioTourState.audio.src = expectedUrl;
             }
             audioTourState.audio.playbackRate = audioTourState.speed || 1.0;
             audioTourState.audio.play().then(() => {
+                audioTourState.isPlaying = true;
                 audioTourState.audio.playbackRate = audioTourState.speed || 1.0;
+                updatePlayButtonUI();
                 highlightAndScrollToSection(ch.section_id);
             }).catch(err => {
                 selectChapter(audioTourState.currentChapter, true);
@@ -1217,8 +1210,8 @@ function initAudioVisualizer() {
     drawWave();
 }
 
-// Browser-native speech fallback (used when the neural TTS server is unreachable)
-function speakWithBrowserTTS(text, onDone, btnElement) {
+// Browser-native speech synthesis supporting zh-TW / en-US / ja-JP / ko-KR
+function speakWithBrowserTTS(text, onDone, btnElement, langOverride) {
     if (!('speechSynthesis' in window)) {
         showToast("語音合成服務暫時無法使用，請稍後重試");
         if (btnElement) setCardBtnPlaying(btnElement, false);
@@ -1227,15 +1220,30 @@ function speakWithBrowserTTS(text, onDone, btnElement) {
     }
     try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(String(text).slice(0, 1200));
-        utter.lang = 'zh-TW';
+        const curLang = langOverride || (window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW');
+        const langMap = { 'zh-TW': 'zh-TW', 'en': 'en-US', 'ja': 'ja-JP', 'ko': 'ko-KR' };
+        const bcpLang = langMap[curLang] || 'zh-TW';
+        const utter = new SpeechSynthesisUtterance(String(text).slice(0, 1500));
+        utter.lang = bcpLang;
         utter.rate = Math.min(1.6, Math.max(0.6, (audioTourState.speed || 1.0) * 0.95));
+
         const voices = window.speechSynthesis.getVoices() || [];
         const preferFemale = audioTourState.voice !== 'zen-male';
-        const zhVoices = voices.filter(v => /zh[-_](TW|HK|CN)/i.test(v.lang) || /Chinese|中文|國語/i.test(v.name));
-        const tw = zhVoices.filter(v => /TW/i.test(v.lang));
-        const pool = tw.length ? tw : zhVoices;
-        let pick = pool.find(v => preferFemale ? /female|Hsiao|Yating|Hanhan|女/i.test(v.name) : /male|Yun|Zhiwei|男/i.test(v.name));
+        let pool = [];
+        if (curLang === 'en') {
+            pool = voices.filter(v => /^en[-_](US|GB|AU)/i.test(v.lang) || /^en$/i.test(v.lang));
+        } else if (curLang === 'ja') {
+            pool = voices.filter(v => /^ja/i.test(v.lang) || /Japanese|日本/i.test(v.name));
+        } else if (curLang === 'ko') {
+            pool = voices.filter(v => /^ko/i.test(v.lang) || /Korean|한국/i.test(v.name));
+        } else {
+            const zhVoices = voices.filter(v => /zh[-_](TW|HK|CN)/i.test(v.lang) || /Chinese|中文|國語/i.test(v.name));
+            const tw = zhVoices.filter(v => /TW/i.test(v.lang));
+            pool = tw.length ? tw : zhVoices;
+        }
+        let pick = pool.find(v => preferFemale
+            ? /Natural|Google|Jenny|Aria|Nanami|Haruka|SunHi|Hsiao|Yating|Hanhan|female|女/i.test(v.name)
+            : /Natural|Guy|Keita|InJoon|Yun|Zhiwei|male|男/i.test(v.name));
         if (!pick && pool.length) pick = pool[0];
         if (pick) utter.voice = pick;
 
@@ -3837,6 +3845,12 @@ window.addEventListener('fapo-language-changed', (e) => {
 
     if (audioTourState.isPlaying) {
         selectChapter(audioTourState.currentChapter, true);
+    } else {
+        try {
+            audioTourState.audio.pause();
+            audioTourState.audio.removeAttribute('src');
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (_) {}
     }
 });
 
