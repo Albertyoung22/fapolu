@@ -116,7 +116,7 @@ button {
 .section-header {
   text-align: center;
   max-width: 780px;
-  margin: 0 auto 60px auto;
+  margin: 0 auto 22px auto;
 }
 
 .section-tag {
@@ -150,79 +150,6 @@ button {
   font-size: 1.08rem;
   color: var(--text-dim);
   line-height: 1.8;
-}
-
-/* Featured inquiry card: a compact FAPO-branded entry point for drawing-based quotes. */
-.fapo-featured-inquiry {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
-  margin: 0 0 24px;
-  padding: 18px 20px;
-  border: 1px solid rgba(180, 130, 45, 0.34);
-  border-radius: 14px;
-  background:
-    linear-gradient(100deg, rgba(166, 44, 34, 0.08), transparent 42%),
-    rgba(255, 253, 248, 0.84);
-  box-shadow: 0 10px 26px rgba(60, 48, 28, 0.06);
-}
-
-.fapo-featured-inquiry__seal {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 1px solid rgba(166, 44, 34, 0.42);
-  border-radius: 50%;
-  color: var(--accent-cinnabar);
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 900;
-  background: rgba(255, 248, 238, 0.92);
-  box-shadow: inset 0 0 0 4px rgba(180, 130, 45, 0.1);
-}
-
-.fapo-featured-inquiry__eyebrow {
-  margin: 0 0 3px;
-  color: var(--accent-cinnabar);
-  font-family: var(--font-serif);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
-.fapo-featured-inquiry__title {
-  margin: 0;
-  color: var(--text-main);
-  font-family: var(--font-serif);
-  font-size: 1.08rem;
-  font-weight: 900;
-}
-
-.fapo-featured-inquiry__desc {
-  margin: 4px 0 0;
-  color: var(--text-dim);
-  font-size: 0.88rem;
-  line-height: 1.55;
-}
-
-.fapo-featured-inquiry__action {
-  white-space: nowrap;
-}
-
-@media (max-width: 680px) {
-  .fapo-featured-inquiry {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 12px;
-    padding: 15px;
-  }
-
-  .fapo-featured-inquiry__action {
-    grid-column: 1 / -1;
-    width: 100%;
-    justify-content: center;
-  }
 }
 
 /* Xuan Paper Cards */
@@ -639,13 +566,13 @@ button {
 }
 
 .section.page-view {
-  padding: 48px 0 56px 0;
+  padding: 18px 0 44px 0;
 }
 
 .subpage-topbar {
   display: none;
-  padding-top: 96px;
-  padding-bottom: 14px;
+  padding-top: 76px;
+  padding-bottom: 8px;
   background: linear-gradient(180deg, rgba(238, 230, 214, 0.78) 0%, rgba(246, 241, 230, 0.32) 100%);
   border-bottom: 1px solid rgba(148, 102, 31, 0.18);
   position: relative;
@@ -750,17 +677,18 @@ button {
   box-shadow: 0 3px 10px rgba(166, 44, 34, 0.24);
 }
 
-@media (min-width: 992px) {
-  .subpage-pill-strip {
-    display: none !important;
-  }
-  .subpage-topbar {
-    padding-top: 84px;
-    padding-bottom: 10px;
-  }
-  .subpage-crumb-row {
-    margin-bottom: 0;
-  }
+/* Permanently hide redundant duplicate pill strip across all devices */
+.subpage-pill-strip {
+  display: none !important;
+}
+
+.subpage-topbar {
+  padding-top: 84px !important;
+  padding-bottom: 12px !important;
+}
+
+.subpage-crumb-row {
+  margin-bottom: 0 !important;
 }
 
 
@@ -3931,9 +3859,9 @@ button {
 
 .ai-chat-widget {
   position: fixed !important;
-  right: 24px !important;
-  left: auto !important;
-  bottom: 148px !important;
+  right: 24px;
+  left: auto;
+  bottom: 148px;
   width: 420px;
   max-width: calc(100vw - 32px);
   height: 590px;
@@ -3957,6 +3885,12 @@ button {
               visibility 0.28s;
 }
 
+.ai-chat-widget.is-dragged {
+  right: auto !important;
+  bottom: auto !important;
+  transition: opacity 0.28s, visibility 0.28s !important;
+}
+
 .ai-chat-widget.open {
   opacity: 1;
   visibility: visible;
@@ -3971,6 +3905,18 @@ button {
   padding: 14px 16px;
   background: linear-gradient(135deg, #7c221a 0%, #a83327 65%, #b87b28 100%);
   color: #fffdf9;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.ai-widget-header:active {
+  cursor: grabbing;
+}
+
+.ai-widget-header button {
+  cursor: pointer;
 }
 
 .ai-header-title {
@@ -4350,7 +4296,7 @@ button {
     bottom: 78px !important;
     padding: 8px 14px;
   }
-  .ai-chat-widget {
+  .ai-chat-widget:not(.is-dragged) {
     right: 10px !important;
     left: auto !important;
     bottom: 135px !important;
@@ -5976,13 +5922,7 @@ main {
 }
 
 /* Hakudo-inspired service strengths, expressed in FAPO's ink-and-gold language. */
-.fapo-strengths {
-  margin: 18px 0 34px;
-  padding: 34px 30px 30px;
-  border-top: 1px solid rgba(148, 102, 31, 0.25);
-  border-bottom: 1px solid rgba(148, 102, 31, 0.2);
-  background: linear-gradient(135deg, rgba(255, 253, 248, 0.78), rgba(238, 231, 215, 0.5));
-}
+.fapo-strengths { margin: 18px 0 34px; padding: 34px 30px 30px; border-top: 1px solid rgba(148, 102, 31, 0.25); border-bottom: 1px solid rgba(148, 102, 31, 0.2); background: linear-gradient(135deg, rgba(255, 253, 248, 0.78), rgba(238, 231, 215, 0.5)); }
 .fapo-strengths__intro { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, 1fr); gap: 28px; align-items: end; margin-bottom: 24px; }
 .fapo-strengths__eyebrow { margin: 0 0 8px; color: var(--accent-cinnabar, #a62c22); font: 700 0.78rem/1.4 var(--font-serif, serif); letter-spacing: 0.16em; text-transform: uppercase; }
 .fapo-strengths__title { margin: 0; color: var(--text-main, #1f1b16); font: 900 clamp(1.65rem, 3vw, 2.35rem)/1.25 var(--font-serif, serif); letter-spacing: 0.04em; }
@@ -5994,9 +5934,4 @@ main {
 .fapo-strength-card h3 { margin: 0 0 9px; color: var(--text-main, #1f1b16); font: 800 1.15rem/1.45 var(--font-serif, serif); }
 .fapo-strength-card p { margin: 0; color: var(--text-dim, #4a4339); font-size: 0.92rem; line-height: 1.8; }
 .fapo-strength-card a { display: inline-flex; margin-top: 14px; color: var(--accent-cinnabar, #a62c22); font-size: 0.84rem; font-weight: 700; }
-@media (max-width: 760px) {
-  .fapo-strengths { padding: 28px 18px 22px; }
-  .fapo-strengths__intro { grid-template-columns: 1fr; gap: 12px; }
-  .fapo-strengths__grid { grid-template-columns: 1fr; }
-  .fapo-strength-card { min-height: auto; }
-}
+@media (max-width: 760px) { .fapo-strengths { padding: 28px 18px 22px; } .fapo-strengths__intro { grid-template-columns: 1fr; gap: 12px; } .fapo-strengths__grid { grid-template-columns: 1fr; } .fapo-strength-card { min-height: auto; } }
