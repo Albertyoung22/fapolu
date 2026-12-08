@@ -3654,6 +3654,9 @@
                         <button type="button" class="spec-cat-chip active" data-cat="全部"
                             style="padding:6px 14px; border-radius:20px; font-size:0.82rem; font-weight:700; border:1px solid var(--accent-cinnabar); background:var(--accent-cinnabar); color:#fff; cursor:pointer;">全部現貨
                             (514)</button>
+                        <button type="button" class="spec-cat-chip" data-cat="鋁合金板現貨總表"
+                            style="padding:6px 13px; border-radius:20px; font-size:0.82rem; font-weight:700; border:1px solid #155398; background:#eff6ff; color:#155398; cursor:pointer;">📋
+                            鋁板現貨總表 (184)</button>
                         <button type="button" class="spec-cat-chip" data-cat="1050 / 5052 鋁板現貨"
                             style="padding:6px 12px; border-radius:20px; font-size:0.82rem; font-weight:600; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer;">1050/5052
                             鋁板 (48)</button>
@@ -3696,6 +3699,7 @@
                             <select id="specsCatSelect">
                                 <option value="全部"><span data-i18n="opt_all_specs">全部 16 大規格表 (3,071 筆)</span></option>
                                 <optgroup label="📦 鋁合金板常備現貨規格表">
+                                    <option value="鋁合金板現貨總表">📋 鋁合金板常備現貨總表 · 8大系列 (184)</option>
                                     <option value="1050 / 5052 鋁板現貨"><span data-i18n="opt_spec_1">1050 / 5052 鋁板現貨
                                             (48)</span></option>
                                     <option value="5083 鋁合金板現貨"><span data-i18n="opt_spec_2">5083 鋁合金板現貨 (57)</span>
@@ -3736,6 +3740,9 @@
                             </select>
                         </div>
                     </div>
+
+                    <!-- 法寶實業-鋁合金板常備現貨總表（8大系列184項互動總覽） -->
+                    <div id="plateMasterMatrixWrap" style="display:none; margin-top: 8px;"></div>
 
                     <!-- 法寶實業-台製鋁扁條現貨規格表（6欄總覽模式；原表保留但不呈現） -->
                     <div id="flatBarMatrixWrap" style="display:none; margin-top: 8px;"></div>
@@ -6382,7 +6389,7 @@
     <!-- Internationalization (i18n) Multi-Language Engine -->
     <script src="/static/js/i18n.js?v=37.0"></script>
     <!-- Main Interactive Script -->
-    <script src="/static/js/main.js?v=56.0"></script>
+    <script src="/static/js/main.js?v=57.0"></script>
     <!-- Floating Inquiry Cart Dock (多選懸浮詢價車) -->
     <div id="floatingInquiryCart" class="floating-inquiry-cart" style="display: none;">
         <button type="button" class="fic-main-btn" onclick="goToInquiryForm()" title="點擊前往詢價單查看已加入項目">

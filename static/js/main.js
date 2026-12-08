@@ -2050,13 +2050,379 @@ function initSpecsExplorer() {
             </div>`;
     }
 
+    // =========================================================================
+    // 法寶實業有限公司台中廠 鋁合金板常備現貨總表（8大系列 / 184項厚度動態檢索與裁切試算）
+    // =========================================================================
+    const PLATE_MASTER_SERIES = [
+        {
+            key: '5052', name: '5052', shortName: '5052', density: 2.68,
+            cols: [['0.6','0.8','1.0','1.2','1.5','1.6','2.0','2.3','2.5','3.0','3.2','4.0','5.0','6.0']]
+        },
+        {
+            key: '5083', name: '5083', shortName: '5083', density: 2.66,
+            cols: [
+                ['6','6.35','8','10','12','13','15','16','20','23','26','30','32','35','38','41'],
+                ['45','51','55','61','66','70','71','76.2','80','85','86','91','96','100','101','110']
+            ]
+        },
+        {
+            key: '6061-OT6', name: '6061-O材 / 6061-T6', shortName: '6061-O/T6', density: 2.70,
+            subSections: [
+                { label: '6061-O材', items: ['1.6','2.0','3.0'] },
+                { label: '6061-T6', items: ['1','1.2','1.6','2.0','2.5','3.0','3.2','3.5','4.0','4.5','5.0'] }
+            ]
+        },
+        {
+            key: '6061-T651', name: '6061-T651', shortName: '6061-T651', density: 2.70,
+            cols: [
+                ['6','6.35','8','10','12','13','15','16','18','20','23','26','28','30','32','35','38','40'],
+                ['41','45','49','50','51','55','60','61','65','70','71','75','76','81','85','90','95','96'],
+                ['101','105','110','111','115','120','125','127','130','131','135','140','152.4','165','180','203','255']
+            ]
+        },
+        {
+            key: '7075-OT6', name: '7075-O材 / 7075-T6', shortName: '7075-O/T6', density: 2.81,
+            subSections: [
+                { label: '7075-O材', items: ['2.0','3.0','3.5','4.0','6.0'] },
+                { label: '7075-T6', items: ['2.5','3.0','4.0','4.75','5.05'] }
+            ]
+        },
+        {
+            key: '7075-T651', name: '7075-T651', shortName: '7075-T651', density: 2.81,
+            cols: [
+                ['4','5','6','6.35','8','10','12','13','16','20','23','26','30','32','35','38','41','45','51'],
+                ['55','56','61','65','70','71','76','81','85','88.9','92','95','100','110','120','130','140','152']
+            ]
+        },
+        {
+            key: 'F61', name: 'F61精平板 6061-T6 韓國貼膜板', shortName: 'F61 韓國貼膜板', density: 2.70,
+            cols: [['4','5','6','8','10','12','13','15','16','18','20','25','30']]
+        },
+        {
+            key: 'J52', name: 'J52 5052-H112 UACJ-日本貼膜板', shortName: 'J52 日本貼膜板', density: 2.68,
+            cols: [['4','5','6','8','10','12','15','16','18','20','25','30']]
+        }
+    ];
+
+    const PLATE_RANGE_PILLS = [
+        { key: 'all', label: '全部厚度 (184)' },
+        { key: 'thin', label: '薄板 ≤ 3.2mm', match: t => t <= 3.2 },
+        { key: 'mid', label: '中板 4~15mm', match: t => t >= 4 && t <= 15 },
+        { key: 'thick', label: '厚板 16~45mm', match: t => t >= 16 && t <= 45 },
+        { key: 'heavy', label: '超厚板 50~100mm', match: t => t >= 50 && t <= 100 },
+        { key: 'block', label: '特厚塊材 101~255mm', match: t => t >= 101 }
+    ];
+
+    let plViewMode = 'master';    // 'master' | 'cards'
+    let plRangeFilter = 'all';
+    let plSelected = null;        // { alloyLabel, thickStr, density }
+    let plCutW = 500;
+    let plCutL = 500;
+    let plCutQty = 1;
+
+    function getAllPlateMasterFlatList() {
+        const list = [];
+        PLATE_MASTER_SERIES.forEach(s => {
+            if (s.subSections) {
+                s.subSections.forEach(sub => {
+                    sub.items.forEach(tStr => list.push({ seriesKey: s.key, alloyLabel: sub.label, thickStr: tStr, thick: parseFloat(tStr), density: s.density }));
+                });
+            } else {
+                s.cols.forEach(col => {
+                    col.forEach(tStr => list.push({ seriesKey: s.key, alloyLabel: s.name, thickStr: tStr, thick: parseFloat(tStr), density: s.density }));
+                });
+            }
+        });
+        return list;
+    }
+
+    function renderPlateQuickDrawer() {
+        if (!plSelected) return '';
+        const { alloyLabel, thickStr, density } = plSelected;
+        const t = parseFloat(thickStr);
+        const w = Math.max(10, parseFloat(plCutW) || 500);
+        const l = Math.max(10, parseFloat(plCutL) || 500);
+        const qty = Math.max(1, parseInt(plCutQty, 10) || 1);
+        const pcWt = (w * l * t * density) / 1000000;
+        const totalWt = pcWt * qty;
+
+        // Visual thickness indicator (capped 8..44px)
+        const visH = Math.max(8, Math.min(44, Math.round(6 + Math.sqrt(t) * 2.5)));
+        const specName = `鋁板現貨 ${alloyLabel}（厚 ${thickStr} × 寬 ${w} × 長 ${l} mm × ${qty} 片，約 ${totalWt.toFixed(2)} kg）`;
+        const safeSpec = specName.replace(/'/g, "\\'");
+        const lineMsg = encodeURIComponent(`您好，我想詢價法寶鋁合金板常備現貨：\n材質：${alloyLabel}\n厚度：${thickStr} mm\n需求裁切尺寸：寬 ${w} × 長 ${l} mm\n需求數量：${qty} 片（預估總重約 ${totalWt.toFixed(2)} kg）\n請協助報價與確認交期，謝謝！`);
+
+        return `
+        <div id="plQuickDrawer" style="margin:12px 0 14px;padding:16px 18px;border-radius:12px;background:linear-gradient(135deg,#eef4fc 0%,#ffffff 65%,#fef9f0 100%);border:2px solid #2b548a;box-shadow:0 8px 24px rgba(43,84,138,0.13);display:flex;flex-wrap:wrap;align-items:center;gap:18px;position:relative;">
+            <button type="button" onclick="window._plCloseDrawer()" title="關閉" style="position:absolute;top:10px;right:12px;border:none;background:#e2e8f0;color:#334155;width:26px;height:26px;border-radius:50%;cursor:pointer;font-weight:800;line-height:1;">✕</button>
+            <div style="flex:0 0 176px;text-align:center;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px 8px;">
+                <svg viewBox="0 0 160 104" width="160" height="104" style="display:block;margin:0 auto;">
+                    <defs>
+                        <linearGradient id="plTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#f1f5f9"/>
+                            <stop offset="100%" stop-color="#cbd5e1"/>
+                        </linearGradient>
+                    </defs>
+                    <polygon points="28,24 142,24 126,44 12,44" fill="url(#plTopGrad)" stroke="#2b548a" stroke-width="1.6"/>
+                    <rect x="12" y="44" width="114" height="${visH}" fill="#94a3b8" stroke="#2b548a" stroke-width="1.6"/>
+                    <polygon points="126,44 142,24 142,${24 + visH} 126,${44 + visH}" fill="#64748b" stroke="#2b548a" stroke-width="1.6"/>
+                    <text x="80" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#b8332a">板厚 ${thickStr} mm（比重 ${density}）</text>
+                </svg>
+            </div>
+            <div style="flex:1;min-width:260px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <span style="background:#2b548a;color:#fff;padding:3px 10px;border-radius:6px;font-weight:800;font-size:0.84rem;">${alloyLabel}</span>
+                    <strong style="font-size:1.1rem;color:#0f172a;">常備現貨厚度：${thickStr} mm（支援 1 片起切）</strong>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;">
+                    <label style="font-size:0.84rem;font-weight:700;color:#334155;display:inline-flex;align-items:center;gap:5px;">
+                        寬(mm)<input type="number" min="10" max="2500" step="10" value="${w}" oninput="window._plUpdateCalc(this.value,null,null)" style="width:78px;padding:5px 6px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;text-align:center;">
+                    </label>
+                    <label style="font-size:0.84rem;font-weight:700;color:#334155;display:inline-flex;align-items:center;gap:5px;">
+                        長(mm)<input type="number" min="10" max="4000" step="10" value="${l}" oninput="window._plUpdateCalc(null,this.value,null)" style="width:78px;padding:5px 6px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;text-align:center;">
+                    </label>
+                    <label style="font-size:0.84rem;font-weight:700;color:#334155;display:inline-flex;align-items:center;gap:5px;">
+                        片數<input type="number" min="1" max="9999" value="${qty}" oninput="window._plUpdateCalc(null,null,this.value)" style="width:62px;padding:5px 6px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;text-align:center;">
+                    </label>
+                    <div style="display:inline-flex;gap:4px;flex-wrap:wrap;">
+                        ${[[300,300,'300×300'],[500,500,'500×500'],[1000,1000,'1000×1000'],[1220,2440,"4'×8'全板"]].map(([pw,pl,lbl]) => `<button type="button" onclick="window._plUpdateCalc(${pw},${pl},null)" style="padding:3px 8px;border-radius:6px;border:1px solid ${w === pw && l === pl ? '#2b548a' : '#cbd5e1'};background:${w === pw && l === pl ? '#2b548a' : '#fff'};color:${w === pw && l === pl ? '#fff' : '#475569'};font-size:0.74rem;font-weight:700;cursor:pointer;">${lbl}</button>`).join('')}
+                    </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+                    <div style="font-size:0.88rem;color:#334155;">
+                        單片預估重：<strong style="color:#2b548a;">${pcWt.toFixed(2)} kg</strong>
+                        <span style="margin:0 8px;color:#cbd5e1;">|</span>
+                        總預估重：<strong style="color:#b8332a;font-size:1.05rem;">${totalWt.toFixed(2)} kg</strong>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" onclick="addSpecToQuote('${safeSpec}', this)" style="padding:8px 16px;border-radius:8px;border:none;background:#b8332a;color:#fff;font-weight:800;font-size:0.86rem;cursor:pointer;">🛒 加入詢價單</button>
+                        <a href="https://line.me/R/oaMessage/@884klius/?${lineMsg}" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;border:none;background:#06c755;color:#fff;font-weight:800;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">💬 LINE 直接詢價</a>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function renderPlateMasterMatrix(wrapEl, q, curLang) {
+        window._plSetView = (mode) => { plViewMode = mode; renderPlateMasterMatrix(wrapEl, searchInput ? searchInput.value.trim().toLowerCase() : '', curLang); };
+        window._plSetRange = (key) => { plRangeFilter = key; renderPlateMasterMatrix(wrapEl, searchInput ? searchInput.value.trim().toLowerCase() : '', curLang); };
+        window._plSelect = (alloyLabel, thickStr, density) => {
+            if (plSelected && plSelected.alloyLabel === alloyLabel && plSelected.thickStr === thickStr) {
+                plSelected = null;
+            } else {
+                plSelected = { alloyLabel, thickStr, density };
+            }
+            renderPlateMasterMatrix(wrapEl, searchInput ? searchInput.value.trim().toLowerCase() : '', curLang);
+            const dr = document.getElementById('plQuickDrawer');
+            if (dr) dr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+        window._plCloseDrawer = () => { plSelected = null; renderPlateMasterMatrix(wrapEl, searchInput ? searchInput.value.trim().toLowerCase() : '', curLang); };
+        window._plUpdateCalc = (nw, nl, nq) => {
+            if (nw !== null && nw !== '') plCutW = Math.max(10, parseFloat(nw) || 500);
+            if (nl !== null && nl !== '') plCutL = Math.max(10, parseFloat(nl) || 500);
+            if (nq !== null && nq !== '') plCutQty = Math.max(1, parseInt(nq, 10) || 1);
+            const dr = document.getElementById('plQuickDrawer');
+            if (dr) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = renderPlateQuickDrawer();
+                if (tmp.firstElementChild) dr.replaceWith(tmp.firstElementChild);
+            }
+        };
+
+        const activeRange = PLATE_RANGE_PILLS.find(p => p.key === plRangeFilter) || PLATE_RANGE_PILLS[0];
+        const allItems = getAllPlateMasterFlatList();
+        const qNum = q && /^\d+(?:\.\d+)?$/.test(q) ? parseFloat(q) : null;
+        const isFilterActive = (plRangeFilter !== 'all') || !!q;
+
+        function itemMatches(alloyLabel, thickStr) {
+            const t = parseFloat(thickStr);
+            if (activeRange.match && !activeRange.match(t)) return false;
+            if (!q) return true;
+            if (qNum !== null) return Math.abs(t - qNum) < 0.001 || thickStr.includes(q);
+            return `${alloyLabel} ${thickStr}mm ${thickStr}`.toLowerCase().includes(q);
+        }
+
+        // Nearest thickness recommendation when user types a numeric thickness
+        let nearestBanner = '';
+        if (qNum !== null) {
+            const exactAny = allItems.some(it => Math.abs(it.thick - qNum) < 0.001);
+            if (!exactAny) {
+                const nearest = allItems.map(it => ({ ...it, dist: Math.abs(it.thick - qNum) }))
+                    .sort((a, b) => a.dist - b.dist).slice(0, 5);
+                if (nearest.length && nearest[0].dist <= 15) {
+                    nearestBanner = `
+                    <div style="margin:10px 0;padding:10px 14px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <span style="font-size:0.84rem;font-weight:800;color:#b45309;">✨ 找不到剛好 ${qNum}mm，最接近現貨推薦：</span>
+                        ${nearest.map(n => `<button type="button" onclick="window._plSelect('${n.alloyLabel}','${n.thickStr}',${n.density})" style="padding:5px 11px;border-radius:8px;border:1px solid #d97706;background:#fff;color:#92400e;font-size:0.8rem;font-weight:700;cursor:pointer;">${n.alloyLabel} · ${n.thickStr}mm</button>`).join('')}
+                    </div>`;
+                }
+            }
+        }
+
+        const pillsHtml = `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px;padding:10px 12px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;align-items:center;">
+                <span style="font-size:0.78rem;font-weight:800;color:#475569;margin-right:2px;">📏 板厚快篩(mm)：</span>
+                ${PLATE_RANGE_PILLS.map(p => {
+                    const active = plRangeFilter === p.key;
+                    return `<button type="button" onclick="window._plSetRange('${p.key}')" style="padding:4px 11px;border-radius:16px;font-size:0.78rem;font-weight:700;border:1px solid ${active ? '#2b548a' : '#cbd5e1'};background:${active ? '#2b548a' : '#fff'};color:${active ? '#fff' : '#334155'};cursor:pointer;">${p.label}</button>`;
+                }).join('')}
+            </div>`;
+
+        let bodyViewHtml = '';
+        if (plViewMode === 'master') {
+            // Exact 12-column master layout matching the uploaded Taichung Plant chart
+            const maxRows = 19;
+            // Column slots for each of the 12 physical columns:
+            // 0: 5052 | 1,2: 5083 | 3: 6061-O/T6 | 4,5,6: 6061-T651 | 7: 7075-O/T6 | 8,9: 7075-T651 | 10: F61 | 11: J52
+            const c5052 = PLATE_MASTER_SERIES[0].cols[0];
+            const c5083a = PLATE_MASTER_SERIES[1].cols[0], c5083b = PLATE_MASTER_SERIES[1].cols[1];
+            const c6061OT = [
+                { alloy: '6061-O材', v: '1.6' }, { alloy: '6061-O材', v: '2.0' }, { alloy: '6061-O材', v: '3.0' },
+                { blank: true }, { subHead: '6061-T6' },
+                ...['1','1.2','1.6','2.0','2.5','3.0','3.2','3.5','4.0','4.5','5.0'].map(v => ({ alloy: '6061-T6', v }))
+            ];
+            const c6061a = PLATE_MASTER_SERIES[3].cols[0], c6061b = PLATE_MASTER_SERIES[3].cols[1], c6061c = PLATE_MASTER_SERIES[3].cols[2];
+            const c7075OT = [
+                ...['2.0','3.0','3.5','4.0','6.0'].map(v => ({ alloy: '7075-O材', v })),
+                { blank: true }, { blank: true }, { blank: true }, { blank: true },
+                { subHead: '材質:7075-T6', blue: true }, { subHead: '厚度' },
+                ...['2.5','3.0','4.0','4.75','5.05'].map(v => ({ alloy: '7075-T6', v }))
+            ];
+            const c7075a = PLATE_MASTER_SERIES[5].cols[0], c7075b = PLATE_MASTER_SERIES[5].cols[1];
+            const cF61 = PLATE_MASTER_SERIES[6].cols[0];
+            const cJ52 = PLATE_MASTER_SERIES[7].cols[0];
+
+            function mkCell(alloy, val, density, r) {
+                if (val === undefined || val === null) return `<td style="border:1px solid #94a3b8;background:#f8fafc;"></td>`;
+                const isSel = plSelected && plSelected.alloyLabel === alloy && plSelected.thickStr === val;
+                const matched = itemMatches(alloy, val);
+                const bg = isSel ? '#2b548a' : (isFilterActive && matched ? '#fef08a' : (r % 2 === 1 ? '#f8fafc' : '#fff'));
+                const col = isSel ? '#fff' : '#0f172a';
+                const op = (isFilterActive && !matched) ? '0.24' : '1';
+                return `<td onclick="window._plSelect('${alloy}','${val}',${density})" title="點擊試算：${alloy} 厚度 ${val} mm" style="border:1px solid #64748b;padding:5px 4px;text-align:center;font-size:0.85rem;font-weight:700;font-variant-numeric:tabular-nums;background:${bg};color:${col};opacity:${op};cursor:pointer;white-space:nowrap;">${val}</td>`;
+            }
+            function mkSpecial(obj, density, r) {
+                if (!obj || obj.blank) return `<td style="border:1px solid #94a3b8;background:#f8fafc;"></td>`;
+                if (obj.subHead) {
+                    const bg = obj.blue ? '#5b82b8' : '#e2e8f0';
+                    const col = obj.blue ? '#fff' : '#0f172a';
+                    return `<td style="border:1px solid #475569;padding:4px 3px;text-align:center;font-size:0.78rem;font-weight:800;background:${bg};color:${col};white-space:nowrap;">${obj.subHead}</td>`;
+                }
+                return mkCell(obj.alloy, obj.v, density, r);
+            }
+
+            let rowsHtml = '';
+            for (let r = 0; r < maxRows; r++) {
+                rowsHtml += '<tr>';
+                rowsHtml += mkCell('5052', c5052[r], 2.68, r);
+                rowsHtml += mkCell('5083', c5083a[r], 2.66, r);
+                rowsHtml += mkCell('5083', c5083b[r], 2.66, r);
+                rowsHtml += mkSpecial(c6061OT[r], 2.70, r);
+                rowsHtml += mkCell('6061-T651', c6061a[r], 2.70, r);
+                rowsHtml += mkCell('6061-T651', c6061b[r], 2.70, r);
+                rowsHtml += mkCell('6061-T651', c6061c[r], 2.70, r);
+                rowsHtml += mkSpecial(c7075OT[r], 2.81, r);
+                rowsHtml += mkCell('7075-T651', c7075a[r], 2.81, r);
+                rowsHtml += mkCell('7075-T651', c7075b[r], 2.81, r);
+                rowsHtml += mkCell('F61精平板 6061-T6 韓國貼膜板', cF61[r], 2.70, r);
+                rowsHtml += mkCell('J52 5052-H112 UACJ-日本貼膜板', cJ52[r], 2.68, r);
+                rowsHtml += '</tr>';
+            }
+
+            const thMain = 'background:#5b82b8;color:#fff;padding:8px 5px;border:1px solid #334155;text-align:center;font-size:0.84rem;font-weight:800;line-height:1.3;';
+            const thSub = 'background:#e8eef6;color:#1e293b;padding:5px 4px;border:1px solid #475569;text-align:center;font-size:0.78rem;font-weight:700;';
+            bodyViewHtml = `
+                <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+                    <table style="width:100%;min-width:940px;border-collapse:collapse;border:2px solid #334155;">
+                        <thead>
+                            <tr>
+                                <th style="${thMain}">5052</th>
+                                <th colspan="2" style="${thMain}">5083</th>
+                                <th style="${thMain}">6061-O材</th>
+                                <th colspan="3" style="${thMain}">6061-T651</th>
+                                <th style="${thMain}">7075-O材</th>
+                                <th colspan="2" style="${thMain}">7075-T651</th>
+                                <th style="${thMain}">F61精平板<br>6061-T6<br>韓國貼膜板</th>
+                                <th style="${thMain}">J52<br>5052-H112<br>UACJ-日本貼膜板</th>
+                            </tr>
+                            <tr>
+                                ${Array(12).fill(`<th style="${thSub}">厚度</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+                </div>`;
+        } else {
+            // Card-grouped view (super friendly for mobile & range filtering)
+            bodyViewHtml = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;">` +
+                PLATE_MASTER_SERIES.map(s => {
+                    const entries = [];
+                    if (s.subSections) {
+                        s.subSections.forEach(sub => sub.items.forEach(tStr => {
+                            if (itemMatches(sub.label, tStr)) entries.push({ alloy: sub.label, tStr });
+                        }));
+                    } else {
+                        s.cols.forEach(col => col.forEach(tStr => {
+                            if (itemMatches(s.name, tStr)) entries.push({ alloy: s.name, tStr });
+                        }));
+                    }
+                    if (!entries.length) return '';
+                    return `
+                    <div style="border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#fff;">
+                        <div style="background:#5b82b8;color:#fff;padding:8px 12px;font-weight:800;font-size:0.9rem;display:flex;justify-content:space-between;align-items:center;">
+                            <span>${s.name}</span>
+                            <span style="font-size:0.75rem;background:rgba(255,255,255,0.22);padding:2px 8px;border-radius:10px;">${entries.length} 種</span>
+                        </div>
+                        <div style="padding:10px;display:flex;flex-wrap:wrap;gap:6px;">
+                            ${entries.map(e => {
+                                const sel = plSelected && plSelected.alloyLabel === e.alloy && plSelected.thickStr === e.tStr;
+                                const subTag = s.subSections ? `<span style="font-size:0.68rem;opacity:0.8;margin-right:3px;">${e.alloy.replace(/6061-|7075-/,'')}</span>` : '';
+                                return `<button type="button" onclick="window._plSelect('${e.alloy}','${e.tStr}',${s.density})" style="padding:5px 10px;border-radius:7px;border:1px solid ${sel ? '#b8332a' : '#94a3b8'};background:${sel ? '#2b548a' : '#f8fafc'};color:${sel ? '#fff' : '#0f172a'};font-size:0.82rem;font-weight:700;cursor:pointer;">${subTag}${e.tStr}mm</button>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                }).join('') + `</div>`;
+        }
+
+        wrapEl.innerHTML = `
+            <div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px 16px 16px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" onclick="window._plSetView('master')" style="padding:7px 13px;border-radius:8px;border:1px solid #2b548a;background:${plViewMode === 'master' ? '#2b548a' : '#fff'};color:${plViewMode === 'master' ? '#fff' : '#2b548a'};font-size:0.82rem;font-weight:700;cursor:pointer;">📋 經典 8 系列總表</button>
+                        <button type="button" onclick="window._plSetView('cards')" style="padding:7px 13px;border-radius:8px;border:1px solid #2b548a;background:${plViewMode === 'cards' ? '#2b548a' : '#fff'};color:${plViewMode === 'cards' ? '#fff' : '#2b548a'};font-size:0.82rem;font-weight:700;cursor:pointer;">🗂️ 材質分組卡片</button>
+                    </div>
+                    <div style="flex:1;min-width:250px;text-align:center;">
+                        <h3 style="margin:0;font-size:1.36rem;font-weight:900;color:#0f172a;letter-spacing:0.04em;font-family:'Noto Serif TC','DFKai-SB','Microsoft JhengHei',serif;">法寶實業有限公司台中廠 · 鋁合金板常備現貨總表</h3>
+                        <div style="font-size:0.8rem;color:#64748b;margin-top:3px;">電話：04-22584931 ・ 傳真：04-22588743 ・ 點擊任一厚度即可試算裁切重量與一鍵詢價（單位：mm）</div>
+                    </div>
+                    <button type="button" onclick="openImageLightbox('/static/images/fapo_plate_stock_chart.jpg', '法寶實業有限公司台中廠 鋁合金板常備現貨總表')" style="padding:7px 13px;border-radius:8px;border:1px solid #2b548a;background:#eff6ff;color:#2b548a;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;">🔍 檢視原圖表</button>
+                </div>
+                ${pillsHtml}
+                ${nearestBanner}
+                ${renderPlateQuickDrawer()}
+                ${bodyViewHtml}
+            </div>`;
+    }
+
     function renderTable() {
         const q = searchInput ? searchInput.value.trim().toLowerCase() : '';
         const cat = catSelect ? catSelect.value : currentCategory;
         const curLang = window.getCurrentLanguage ? window.getCurrentLanguage() : 'zh-TW';
+        const plateMasterWrap = document.getElementById('plateMasterMatrixWrap');
         const flatBarMatrixWrap = document.getElementById('flatBarMatrixWrap');
         const tableContainer = document.querySelector('.specs-table-container');
         const paginationEl = document.querySelector('.specs-pagination');
+
+        // 當選擇「鋁合金板現貨總表」時，呈現 8 大系列 184 項互動總覽
+        if (cat === '鋁合金板現貨總表' && plateMasterWrap) {
+            if (flatBarMatrixWrap) flatBarMatrixWrap.style.display = 'none';
+            if (tableContainer) tableContainer.style.display = 'none';
+            if (paginationEl) paginationEl.style.display = 'none';
+            plateMasterWrap.style.display = 'block';
+            renderPlateMasterMatrix(plateMasterWrap, q, curLang);
+            return;
+        }
+        if (plateMasterWrap) plateMasterWrap.style.display = 'none';
 
         // 當選擇「台製鋁扁條現貨規格表」(原 6061 鋁扁條現貨) 時，隱藏舊表並呈現新 6 欄總覽規格表
         if (cat === '6061 鋁扁條現貨' && flatBarMatrixWrap) {
