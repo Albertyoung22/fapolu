@@ -4207,7 +4207,7 @@
                 <div class="product-filters tech-tabs" id="techTabBar">
                     <button class="filter-btn active" data-tech-tab="all" data-i18n="tech.tab_all">📚 全部知識庫總覽</button>
                     <button class="filter-btn" data-tech-tab="iso9001" data-i18n="tech.tab_iso">📋 原廠材料品質與規範說明</button>
-                    <button class="filter-btn" data-tech-tab="weight" data-i18n="tech.tab_weight">⚖️ 鋁材重量/材積計算機</button>
+                    <button class="filter-btn" data-tech-tab="weight" data-i18n="tech.tab_weight" style="display:none !important;">⚖️ 鋁材重量/材積計算機</button>
                     <button class="filter-btn" data-tech-tab="chars15" data-i18n="tech.tab_chars">🌟 15 大材料特性</button>
                     <button class="filter-btn" data-tech-tab="series" data-i18n="tech.tab_series">🔬 1000~7000
                         系列選用原則</button>
@@ -4334,8 +4334,8 @@
                     </div>
                 </div>
 
-                <!-- Panel 0: Interactive Aluminum & Metal Weight / Volume Calculator -->
-                <div class="tech-block glass-card" data-tech-panel="weight">
+                <!-- Panel 0: Interactive Aluminum & Metal Weight / Volume Calculator (preserved, hidden) -->
+                <div class="tech-block glass-card" data-tech-panel-archived="weight" style="display:none !important;">
                     <div class="tech-subhead">
                         <h3><span>⚖️</span> <span data-i18n="calc_hub_title">工業鋁合金與特殊金屬重量／材積即時試算器</span></h3>
                         <p><span data-i18n="calc_hub_desc">支援鋁板、扁條、圓棒、圓管、四方條、六角條與方矩管之精確理論重量試算，並可一鍵將算料規格加入詢價單：</span></p>
