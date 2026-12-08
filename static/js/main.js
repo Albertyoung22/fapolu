@@ -1724,6 +1724,122 @@ function initSpecsExplorer() {
         [116,'152.4','50.8'],[117,'200','23'],[118,'203','18']
     ];
 
+    // 法寶實業-台製鋁扁條現貨規格表動態狀態
+    let fbViewMode = 'table6';   // 'table6' | 'matrix2d'
+    let fbWidthFilter = 'all';   // 'all' | width group key
+    let fbSelectedNo = null;     // currently selected NO for cross-section & cut calculator
+    let fbCutLen = 1000;
+    let fbCutQty = 1;
+
+    const FB_WIDTH_PILLS = [
+        { key: 'all', label: '全部 (118)' },
+        { key: '12-20', label: '12~20', match: w => w <= 20 },
+        { key: '25.4', label: '25.4 (1")', match: w => w === 25.4 },
+        { key: '32', label: '32 (1.25")', match: w => w === 32 },
+        { key: '38', label: '38 (1.5")', match: w => w === 38 || w === 38.1 },
+        { key: '44.5', label: '44.5 (1.75")', match: w => w === 44.5 },
+        { key: '50.8', label: '50.8 (2")', match: w => w === 50.8 },
+        { key: '51-57.1', label: '51~57.1', match: w => w >= 51 && w <= 57.1 },
+        { key: '63.5', label: '63.5 (2.5")', match: w => w === 63.5 },
+        { key: '76.2', label: '76.2 (3")', match: w => w === 76.2 },
+        { key: '89', label: '89 (3.5")', match: w => w === 89 },
+        { key: '101.6', label: '101.6 (4")', match: w => w === 101.6 },
+        { key: '127', label: '127 (5")', match: w => w === 127 },
+        { key: '152.4', label: '152.4 (6")', match: w => w === 152.4 },
+        { key: '200+', label: '200+', match: w => w >= 200 }
+    ];
+
+    function parseFlatBarQuery(rawQ) {
+        const q = (rawQ || '').trim().toLowerCase();
+        if (!q) return { mode: 'none', nums: [] };
+        // Inch query like 2" or 2吋 or 1.5"
+        const inchM = q.match(/^(\d+(?:\.\d+)?)\s*(?:"|''|吋|inch)$/);
+        if (inchM) {
+            const mm = parseFloat(inchM[1]) * 25.4;
+            return { mode: 'inch', targetW: mm, nums: [mm] };
+        }
+        // Pair query like 50*12, 50x12, 50×12, 50 12
+        const pairM = q.match(/^(\d+(?:\.\d+)?)\s*[x×*\s,\/]\s*(\d+(?:\.\d+)?)$/);
+        if (pairM) {
+            const a = parseFloat(pairM[1]), b = parseFloat(pairM[2]);
+            return { mode: 'pair', targetW: Math.max(a, b), targetT: Math.min(a, b), nums: [a, b] };
+        }
+        return { mode: 'text', text: q, nums: [] };
+    }
+
+    function renderTwFlatBarDrawer(curLang) {
+        if (!fbSelectedNo) return '';
+        const found = TW_FLAT_BAR_MATRIX.find(x => x[0] === fbSelectedNo);
+        if (!found) return '';
+        const [no, wStr, tStr] = found;
+        const w = parseFloat(wStr), t = parseFloat(tStr);
+        const len = Math.max(10, parseFloat(fbCutLen) || 1000);
+        const qty = Math.max(1, parseInt(fbCutQty, 10) || 1);
+        const pcWt = (w * t * len * 2.71) / 1000000;
+        const totalWt = pcWt * qty;
+
+        // True-to-scale SVG cross-section (max box 140x76)
+        const maxBoxW = 140, maxBoxH = 74;
+        const scale = Math.min(maxBoxW / w, maxBoxH / t);
+        const rectW = Math.max(18, Math.round(w * scale));
+        const rectH = Math.max(8, Math.round(t * scale));
+        const rx = Math.round((168 - rectW) / 2);
+        const ry = Math.round((96 - rectH) / 2);
+
+        const specName = `台製鋁扁條現貨 #${no}（寬 ${wStr} × 厚 ${tStr} × 長 ${len} mm × ${qty} 支，約 ${totalWt.toFixed(2)} kg）`;
+        const safeSpec = specName.replace(/'/g, "\\'");
+        const lineMsg = encodeURIComponent(`您好，我想詢價法寶台製鋁扁條現貨：\n規格：#${no} 寬 ${wStr} × 厚 ${tStr} mm\n需求長度：${len} mm\n需求數量：${qty} 支（預估總重約 ${totalWt.toFixed(2)} kg）\n請協助報價與確認交期，謝謝！`);
+
+        return `
+        <div id="fbQuickDrawer" style="margin:12px 0 14px;padding:16px 18px;border-radius:12px;background:linear-gradient(135deg,#f0f7ff 0%,#ffffff 65%,#fef9f0 100%);border:2px solid #155398;box-shadow:0 8px 24px rgba(21,83,152,0.12);display:flex;flex-wrap:wrap;align-items:center;gap:18px;position:relative;">
+            <button type="button" onclick="window._fbCloseDrawer()" title="關閉" style="position:absolute;top:10px;right:12px;border:none;background:#e2e8f0;color:#334155;width:26px;height:26px;border-radius:50%;cursor:pointer;font-weight:800;line-height:1;">✕</button>
+            <div style="flex:0 0 184px;text-align:center;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;">
+                <svg viewBox="0 0 168 114" width="168" height="114" style="display:block;margin:0 auto;">
+                    <defs>
+                        <linearGradient id="fbAlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#e2e8f0"/>
+                            <stop offset="50%" stop-color="#cbd5e1"/>
+                            <stop offset="100%" stop-color="#94a3b8"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="${rx}" y="${ry}" width="${rectW}" height="${rectH}" rx="2" fill="url(#fbAlGrad)" stroke="#155398" stroke-width="2"/>
+                    <text x="84" y="${ry - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#155398">寬 ${wStr} mm</text>
+                    <text x="84" y="${ry + rectH + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b8332a">厚 ${tStr} mm（比例斷面）</text>
+                </svg>
+            </div>
+            <div style="flex:1;min-width:250px;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <span style="background:#155398;color:#fff;padding:3px 10px;border-radius:6px;font-weight:800;font-size:0.85rem;">NO.${no}</span>
+                    <strong style="font-size:1.12rem;color:#0f172a;">台製鋁扁條 · 寬 ${wStr} × 厚 ${tStr} mm</strong>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+                    <label style="font-size:0.84rem;font-weight:700;color:#334155;display:inline-flex;align-items:center;gap:6px;">
+                        需求長度(mm)
+                        <input type="number" min="10" max="6000" step="10" value="${len}" oninput="window._fbUpdateCalc(this.value, null)" style="width:86px;padding:5px 8px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;text-align:center;">
+                    </label>
+                    <div style="display:inline-flex;gap:4px;flex-wrap:wrap;">
+                        ${[300, 500, 1000, 2000, 3000].map(preset => `<button type="button" onclick="window._fbUpdateCalc(${preset}, null)" style="padding:3px 8px;border-radius:6px;border:1px solid ${len === preset ? '#155398' : '#cbd5e1'};background:${len === preset ? '#155398' : '#fff'};color:${len === preset ? '#fff' : '#475569'};font-size:0.75rem;font-weight:700;cursor:pointer;">${preset}</button>`).join('')}
+                    </div>
+                    <label style="font-size:0.84rem;font-weight:700;color:#334155;display:inline-flex;align-items:center;gap:6px;">
+                        支數
+                        <input type="number" min="1" max="9999" value="${qty}" oninput="window._fbUpdateCalc(null, this.value)" style="width:66px;padding:5px 8px;border:1px solid #94a3b8;border-radius:6px;font-weight:700;text-align:center;">
+                    </label>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px dashed #cbd5e1;">
+                    <div style="font-size:0.88rem;color:#334155;">
+                        單支預估重：<strong style="color:#155398;">${pcWt.toFixed(2)} kg</strong>
+                        <span style="margin:0 8px;color:#cbd5e1;">|</span>
+                        總預估重：<strong style="color:#b8332a;font-size:1.05rem;">${totalWt.toFixed(2)} kg</strong>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" onclick="addSpecToQuote('${safeSpec}', this)" style="padding:8px 16px;border-radius:8px;border:none;background:#b8332a;color:#fff;font-weight:800;font-size:0.86rem;cursor:pointer;">🛒 加入詢價單</button>
+                        <a href="https://line.me/R/oaMessage/@884klius/?${lineMsg}" target="_blank" rel="noopener" style="padding:8px 14px;border-radius:8px;border:none;background:#06c755;color:#fff;font-weight:800;font-size:0.86rem;text-decoration:none;display:inline-flex;align-items:center;gap:4px;">💬 LINE 直接詢價</a>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
+
     function renderTwFlatBarMatrix(wrapEl, q, curLang) {
         const isEn = curLang === 'en';
         const isJa = curLang === 'ja';
@@ -1734,68 +1850,203 @@ function initSpecsExplorer() {
             : '法寶實業-台製鋁扁條現貨規格表';
         const hW = isEn ? 'Width' : isJa ? '幅' : isKo ? '폭' : '寬度';
         const hT = isEn ? 'Thick' : isJa ? '厚さ' : isKo ? '두께' : '厚度';
-        const hint = isEn ? 'Unit: mm · Click any specification to add directly to your RFQ'
-            : isJa ? '単位：mm・各規格をクリックすると見積りリストへ追加できます'
-            : isKo ? '단위: mm · 규격을 클릭하면 견적서에 바로 추가됩니다'
-            : '單位：mm ・ 點擊任一規格即可直接加入詢價單（共 118 項現貨）';
-        const viewImgLbl = isEn ? '🔍 View Original Chart' : isJa ? '🔍 原表画像を見る' : isKo ? '🔍 원본 표 보기' : '🔍 檢視原圖表';
+        const hint = isEn ? 'Unit: mm · Click any spec for proportional cross-section, cut weight & instant RFQ'
+            : isJa ? '単位：mm・規格クリックで断面図・定尺重量計算・見積り追加'
+            : isKo ? '단위: mm · 규격 클릭 시 단면도·중량 계산 및 즉시 견적'
+            : '單位：mm ・ 點擊任一規格即展開「等比例斷面圖 ＋ 定尺重量快算 ＋ 一鍵詢價」';
+        const viewImgLbl = isEn ? '🔍 Original Chart' : isJa ? '🔍 原表画像' : isKo ? '🔍 원본 표' : '🔍 檢視原圖表';
 
-        const cols = 6;
-        const rowsPerCol = 20;
-        const cartNames = new Set((window.inquiryCart || []).map(ci => ci.name));
-        let matchCount = 0;
-
-        let headCells = '';
-        for (let c = 0; c < cols; c++) {
-            headCells += `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">NO</th>` +
-                `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">${hW}</th>` +
-                `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">${hT}</th>`;
-        }
-
-        let bodyRows = '';
-        for (let r = 0; r < rowsPerCol; r++) {
-            bodyRows += '<tr>';
-            for (let c = 0; c < cols; c++) {
-                const idx = c * rowsPerCol + r;
-                const item = TW_FLAT_BAR_MATRIX[idx];
-                if (!item) {
-                    bodyRows += '<td style="border:1px solid #94a3b8;background:#f8fafc;"></td><td style="border:1px solid #94a3b8;background:#f8fafc;"></td><td style="border:1px solid #94a3b8;background:#f8fafc;"></td>';
-                    continue;
-                }
-                const [no, w, t] = item;
-                const specLabel = `台製鋁扁條現貨 #${no}（寬 ${w} × 厚 ${t} mm）`;
-                const safeSpec = specLabel.replace(/'/g, "\\'");
-                const inCart = cartNames.has(specLabel);
-                const isMatch = q ? (`#${no} ${no} ${w} ${t} ${w}x${t} ${w}*${t}`.toLowerCase().includes(q)) : true;
-                if (isMatch) matchCount++;
-
-                const bg = inCart ? '#dcfce7' : (q && isMatch ? '#fef08a' : (r % 2 === 1 ? '#f8fafc' : '#ffffff'));
-                const opacity = (q && !isMatch) ? '0.28' : '1';
-                const cellCommon = `border:1px solid #64748b;padding:5px 4px;text-align:center;font-size:0.85rem;font-variant-numeric:tabular-nums;background:${bg};opacity:${opacity};cursor:pointer;transition:background 0.15s;white-space:nowrap;`;
-                const clickAttr = `onclick="addSpecToQuote('${safeSpec}', this); this.closest('tr') && setTimeout(()=>document.getElementById('specsCatSelect')?.dispatchEvent(new Event('change')), 60);" title="${inCart ? '已在詢價單' : '點擊加入詢價：' + specLabel}"`;
-
-                bodyRows += `<td style="${cellCommon}color:#155398;font-weight:700;" ${clickAttr}>${no}</td>` +
-                    `<td style="${cellCommon}color:#1e293b;font-weight:600;" ${clickAttr}>${w}</td>` +
-                    `<td style="${cellCommon}color:#1e293b;font-weight:600;" ${clickAttr}>${t}</td>`;
+        // Bind global helpers for inline interactive controls
+        window._fbSetView = (mode) => { fbViewMode = mode; renderTwFlatBarMatrix(wrapEl, searchInput ? searchInput.value.trim().toLowerCase() : '', curLang); };
+        window._fbSetWidth = (key) => { fbWidthFilter = key; renderTwFlatBarMatrix(wrapEl, searchInput ? searchInput.value.trim().toLowerCase() : '', curLang); };
+        window._fbSelectNo = (no) => {
+            fbSelectedNo = (fbSelectedNo === no) ? null : no;
+            renderTwFlatBarMatrix(wrapEl, searchInput ? searchInput.value.trim().toLowerCase() : '', curLang);
+            const dr = document.getElementById('fbQuickDrawer');
+            if (dr) dr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+        window._fbCloseDrawer = () => { fbSelectedNo = null; renderTwFlatBarMatrix(wrapEl, searchInput ? searchInput.value.trim().toLowerCase() : '', curLang); };
+        window._fbUpdateCalc = (newLen, newQty) => {
+            if (newLen !== null && newLen !== '') fbCutLen = Math.max(10, parseFloat(newLen) || 1000);
+            if (newQty !== null && newQty !== '') fbCutQty = Math.max(1, parseInt(newQty, 10) || 1);
+            const dr = document.getElementById('fbQuickDrawer');
+            if (dr) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = renderTwFlatBarDrawer(curLang);
+                if (tmp.firstElementChild) dr.replaceWith(tmp.firstElementChild);
             }
-            bodyRows += '</tr>';
+        };
+
+        const parsed = parseFlatBarQuery(q);
+        const activePill = FB_WIDTH_PILLS.find(p => p.key === fbWidthFilter) || FB_WIDTH_PILLS[0];
+
+        // Compute exact / text matches & nearest suggestions
+        const exactMatchNos = new Set();
+        const widthMatchNos = new Set();
+        let nearestBanner = '';
+
+        TW_FLAT_BAR_MATRIX.forEach(([no, wStr, tStr]) => {
+            const w = parseFloat(wStr), t = parseFloat(tStr);
+            const passWidth = !activePill.match || activePill.match(w);
+            if (passWidth) widthMatchNos.add(no);
+
+            if (parsed.mode === 'none') {
+                if (passWidth) exactMatchNos.add(no);
+            } else if (parsed.mode === 'inch') {
+                if (Math.abs(w - parsed.targetW) <= 1.2) exactMatchNos.add(no);
+            } else if (parsed.mode === 'pair') {
+                if (Math.abs(w - parsed.targetW) <= 0.6 && Math.abs(t - parsed.targetT) <= 0.6) exactMatchNos.add(no);
+            } else {
+                if (`#${no} ${no} ${wStr} ${tStr} ${wStr}x${tStr} ${wStr}*${tStr}`.toLowerCase().includes(parsed.text)) exactMatchNos.add(no);
+            }
+        });
+
+        // Smart Nearest-Stock Recommendations when searching pair/inch or when 0 exact matches
+        if (parsed.mode === 'pair' || parsed.mode === 'inch') {
+            const scored = TW_FLAT_BAR_MATRIX.map(([no, wStr, tStr]) => {
+                const w = parseFloat(wStr), t = parseFloat(tStr);
+                const dist = parsed.mode === 'pair'
+                    ? Math.abs(w - parsed.targetW) * 1.2 + Math.abs(t - parsed.targetT) * 1.8
+                    : Math.abs(w - parsed.targetW);
+                return { no, wStr, tStr, dist };
+            }).sort((a, b) => a.dist - b.dist).slice(0, 4);
+
+            if (scored.length > 0 && scored[0].dist <= 12) {
+                nearestBanner = `
+                <div style="margin:10px 0;padding:10px 14px;border-radius:10px;background:#fffbeb;border:1px solid #f59e0b;display:flex;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <span style="font-size:0.84rem;font-weight:800;color:#b45309;">✨ 最接近現貨推薦：</span>
+                    ${scored.map(s => `<button type="button" onclick="window._fbSelectNo(${s.no})" style="padding:5px 11px;border-radius:8px;border:1px solid #d97706;background:${fbSelectedNo === s.no ? '#155398' : '#fff'};color:${fbSelectedNo === s.no ? '#fff' : '#92400e'};font-size:0.82rem;font-weight:700;cursor:pointer;">#${s.no} 寬 ${s.wStr} × 厚 ${s.tStr} mm</button>`).join('')}
+                </div>`;
+            }
         }
 
-        wrapEl.innerHTML = `
-            <div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px 16px 16px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
-                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-                    <div style="flex:1;min-width:240px;text-align:center;">
-                        <h3 style="margin:0;font-size:1.45rem;font-weight:900;color:#0f172a;letter-spacing:0.06em;font-family:'Noto Serif TC','DFKai-SB','Microsoft JhengHei',serif;">${title}</h3>
-                        <div style="font-size:0.8rem;color:#64748b;margin-top:4px;">${hint}${q ? ` · 篩選符合 <strong style="color:#b8332a;">${matchCount}</strong> 項` : ''}</div>
-                    </div>
-                    <button type="button" onclick="openImageLightbox('/static/images/fapo_tw_flat_bar_specs.jpg', '法寶實業-台製鋁扁條現貨規格表')" style="padding:7px 14px;border-radius:8px;border:1px solid #155398;background:#eff6ff;color:#155398;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;">${viewImgLbl}</button>
+        // Width quick filter pills HTML
+        const pillsHtml = `
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px;padding:10px 12px;background:#f8fafc;border-radius:10px;border:1px solid #e2e8f0;align-items:center;">
+                <span style="font-size:0.78rem;font-weight:800;color:#475569;margin-right:2px;">📏 寬度快篩(mm/吋)：</span>
+                ${FB_WIDTH_PILLS.map(p => {
+                    const active = fbWidthFilter === p.key;
+                    return `<button type="button" onclick="window._fbSetWidth('${p.key}')" style="padding:4px 10px;border-radius:16px;font-size:0.78rem;font-weight:700;border:1px solid ${active ? '#155398' : '#cbd5e1'};background:${active ? '#155398' : '#fff'};color:${active ? '#fff' : '#334155'};cursor:pointer;transition:all 0.15s;">${p.label}</button>`;
+                }).join('')}
+            </div>`;
+
+        // If a specific width pill is active, show a super clean large-card strip for 1-thumb mobile picking!
+        let quickCardsHtml = '';
+        if (fbWidthFilter !== 'all') {
+            const matchedItems = TW_FLAT_BAR_MATRIX.filter(([no]) => widthMatchNos.has(no));
+            quickCardsHtml = `
+            <div style="margin-bottom:12px;padding:12px;border-radius:10px;background:#f0f9ff;border:1px solid #bae6fd;">
+                <div style="font-size:0.82rem;font-weight:800;color:#0369a1;margin-bottom:8px;">🎯 寬度 ${activePill.label} 現貨清單（共 ${matchedItems.length} 種厚度，點擊展開斷面與重量試算）：</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px;">
+                    ${matchedItems.map(([no, wStr, tStr]) => {
+                        const sel = fbSelectedNo === no;
+                        return `<button type="button" onclick="window._fbSelectNo(${no})" style="padding:9px 8px;border-radius:8px;border:2px solid ${sel ? '#b8332a' : '#155398'};background:${sel ? '#155398' : '#fff'};color:${sel ? '#fff' : '#0f172a'};cursor:pointer;text-align:center;transition:transform 0.12s;">
+                            <div style="font-size:0.74rem;font-weight:800;color:${sel ? '#fde047' : '#155398'};">NO.${no}</div>
+                            <div style="font-size:0.92rem;font-weight:800;margin-top:2px;">${wStr} × ${tStr}</div>
+                        </button>`;
+                    }).join('')}
                 </div>
+            </div>`;
+        }
+
+        const cartTextAll = (window.inquiryCart || []).map(ci => ci.name).join(' | ');
+        const isFilterActive = (fbWidthFilter !== 'all') || (parsed.mode !== 'none');
+
+        // Build main view HTML (View A: 6-column classic table, View B: 2D Width × Thickness Matrix)
+        let mainViewHtml = '';
+        if (fbViewMode === 'table6') {
+            const cols = 6, rowsPerCol = 20;
+            let headCells = '';
+            for (let c = 0; c < cols; c++) {
+                headCells += `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">NO</th>` +
+                    `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">${hW}</th>` +
+                    `<th style="background:#155398;color:#fff;padding:7px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.84rem;font-weight:700;white-space:nowrap;">${hT}</th>`;
+            }
+            let bodyRows = '';
+            for (let r = 0; r < rowsPerCol; r++) {
+                bodyRows += '<tr>';
+                for (let c = 0; c < cols; c++) {
+                    const item = TW_FLAT_BAR_MATRIX[c * rowsPerCol + r];
+                    if (!item) {
+                        bodyRows += '<td style="border:1px solid #94a3b8;background:#f8fafc;"></td><td style="border:1px solid #94a3b8;background:#f8fafc;"></td><td style="border:1px solid #94a3b8;background:#f8fafc;"></td>';
+                        continue;
+                    }
+                    const [no, wStr, tStr] = item;
+                    const inCart = cartTextAll.includes(`#${no}（寬 ${wStr} × 厚 ${tStr}`);
+                    const isSel = fbSelectedNo === no;
+                    const isMatch = exactMatchNos.has(no);
+                    const bg = isSel ? '#dbeafe' : (inCart ? '#dcfce7' : (isFilterActive && isMatch ? '#fef08a' : (r % 2 === 1 ? '#f8fafc' : '#ffffff')));
+                    const opacity = (isFilterActive && !isMatch) ? '0.26' : '1';
+                    const outline = isSel ? 'box-shadow:inset 0 2px 0 #155398, inset 0 -2px 0 #155398;' : '';
+                    const cellCommon = `border:1px solid #64748b;padding:5px 4px;text-align:center;font-size:0.85rem;font-variant-numeric:tabular-nums;background:${bg};opacity:${opacity};${outline}cursor:pointer;transition:background 0.15s;white-space:nowrap;`;
+                    const clickAttr = `onclick="window._fbSelectNo(${no})" title="點擊查看斷面與試算：#${no} 寬 ${wStr} × 厚 ${tStr} mm"`;
+                    bodyRows += `<td style="${cellCommon}color:#155398;font-weight:700;" ${clickAttr}>${no}</td>` +
+                        `<td style="${cellCommon}color:#1e293b;font-weight:600;" ${clickAttr}>${wStr}</td>` +
+                        `<td style="${cellCommon}color:#1e293b;font-weight:600;" ${clickAttr}>${tStr}</td>`;
+                }
+                bodyRows += '</tr>';
+            }
+            mainViewHtml = `
                 <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
                     <table style="width:100%;min-width:860px;border-collapse:collapse;border:2px solid #1e3a5f;">
                         <thead><tr>${headCells}</tr></thead>
                         <tbody>${bodyRows}</tbody>
                     </table>
+                </div>`;
+        } else {
+            // View B: 2D Width × Thickness Cross-Matrix
+            const uniqueW = Array.from(new Set(TW_FLAT_BAR_MATRIX.map(x => x[1]))).sort((a, b) => parseFloat(a) - parseFloat(b));
+            const uniqueT = Array.from(new Set(TW_FLAT_BAR_MATRIX.map(x => x[2]))).sort((a, b) => parseFloat(a) - parseFloat(b));
+            const lookup = new Map();
+            TW_FLAT_BAR_MATRIX.forEach(([no, wStr, tStr]) => lookup.set(`${wStr}|${tStr}`, no));
+
+            const filteredW = fbWidthFilter === 'all' ? uniqueW : uniqueW.filter(wStr => !activePill.match || activePill.match(parseFloat(wStr)));
+            const mHead = `<th style="position:sticky;left:0;z-index:2;background:#0f3a6d;color:#fff;padding:7px 8px;border:1px solid #1e3a5f;font-size:0.78rem;white-space:nowrap;">${hW} \\ ${hT}</th>` +
+                uniqueT.map(tStr => `<th style="background:#155398;color:#fff;padding:6px 4px;border:1px solid #1e3a5f;text-align:center;font-size:0.76rem;white-space:nowrap;">${tStr}</th>`).join('');
+
+            const mRows = filteredW.map((wStr, ri) => {
+                const cells = uniqueT.map(tStr => {
+                    const no = lookup.get(`${wStr}|${tStr}`);
+                    if (!no) return `<td style="border:1px solid #e2e8f0;background:${ri % 2 === 1 ? '#f8fafc' : '#fff'};text-align:center;color:#e2e8f0;font-size:0.72rem;">·</td>`;
+                    const isSel = fbSelectedNo === no;
+                    const isMatch = exactMatchNos.has(no);
+                    const inCart = cartTextAll.includes(`#${no}（寬 ${wStr} × 厚 ${tStr}`);
+                    const bg = isSel ? '#b8332a' : (inCart ? '#15803d' : (parsed.mode !== 'none' && isMatch ? '#d97706' : '#155398'));
+                    const opacity = (parsed.mode !== 'none' && !isMatch) ? '0.25' : '1';
+                    return `<td style="border:1px solid #cbd5e1;padding:3px 2px;text-align:center;background:#eff6ff;opacity:${opacity};">
+                        <button type="button" onclick="window._fbSelectNo(${no})" title="#${no} 寬 ${wStr} × 厚 ${tStr} mm" style="width:100%;min-width:34px;padding:3px 2px;border:none;border-radius:4px;background:${bg};color:#fff;font-size:0.74rem;font-weight:800;cursor:pointer;">#${no}</button>
+                    </td>`;
+                }).join('');
+                return `<tr><td style="position:sticky;left:0;z-index:1;background:#f1f5f9;color:#0f172a;font-weight:800;padding:5px 8px;border:1px solid #94a3b8;text-align:center;font-size:0.8rem;white-space:nowrap;">${wStr}</td>${cells}</tr>`;
+            }).join('');
+
+            mainViewHtml = `
+                <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+                    <table style="width:100%;min-width:960px;border-collapse:collapse;border:2px solid #1e3a5f;">
+                        <thead><tr>${mHead}</tr></thead>
+                        <tbody>${mRows}</tbody>
+                    </table>
+                </div>`;
+        }
+
+        wrapEl.innerHTML = `
+            <div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:18px 16px 16px;box-shadow:0 4px 16px rgba(15,23,42,0.06);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" onclick="window._fbSetView('table6')" style="padding:7px 13px;border-radius:8px;border:1px solid #155398;background:${fbViewMode === 'table6' ? '#155398' : '#fff'};color:${fbViewMode === 'table6' ? '#fff' : '#155398'};font-size:0.82rem;font-weight:700;cursor:pointer;">📋 經典 6 欄總表</button>
+                        <button type="button" onclick="window._fbSetView('matrix2d')" style="padding:7px 13px;border-radius:8px;border:1px solid #155398;background:${fbViewMode === 'matrix2d' ? '#155398' : '#fff'};color:${fbViewMode === 'matrix2d' ? '#fff' : '#155398'};font-size:0.82rem;font-weight:700;cursor:pointer;">🔲 寬度×厚度 矩陣圖</button>
+                    </div>
+                    <div style="flex:1;min-width:240px;text-align:center;">
+                        <h3 style="margin:0;font-size:1.42rem;font-weight:900;color:#0f172a;letter-spacing:0.06em;font-family:'Noto Serif TC','DFKai-SB','Microsoft JhengHei',serif;">${title}</h3>
+                        <div style="font-size:0.8rem;color:#64748b;margin-top:3px;">${hint}</div>
+                    </div>
+                    <button type="button" onclick="openImageLightbox('/static/images/fapo_tw_flat_bar_specs.jpg', '法寶實業-台製鋁扁條現貨規格表')" style="padding:7px 13px;border-radius:8px;border:1px solid #155398;background:#eff6ff;color:#155398;font-size:0.82rem;font-weight:700;cursor:pointer;white-space:nowrap;">${viewImgLbl}</button>
                 </div>
+                ${pillsHtml}
+                ${nearestBanner}
+                ${renderTwFlatBarDrawer(curLang)}
+                ${quickCardsHtml}
+                ${mainViewHtml}
             </div>`;
     }
 
