@@ -1,0 +1,15 @@
+{
+  "mssql_server": "192.168.1.200",
+  "mssql_database": "DGMS_ERP_請改為法寶公司資料庫名稱",
+  "mssql_user": "請填寫鼎基唯讀SQL帳號",
+  "mssql_password": "請填寫密碼",
+  "odbc_driver": "",
+  "fapo_api_base": "https://www.fapolu.com.tw",
+  "fapo_admin_token": "yangtech2026",
+  "warehouse_map": {
+    "01": "台北總公司",
+    "02": "台中廠",
+    "03": "台南一廠",
+    "04": "台南二廠"
+  }
+}

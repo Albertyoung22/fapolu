@@ -1709,6 +1709,43 @@ if ($route === 'admin/ai-swarm') {
         http_response_code(400); echo json_encode(array('success' => false, 'error' => 'Unknown ai-swarm action'), JSON_UNESCAPED_UNICODE); exit;
     }
 }
+
+// =========================================================================
+//  DinGey ERP Read-Only Sync Receiver (/api/admin/dingey-sync)
+// =========================================================================
+if ($route === 'admin/dingey-sync') {
+    check_admin_auth();
+    $inv_sync_file = $DATA_DIR . '/dingey_inventory_sync.json';
+    $price_sync_file = $DATA_DIR . '/dingey_price_history.json';
+    $meta_file = $DATA_DIR . '/dingey_sync_meta.json';
+
+    if ($method === 'GET') {
+        $meta = get_json_data($meta_file);
+        echo json_encode(array(
+            'success' => true,
+            'meta' => is_array($meta) ? $meta : array(),
+            'inventory_count' => count(get_json_data($inv_sync_file)),
+            'price_count' => count(get_json_data($price_sync_file))
+        ), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    if ($method === 'POST') {
+        $inv = is_array($json_input['inventory'] ?? null) ? $json_input['inventory'] : array();
+        $prices = is_array($json_input['price_history'] ?? null) ? $json_input['price_history'] : array();
+        $meta = array(
+            'source_db' => trim((string)($json_input['source_db'] ?? '')),
+            'synced_at' => trim((string)($json_input['synced_at'] ?? date('Y-m-d H:i:s'))),
+            'received_at' => date('Y-m-d H:i:s'),
+            'inventory_count' => count($inv),
+            'price_count' => count($prices)
+        );
+        save_json_data($inv_sync_file, $inv);
+        if (!empty($prices)) save_json_data($price_sync_file, $prices);
+        save_json_data($meta_file, $meta);
+        echo json_encode(array('success' => true, 'meta' => $meta), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+}
 /* legacy duplicate block retained below for reference
 if ($route === 'admin/line-campaigns') {
     check_admin_auth();

@@ -1380,7 +1380,10 @@
                                 <h3 style="margin:0; font-size:1.05rem; color:#115e59;">🧾 客戶月結請款對帳單一鍵彙整（A4 列印）</h3>
                                 <div style="font-size:0.8rem; color:var(--muted);">依「客戶＋月份」自動彙整該月銷貨／報價單據、5% 營業稅與未收餘額，一鍵列印正式對帳單給客戶會計請款。</div>
                             </div>
-                            <button type="button" class="btn btn-primary btn-sm" onclick="printMonthlyStatement()">🖨️ 列印 A4 月結對帳單</button>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-sm" style="background:#0f766e;color:#fff;border-color:#0f766e;" onclick="exportDingeyOrderCsv()">📥 匯出鼎基標準訂單檔 (Excel)</button>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="printMonthlyStatement()">🖨️ 列印 A4 月結對帳單</button>
+                            </div>
                         </div>
                         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
                             <select id="msCustomerSel" class="select" style="min-width:200px;" onchange="renderMonthlyStatement()"><option value="">全部客戶</option></select>
@@ -3707,6 +3710,27 @@
             }).join('') || '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--muted);">此月份尚無符合條件之銷貨／報價明細</td></tr>';
             const tax = Math.round(sub * 0.05);
             if (badge) badge.textContent = `共 ${rows.length} 筆 ｜ 未稅 NT$${Math.round(sub).toLocaleString()} ＋ 5%稅 NT$${tax.toLocaleString()} ＝ 含稅總計 NT$${(Math.round(sub) + tax).toLocaleString()}`;
+        }
+        function exportDingeyOrderCsv() {
+            const rows = getStatementRows();
+            if (!rows.length) return showToast('目前條件下尚無可匯出的單據', true);
+            const header = ['訂單日期', '單號', '客戶名稱', '品名/規格', '未稅金額', '狀態', '備註'];
+            const escCsv = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+            const lines = [header.join(',')].concat(rows.map(r => [
+                escCsv(String(r.date || r.created_at || '').slice(0, 10)),
+                escCsv(r.id || r.quote_no || ''),
+                escCsv(r.customer || r.partner_name || ''),
+                escCsv(r.summary || r.spec || '鋁合金材料'),
+                Math.round(Number(r.subtotal || r.total_amount || r.amount || 0)),
+                escCsv(r.status || '已開立'),
+                escCsv(r.note || '由法寶雲端ERP匯出')
+            ].join(',')));
+            const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `鼎基標準訂單匯入_${(document.getElementById('msMonthInp')?.value || new Date().toISOString().slice(0, 7))}.csv`;
+            a.click();
+            showToast('✅ 已匯出鼎基標準訂單檔（Excel 可直接開啟並匯入鼎基）！');
         }
         function printMonthlyStatement() {
             const rows = getStatementRows();
