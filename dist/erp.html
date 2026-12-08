@@ -1300,6 +1300,30 @@
             <section id="tabPanelMetalplus" class="panel-card hidden">
                 <div style="display:grid; gap:18px;">
                     <div style="background:#fffdf8; border:1.5px solid #dfd5c2; border-radius:12px; padding:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <h3 style="margin:0; font-size:1.05rem; color:#115e59;">🔄 鼎基 ERP 唯讀同步快照監控（即時庫存 ＆ 歷史單價）</h3>
+                                <div id="dgSyncMetaLbl" style="font-size:0.8rem; color:var(--muted);">尚未檢測同步狀態...</div>
+                            </div>
+                            <button type="button" class="btn btn-sm" onclick="loadDingeySyncPanel()">🔄 重新讀取同步快照</button>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1.3fr .7fr; gap:12px;">
+                            <div class="table-wrap" style="background:#fff; border:1px solid var(--border); border-radius:10px; max-height:240px; overflow:auto;">
+                                <table>
+                                    <thead><tr><th>廠區／倉庫</th><th>型號／合金</th><th>規格</th><th>數量</th><th>重量(kg)</th><th>進價</th></tr></thead>
+                                    <tbody id="dgSyncInvBody"><tr><td colspan="6" style="text-align:center;padding:14px;color:var(--muted);">尚無鼎基同步資料</td></tr></tbody>
+                                </table>
+                            </div>
+                            <div class="table-wrap" style="background:#fff; border:1px solid var(--border); border-radius:10px; max-height:240px; overflow:auto;">
+                                <table>
+                                    <thead><tr><th>客戶</th><th>品項</th><th>歷史單價</th></tr></thead>
+                                    <tbody id="dgSyncPriceBody"><tr><td colspan="3" style="text-align:center;padding:14px;color:var(--muted);">尚無歷史單價</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#fffdf8; border:1.5px solid #dfd5c2; border-radius:12px; padding:16px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
                             <div>
                                 <h3 style="margin:0; font-size:1.05rem; color:#115e59;">📏 1D 鋁擠型／圓棒／鋁管「最省料鋸切優化器」</h3>
@@ -3512,6 +3536,29 @@
             loadOutsourceOrders();
             populateMonthlyCustomers();
             renderMonthlyStatement();
+            loadDingeySyncPanel();
+        }
+        async function loadDingeySyncPanel() {
+            try {
+                const r = await fetch('/api/admin/dingey-sync', { headers: { Authorization: 'Bearer ' + getToken() } });
+                const d = await r.json();
+                if (!d.success) return;
+                const m = d.meta || {};
+                const lbl = document.getElementById('dgSyncMetaLbl');
+                if (lbl) {
+                    lbl.innerHTML = m.synced_at
+                        ? `✅ 來源資料庫：<b>${m.source_db || '鼎基MSSQL'}</b> ｜ 最後同步：<b>${m.synced_at}</b> ｜ 庫存 <b>${d.inventory_count}</b> 筆・歷史價 <b>${d.price_count}</b> 筆`
+                        : '尚未收到內網鼎基同步資料（請於公司電腦執行 run_dingey_sync.bat）';
+                }
+                const invTb = document.getElementById('dgSyncInvBody');
+                if (invTb) {
+                    invTb.innerHTML = (d.inventory || []).map(x => `<tr><td>${x.warehouse_code || ''}</td><td><b>${x.alloy || x.model_no}</b><br><span style="font-size:0.72rem;color:var(--muted);">${x.model_no || ''}</span></td><td style="font-size:0.78rem;">${x.spec || ''}</td><td>${x.qty || 0}</td><td style="font-weight:800;color:#0f766e;">${x.weight_kg || 0}</td><td>NT$${x.unit_cost || 0}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;padding:14px;color:var(--muted);">尚無鼎基同步資料</td></tr>';
+                }
+                const prTb = document.getElementById('dgSyncPriceBody');
+                if (prTb) {
+                    prTb.innerHTML = (d.price_history || []).map(x => `<tr><td><b>${x.customer_code || ''}</b><br><span style="font-size:0.7rem;color:var(--muted);">${x.trade_date || ''}</span></td><td style="font-size:0.76rem;">${x.model_no || ''}</td><td style="font-weight:800;color:#a62c22;">NT$${x.unit_price || 0}</td></tr>`).join('') || '<tr><td colspan="3" style="text-align:center;padding:14px;color:var(--muted);">尚無歷史單價</td></tr>';
+                }
+            } catch (_) {}
         }
         function render1dChips() {
             const box = document.getElementById('mp1dDemandChips');

@@ -166,14 +166,47 @@ def run_once(cfg, test_only=False, dry_run=False):
         conn.close()
 
 
+def build_simulated_dingey_data():
+    now_s = time.strftime("%Y-%m-%d %H:%M:%S")
+    today = time.strftime("%Y-%m-%d")
+    inv = [
+        {"warehouse_code": "02-台中廠", "model_no": "AL6061-P15", "category": "鋁板", "alloy": "6061-T651", "brand": "韓國/日系", "spec": "15.0x1220x2440mm", "qty": "18", "weight_kg": "2168.5", "unit_cost": "138", "updated_at": now_s, "note": "【模擬鼎基同步】預拉伸精平板"},
+        {"warehouse_code": "02-台中廠", "model_no": "AL7075-P25", "category": "航太厚板", "alloy": "7075-T651", "brand": "航太原廠", "spec": "25.0x1220x2440mm", "qty": "9", "weight_kg": "1881.2", "unit_cost": "215", "updated_at": now_s, "note": "【模擬鼎基同步】附原廠MTR"},
+        {"warehouse_code": "03-台南一廠", "model_no": "UACJ5052-P6", "category": "貼膜鋁板", "alloy": "5052-H32", "brand": "日本UACJ", "spec": "6.0x1220x2440mm", "qty": "32", "weight_kg": "1532.4", "unit_cost": "142", "updated_at": now_s, "note": "【模擬鼎基同步】雙面藍膜"},
+        {"warehouse_code": "03-台南一廠", "model_no": "AL5083-P20", "category": "耐蝕厚板", "alloy": "5083-H112", "brand": "進口現貨", "spec": "20.0x1220x2440mm", "qty": "11", "weight_kg": "1743.8", "unit_cost": "152", "updated_at": now_s, "note": "【模擬鼎基同步】船舶/腔體用"},
+        {"warehouse_code": "04-台南二廠", "model_no": "EX6063-4040", "category": "鋁擠型", "alloy": "6063-T5", "brand": "法寶標準模", "spec": "40x40x6000mm 工業框", "qty": "65", "weight_kg": "702.0", "unit_cost": "132", "updated_at": now_s, "note": "【模擬鼎基同步】陽極本色"},
+        {"warehouse_code": "01-台北總公司", "model_no": "AL6061-R50", "category": "圓棒", "alloy": "6061-T6", "brand": "台廠精抽", "spec": "Ø50x3000mm", "qty": "40", "weight_kg": "636.2", "unit_cost": "145", "updated_at": now_s, "note": "【模擬鼎基同步】CNC車床料"},
+        {"warehouse_code": "02-台中廠", "model_no": "AL7075-R80", "category": "圓棒", "alloy": "7075-T651", "brand": "航太原廠", "spec": "Ø80x3000mm", "qty": "14", "weight_kg": "593.6", "unit_cost": "228", "updated_at": now_s, "note": "【模擬鼎基同步】高強度棒材"},
+        {"warehouse_code": "04-台南二廠", "model_no": "CU1100-P10", "category": "紅銅板", "alloy": "C1100", "brand": "日系進口", "spec": "10.0x600x1200mm", "qty": "6", "weight_kg": "387.1", "unit_cost": "365", "updated_at": now_s, "note": "【模擬鼎基同步】散熱/導電用"},
+    ]
+    prices = [
+        {"trade_date": today, "doc_no": "DG-SO-20261208-01", "customer_code": "川揚精密工業", "model_no": "AL6061-P15 (6061-T651 15mm)", "unit_price": "168"},
+        {"trade_date": today, "doc_no": "DG-SO-20261208-02", "customer_code": "金晏晟模具機械", "model_no": "AL7075-P25 (7075-T651 25mm)", "unit_price": "265"},
+        {"trade_date": today, "doc_no": "DG-SO-20261207-08", "customer_code": "台灣新霆-工廠", "model_no": "EX6063-4040 (鋁擠型 4040)", "unit_price": "158"},
+        {"trade_date": today, "doc_no": "DG-SO-20261206-05", "customer_code": "盈亮工業有限公司", "model_no": "UACJ5052-P6 (日本貼膜板 6mm)", "unit_price": "175"},
+        {"trade_date": today, "doc_no": "DG-SO-20261205-11", "customer_code": "GRS 知耳氏", "model_no": "AL6061-R50 (6061 圓棒 Ø50)", "unit_price": "172"},
+    ]
+    return inv, prices
+
+
 def main():
     ap = argparse.ArgumentParser(description="法寶 ↔ 鼎基 ERP (MSSQL) 唯讀同步橋接工具")
     ap.add_argument("--test", action="store_true", help="僅測試 MSSQL 連線並列出資料庫")
     ap.add_argument("--dry-run", action="store_true", help="僅讀取鼎基資料預覽，不上傳雲端")
+    ap.add_argument("--simulate", action="store_true", help="模擬鼎基庫存與歷史單價並推送至法寶雲端測試")
     ap.add_argument("--loop", type=int, default=0, help="持續定時同步間隔秒數（例如 600 = 每 10 分鐘）")
     args = ap.parse_args()
 
     cfg = load_config()
+    if args.simulate:
+        inv, prices = build_simulated_dingey_data()
+        print(f"🧪 產生模擬鼎基資料：庫存 {len(inv)} 筆、歷史單價 {len(prices)} 筆，正在推送至法寶雲端...")
+        sim_cfg = dict(cfg)
+        sim_cfg["mssql_database"] = "SIMULATED_DGMS_ERP_法寶"
+        res = push_to_fapo_cloud(sim_cfg, inv, prices)
+        print(f"✅ 模擬同步成功！雲端回傳：{res}")
+        return
+
     if args.loop > 0:
         print(f"🔄 啟動常駐唯讀同步（每 {args.loop} 秒執行一次，按 Ctrl+C 停止）")
         while True:

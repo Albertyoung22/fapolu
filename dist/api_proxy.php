@@ -1721,11 +1721,15 @@ if ($route === 'admin/dingey-sync') {
 
     if ($method === 'GET') {
         $meta = get_json_data($meta_file);
+        $inv = get_json_data($inv_sync_file);
+        $prices = get_json_data($price_sync_file);
         echo json_encode(array(
             'success' => true,
             'meta' => is_array($meta) ? $meta : array(),
-            'inventory_count' => count(get_json_data($inv_sync_file)),
-            'price_count' => count(get_json_data($price_sync_file))
+            'inventory_count' => count($inv),
+            'price_count' => count($prices),
+            'inventory' => array_slice(array_values($inv), 0, 100),
+            'price_history' => array_slice(array_values($prices), 0, 50)
         ), JSON_UNESCAPED_UNICODE);
         exit;
     }
