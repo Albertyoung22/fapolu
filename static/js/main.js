@@ -1775,7 +1775,9 @@ function initSpecsExplorer() {
         const w = parseFloat(wStr), t = parseFloat(tStr);
         const len = Math.max(10, parseFloat(fbCutLen) || 1000);
         const qty = Math.max(1, parseInt(fbCutQty, 10) || 1);
-        const pcWt = (w * t * len * 2.71) / 1000000;
+        const kerfMm = 5;
+        const practicalDensity = 2.80;
+        const pcWt = (w * t * (len + kerfMm) * practicalDensity) / 1000000;
         const totalWt = pcWt * qty;
 
         // True-to-scale SVG cross-section (max box 140x76)
@@ -1830,6 +1832,7 @@ function initSpecsExplorer() {
                         單支預估重：<strong style="color:#155398;">${pcWt.toFixed(2)} kg</strong>
                         <span style="margin:0 8px;color:#cbd5e1;">|</span>
                         總預估重：<strong style="color:#b8332a;font-size:1.05rem;">${totalWt.toFixed(2)} kg</strong>
+                        <div style="font-size:0.74rem;color:#64748b;margin-top:3px;">※ 已含裁切鋸路 +${kerfMm}mm（計重長度 ${len + kerfMm}mm）與實務比重 ${practicalDensity.toFixed(2)} 估算，實際重量與價格以正式報價／過磅為準。</div>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
                         <button type="button" onclick="addSpecToQuote('${safeSpec}', this)" style="padding:8px 16px;border-radius:8px;border:none;background:#b8332a;color:#fff;font-weight:800;font-size:0.86rem;cursor:pointer;">🛒 加入詢價單</button>
@@ -2143,7 +2146,11 @@ function initSpecsExplorer() {
         const w = Math.max(10, parseFloat(plCutW) || 500);
         const l = Math.max(10, parseFloat(plCutL) || 500);
         const qty = Math.max(1, parseInt(plCutQty, 10) || 1);
-        const pcWt = (w * l * t * density) / 1000000;
+        const kerfMm = 5;
+        const billW = w + kerfMm;
+        const billL = l + kerfMm;
+        const practicalDensity = +(density + 0.10).toFixed(2);
+        const pcWt = (billW * billL * t * practicalDensity) / 1000000;
         const totalWt = pcWt * qty;
 
         // Visual thickness indicator (capped 8..44px)
@@ -2166,7 +2173,7 @@ function initSpecsExplorer() {
                     <polygon points="28,24 142,24 126,44 12,44" fill="url(#plTopGrad)" stroke="#2b548a" stroke-width="1.6"/>
                     <rect x="12" y="44" width="114" height="${visH}" fill="#94a3b8" stroke="#2b548a" stroke-width="1.6"/>
                     <polygon points="126,44 142,24 142,${24 + visH} 126,${44 + visH}" fill="#64748b" stroke="#2b548a" stroke-width="1.6"/>
-                    <text x="80" y="98" text-anchor="middle" font-size="11" font-weight="800" fill="#b8332a">板厚 ${thickStr} mm（比重 ${density}）</text>
+                    <text x="80" y="98" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b8332a">板厚 ${thickStr} mm（實務比重 ${practicalDensity.toFixed(2)}）</text>
                 </svg>
             </div>
             <div style="flex:1;min-width:260px;">
@@ -2193,6 +2200,7 @@ function initSpecsExplorer() {
                         單片預估重：<strong style="color:#2b548a;">${pcWt.toFixed(2)} kg</strong>
                         <span style="margin:0 8px;color:#cbd5e1;">|</span>
                         總預估重：<strong style="color:#b8332a;font-size:1.05rem;">${totalWt.toFixed(2)} kg</strong>
+                        <div style="font-size:0.74rem;color:#64748b;margin-top:3px;">※ 長寬兩邊各含裁切鋸路 +${kerfMm}mm（計重尺寸 ${billW}×${billL}mm）與實務比重 ${practicalDensity.toFixed(2)} 估算，實際以正式報價／過磅為準。</div>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
                         <button type="button" onclick="addSpecToQuote('${safeSpec}', this)" style="padding:8px 16px;border-radius:8px;border:none;background:#b8332a;color:#fff;font-weight:800;font-size:0.86rem;cursor:pointer;">🛒 加入詢價單</button>
