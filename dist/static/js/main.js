@@ -5107,3 +5107,49 @@ window.fillQuickMaterial = function (templateText, shapeName) {
         setupDrag();
     }
 })();
+
+
+// =========================================================================
+// First-Party Inquiry Conversion Tracker (LINE / Phone / Quotation / RFQ)
+// =========================================================================
+(function () {
+    function sendFapoTrack(ev, label, target) {
+        try {
+            const payload = JSON.stringify({
+                event: ev,
+                page: window.location.pathname || '/',
+                label: (label || '').trim().slice(0, 80),
+                target: (target || '').slice(0, 140)
+            });
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon('/api_track.php', new Blob([payload], { type: 'application/json' }));
+            } else {
+                fetch('/api_track.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+            }
+        } catch (e) {}
+    }
+    window.fapoTrackEvent = sendFapoTrack;
+
+    document.addEventListener('click', function (e) {
+        const a = e.target && e.target.closest ? e.target.closest('a, button') : null;
+        if (!a) return;
+        const href = (a.getAttribute('href') || '').trim();
+        const txt = (a.innerText || a.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+        if (href.includes('line.me') || href.includes('@884klius')) {
+            sendFapoTrack('line_click', txt, href);
+        } else if (href.startsWith('tel:')) {
+            sendFapoTrack('phone_click', txt, href);
+        } else if (href.includes('/quotation')) {
+            sendFapoTrack('quotation_click', txt, href);
+        } else if ((a.getAttribute('onclick') || '').includes('addSpecToQuote')) {
+            sendFapoTrack('spec_add_cart', txt, '');
+        }
+    }, true);
+
+    document.addEventListener('submit', function (e) {
+        const f = e.target;
+        if (f && (f.id === 'contactForm' || f.id === 'rfqForm' || f.classList.contains('contact-form'))) {
+            sendFapoTrack('rfq_form_submit', f.id || 'rfq_form', window.location.pathname);
+        }
+    }, true);
+})();

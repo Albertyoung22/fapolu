@@ -40,12 +40,15 @@ RewriteRule ^specs/item/([0-9]+)/?$ /spec_detail.php?id=$1 [L,QSA]
 RewriteRule ^specs/category/(.+)/?$ /spec_detail.php?category=$1 [L,QSA]
 RewriteRule ^specs/alloy/([a-zA-Z0-9_-]+)/?$ /spec_detail.php?alloy=$1 [L,QSA]
 
-# 2.4 鋁合金技術專題文章（保留高價值 SEO 指南，其餘舊 wiki 301 導回首頁）
+# 2.4 鋁合金技術專題文章與品質規範專頁（高價值 SEO 指南，其餘舊 wiki 301 導回首頁）
 RewriteRule ^wiki/6061-t6-aluminum-plate/?$ /wiki_6061_t6_aluminum_plate.html [L,QSA]
+RewriteRule ^wiki/aluminum-flat-bar-specs/?$ /wiki_aluminum_flat_bar_specs.html [L,QSA]
 RewriteRule ^wiki/6061-vs-6063/?$ /wiki_6061_vs_6063.html [L,QSA]
 RewriteRule ^wiki/7075-t651-machining/?$ /wiki_7075_t651_machining.html [L,QSA]
 RewriteRule ^wiki/5083-marine-plate/?$ /wiki_5083_marine_plate.html [L,QSA]
 RewriteRule ^wiki(/.*)?$ https://www.fapolu.com.tw/ [R=301,L]
+RewriteRule ^cert/iso/?$ /cert_iso.html [L,QSA]
+RewriteRule ^cert/as9100d/?$ /cert_as9100d.html [L,QSA]
 
 # 2.5 本機極速現貨規格 API：由本地 PHP 直接讀取 JSON，0ms 延遲永不逾時
 RewriteRule ^api/specs/?$ /api_specs.php [QSA,L]

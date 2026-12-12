@@ -4290,16 +4290,36 @@ button {
   background: rgba(180, 160, 120, 0.25);
 }
 
+@media (max-width: 1120px) {
+  .nav-links { display: none !important; }
+  .mobile-menu-btn { display: inline-flex !important; }
+}
+
 @media (max-width: 768px) {
+  body {
+    padding-bottom: 64px;
+  }
   .ai-chat-launcher {
-    right: 14px !important;
-    bottom: 78px !important;
-    padding: 8px 14px;
+    right: 12px !important;
+    bottom: 16px !important;
+    padding: 7px 12px !important;
+    gap: 6px !important;
+    box-shadow: 0 6px 18px rgba(139, 38, 29, 0.32) !important;
+  }
+  .ai-chat-launcher .ai-launcher-icon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .ai-chat-launcher .ai-launcher-text strong {
+    font-size: 0.78rem !important;
+  }
+  .ai-chat-launcher .ai-launcher-text small {
+    display: none !important;
   }
   .ai-chat-widget:not(.is-dragged) {
     right: 10px !important;
     left: auto !important;
-    bottom: 135px !important;
+    bottom: 72px !important;
     width: calc(100vw - 20px) !important;
     height: 72vh !important;
   }
