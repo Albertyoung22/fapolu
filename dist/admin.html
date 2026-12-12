@@ -425,6 +425,7 @@
         .badge-overdue { background: rgba(220, 38, 38, 0.14); color: #b91c1c; border: 1px solid rgba(220, 38, 38, 0.38); font-weight: 800; }
         .badge-closed { background: rgba(45, 106, 79, 0.14); color: #1f543c; border: 1px solid rgba(45, 106, 79, 0.35); }
         .badge-archived { background: rgba(120, 110, 96, 0.14); color: #5c5449; border: 1px solid rgba(120, 110, 96, 0.3); }
+        .filter-chips .chip.active, .filter-chips .chip.active span { color: #ffffff !important; }
         #panelInquiries .table-card { max-height: 68vh; overflow: auto; }
         #panelInquiries thead th { position: sticky; top: 0; z-index: 6; background: #f8f5ef; box-shadow: 0 1px 0 rgba(0,0,0,0.08); white-space: nowrap; }
         #panelInquiries td.col-spec { max-width: 270px; word-break: break-word; }
@@ -1279,7 +1280,7 @@
                             <option value="LINE">💬 LINE</option>
                             <option value="AI">🤖 AI客服</option>
                         </select>
-                        <input type="text" id="fAssignee" class="input-control" placeholder="👤 篩選負責業務" style="padding:4px 8px;font-size:0.8rem;width:125px;" oninput="inqCurrentPage=1;renderTable()">
+                        <input type="text" id="fAssignee" name="fapo_filter_sales_rep" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="input-control" placeholder="👤 篩選負責業務" style="padding:4px 8px;font-size:0.8rem;width:125px;" oninput="inqCurrentPage=1;renderTable()">
                         <select id="fSort" class="input-control" style="padding:4px 8px;font-size:0.8rem;width:auto;" onchange="inqCurrentPage=1;renderTable()">
                             <option value="newest">排序：時間 新→舊</option>
                             <option value="oldest">排序：時間 舊→新</option>
@@ -1294,7 +1295,7 @@
                             <option value="中部區域 (台中營運總部)">🔵 中部廠區 (台中)</option>
                             <option value="南部區域 (台南雙廠區)">🟠 南部廠區 (台南)</option>
                         </select>
-                        <input type="text" id="batchAssigneeInp" class="input-control" placeholder="負責業務姓名" style="padding:3px 7px;font-size:0.78rem;width:105px;">
+                        <input type="text" id="batchAssigneeInp" name="fapo_batch_sales_rep" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="input-control" placeholder="負責業務姓名" style="padding:3px 7px;font-size:0.78rem;width:105px;">
                         <button type="button" class="btn btn-primary btn-sm" onclick="applyBatchAssign()">✅ 批次指派</button>
                     </div>
                 </div>
