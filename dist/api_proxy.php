@@ -557,8 +557,39 @@ if ($route === 'contact' && $method === 'POST') {
     }
 
     $inquiries = get_json_data($INQUIRIES_FILE);
-    $ticket_id = 'REQ-' . (1000 + count($inquiries) + 1);
-    $now_str = date('Y-m-d H:i:s');
+    $now_ts = time();
+    $now_str = date('Y-m-d H:i:s', $now_ts);
+
+    // P0 #5: Short-window dedup (90s identical -> return existing; 10m same phone/email -> flag suspectedDuplicate)
+    $suspected_dup = false;
+    $existing_ids = array();
+    foreach ($inquiries as $ex) {
+        if (!empty($ex['id'])) $existing_ids[$ex['id']] = true;
+        $ex_ts = !empty($ex['timestamp']) ? strtotime($ex['timestamp']) : 0;
+        if ($ex_ts > 0 && ($now_ts - $ex_ts) <= 600) {
+            $same_contact = ($c_phone !== '' && $c_phone !== '未填寫' && ($ex['contactPhone'] ?? '') === $c_phone)
+                         || ($c_email !== '' && $c_email !== '未填寫' && ($ex['contactEmail'] ?? '') === $c_email);
+            if ($same_contact) {
+                if (($now_ts - $ex_ts) <= 90 && ($ex['inquiryMaterial'] ?? '') === $c_mat && ($ex['inquiryMessage'] ?? '') === $c_msg) {
+                    echo json_encode(array(
+                        'success' => true,
+                        'deduplicated' => true,
+                        'message' => '您剛才已送出相同詢價單，系統已為您保留原單號，無需重複提交。',
+                        'ticket_id' => $ex['id']
+                    ), JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+                $suspected_dup = true;
+            }
+        }
+    }
+
+    // P0 #4: Guaranteed unique ticket ID (timestamp + random hex, collision-checked)
+    do {
+        $ticket_id = 'REQ-' . date('Ymd-His', $now_ts) . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
+    } while (isset($existing_ids[$ticket_id]));
+
+    $c_source = !empty($data['source']) ? trim($data['source']) : '官網';
 
     $record = array(
         'id' => $ticket_id,
@@ -571,20 +602,32 @@ if ($route === 'contact' && $method === 'POST') {
         'deliveryCounty' => $c_county,
         'inquiryMessage' => $c_msg,
         'drawingUrl' => $c_drawing,
+        'source' => $c_source,
+        'assignee' => '',
+        'nextFollowup' => '',
+        'quoteAmount' => '',
+        'quoteValidUntil' => '',
+        'readAt' => '',
+        'suspectedDuplicate' => $suspected_dup,
         'timestamp' => $now_str,
         'updatedAt' => $now_str,
         'status' => 'pending',
         'adminNote' => '',
         'emailSent' => false,
+        'emailSentAt' => '',
         'emailError' => ''
     );
 
+    // Send LINE Flex Message Card & record notification status
+    $flex_card = build_inquiry_flex_card($record);
+    $notify_ok = @trigger_line_notification($flex_card);
+    if ($notify_ok) {
+        $record['emailSent'] = true;
+        $record['emailSentAt'] = $now_str;
+    }
+
     array_unshift($inquiries, $record);
     save_json_data($INQUIRIES_FILE, $inquiries);
-
-    // Send LINE Flex Message Card (Rich layout with direct-dial button)
-    $flex_card = build_inquiry_flex_card($record);
-    @trigger_line_notification($flex_card);
 
     echo json_encode(array(
         'success' => true,
@@ -1884,10 +1927,58 @@ if ($route === 'admin/inquiries' && $method === 'POST') {
     exit;
 }
 
-// Match /api/admin/inquiries/<ticket_id>
-if (preg_match('#^admin/inquiries/([^/]+)$#', $route, $m)) {
+// BATCH ASSIGN / UPDATE INQUIRIES (P0 #2)
+if ($route === 'admin/inquiries/batch' && $method === 'POST') {
     check_admin_auth();
-    $tid = $m[1];
+    $ids = isset($json_input['ids']) && is_array($json_input['ids']) ? $json_input['ids'] : array();
+    $inquiries = get_json_data($INQUIRIES_FILE);
+    $updated_count = 0;
+    $now_str = date('Y-m-d H:i:s');
+    foreach ($inquiries as &$item) {
+        if (in_array($item['id'], $ids, true)) {
+            if (!empty($json_input['branch'])) $item['branch'] = trim($json_input['branch']);
+            if (isset($json_input['assignee']) && $json_input['assignee'] !== '') $item['assignee'] = trim($json_input['assignee']);
+            if (!empty($json_input['status'])) $item['status'] = trim($json_input['status']);
+            $item['updatedAt'] = $now_str;
+            $updated_count++;
+        }
+    }
+    save_json_data($INQUIRIES_FILE, $inquiries);
+    echo json_encode(array('success' => true, 'updated' => $updated_count));
+    exit;
+}
+
+// RESEND NOTIFICATION FOR INQUIRY (P0 #6)
+if (preg_match('#^admin/inquiries/([^/]+)/resend-email$#', $route, $rm) && $method === 'POST') {
+    check_admin_auth();
+    $tid = urldecode($rm[1]);
+    $inquiries = get_json_data($INQUIRIES_FILE);
+    $found = false;
+    foreach ($inquiries as &$item) {
+        if ($item['id'] === $tid) {
+            $flex = build_inquiry_flex_card($item);
+            @trigger_line_notification($flex);
+            $item['emailSent'] = true;
+            $item['emailSentAt'] = date('Y-m-d H:i:s');
+            $item['emailError'] = '';
+            $found = true;
+            break;
+        }
+    }
+    if ($found) {
+        save_json_data($INQUIRIES_FILE, $inquiries);
+        echo json_encode(array('success' => true, 'message' => '已重新推播通知並更新寄送時間'));
+    } else {
+        http_response_code(404);
+        echo json_encode(array('success' => false, 'error' => '找不到該筆詢價單'));
+    }
+    exit;
+}
+
+// Match /api/admin/inquiries/<ticket_id>
+if (preg_match('#^admin/inquiries/([^/]+)$#', $route, $m) && $m[1] !== 'export' && $m[1] !== 'batch') {
+    check_admin_auth();
+    $tid = urldecode($m[1]);
     $inquiries = get_json_data($INQUIRIES_FILE);
 
     if ($method === 'PATCH' || $method === 'POST') {
@@ -1898,6 +1989,12 @@ if (preg_match('#^admin/inquiries/([^/]+)$#', $route, $m)) {
                 if (isset($json_input['status'])) $item['status'] = $json_input['status'];
                 if (isset($json_input['branch'])) $item['branch'] = trim($json_input['branch']);
                 if (isset($json_input['adminNote'])) $item['adminNote'] = trim($json_input['adminNote']);
+                if (isset($json_input['assignee'])) $item['assignee'] = trim($json_input['assignee']);
+                if (isset($json_input['nextFollowup'])) $item['nextFollowup'] = trim($json_input['nextFollowup']);
+                if (isset($json_input['quoteAmount'])) $item['quoteAmount'] = trim($json_input['quoteAmount']);
+                if (isset($json_input['quoteValidUntil'])) $item['quoteValidUntil'] = trim($json_input['quoteValidUntil']);
+                if (isset($json_input['source'])) $item['source'] = trim($json_input['source']);
+                if (!empty($json_input['markRead']) && empty($item['readAt'])) $item['readAt'] = date('Y-m-d H:i:s');
                 $item['updatedAt'] = date('Y-m-d H:i:s');
                 $found = true;
                 $updated_item = $item;
@@ -1927,37 +2024,52 @@ if (preg_match('#^admin/inquiries/([^/]+)$#', $route, $m)) {
     }
 }
 
-// EXPORT INQUIRIES TO CSV
+// EXPORT INQUIRIES TO CSV (with P2 #15 audit trail)
 if ($route === 'admin/inquiries/export') {
     check_admin_auth();
     $inquiries = get_json_data($INQUIRIES_FILE);
     $status_filter = isset($_GET['status']) ? trim($_GET['status']) : 'all';
+    $region_filter = isset($_GET['region']) ? trim($_GET['region']) : 'all';
+
+    // Audit log
+    $audit_line = date('Y-m-d H:i:s') . " | IP=" . ($_SERVER['REMOTE_ADDR'] ?? '') . " | status={$status_filter} | region={$region_filter} | total=" . count($inquiries) . "\n";
+    @file_put_contents(__DIR__ . '/data/export_audit.log', $audit_line, FILE_APPEND | LOCK_EX);
 
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="fapo_inquiries_' . date('Ymd_His') . '.csv"');
     echo "\xEF\xBB\xBF"; // UTF-8 BOM for Excel
 
     $out = fopen('php://output', 'w');
-    fputcsv($out, array('詢價單號', '提交時間', '公司名稱', '聯絡窗口', '聯絡電話', '電子信箱', '詢價規格', '送貨區域', '指派分廠', '需求說明', '附隨圖面', '處理狀態', '備忘筆記'));
+    fputcsv($out, array('詢價單號', '提交時間', '來源管道', '公司名稱', '聯絡窗口', '聯絡電話', '電子信箱', '詢價規格', '送貨區域', '負責廠區', '負責業務', '下次跟進日', '報價金額', '報價有效期', '需求說明', '附隨圖面', '處理狀態', '備忘筆記'));
 
     foreach ($inquiries as $i) {
         if ($status_filter !== 'all' && isset($i['status']) && $i['status'] !== $status_filter) {
             continue;
         }
+        $br = (isset($i['branch']) ? $i['branch'] : '') . (isset($i['region']) ? $i['region'] : '');
+        if ($region_filter === 'unassigned' && (strpos($br, '北') !== false || strpos($br, '中') !== false || strpos($br, '南') !== false)) continue;
+        if ($region_filter === 'north' && strpos($br, '北') === false) continue;
+        if ($region_filter === 'central' && strpos($br, '中') === false) continue;
+        if ($region_filter === 'south' && strpos($br, '南') === false) continue;
         fputcsv($out, array(
-            isset($i['id']) ? $i['id'] : '',
-            isset($i['timestamp']) ? $i['timestamp'] : '',
-            isset($i['companyName']) ? $i['companyName'] : '',
-            isset($i['contactPerson']) ? $i['contactPerson'] : '',
-            isset($i['contactPhone']) ? $i['contactPhone'] : '',
-            isset($i['contactEmail']) ? $i['contactEmail'] : '',
-            isset($i['inquiryMaterial']) ? $i['inquiryMaterial'] : '',
-            isset($i['deliveryCounty']) ? $i['deliveryCounty'] : '',
-            isset($i['branch']) ? $i['branch'] : '',
-            isset($i['inquiryMessage']) ? str_replace(array("\r", "\n"), " ", $i['inquiryMessage']) : '',
-            isset($i['drawingUrl']) ? $i['drawingUrl'] : '',
-            isset($i['status']) ? $i['status'] : '',
-            isset($i['adminNote']) ? str_replace(array("\r", "\n"), " ", $i['adminNote']) : ''
+            $i['id'] ?? '',
+            $i['timestamp'] ?? '',
+            $i['source'] ?? '官網',
+            $i['companyName'] ?? '',
+            $i['contactPerson'] ?? '',
+            $i['contactPhone'] ?? '',
+            $i['contactEmail'] ?? '',
+            $i['inquiryMaterial'] ?? '',
+            $i['deliveryCounty'] ?? '',
+            $i['branch'] ?? '未指派',
+            $i['assignee'] ?? '',
+            $i['nextFollowup'] ?? '',
+            $i['quoteAmount'] ?? '',
+            $i['quoteValidUntil'] ?? '',
+            str_replace(array("\r", "\n"), " ", $i['inquiryMessage'] ?? ''),
+            $i['drawingUrl'] ?? '',
+            $i['status'] ?? '',
+            str_replace(array("\r", "\n"), " ", $i['adminNote'] ?? '')
         ));
     }
     fclose($out);

@@ -12,6 +12,7 @@ RewriteEngine On
 </IfModule>
 
 # 1. 舊版頁面與 /old/ 301 永久轉址（SEO 權重集中，防重複收錄）
+RedirectMatch 301 ^/wanglai/?$ https://wanglai.onrender.com/
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
 RewriteRule ^index\.html$ / [R=301,L]
 
