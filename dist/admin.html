@@ -1247,10 +1247,10 @@
                         <button class="chip" id="chipRegSouth" style="color: #e67e22; font-weight: 700;" onclick="setRegionFilter('south')">🟠 南部廠區 (<span id="cntRegSouth">0</span>)</button>
                     </div>
 
-                    <div class="search-group" style="margin-left: auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                        <span id="inqCountSummary" style="font-size:0.82rem;font-weight:700;color:#475569;background:#f1f5f9;padding:5px 10px;border-radius:8px;">目前 0 / 0 件</span>
-                        <input type="search" id="searchInput" name="fapo_rfq_filter_q" class="input-control" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="🔍 搜尋單號、公司、聯絡人、電話、規格、業務..." oninput="inqCurrentPage=1; renderTable()" style="min-width: 240px;">
-                        <button class="btn btn-emerald btn-sm" type="button" onclick="exportCsv()">📥 匯出 CSV</button>
+                    <div class="search-group" style="margin-left: auto; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+                        <span id="inqCountSummary" style="font-size:0.82rem;font-weight:700;color:#475569;background:#f1f5f9;padding:5px 10px;border-radius:8px;white-space:nowrap;flex-shrink:0;">目前 0 / 0 件</span>
+                        <input type="search" id="searchInput" name="fapo_rfq_filter_q" class="input-control" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="🔍 搜尋單號、公司、聯絡人、電話、規格..." oninput="inqCurrentPage=1; renderTable()" style="width: 240px; min-width: 180px; flex: 0 1 240px;">
+                        <button class="btn btn-emerald btn-sm" type="button" onclick="exportCsv()" style="white-space:nowrap;flex-shrink:0;">📥 匯出 CSV</button>
                     </div>
                 </div>
 
