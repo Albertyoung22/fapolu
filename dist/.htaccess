@@ -11,7 +11,19 @@ RewriteEngine On
     </FilesMatch>
 </IfModule>
 
-# 1. 舊版網站完全穿透：/old/ 路徑直接放行
+# 1. 舊版頁面與 /old/ 301 永久轉址（SEO 權重集中，防重複收錄）
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [R=301,L]
+
+RewriteRule ^en/?$ / [R=301,L,NC]
+RewriteRule ^en/about(_5)?\.html$ /about [R=301,L,NC]
+RewriteRule ^about(_[1-7])?\.html$ /about [R=301,L,NC]
+RewriteRule ^contact\.html$ /contact [R=301,L,NC]
+RewriteRule ^product_[1-3]\.html$ /specs [R=301,L,NC]
+RewriteRule ^aluminum(_[1-8])?\.html$ /specs [R=301,L,NC]
+RewriteRule ^old/(news/?)?$ / [R=301,L,NC]
+
+# 1.2 其餘 /old/ 靜態檔案路徑放行（供舊資源相容）
 RewriteRule ^old/ - [L]
 
 # 2. 自動相容舊版資源路徑：wp-content, wp-includes, pic, img, images
@@ -28,8 +40,10 @@ RewriteRule ^specs/item/([0-9]+)/?$ /spec_detail.php?id=$1 [L,QSA]
 RewriteRule ^specs/category/(.+)/?$ /spec_detail.php?category=$1 [L,QSA]
 RewriteRule ^specs/alloy/([a-zA-Z0-9_-]+)/?$ /spec_detail.php?alloy=$1 [L,QSA]
 
-# 2.4 程式化 SEO 鋁合金金屬技術百科全書 (FAPO Metal Encyclopedia)
-RewriteRule ^wiki(/.*)?$ https://www.fapolu.com.tw/ [R=301,L]
+# 2.4 鋁合金技術專題文章（保留 3 篇高價值 SEO 指南，其餘舊 wiki 301 導回首頁）
+RewriteRule ^wiki/6061-vs-6063/?$ /wiki_6061_vs_6063.html [L,QSA]
+RewriteRule ^wiki/7075-t651-machining/?$ /wiki_7075_t651_machining.html [L,QSA]
+RewriteRule ^wiki/5083-marine-plate/?$ /wiki_5083_marine_plate.html [L,QSA]
 RewriteRule ^wiki(/.*)?$ https://www.fapolu.com.tw/ [R=301,L]
 
 # 2.5 本機極速現貨規格 API：由本地 PHP 直接讀取 JSON，0ms 延遲永不逾時

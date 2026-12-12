@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>7075-T651 加工注意事項｜航太級鋁合金切削指南 - 法寶鋁業</title>
+  <meta name="description" content="7075-T651 航太級超硬鋁合金 CNC 切削加工要注意什麼？完整整理防翹曲應力釋放、刀具與切削參數建議、冷卻液控制、陽極色差與防應力腐蝕實務指南。">
+  <link rel="canonical" href="https://www.fapolu.com.tw/wiki/7075-t651-machining">
+  <meta property="og:title" content="7075-T651 加工注意事項｜航太級鋁合金切削指南 - 法寶鋁業">
+  <meta property="og:description" content="掌握 7075-T651 預拉伸厚板的 CNC 切削要領、刀具選擇、防變形夾持與陽極處理注意事項。">
+  <meta property="og:url" content="https://www.fapolu.com.tw/wiki/7075-t651-machining">
+  <meta property="og:type" content="article">
+  <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "7075-T651 加工注意事項｜航太級鋁合金切削指南",
+    "url": "https://www.fapolu.com.tw/wiki/7075-t651-machining",
+    "author": { "@type": "Organization", "name": "法寶實業有限公司 FAPO ENTERPRISE CO., LTD.", "url": "https://www.fapolu.com.tw/" },
+    "publisher": { "@type": "Organization", "name": "法寶實業有限公司", "url": "https://www.fapolu.com.tw/" }
+  }
+  </script>
+  <style>
+    :root{--ink:#25221e;--muted:#655d53;--paper:#f7f2e7;--card:#fffdf8;--red:#a62c22;--navy:#155398;--line:rgba(112,83,42,.22);--green:#06c755;--serif:'Noto Serif TC',serif;--sans:'Noto Sans TC',system-ui,sans-serif}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.8}
+    .shell{width:min(980px,calc(100% - 28px));margin:0 auto}
+    header{position:sticky;top:0;z-index:40;background:rgba(247,242,231,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+    .hdr-in{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+    .brand img{width:40px;height:40px;border-radius:50%}
+    .brand strong{display:block;font:900 1rem var(--serif)}
+    .brand small{display:block;font-size:.66rem;color:var(--muted)}
+    nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+    nav a{padding:5px 8px;border-radius:8px;text-decoration:none;color:var(--muted);font-size:.8rem;font-weight:700;white-space:nowrap}
+    nav a:hover{color:var(--red);background:rgba(166,44,34,.09)}
+    .crumb{padding:14px 0 6px;font-size:.8rem;color:var(--muted)}
+    .crumb a{color:var(--muted);text-decoration:none}
+    .article-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;margin:10px 0 28px;box-shadow:0 6px 20px rgba(37,34,30,.05)}
+    h1{font:900 clamp(1.55rem,3.4vw,2.15rem)/1.3 var(--serif);color:var(--ink);margin-bottom:12px}
+    h2{font:800 1.25rem/1.4 var(--serif);color:var(--navy);margin:26px 0 10px;padding-bottom:6px;border-bottom:1.5px solid rgba(21,83,152,.18)}
+    p{margin-bottom:12px;color:#332f29;font-size:.96rem}
+    ul{margin:8px 0 14px 20px;color:#332f29;font-size:.95rem}
+    li{margin-bottom:8px}
+    .cta-box{margin-top:24px;padding:18px 20px;border-radius:12px;background:linear-gradient(135deg,#eef4fc 0%,#fffdf8 100%);border:1.5px solid rgba(21,83,152,.25)}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:.86rem;text-decoration:none}
+    .btn-red{background:var(--red);color:#fff;border-color:var(--red)}
+    .btn-line{background:var(--green);color:#fff;border-color:var(--green)}
+    a.inline-link{color:var(--red);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+    footer{padding:24px 0 36px;text-align:center;font-size:.82rem;color:var(--muted);border-top:1px solid var(--line)}
+    footer a{color:var(--muted);text-decoration:none}
+    @media(max-width:640px){.article-card{padding:20px 16px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell hdr-in">
+      <a href="/" class="brand">
+        <img src="/static/img_crawled/fapo_logo.png" alt="法寶實業">
+        <div><strong>法寶實業有限公司</strong><small>FAPO ENTERPRISE CO., LTD. · 創立於 1986</small></div>
+      </a>
+      <nav>
+        <a href="/">首頁</a>
+        <a href="/specs">現貨規格</a>
+        <a href="/calc">重量計算機</a>
+        <a href="/hardness">硬度對照表</a>
+        <a href="/quotation">線上詢價</a>
+        <a href="/contact">聯絡我們</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="crumb"><a href="/">首頁</a> / <a href="/tech">技術知識庫</a> / 7075-T651 加工注意事項</div>
+
+    <article class="article-card">
+      <h1>7075-T651 加工注意事項｜航太級鋁合金切削指南</h1>
+      <p><strong>7075-T651</strong> 是以鋅（Zn）為主要合金元素的航太級超高強度鋁合金，抗拉強度可達 570 MPa、勃氏硬度約 150 HB（可至<a href="/hardness" class="inline-link">鋁合金硬度對照表</a>查閱完整物性），並經 <strong>T651 預拉伸消應力處理</strong>。相較於 6061，7075-T651 切削排屑更脆斷、表面光潔度極佳，但在實務加工上仍需留意以下五大關鍵要點。</p>
+
+      <h2>一、粗銑與精銑分階段釋放殘留應力</h2>
+      <ul>
+        <li>即使選用已消應力的 <strong>7075-T651 預拉伸厚板</strong>，當大面積掏空率超過 60% 時，仍建議採<strong>正反面交替粗加工</strong>，留 0.5～1.0 mm 精修餘量後重新鬆夾定平再精銑，可將平面度誤差降至最低。</li>
+        <li>薄壁件應避免單點過度鎖緊虎鉗，改用真空吸盤或均布壓板以防鬆夾後彈回變形。</li>
+      </ul>
+
+      <h2>二、刀具選擇與切削冷卻建議</h2>
+      <ul>
+        <li>建議選用<strong>鋁用未塗層高螺旋拋光鎢鋼立銑刀（2～3 刃，45° 螺旋角）</strong>或 DLC 塗層刀具，切忌使用含鋁成分之 TiAlN 塗層，以免高溫下產生積屑瘤（BUE）。</li>
+        <li>保持充足水溶性切削液沖刷排屑，避免細碎鋁屑二次捲入刮傷已加工鏡面。</li>
+      </ul>
+
+      <h2>三、焊接、攻牙與陽極表面處理提醒</h2>
+      <ul>
+        <li><strong>不建議電弧焊接</strong>：7075 含鋅與銅量高，焊接極易產生熱裂紋；結構接合請以螺絲鎖附或銷釘定位設計。若專案需焊接，建議改選 <a href="/wiki/6061-vs-6063" class="inline-link">6061 鋁合金</a> 或 <a href="/wiki/5083-marine-plate" class="inline-link">5083 鋁板</a>。</li>
+        <li><strong>陽極氧化色澤</strong>：7075 含銅量高，硬質陽極呈偏黃灰或深古銅色屬正常現象，染色前建議先打試片確認色差。</li>
+        <li><strong>比重與下料估算</strong>：7075 理論比重約 2.81 g/cm³（比 6061 重約 4%），備料前可用 <a href="/calc" class="inline-link">鋁板重量計算機</a> 試算重量。</li>
+      </ul>
+
+      <div class="cta-box">
+        <strong style="display:block;font-size:1.02rem;color:var(--ink);margin-bottom:6px;">查詢 7075-T651 航太級厚板與圓棒現貨</strong>
+        <p style="font-size:.88rem;color:var(--muted);margin-bottom:12px;">法寶實業常備 <a href="/specs" class="inline-link">7075-T651 鋁合金厚板（4mm～152mm）與 7075 圓棒</a>，支援定寸精密裁切與原廠材質證明（MTR）。</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="/specs" class="btn">📦 查詢 7075-T651 現貨規格</a>
+          <a href="/quotation" class="btn btn-red">📝 7075-T651 航太鋁板線上詢價</a>
+          <a href="https://line.me/R/ti/p/@884klius" target="_blank" rel="noopener" class="btn btn-line">💬 LINE @884klius 傳圖報價</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="shell">
+      法寶實業有限公司 FAPO ENTERPRISE CO., LTD. · 創立於 1986 · <a href="/specs">現貨規格</a> · <a href="/calc">重量計算機</a> · <a href="/hardness">硬度對照表</a> · <a href="/quotation">線上詢價</a>
+    </div>
+  </footer>
+</body>
+</html>

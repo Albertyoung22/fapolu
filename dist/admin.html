@@ -2116,7 +2116,7 @@
                         <td onclick="event.stopPropagation()">
                             <div style="display:flex; gap:6px;">
                                 <button class="btn btn-sm" onclick="openDetailModal('${escapeHtml(item.id)}')">檢視 / 處理</button>
-                                <a href="/quotation.html?id=${encodeURIComponent(item.id)}" target="_blank" onclick="window.openQuotation('${item.id}'); return false;" class="btn btn-sm" style="background:#1e293b; color:#ffffff; display:inline-flex; align-items:center; text-decoration:none; cursor:pointer;" title="產出正式報價單 (PDF)">📄 報價單</a>
+                                <a href="${'/quotation.html?id=' + encodeURIComponent(item.id)}" target="_blank" onclick="window.openQuotation('${item.id}'); return false;" class="btn btn-sm" style="background:#1e293b; color:#ffffff; display:inline-flex; align-items:center; text-decoration:none; cursor:pointer;" title="產出正式報價單 (PDF)">📄 報價單</a>
                             </div>
                         </td>
                     </tr>

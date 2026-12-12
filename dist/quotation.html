@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>產品需求正式報價單 - 法寶實業有限公司 FAPO ENTERPRISE</title>
+    <link rel="icon" type="image/png" href="/static/img_crawled/favicon.png">
+    <link rel="apple-touch-icon" href="/static/img_crawled/fapo_logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1f1b16;
+            --accent: #a62c22;
+            --accent-hover: #8e231a;
+            --accent-blue: #1e3a8a;
+            --border: #cbd5e1;
+            --bg-light: #f8fafc;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f6f1e6;
+            color: #0f172a;
+            padding: 24px 16px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* Top Action Bar */
+        .action-bar {
+            max-width: 880px;
+            margin: 0 auto 16px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .btn-print {
+            background: #a83327;
+            color: #ffffff;
+        }
+        .btn-print:hover {
+            background: #8e2b20;
+        }
+        .btn-secondary {
+            background: #f8fafc;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+        .btn-edit-toggle {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+        .btn-edit-toggle.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+        }
+        .btn-save {
+            background: #10b981;
+            color: #ffffff;
+        }
+        .btn-save:hover {
+            background: #059669;
+        }
+        
+        /* Quotation Paper Sheet (A4 Proportion) */
+        .sheet {
+            max-width: 880px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 38px 46px;
+            border-radius: 4px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+            position: relative;
+        }
+        
+        /* Header */
+        .sheet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #a83327;
+            padding-bottom: 16px;
+            margin-bottom: 18px;
+        }
+        .brand-logo-wrap {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+        .brand-title {
+            font-size: 21px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 0.5px;
+        }
+        .brand-en {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 1px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .company-meta {
+            text-align: right;
+            font-size: 11px;
+            color: #475569;
+            line-height: 1.45;
+        }
+        
+        /* Document Title */
+        .doc-title-row {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .doc-title {
+            font-size: 22px;
+            font-weight: 900;
+            color: #0f172a;
+            letter-spacing: 5px;
+            display: inline-block;
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 4px;
+        }
+        .doc-subtitle {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 2px;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        /* 2-Column Meta Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+        .info-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px 14px;
+            background: #fafafa;
+        }
+        .info-card-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #a83327;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-bottom: 4px;
+        }
+        .info-row {
+            display: flex;
+            margin-bottom: 5px;
+            font-size: 12px;
+            align-items: center;
+        }
+        .info-label {
+            width: 78px;
+            color: #64748b;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .info-val {
+            color: #0f172a;
+            font-weight: 500;
+            word-break: break-all;
+            flex-grow: 1;
+        }
+        .info-val.highlight {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #a83327;
+        }
+
+        /* Editable Styling */
+        .editable {
+            outline: none;
+            padding: 2px 4px;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+        body.is-editing .editable {
+            background-color: #f0fdf4;
+            border: 1px dashed #86efac;
+            cursor: text;
+        }
+        body.is-editing .editable:focus {
+            background-color: #ffffff;
+            border: 1px solid #10b981;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+        
+        /* Items Table */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+            font-size: 12px;
+        }
+        .items-table th {
+            background: #1e293b;
+            color: #ffffff;
+            font-weight: 700;
+            text-align: left;
+            padding: 8px 10px;
+            border: 1px solid #1e293b;
+        }
+        .items-table td {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            color: #1e293b;
+            vertical-align: middle;
+        }
+        .items-table tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .num-font { font-family: 'JetBrains Mono', monospace; }
+
+        .row-action-col {
+            width: 44px;
+            text-align: center;
+            display: none;
+        }
+        body.is-editing .row-action-col {
+            display: table-cell;
+        }
+        .btn-del-row {
+            background: #fee2e2;
+            color: #ef4444;
+            border: 1px solid #fca5a5;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 2px 6px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .btn-del-row:hover {
+            background: #ef4444;
+            color: #ffffff;
+        }
+        .add-row-bar {
+            margin-bottom: 18px;
+            display: none;
+        }
+        body.is-editing .add-row-bar {
+            display: block;
+        }
+        .btn-add-row {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px dashed #93c5fd;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            justify-content: center;
+        }
+        .btn-add-row:hover {
+            background: #dbeafe;
+        }
+
+        /* Summary Box */
+        .summary-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 22px;
+        }
+        .summary-table {
+            width: 320px;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .summary-table td {
+            padding: 6px 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .summary-table tr:last-child td {
+            background: #f1f5f9;
+            font-weight: 800;
+            color: #a83327;
+            font-size: 14px;
+            border-top: 2px solid #1e293b;
+        }
+
+        /* Notes & Terms */
+        .terms-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            margin-bottom: 24px;
+            font-size: 11px;
+            color: #475569;
+            line-height: 1.6;
+        }
+        .terms-title {
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .terms-list {
+            padding-left: 18px;
+        }
+        .terms-list li {
+            margin-bottom: 3px;
+        }
+
+        /* Signatures */
+        .sign-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+        .sign-box {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 14px;
+            min-height: 110px;
+            position: relative;
+            background: #ffffff;
+        }
+        .sign-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #334155;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+        }
+        .stamp-mark {
+            position: absolute;
+            right: 18px;
+            bottom: 12px;
+            width: 78px;
+            height: 78px;
+            border: 2px dashed rgba(168, 51, 39, 0.55);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #a83327;
+            font-size: 10px;
+            font-weight: 800;
+            transform: rotate(-10deg);
+            pointer-events: none;
+            opacity: 0.85;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* Footer watermark */
+        .doc-footer {
+            margin-top: 24px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #94a3b8;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 9999;
+            display: none;
+        }
+
+        /* Print Media Styles */
+        @media print {
+        body { background: #ffffff !important; }
+            body {
+                background: #ffffff;
+                padding: 0;
+            }
+            .action-bar, .toast, .add-row-bar, .row-action-col {
+                display: none !important;
+            }
+            .sheet {
+                box-shadow: none;
+                border: none;
+                padding: 8mm 10mm;
+                max-width: 100%;
+            }
+            .editable {
+                border: none !important;
+                background: transparent !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+        }
+    </style>
+</head>
+<body class="is-editing">
+
+    <!-- Top Action Bar (Hidden when printing) -->
+    <div class="action-bar">
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-weight:700; color:#1e293b;">📄 正式需求報價單</span>
+            <span style="font-size:12px; color:#64748b;">單號：<span class="val-ticket-id num-font">REQ-1000</span></span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnEditToggle" class="action-btn btn-edit-toggle active" onclick="toggleEditMode()">
+                ✏️ 編輯模式 (已啟用)
+            </button>
+            <button type="button" class="action-btn btn-save" onclick="saveQuotation()">
+                💾 儲存報價草稿
+            </button>
+            <button type="button" class="action-btn btn-print" onclick="printQuotation()">
+                🖨️ 列印 / 另存為 PDF
+            </button>
+            <button type="button" class="action-btn btn-secondary" onclick="navigator.clipboard.writeText(window.location.href); showToast('🔗 單據連結已複製至剪貼簿！');">
+                🔗 複製連結
+            </button>
+            <a href="/admin.html" class="action-btn btn-secondary">
+                ↩️ 回後台
+            </a>
+        </div>
+    </div>
+
+    <!-- Printable Paper Sheet -->
+    <div class="sheet">
+        <!-- Header -->
+        <header class="sheet-header">
+            <div class="brand-logo-wrap">
+                <img src="/static/img_crawled/fapo_logo.png" alt="法寶實業 Logo" class="brand-logo" onerror="this.style.display='none'">
+                <div>
+                    <h1 class="brand-title">法寶實業有限公司</h1>
+                    <div class="brand-en">FAPO ENTERPRISE CO., LTD.</div>
+                </div>
+            </div>
+            <div class="company-meta">
+                <div>統一編號：23891042</div>
+                <div>服務據點：台北總部 · 龜山倉儲中心 · 台中機械廠 · 台南物流</div>
+                <div>電話：(02) 2992-8888 · 傳真：(02) 2992-8899</div>
+                <div>網址：https://www.fapolu.com.tw · Email：service@fapolu.com.tw</div>
+            </div>
+        </header>
+
+        <!-- Document Title -->
+        <div class="doc-title-row">
+            <div class="doc-title">產 品 需 求 報 價 單</div>
+            <div class="doc-subtitle">Commercial Product Quotation & Specification</div>
+        </div>
+
+        <!-- 2-Column Meta Grid -->
+        <div class="info-grid">
+            <!-- Client Info -->
+            <div class="info-card">
+                <div class="info-card-title">客戶資料 / Client Information</div>
+                <div class="info-row">
+                    <span class="info-label">客戶寶號：</span>
+                    <span class="info-val val-company editable" contenteditable="true" style="font-weight:700;">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">統一編號：</span>
+                    <span class="info-val val-tax-id num-font editable" contenteditable="true">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">聯絡人員：</span>
+                    <span class="info-val val-person editable" contenteditable="true">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">聯絡電話：</span>
+                    <span class="info-val num-font val-phone editable" contenteditable="true">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">電子郵件：</span>
+                    <span class="info-val num-font val-email editable" contenteditable="true">—</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">送達廠區：</span>
+                    <span class="info-val val-branch editable" contenteditable="true">全台配送 / 依約定</span>
+                </div>
+            </div>
+
+            <!-- Quotation Meta -->
+            <div class="info-card">
+                <div class="info-card-title">單據資訊 / Quotation Details</div>
+                <div class="info-row">
+                    <span class="info-label">報價單號：</span>
+                    <span class="info-val highlight val-ticket-id editable" contenteditable="true">REQ-1000</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">報價日期：</span>
+                    <span class="info-val num-font val-date editable" contenteditable="true">2026-11-27</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">有效期限：</span>
+                    <span class="info-val val-validity editable" contenteditable="true">30 天（遇國際原物料劇烈變動時另議）</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">付款條件：</span>
+                    <span class="info-val val-payment editable" contenteditable="true">月結 30 天 / 電匯或支票</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">承辦窗口：</span>
+                    <span class="info-val val-handler editable" contenteditable="true">法寶實業 專案業務工程組</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">單據狀態：</span>
+                    <span class="info-val val-status" style="color:#059669; font-weight:700;">正式報價單</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th style="width: 42px;" class="text-center">項次</th>
+                    <th>品名材料規格 / 型號說明</th>
+                    <th style="width: 110px;">材質合金牌號</th>
+                    <th style="width: 80px;" class="text-center">數量/單位</th>
+                    <th style="width: 90px;" class="text-right">單價(NT$)</th>
+                    <th style="width: 100px;" class="text-right">小計金額</th>
+                    <th style="width: 130px;">加工與表面需求</th>
+                    <th class="row-action-col">操作</th>
+                </tr>
+            </thead>
+            <tbody id="quoteItemsBody">
+                <!-- Dynamically populated rows -->
+            </tbody>
+        </table>
+
+        <!-- Add Row Button in Edit Mode -->
+        <div class="add-row-bar">
+            <button type="button" class="btn-add-row" onclick="addQuoteRow()">
+                ➕ 新增報價材料品項
+            </button>
+        </div>
+
+        <!-- Summary Totals -->
+        <div class="summary-wrap">
+            <table class="summary-table">
+                <tr>
+                    <td style="color:#64748b; font-weight:600;">合計金額 (未稅)：</td>
+                    <td class="text-right num-font" id="valSubtotal">NT$ 0</td>
+                </tr>
+                <tr>
+                    <td style="color:#64748b; font-weight:600;">營業稅 (5% 外加)：</td>
+                    <td class="text-right num-font" id="valTax">NT$ 0</td>
+                </tr>
+                <tr>
+                    <td style="font-weight:800;">總計新台幣 (含稅)：</td>
+                    <td class="text-right num-font" id="valGrandTotal" style="font-weight:800; color:#a83327;">NT$ 0</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Terms and Notes -->
+        <div class="terms-box">
+            <div class="terms-title">
+                <span>📌 品質保證與交易條款說明 (Standard Terms & Warranty)：</span>
+            </div>
+            <ol class="terms-list editable" contenteditable="true" id="valTerms">
+                <li><strong>材質保證</strong>：本公司供應之所有鋁合金平板、圓棒、無縫管皆符合 ASTM / JIS 工業標準，出貨皆為原廠正規工業規格。</li>
+                <li><strong>加工公差</strong>：精密切割尺寸公差依據國際標準 ISO 2768-m 執行；若需高精密雙面平銑，厚度公差可達 ±0.05mm 範圍。</li>
+                <li><strong>表面保護</strong>：材料出廠均覆蓋耐候抗刮保護膜（PE 藍膜或光纖雷射膜），確保運送與 CNC 上夾時無擦刮傷。</li>
+                <li><strong>交期及配送</strong>：標準在庫規格 1~2 工作天發貨；客製精密裁切與表面陽極處理工藝約需 3~5 工作天。全台配送至指定廠區。</li>
+            </ol>
+        </div>
+
+        <!-- Signatures & Official Stamp -->
+        <div class="sign-grid">
+            <div class="sign-box">
+                <div class="sign-title">發行單位 / ISSUED BY</div>
+                <div style="font-size:12px; font-weight:700; color:#1e293b;">法寶實業有限公司 業務技術部</div>
+                <div style="font-size:11px; color:#64748b; margin-top:2px;">承辦人員：<span class="val-handler-sign">陳冠宏（專案工程師）</span></div>
+                <div style="font-size:11px; color:#64748b;">開立日期：<span class="val-sign-date">2026-11-27</span></div>
+                
+                <!-- Digital Stamp Mockup -->
+                <div class="stamp-mark">
+                    <span>法寶實業</span>
+                    <span style="font-size:8px;">★ 專用章 ★</span>
+                    <span style="font-size:7px;">FAPO ENT.</span>
+                </div>
+            </div>
+
+            <div class="sign-box">
+                <div class="sign-title">客戶確認核准回簽 / CLIENT CONFIRMATION</div>
+                <div style="font-size:11px; color:#64748b; margin-bottom: 24px;">
+                    請於上方核對規格與數量無誤後，簽章回傳或以電子郵件確認：
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; font-size:11px; color:#334155; border-top:1px dashed #cbd5e1; padding-top:6px;">
+                    <span>授權代表人簽章：___________________</span>
+                    <span>日期：____年____月____日</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Watermark Footer -->
+        <footer class="doc-footer">
+            <span>FAPO ENTERPRISE CO., LTD. · PRECISION ALUMINUM SUPPLY CHAIN</span>
+            <span>DOCUMENT REF: <span class="val-ticket-id">REQ-1000</span> · GENERATED: <span class="val-date">2026-11-27</span></span>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+    let isEditMode = true;
+    let quoteItems = [];
+    let currentTicketId = '';
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function toggleEditMode() {
+        isEditMode = !isEditMode;
+        const btn = document.getElementById('btnEditToggle');
+        if (isEditMode) {
+            document.body.classList.add('is-editing');
+            btn.classList.add('active');
+            btn.innerHTML = '✏️ 編輯模式 (已啟用)';
+            document.querySelectorAll('.editable').forEach(el => el.setAttribute('contenteditable', 'true'));
+            showToast('已切換為【自由編輯模式】，點擊文字或表格欄位即可直接修改！');
+        } else {
+            document.body.classList.remove('is-editing');
+            btn.classList.remove('active');
+            btn.innerHTML = '👁️ 預覽模式 (點擊編輯)';
+            document.querySelectorAll('.editable').forEach(el => el.setAttribute('contenteditable', 'false'));
+            showToast('已切換為【正式預覽模式】，格式已收整為正式公文輸出樣式。');
+        }
+    }
+
+    function printQuotation() {
+        if (isEditMode) {
+            toggleEditMode();
+        }
+        window.print();
+    }
+
+    function calculateTotals() {
+        let subtotal = 0;
+        document.querySelectorAll('#quoteItemsBody tr').forEach(tr => {
+            const qtyStr = tr.querySelector('.row-qty')?.innerText.trim() || '1';
+            const priceStr = tr.querySelector('.row-price')?.innerText.trim().replace(/[^0-9.]/g, '') || '0';
+            const qty = parseFloat(qtyStr) || 1;
+            const price = parseFloat(priceStr) || 0;
+            const amount = Math.round(qty * price);
+            subtotal += amount;
+            const amtEl = tr.querySelector('.row-amount');
+            if (amtEl) amtEl.innerText = amount > 0 ? '$' + amount.toLocaleString() : '—';
+        });
+
+        const tax = Math.round(subtotal * 0.05);
+        const grandTotal = subtotal + tax;
+
+        document.getElementById('valSubtotal').innerText = 'NT$ ' + subtotal.toLocaleString();
+        document.getElementById('valTax').innerText = 'NT$ ' + tax.toLocaleString();
+        document.getElementById('valGrandTotal').innerText = 'NT$ ' + grandTotal.toLocaleString();
+    }
+
+    function renderQuoteTable() {
+        const tbody = document.getElementById('quoteItemsBody');
+        tbody.replaceChildren();
+
+        if (!quoteItems || quoteItems.length === 0) {
+            quoteItems = [{
+                desc: '客製鋁合金精密切割料',
+                alloy: '6061-T651',
+                qty: '1',
+                unit: '件',
+                price: '0',
+                machining: '精密切割 / PE膜保護'
+            }];
+        }
+
+        quoteItems.forEach((item, idx) => {
+            const tr = document.createElement('tr');
+            const num = (idx + 1).toString().padStart(2, '0');
+            const qty = parseFloat(item.qty) || 1;
+            const price = parseFloat(item.price) || 0;
+            const amount = Math.round(qty * price);
+
+            tr.innerHTML = `
+                <td class="text-center num-font">${num}</td>
+                <td><div class="editable row-desc" contenteditable="${isEditMode}">${escapeHtml(item.desc || '')}</div></td>
+                <td><div class="editable row-alloy" contenteditable="${isEditMode}">${escapeHtml(item.alloy || 'AL 系列')}</div></td>
+                <td class="text-center"><span class="editable num-font row-qty" contenteditable="${isEditMode}">${escapeHtml(item.qty || '1')}</span> <span class="editable row-unit" contenteditable="${isEditMode}">${escapeHtml(item.unit || '件')}</span></td>
+                <td class="text-right num-font"><span class="editable row-price" contenteditable="${isEditMode}">${price > 0 ? price : '0'}</span></td>
+                <td class="text-right num-font row-amount" style="font-weight:700;">${amount > 0 ? '$' + amount.toLocaleString() : '—'}</td>
+                <td><div class="editable row-machining" contenteditable="${isEditMode}">${escapeHtml(item.machining || '裁切/保護膜')}</div></td>
+                <td class="row-action-col"><button type="button" class="btn-del-row" onclick="deleteQuoteRow(${idx})">🗑️</button></td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+
+        // Attach input listeners for live calculation
+        tbody.querySelectorAll('.row-qty, .row-price').forEach(el => {
+            el.addEventListener('input', calculateTotals);
+        });
+
+        calculateTotals();
+    }
+
+    function addQuoteRow() {
+        quoteItems.push({
+            desc: '規格鋁材 / 加工件',
+            alloy: '7075-T6',
+            qty: '1',
+            unit: '片',
+            price: '0',
+            machining: '精密切割'
+        });
+        renderQuoteTable();
+    }
+
+    function deleteQuoteRow(idx) {
+        if (quoteItems.length <= 1) {
+            showToast('至少需保留一項報價品項！');
+            return;
+        }
+        quoteItems.splice(idx, 1);
+        renderQuoteTable();
+    }
+
+    function escapeHtml(str) {
+        return (str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+    }
+
+    function applyInquiryData(d) {
+        if (!d) return;
+        currentTicketId = d.id || currentTicketId;
+        if (d.id) {
+            document.querySelectorAll('.val-ticket-id').forEach(el => el.textContent = d.id);
+            document.title = '產品需求報價單 - ' + d.id + ' - 法寶實業有限公司';
+        }
+        if (d.companyName || d.company) document.querySelectorAll('.val-company').forEach(el => el.textContent = d.companyName || d.company);
+        if (d.taxId) document.querySelectorAll('.val-tax-id').forEach(el => el.textContent = d.taxId);
+        if (d.contactPerson || d.name) document.querySelectorAll('.val-person').forEach(el => el.textContent = d.contactPerson || d.name);
+        if (d.contactPhone || d.phone) document.querySelectorAll('.val-phone').forEach(el => el.textContent = d.contactPhone || d.phone);
+        if (d.contactEmail || d.email) document.querySelectorAll('.val-email').forEach(el => el.textContent = d.contactEmail || d.email);
+        if (d.branch) document.querySelectorAll('.val-branch').forEach(el => el.textContent = d.branch);
+        if (d.timestamp) {
+            const dt = d.timestamp.split(' ')[0];
+            document.querySelectorAll('.val-date').forEach(el => el.textContent = dt);
+            document.querySelectorAll('.val-sign-date').forEach(el => el.textContent = dt);
+        }
+
+        // Custom saved quote data if any
+        if (d.quoteItems && Array.isArray(d.quoteItems) && d.quoteItems.length > 0) {
+            quoteItems = d.quoteItems;
+        } else {
+            // Build initial item from inquiry
+            const mat = d.inquiryMaterial || d.product || '客製鋁合金規格精密切割料';
+            const msg = d.inquiryMessage || d.message || '';
+            let alloy = 'AL 鋁合金';
+            if (/6061/i.test(mat + msg)) alloy = '6061-T651';
+            else if (/7075/i.test(mat + msg)) alloy = '7075-T6';
+            else if (/5052/i.test(mat + msg)) alloy = '5052-H32';
+            else if (/2024/i.test(mat + msg)) alloy = '2024-T351';
+            else if (/1070|1050/i.test(mat + msg)) alloy = '1070 純鋁';
+
+            quoteItems = [{
+                desc: mat,
+                alloy: alloy,
+                qty: d.quantity || '1',
+                unit: '件',
+                price: d.quotePrice || '0',
+                machining: '精密切割 / 表面保護膜'
+            }];
+        }
+
+        if (d.quoteValidity) document.querySelectorAll('.val-validity').forEach(el => el.textContent = d.quoteValidity);
+        if (d.quotePayment) document.querySelectorAll('.val-payment').forEach(el => el.textContent = d.quotePayment);
+        if (d.quoteHandler) {
+            document.querySelectorAll('.val-handler').forEach(el => el.textContent = d.quoteHandler);
+            document.querySelectorAll('.val-handler-sign').forEach(el => el.textContent = d.quoteHandler);
+        }
+
+        renderQuoteTable();
+    }
+
+    async function saveQuotation() {
+        // Collect current data
+        const rows = [];
+        document.querySelectorAll('#quoteItemsBody tr').forEach(tr => {
+            rows.push({
+                desc: tr.querySelector('.row-desc')?.innerText.trim() || '',
+                alloy: tr.querySelector('.row-alloy')?.innerText.trim() || '',
+                qty: tr.querySelector('.row-qty')?.innerText.trim() || '1',
+                unit: tr.querySelector('.row-unit')?.innerText.trim() || '件',
+                price: tr.querySelector('.row-price')?.innerText.trim() || '0',
+                machining: tr.querySelector('.row-machining')?.innerText.trim() || ''
+            });
+        });
+
+        const quotePayload = {
+            id: currentTicketId,
+            companyName: document.querySelector('.val-company')?.innerText.trim() || '',
+            taxId: document.querySelector('.val-tax-id')?.innerText.trim() || '',
+            contactPerson: document.querySelector('.val-person')?.innerText.trim() || '',
+            contactPhone: document.querySelector('.val-phone')?.innerText.trim() || '',
+            contactEmail: document.querySelector('.val-email')?.innerText.trim() || '',
+            branch: document.querySelector('.val-branch')?.innerText.trim() || '',
+            quoteValidity: document.querySelector('.val-validity')?.innerText.trim() || '',
+            quotePayment: document.querySelector('.val-payment')?.innerText.trim() || '',
+            quoteHandler: document.querySelector('.val-handler')?.innerText.trim() || '',
+            quoteItems: rows,
+            subtotal: document.getElementById('valSubtotal')?.innerText.trim() || '',
+            tax: document.getElementById('valTax')?.innerText.trim() || '',
+            grandTotal: document.getElementById('valGrandTotal')?.innerText.trim() || '',
+            terms: document.getElementById('valTerms')?.innerHTML || ''
+        };
+
+        // 1. Save to sessionStorage
+        try {
+            sessionStorage.setItem('inquiry_' + currentTicketId, JSON.stringify(quotePayload));
+            sessionStorage.setItem('current_inquiry', JSON.stringify(quotePayload));
+            localStorage.setItem('quote_draft_' + currentTicketId, JSON.stringify(quotePayload));
+        } catch(e) {}
+
+        // 2. Save to server backend
+        try {
+            const res = await fetch('/api/inquiries/' + encodeURIComponent(currentTicketId), {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    status: 'quoting',
+                    quoteData: quotePayload
+                })
+            });
+            if (res.ok) {
+                showToast('✅ 報價單草稿與金額已成功儲存至伺服器！');
+            } else {
+                showToast('💾 報價單已儲存至瀏覽器本地快取！');
+            }
+        } catch(e) {
+            showToast('💾 報價單已儲存至本機快取！');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const params = new URLSearchParams(window.location.search);
+        let ticketId = params.get('id') || params.get('item') || '';
+        if (!ticketId) {
+            const parts = window.location.pathname.split('/').filter(Boolean);
+            const lastPart = parts[parts.length - 1];
+            if (lastPart && lastPart !== 'quotation.html' && lastPart !== 'quotation') {
+                ticketId = decodeURIComponent(lastPart);
+            }
+        }
+        currentTicketId = ticketId || 'REQ-1000';
+
+        // 1. Check local draft
+        let saved = null;
+        try {
+            const localDraft = localStorage.getItem('quote_draft_' + currentTicketId);
+            if (localDraft) saved = JSON.parse(localDraft);
+            if (!saved) {
+                const sItem = sessionStorage.getItem('inquiry_' + currentTicketId) || sessionStorage.getItem('current_inquiry');
+                if (sItem) saved = JSON.parse(sItem);
+            }
+        } catch(e) {}
+
+        if (saved && saved.companyName) {
+            applyInquiryData(saved);
+        }
+
+        // 2. Fetch from API
+        if (currentTicketId) {
+            fetch('/api/inquiries/' + encodeURIComponent(currentTicketId))
+                .then(r => r.json())
+                .then(apiData => {
+                    if (apiData && apiData.id) {
+                        // If we have saved draft, merge
+                        if (saved && saved.quoteItems) {
+                            apiData.quoteItems = saved.quoteItems;
+                        }
+                        applyInquiryData(apiData);
+                    }
+                })
+                .catch(() => {
+                    if (!saved) renderQuoteTable();
+                });
+        } else {
+            renderQuoteTable();
+        }
+    });
+    </script>
+
+</body>
+</html>

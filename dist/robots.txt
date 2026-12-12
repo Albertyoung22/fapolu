@@ -22,5 +22,6 @@ Disallow: /yangtech_admin.html
 Disallow: /api/
 Disallow: /data/
 Disallow: /download/
+Disallow: /old/
 
 Sitemap: https://www.fapolu.com.tw/sitemap.xml
