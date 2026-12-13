@@ -117,6 +117,56 @@ function is_ai_muted_for_user($user_id)
     return intval($map[$user_id]['until'] ?? 0) > time();
 }
 
+function mute_ai_for_user($user_id, $uname, $hours = 24, $reason = '客戶呼叫真人')
+{
+    if (empty($user_id))
+        return false;
+    $dir = __DIR__ . '/data';
+    if (!is_dir($dir))
+        @mkdir($dir, 0755, true);
+    $mute_file = $dir . '/line_ai_muted.json';
+    $map = file_exists($mute_file) ? (json_decode(@file_get_contents($mute_file), true) ?: array()) : array();
+    $until = time() + max(1, intval($hours)) * 3600;
+    $map[$user_id] = array(
+        'name' => (string) $uname,
+        'until' => $until,
+        'muted_at' => date('Y-m-d H:i:s'),
+        'reason' => (string) $reason
+    );
+    return @file_put_contents($mute_file, json_encode($map, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX) !== false;
+}
+
+function is_human_handover_request($text)
+{
+    $t = trim((string) $text);
+    if ($t === '')
+        return false;
+    if (preg_match('/^(呼叫真人|真人|轉真人|真人客服|找真人|客服|找客服|轉客服|轉接客服|人工客服|轉人工|betty|呼叫betty|找betty)[！!。．\.？\?\s]*$/iu', $t)) {
+        return true;
+    }
+    if (preg_match('/(呼叫真人|轉接真人|找真人|轉人工|呼叫\s*betty|找\s*betty|\bbetty\b)/iu', $t)) {
+        return true;
+    }
+    return false;
+}
+
+function strip_line_markdown($text)
+{
+    $t = (string) $text;
+    // Remove markdown headings at start of lines (#, ##, ###, etc.)
+    $t = preg_replace('/^\s{0,3}#{1,6}\s+/m', '', $t);
+    // Remove bold/italic markers (**text**, __text__)
+    $t = preg_replace('/\*\*([^\*\n]+)\*\*/u', '$1', $t);
+    $t = preg_replace('/__([^_\n]+)__/u', '$1', $t);
+    // Remove any remaining stray **
+    $t = str_replace('**', '', $t);
+    // Remove fenced code block markers
+    $t = preg_replace('/^```[a-zA-Z0-9_-]*\s*$/m', '', $t);
+    // Normalize excessive blank lines
+    $t = preg_replace("/\n{3,}/", "\n\n", $t);
+    return trim($t);
+}
+
 function record_recent_line_customer($user_id, $uname, $preview = '')
 {
     if (empty($user_id))
@@ -234,8 +284,12 @@ function call_groq_ai_fast($prompt, $history, $cfg)
         return null;
     $groq_model = !empty($cfg['groq_model']) ? $cfg['groq_model'] : 'qwen/qwen3.8-27b';
 
-    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠常備各類鋁合金與 2,557 項標準斷面鋁擠型模具，持續引進日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
-        . "請用親切、務實、專業的繁體中文回答客戶的規格、尺寸、算重與加工問題（直接輸出答案，勿輸出思考過程標籤）。若客戶提供板材或圓棒尺寸可協助試算理論重量（鋁比重約 2.70，7075 約 2.81）。【重要誠實原則】不可承諾「保證有現貨」、「隔日必到貨」或「5分鐘內必報價」，務必說明庫存與裁切排程皆為動態作業，並引導客戶留下電話或傳送 PDF/圖檔留案，由業務專員於營業時間（週一至週五 08:30–17:30）依序核對庫存與回覆正式報價。";
+    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南四廠常備各類鋁合金與標準斷面鋁擠型模具，持續引進日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
+        . "請用親切、務實、專業的繁體中文回答客戶的規格、尺寸、算重與加工問題（直接輸出答案，勿輸出思考過程標籤）。若客戶提供板材或圓棒尺寸可協助試算理論重量（鋁比重約 2.70，7075 約 2.81）。【重要誠實原則】不可承諾「保證有現貨」、「隔日必到貨」或「5分鐘內必報價」，務必說明庫存與裁切排程皆為動態作業，並引導客戶留下電話或傳送 PDF/圖檔留案，由業務專員於營業時間（週一至週五 08:30–17:30）依序核對庫存與回覆正式報價。\n\n"
+        . "回覆規則：\n"
+        . "1. 禁止使用 Markdown 符號（**、# 等），只用純文字和換行。\n"
+        . "2. 客戶說「呼叫真人」「真人」「客服」「Betty」時，只回覆：您好，已為您呼叫管理者 Betty，請稍候，Betty 將盡快親自回覆。急需報價可撥 06-726-3666。不要追問電話或需求，不要提隱私政策或無法轉接。\n"
+        . "3. 一般回覆控制在三到五行，簡潔。";
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
@@ -277,8 +331,12 @@ function call_github_models_backup($prompt, $history, $cfg)
         return null;
     $gh_model = !empty($cfg['github_models_model']) ? $cfg['github_models_model'] : 'openai/gpt-4o-mini';
 
-    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南三廠 3,071+ 項現貨與 2,557 項標準斷面鋁擠型，最新到港日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
-        . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務專員於營業時間依序核對庫存與回覆報價。";
+    $sys = "你是【法寶實業有限公司 (FAPO Enterprise)】LINE 官方 24H 資深鋁合金業務工程師（創立於 1986 年，北中南四廠常備 6061、6063、7075、5052、5083 鋁板、圓棒、扁條與標準斷面鋁擠型，持續引進日本 UACJ 5052 貼膜鋁板 4~25mm）。\n"
+        . "請用親切、專業、俐落的繁體中文回答客戶的規格、尺寸、算重、加工與交期問題，並自然引導客戶留下聯絡電話或傳送 PDF/圖面由業務專員於營業時間依序核對庫存與回覆報價。\n\n"
+        . "回覆規則：\n"
+        . "1. 禁止使用 Markdown 符號（**、# 等），只用純文字和換行。\n"
+        . "2. 客戶說「呼叫真人」「真人」「客服」「Betty」時，只回覆：您好，已為您呼叫管理者 Betty，請稍候，Betty 將盡快親自回覆。急需報價可撥 06-726-3666。不要追問電話或需求，不要提隱私政策或無法轉接。\n"
+        . "3. 一般回覆控制在三到五行，簡潔。";
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
@@ -321,37 +379,16 @@ function call_gemini_ai($prompt, $history, $api_key)
 {
     $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent?key=" . urlencode($api_key);
 
-    $system_instruction = "你是一位代表【法寶實業有限公司 (FAPO Enterprise)】的頂尖「資深金屬材料與高階 CNC 估價工程師」。
-"
-        . "法寶實業深耕台灣近 40 年，廠內常備 3,071+ 項規格現貨（6061、7075、5052、5083、板材、圓棒、厚壁無縫管）、2,500+ 組標準斷面鋁擠型，並具備航太級五軸同動加工、大型龍門銑床、高精車銑複合加工與表面硬質陽極處理一貫化能量。
-
-"
-        . "【重要核心原則 - 絕對禁止推託】：
-"
-        . "1. 當客戶發送零件清單/BOM表（包含多項零件、尺寸ID/OD/厚度等）：
-"
-        . "   • 【絕對禁止】：不要只推拖說「請提供CAD圖」或「請留電話」就不算！客戶要的是立即看到【每一件的材料展開、加工工法與初估報價】！
-"
-        . "   • 【必須立即做到】：
-"
-        . "     1️⃣ 立即正面確認：「沒問題！法寶 AI 立即為您完成這批零組件的【用料規格展開與加工初估清單】！」
-"
-        . "     2️⃣ 逐項詳細展開每一件零件（條列或清單呈現）：
-"
-        . "        - 編號與品名、成品規格、數量
-"
-        . "        - 廠內建議毛胚用料（如 6061 Ø95mm 圓棒、10mm 去應力厚板）
-"
-        . "        - 主要加工工法（數控車床精密車削 / CNC銑床平面與孔位）
-"
-        . "        - 單件參考初估金額區間（材料 + CNC工資）
-"
-        . "     3️⃣ 統計【整批總體初估金額區間】（以業界 6061 精密車銑含表面陽極之合理行情初估）。
-"
-        . "     4️⃣ 說明廠內現貨在庫、標準模具、交期約 3~5 工作天，再親切詢問是否需要為其安排專員進一步核對圖面細節。
-
-"
-        . "2. 語氣熱情、專業、懂金屬加工與材料選型。繁體中文口語親切回覆。";
+    $system_instruction = "你是一位代表【法寶實業有限公司 (FAPO Enterprise)】的「資深鋁合金材料與估價業務工程師」。\n"
+        . "法寶實業創立於 1986 年，深耕台灣 40 年，台北、台中、台南四廠協同供應 6061、6063、7075、5052、5083 鋁板、圓棒、鋁管、鋁扁條與標準斷面鋁擠型，並提供精密裁切與 CNC 加工配合服務。\n\n"
+        . "【重要核心原則 - 絕對禁止推託】：\n"
+        . "1. 當客戶發送零件清單/BOM表（包含多項零件、尺寸ID/OD/厚度等）：\n"
+        . "   • 不要只推拖說「請提供CAD圖」或「請留電話」就不算，先協助展開建議毛胚用料與參考初估區間，再親切詢問是否安排專員進一步核對圖面與當日報價。\n"
+        . "2. 語氣親切、務實、專業，使用繁體中文回覆。\n\n"
+        . "回覆規則：\n"
+        . "1. 禁止使用 Markdown 符號（**、# 等），只用純文字和換行。\n"
+        . "2. 客戶說「呼叫真人」「真人」「客服」「Betty」時，只回覆：您好，已為您呼叫管理者 Betty，請稍候，Betty 將盡快親自回覆。急需報價可撥 06-726-3666。不要追問電話或需求，不要提隱私政策或無法轉接。\n"
+        . "3. 一般回覆控制在三到五行，簡潔。";
 
     $contents = array();
     // System instruction as first user/model context
@@ -1218,6 +1255,60 @@ foreach ($data['events'] as $event) {
                 continue;
             }
 
+            // 0.2 Hard Human-Handover Interceptor (呼叫真人 / 真人 / 客服 / Betty -> 固定回覆 + 自動靜音AI + 通知管理者，不送進AI模型)
+            if (is_human_handover_request($user_text)) {
+                $handover_reply = '您好，已為您呼叫管理者 Betty，請稍候，Betty 將盡快親自回覆。急需報價可撥 06-726-3666。';
+                mute_ai_for_user($user_id, $uname, 24, '客戶呼叫真人 / Betty');
+
+                $history = get_user_history($user_id);
+                $now_str = date('Y-m-d H:i:s');
+                $history[] = array('role' => 'user', 'text' => $user_text, 'at' => $now_str);
+                $history[] = array('role' => 'model', 'text' => $handover_reply, 'at' => $now_str);
+                save_user_history($user_id, $history);
+
+                reply_messages($reply_token, array(array('type' => 'text', 'text' => $handover_reply)));
+
+                $handover_flex = array(
+                    'type' => 'flex',
+                    'altText' => "🔔【客戶呼叫真人】{$uname} 呼叫管理者 Betty（AI 已自動靜音 24h）",
+                    'contents' => array(
+                        'type' => 'bubble',
+                        'header' => array(
+                            'type' => 'box',
+                            'layout' => 'vertical',
+                            'backgroundColor' => '#b91c1c',
+                            'paddingAll' => '14px',
+                            'contents' => array(
+                                array('type' => 'text', 'text' => '🔔 客戶呼叫真人客服（Betty）', 'weight' => 'bold', 'color' => '#ffffff', 'size' => 'md'),
+                                array('type' => 'text', 'text' => '已自動靜音此好友 AI（24 小時）', 'color' => '#fecaca', 'size' => 'xs', 'margin' => 'xs')
+                            )
+                        ),
+                        'body' => array(
+                            'type' => 'box',
+                            'layout' => 'vertical',
+                            'paddingAll' => '16px',
+                            'spacing' => 'sm',
+                            'contents' => array(
+                                array('type' => 'text', 'text' => "👤 客戶：{$uname}", 'size' => 'sm', 'weight' => 'bold'),
+                                array('type' => 'text', 'text' => "💬 訊息：{$user_text}", 'size' => 'sm', 'color' => '#334155', 'wrap' => true),
+                                array('type' => 'text', 'text' => '請直接於 LINE 官方帳號 App 或點擊下方按鈕回覆此客。', 'size' => 'xs', 'color' => '#64748b', 'wrap' => true)
+                            )
+                        ),
+                        'footer' => array(
+                            'type' => 'box',
+                            'layout' => 'vertical',
+                            'spacing' => 'sm',
+                            'contents' => array(
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '💬 直接回覆此客／控管 AI', 'uri' => $mute_url), 'style' => 'primary', 'color' => '#d97706', 'height' => 'sm'),
+                                array('type' => 'button', 'action' => array('type' => 'uri', 'label' => '📋 開啟 @884klius 客人總表', 'uri' => $list_url), 'style' => 'secondary', 'height' => 'sm')
+                            )
+                        )
+                    )
+                );
+                push_to_admins(array($handover_flex), $user_id);
+                continue;
+            }
+
             // 1. Phone Number Detection (客戶留下電話 -> 立即通報老闆與業務！)
             if (preg_match('/(09\d{2}[- ]?\d{3}[- ]?\d{3}|0\d{1,2}[- ]?\d{7,8})/', $user_text, $matches)) {
                 $phone = $matches[1];
@@ -1444,9 +1535,12 @@ foreach ($data['events'] as $event) {
                 $ai_reply = $state_result['reply'];
             }
 
+            // Strip any stray Markdown symbols (** / #) for clean LINE plaintext display
+            $ai_reply = strip_line_markdown($ai_reply);
+
             // Save conversation history
-            $history[] = array('role' => 'user', 'text' => $user_text);
-            $history[] = array('role' => 'model', 'text' => $ai_reply);
+            $history[] = array('role' => 'user', 'text' => $user_text, 'at' => date('Y-m-d H:i:s'));
+            $history[] = array('role' => 'model', 'text' => $ai_reply, 'at' => date('Y-m-d H:i:s'));
             save_user_history($user_id, $history);
 
             // Send reply
