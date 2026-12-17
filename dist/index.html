@@ -367,11 +367,13 @@
             flex-shrink: 0;
         }
         .fapo-baby-img {
-            width: 136px;
+            width: 146px;
             height: auto;
+            border-radius: 18px;
+            border: 2px solid rgba(251, 191, 36, 0.55);
             position: relative;
             z-index: 2;
-            filter: drop-shadow(0 12px 16px rgba(21, 83, 152, 0.18));
+            filter: drop-shadow(0 10px 18px rgba(184, 51, 42, 0.18));
             transform-origin: 50% 88%;
             animation: fapoBabyFloat 3.4s ease-in-out infinite;
             will-change: transform;
@@ -920,7 +922,7 @@
                         <span class="fapo-baby-sparkle sp2" aria-hidden="true">✨</span>
                         <span class="fapo-baby-sparkle sp3" aria-hidden="true">✦</span>
                         <span class="fapo-baby-sparkle sp4" aria-hidden="true">🪷</span>
-                        <img src="/static/images/fapo_baby_mascot.png?v=2" alt="法寶實業佛教蓮花意象 CG 吉祥物法寶寶寶" class="fapo-baby-img" width="142" height="196">
+                        <img src="/static/gifs/fapo_baby_mascot.gif?v=1" alt="法寶實業佛教蓮花意象 CG 吉祥物法寶寶寶" class="fapo-baby-img" width="142" height="196">
                         <div class="fapo-baby-shadow" aria-hidden="true"></div>
                     </div>
                     <div class="fapo-baby-body">
@@ -7422,7 +7424,7 @@ function trackYtToastClick() {
         if (!f2Ready) return;
         frameToggle = !frameToggle;
         var src = frameToggle ? f2 : f1;
-        document.querySelectorAll('.fapo-baby-img, .fapo-cg-mini-buddy').forEach(function(el) {
+        document.querySelectorAll('.fapo-cg-mini-buddy').forEach(function(el) {
             el.src = src;
         });
     }, 680);
@@ -7604,111 +7606,23 @@ function trackYtToastClick() {
     }
 
     // ==========================================================================
-    // 方案 A：AI 圖生影片 (.mp4) 極速無縫循環播放系統（全瀏覽器＋SPA 換頁自動啟播）
+    // 全站 CG 全面升級為原生動畫 GIF（100% 跨裝置自動播放，免除瀏覽器影片自動播放限制）
     // ==========================================================================
-    var DEFAULT_CG_VIDEOS = [
-        'fapo_baby_mascot','cg_home_warehouse','cg_hakudo_precision',
-        'cg_hk_yh','cg_hk_highspec','cg_hk_ha','cg_hk_eco',
-        'cg_about_heritage','cg_network_taiwan','cg_products_showcase',
-        'cg_specs_cutting','cg_machining_cnc','cg_tech_metallurgy',
-        'cg_tech_iso','cg_tech_series','cg_physics_lab','cg_contact_delivery'
-    ];
-    var allLiveVideos = [];
-    function forcePlayVisibleVideos() {
-        allLiveVideos.forEach(function(v) {
-            if (v.offsetParent !== null) {
-                v.muted = true;
-                v.defaultMuted = true;
-                var p = v.play();
-                if (p && p.catch) p.catch(function() {});
-            } else {
-                try { v.pause(); } catch (_) {}
-            }
-        });
-    }
-    function mountCgVideos(list) {
-        if (!Array.isArray(list) || !list.length) return;
-        var set = {};
-        list.forEach(function(name) { set[String(name).replace(/\.mp4$/i, '')] = true; });
-        var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries) {
-            entries.forEach(function(en) {
-                if (en.isIntersecting) {
-                    en.target.muted = true;
-                    en.target.play().catch(function() {});
-                } else {
-                    try { en.target.pause(); } catch (_) {}
-                }
-            });
-        }, { threshold: 0.01 }) : null;
-
-        function makeVideo(src, poster, cls, maxH) {
-            var v = document.createElement('video');
-            v.className = cls;
-            v.src = src;
-            v.poster = poster;
-            v.autoplay = true;
-            v.loop = true;
-            v.muted = true;
-            v.defaultMuted = true;
-            v.playsInline = true;
-            v.preload = 'auto';
-            v.setAttribute('autoplay', '');
-            v.setAttribute('loop', '');
-            v.setAttribute('muted', '');
-            v.setAttribute('playsinline', '');
-            v.setAttribute('webkit-playsinline', '');
-            if (maxH) v.style.maxHeight = maxH;
-            v.addEventListener('canplay', function() {
-                if (v.offsetParent !== null) v.play().catch(function() {});
-            }, { once: true });
-            allLiveVideos.push(v);
-            return v;
-        }
-
-        if (set['fapo_baby_mascot']) {
-            var babyWrap = document.getElementById('fapoBabyAvatar');
-            var babyImg = babyWrap ? babyWrap.querySelector('.fapo-baby-img') : null;
-            if (babyWrap && babyImg && !babyWrap.querySelector('.fapo-baby-video')) {
-                var bv = makeVideo('/static/videos/fapo_baby_mascot.mp4?v=2', babyImg.src, 'fapo-baby-video', '');
-                babyImg.style.display = 'none';
-                babyWrap.insertBefore(bv, babyImg);
-                if (io) io.observe(bv);
-            }
-        }
-
-        document.querySelectorAll('.fapo-cg-anim-frame > img[src*="/static/images/"]').forEach(function(img) {
-            var m = (img.getAttribute('src') || '').match(/\/([^\/?#]+)\.(jpg|jpeg|png|webp)/i);
-            if (!m || !set[m[1]]) return;
-            var frame = img.parentElement;
-            if (!frame || frame.classList.contains('has-live-video')) return;
-            var v = makeVideo('/static/videos/' + m[1] + '.mp4?v=2', img.src, 'fapo-cg-video', img.style.maxHeight || '220px');
-            frame.classList.add('has-live-video');
-            frame.insertBefore(v, img);
-            var pill = frame.querySelector('.fapo-cg-live-pill');
-            if (pill) pill.innerHTML = '<span class="fapo-cg-live-dot"></span>▶ 5秒 CG 動畫影片';
-            if (io) io.observe(v);
-        });
-
-        forcePlayVisibleVideos();
-        setTimeout(forcePlayVisibleVideos, 350);
-    }
-
-    // Mount immediately with built-in list (0ms delay), then also sync manifest.json for any new MP4s
-    mountCgVideos(DEFAULT_CG_VIDEOS);
-    fetch('/static/videos/manifest.json?v=' + Date.now())
-        .then(function(r) { return r.ok ? r.json() : []; })
-        .then(mountCgVideos)
-        .catch(function() {});
-
-    // Re-trigger video playback whenever user switches SPA pages or taps screen
-    document.addEventListener('click', function() {
-        setTimeout(forcePlayVisibleVideos, 120);
-    }, { passive: true });
-    window.addEventListener('popstate', function() {
-        setTimeout(forcePlayVisibleVideos, 120);
-    });
-    document.addEventListener('visibilitychange', function() {
-        if (!document.hidden) forcePlayVisibleVideos();
+    var READY_GIFS = {
+        'cg_home_warehouse': 1, 'cg_hakudo_precision': 1, 'cg_hk_yh': 1,
+        'cg_hk_highspec': 1, 'cg_hk_ha': 1, 'cg_hk_eco': 1,
+        'cg_about_heritage': 1, 'cg_network_taiwan': 1, 'cg_products_showcase': 1,
+        'cg_specs_cutting': 1, 'cg_machining_cnc': 1, 'cg_tech_metallurgy': 1,
+        'cg_tech_iso': 1, 'cg_tech_series': 1, 'cg_physics_lab': 1,
+        'cg_contact_delivery': 1
+    };
+    document.querySelectorAll('.fapo-cg-anim-frame > img[src*="/static/images/"]').forEach(function(img) {
+        var m = (img.getAttribute('src') || '').match(/\/([^\/?#]+)\.(jpg|jpeg|png|webp)/i);
+        if (!m || !READY_GIFS[m[1]]) return;
+        img.src = '/static/gifs/' + m[1] + '.gif?v=1';
+        var frame = img.parentElement;
+        var pill = frame ? frame.querySelector('.fapo-cg-live-pill') : null;
+        if (pill) pill.innerHTML = '<span class="fapo-cg-live-dot"></span>GIF 動態動畫';
     });
 })();
 </script>
