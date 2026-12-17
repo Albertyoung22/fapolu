@@ -69,41 +69,7 @@
             border: 1px solid rgba(184, 51, 42, .18);
             box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
         }
-        .lab-cg-anim-box > img {
-            animation: labCgKenBurns 4.8s ease-in-out infinite;
-            will-change: transform;
-            transform-origin: 50% 60%;
-        }
-        .lab-cg-mini-buddy {
-            position: absolute;
-            right: 10px;
-            bottom: 4px;
-            width: 68px;
-            height: auto;
-            z-index: 4;
-            filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.3));
-            animation: labMiniBuddyBounce 2.2s ease-in-out infinite;
-        }
-        @keyframes labMiniBuddyBounce {
-            0%, 100% { transform: translateY(0) rotate(-3deg); }
-            50% { transform: translateY(-9px) rotate(4deg); }
-        }
-        .lab-cg-anim-box::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(115deg, transparent 22%, rgba(255, 250, 230, 0.42) 48%, transparent 74%);
-            transform: translateX(-135%) skewX(-18deg);
-            animation: labCgSheen 4.8s ease-in-out infinite;
-            pointer-events: none;
-        }
-        @keyframes labCgKenBurns {
-            0%, 100% { transform: scale(1.04) translate3d(0, 0, 0) rotate(-0.8deg); }
-            45% { transform: scale(1.10) translate3d(-1.4%, -2.0%, 0) rotate(1.0deg); }
-        }
-        @keyframes labCgSheen {
-            0%, 62%, 100% { transform: translateX(-135%) skewX(-18deg); }
-            84% { transform: translateX(155%) skewX(-18deg); }
+                    84% { transform: translateX(155%) skewX(-18deg); }
         }
     </style>
     <script type="application/ld+json">
@@ -173,8 +139,7 @@
         <!-- 物理互動實驗室可愛 CG 橫幅 -->
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:center;background:linear-gradient(135deg,#fff8eb 0%,#eef6ff 100%);border:1.5px solid rgba(184,51,42,.2);border-radius:18px;padding:16px 20px;margin:14px 0 18px 0;box-shadow:0 8px 22px rgba(21,83,152,.08);">
             <div class="lab-cg-anim-box">
-                <img src="/static/gifs/cg_physics_lab.gif?v=1" alt="法寶鋁合金六大物理互動實驗室 3D CG 插畫" style="width:100%;max-height:210px;object-fit:cover;display:block;">
-                <img src="/static/images/fapo_baby_mascot.png?v=3" alt="法寶寶寶互動動畫" class="lab-cg-mini-buddy" id="labMiniBuddy">
+                <img src="/static/images/cg_physics_lab.jpg" alt="法寶鋁合金六大物理互動實驗室 3D CG 插畫" style="width:100%;max-height:210px;object-fit:cover;display:block;">
             </div>
             <div>
                 <span style="display:inline-block;background:linear-gradient(135deg,#b8332a,#d97706);color:#fff;font-size:0.74rem;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px;">⚛️ FAPO INTERACTIVE PHYSICS LAB · 免費開放體驗</span>
@@ -677,18 +642,6 @@
         const nav = document.querySelector('.lab-standalone-nav');
         if (nav) nav.style.display = 'none';
     }
-    // Frame-swap animated FAPO Baby buddy + auto-upgrade cg_physics_lab.mp4 in lab banner
-    (function() {
-        const b = document.getElementById('labMiniBuddy');
-        if (b) {
-            const f1 = '/static/images/fapo_baby_mascot.png?v=3';
-            const f2 = '/static/images/fapo_baby_mascot_f2.png?v=3';
-            const pre = new Image(); pre.src = f2;
-            let t = false;
-            setInterval(() => { t = !t; b.src = t ? f2 : f1; }, 680);
-        }
-        // Animated cg_physics_lab.gif active directly
-    })();
     </script>
     <script src="/static/js/fapo_track.js?v=1.0" defer></script>
 </body>
