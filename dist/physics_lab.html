@@ -687,22 +687,7 @@
             let t = false;
             setInterval(() => { t = !t; b.src = t ? f2 : f1; }, 680);
         }
-        fetch('/static/videos/manifest.json?v=' + Date.now())
-            .then(r => r.ok ? r.json() : [])
-            .then(list => {
-                if (!Array.isArray(list) || list.indexOf('cg_physics_lab') === -1) return;
-                const box = document.querySelector('.lab-cg-anim-box');
-                const img = box ? box.querySelector('img[src*="cg_physics_lab"]') : null;
-                if (!box || !img) return;
-                const v = document.createElement('video');
-                v.src = '/static/videos/cg_physics_lab.mp4';
-                v.poster = img.src;
-                v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
-                v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-                v.style.cssText = 'width:100%;max-height:210px;object-fit:cover;display:block;';
-                img.style.display = 'none';
-                box.insertBefore(v, img);
-            }).catch(() => {});
+        // Animated cg_physics_lab.gif active directly
     })();
     </script>
     <script src="/static/js/fapo_track.js?v=1.0" defer></script>
