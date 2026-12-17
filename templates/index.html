@@ -6553,6 +6553,106 @@
     }
 }
 </style>
+<style id="fapo-cg-motion-style">
+    /* CG 動態舞台：讓插畫中的人物有呼吸、漂浮與鏡頭微動效果 */
+    .fapo-cg-motion-frame {
+        position: relative !important;
+        overflow: hidden !important;
+        isolation: isolate;
+        transform-style: preserve-3d;
+        transition: transform .28s ease, box-shadow .28s ease;
+    }
+    .fapo-cg-motion-frame:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(21, 83, 152, .2) !important;
+    }
+    .fapo-cg-motion-frame > img {
+        position: relative;
+        z-index: 1;
+        will-change: transform;
+        transform-origin: 50% 65%;
+        animation: fapoCgBreathing 5.4s ease-in-out infinite;
+    }
+    .fapo-cg-motion-frame > .fapo-cg-video {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: inherit;
+        object-fit: cover;
+        border-radius: inherit;
+    }
+    .fapo-cg-motion-frame.cg-motion-b > img { animation-name: fapoCgSway; animation-duration: 6.1s; }
+    .fapo-cg-motion-frame.cg-motion-c > img { animation-name: fapoCgFloat; animation-duration: 4.8s; }
+    .fapo-cg-motion-frame::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(115deg, transparent 25%, rgba(255, 250, 230, .42) 48%, transparent 70%);
+        transform: translateX(-135%) skewX(-18deg);
+        animation: fapoCgSheen 6.5s ease-in-out infinite;
+    }
+    .fapo-cg-motion-canvas {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    .fapo-cg-motion-badge {
+        position: absolute;
+        left: 10px;
+        bottom: 10px;
+        z-index: 4;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, .68);
+        color: #fef3c7;
+        font-size: .68rem;
+        font-weight: 800;
+        letter-spacing: .03em;
+        pointer-events: none;
+    }
+    .fapo-cg-motion-badge::before {
+        content: '';
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-right: 5px;
+        border-radius: 50%;
+        background: #fbbf24;
+        box-shadow: 0 0 7px #fbbf24;
+        animation: fapoCgPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes fapoCgBreathing {
+        0%, 100% { transform: scale(1.035) translate3d(0, 0, 0) rotate(-.45deg); }
+        38% { transform: scale(1.075, 1.09) translate3d(-1.1%, -1.4%, 0) rotate(.6deg); }
+        72% { transform: scale(1.06, 1.045) translate3d(1%, -.4%, 0) rotate(-.2deg); }
+    }
+    @keyframes fapoCgSway {
+        0%, 100% { transform: scale(1.045) translate3d(-.8%, .2%, 0) rotate(.55deg); }
+        45% { transform: scale(1.085, 1.065) translate3d(1.2%, -1.5%, 0) rotate(-.7deg); }
+        75% { transform: scale(1.055, 1.08) translate3d(0, -.5%, 0) rotate(.25deg); }
+    }
+    @keyframes fapoCgFloat {
+        0%, 100% { transform: scale(1.06, 1.04) translate3d(.7%, -.3%, 0) rotate(-.35deg); }
+        50% { transform: scale(1.035, 1.075) translate3d(-1.1%, -1.8%, 0) rotate(.8deg); }
+    }
+    @keyframes fapoCgSheen {
+        0%, 58%, 100% { transform: translateX(-135%) skewX(-18deg); }
+        82% { transform: translateX(155%) skewX(-18deg); }
+    }
+    @keyframes fapoCgPulse { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+        .fapo-cg-motion-frame > img,
+        .fapo-cg-motion-frame::after,
+        .fapo-cg-motion-badge::before { animation: none !important; }
+    }
+</style>
 
 <script>
 function showYangtechMiniToast() {
@@ -6661,6 +6761,110 @@ function trackYtToastClick() {
             }, 3000);
         }
     } catch(e) {}
+})();
+</script>
+<script>
+// 全站 CG 動態引擎：不改動原圖，將人物與場景做成輕量互動動畫。
+(function mountFapoCgMotion() {
+    var images = document.querySelectorAll('img[src*="/static/images/cg_"]');
+    if (!images.length) return;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var scenes = [];
+
+    images.forEach(function (img, index) {
+        var frame = img.parentElement;
+        if (!frame || frame.classList.contains('fapo-cg-motion-frame')) return;
+        frame.classList.add('fapo-cg-motion-frame', 'cg-motion-' + ['a', 'b', 'c'][index % 3]);
+        frame.setAttribute('data-cg-motion', '人物與場景動畫播放中');
+
+        var badge = document.createElement('span');
+        badge.className = 'fapo-cg-motion-badge';
+        badge.textContent = 'CG 動畫中';
+        badge.setAttribute('aria-hidden', 'true');
+        frame.appendChild(badge);
+
+        if (reduced) return;
+        var canvas = document.createElement('canvas');
+        canvas.className = 'fapo-cg-motion-canvas';
+        frame.appendChild(canvas);
+        var ctx = canvas.getContext('2d');
+        var particles = [];
+        for (var p = 0; p < 10; p++) {
+            particles.push({
+                x: Math.random(), y: .35 + Math.random() * .65,
+                speed: .00035 + Math.random() * .00045,
+                drift: Math.random() * Math.PI * 2,
+                size: 1.2 + Math.random() * 2.2
+            });
+        }
+        scenes.push({ frame: frame, canvas: canvas, ctx: ctx, particles: particles, tick: Math.random() * 100 });
+    });
+
+    if (!scenes.length) return;
+    function draw() {
+        scenes.forEach(function (scene) {
+            if (!scene.frame.offsetParent) return;
+            var rect = scene.frame.getBoundingClientRect();
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var width = Math.max(1, rect.width), height = Math.max(1, rect.height);
+            if (scene.canvas.width !== Math.round(width * dpr) || scene.canvas.height !== Math.round(height * dpr)) {
+                scene.canvas.width = Math.round(width * dpr);
+                scene.canvas.height = Math.round(height * dpr);
+                scene.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            scene.tick += 1;
+            scene.ctx.clearRect(0, 0, width, height);
+            scene.particles.forEach(function (particle, i) {
+                particle.y -= particle.speed * 16;
+                if (particle.y < -.05) { particle.y = 1.02; particle.x = Math.random(); }
+                var x = particle.x * width + Math.sin(scene.tick * .018 + particle.drift) * 5;
+                var y = particle.y * height;
+                var alpha = .22 + .3 * (Math.sin(scene.tick * .04 + i) + 1) / 2;
+                scene.ctx.fillStyle = 'rgba(255, 224, 102, ' + alpha.toFixed(2) + ')';
+                scene.ctx.beginPath();
+                scene.ctx.arc(x, y, particle.size, 0, Math.PI * 2);
+                scene.ctx.fill();
+            });
+        });
+        window.requestAnimationFrame(draw);
+    }
+    window.requestAnimationFrame(draw);
+})();
+</script>
+<script>
+// 將現有 CG poster 替換成真正的人物動畫 MP4。
+(function mountFapoCgVideos() {
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('img[src*="/static/images/cg_"]').forEach(function (img) {
+        var match = (img.getAttribute('src') || '').match(/\/([^\/?#]+)\.(?:jpg|jpeg|png|webp)/i);
+        if (!match) return;
+        var frame = img.parentElement;
+        if (!frame || frame.querySelector('.fapo-cg-video')) return;
+
+        var video = document.createElement('video');
+        video.className = 'fapo-cg-video';
+        video.src = '/static/videos/' + match[1] + '.mp4?v=1';
+        video.poster = img.currentSrc || img.src;
+        video.autoplay = !reduceMotion;
+        video.loop = true;
+        video.muted = true;
+        video.defaultMuted = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.setAttribute('aria-label', img.alt || 'CG 人物動畫');
+        video.addEventListener('error', function () {
+            video.remove();
+            img.style.display = '';
+        }, { once: true });
+        video.addEventListener('canplay', function () {
+            if (!reduceMotion) video.play().catch(function () {});
+        }, { once: true });
+
+        img.style.display = 'none';
+        frame.insertBefore(video, frame.firstChild);
+        var badge = frame.querySelector('.fapo-cg-motion-badge');
+        if (badge) badge.textContent = reduceMotion ? 'CG 影片' : 'CG 人物動畫';
+    });
 })();
 </script>
 </body>
