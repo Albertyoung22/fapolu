@@ -7604,61 +7604,112 @@ function trackYtToastClick() {
     }
 
     // ==========================================================================
-    // 方案 A：自動升級 AI 圖生影片 (.mp4) 無縫循環播放系統
-    // 只要 /static/videos/manifest.json 列出檔名（例如 "cg_hk_yh" 或 "fapo_baby_mascot"），
-    // 自動將對應 CG 切換為 <video autoplay loop muted playsinline>，並隨捲動智慧啟停
+    // 方案 A：AI 圖生影片 (.mp4) 極速無縫循環播放系統（全瀏覽器＋SPA 換頁自動啟播）
     // ==========================================================================
+    var DEFAULT_CG_VIDEOS = [
+        'fapo_baby_mascot','cg_home_warehouse','cg_hakudo_precision',
+        'cg_hk_yh','cg_hk_highspec','cg_hk_ha','cg_hk_eco',
+        'cg_about_heritage','cg_network_taiwan','cg_products_showcase',
+        'cg_specs_cutting','cg_machining_cnc','cg_tech_metallurgy',
+        'cg_tech_iso','cg_tech_series','cg_physics_lab','cg_contact_delivery'
+    ];
+    var allLiveVideos = [];
+    function forcePlayVisibleVideos() {
+        allLiveVideos.forEach(function(v) {
+            if (v.offsetParent !== null) {
+                v.muted = true;
+                v.defaultMuted = true;
+                var p = v.play();
+                if (p && p.catch) p.catch(function() {});
+            } else {
+                try { v.pause(); } catch (_) {}
+            }
+        });
+    }
+    function mountCgVideos(list) {
+        if (!Array.isArray(list) || !list.length) return;
+        var set = {};
+        list.forEach(function(name) { set[String(name).replace(/\.mp4$/i, '')] = true; });
+        var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries) {
+            entries.forEach(function(en) {
+                if (en.isIntersecting) {
+                    en.target.muted = true;
+                    en.target.play().catch(function() {});
+                } else {
+                    try { en.target.pause(); } catch (_) {}
+                }
+            });
+        }, { threshold: 0.01 }) : null;
+
+        function makeVideo(src, poster, cls, maxH) {
+            var v = document.createElement('video');
+            v.className = cls;
+            v.src = src;
+            v.poster = poster;
+            v.autoplay = true;
+            v.loop = true;
+            v.muted = true;
+            v.defaultMuted = true;
+            v.playsInline = true;
+            v.preload = 'auto';
+            v.setAttribute('autoplay', '');
+            v.setAttribute('loop', '');
+            v.setAttribute('muted', '');
+            v.setAttribute('playsinline', '');
+            v.setAttribute('webkit-playsinline', '');
+            if (maxH) v.style.maxHeight = maxH;
+            v.addEventListener('canplay', function() {
+                if (v.offsetParent !== null) v.play().catch(function() {});
+            }, { once: true });
+            allLiveVideos.push(v);
+            return v;
+        }
+
+        if (set['fapo_baby_mascot']) {
+            var babyWrap = document.getElementById('fapoBabyAvatar');
+            var babyImg = babyWrap ? babyWrap.querySelector('.fapo-baby-img') : null;
+            if (babyWrap && babyImg && !babyWrap.querySelector('.fapo-baby-video')) {
+                var bv = makeVideo('/static/videos/fapo_baby_mascot.mp4?v=2', babyImg.src, 'fapo-baby-video', '');
+                babyImg.style.display = 'none';
+                babyWrap.insertBefore(bv, babyImg);
+                if (io) io.observe(bv);
+            }
+        }
+
+        document.querySelectorAll('.fapo-cg-anim-frame > img[src*="/static/images/"]').forEach(function(img) {
+            var m = (img.getAttribute('src') || '').match(/\/([^\/?#]+)\.(jpg|jpeg|png|webp)/i);
+            if (!m || !set[m[1]]) return;
+            var frame = img.parentElement;
+            if (!frame || frame.classList.contains('has-live-video')) return;
+            var v = makeVideo('/static/videos/' + m[1] + '.mp4?v=2', img.src, 'fapo-cg-video', img.style.maxHeight || '220px');
+            frame.classList.add('has-live-video');
+            frame.insertBefore(v, img);
+            var pill = frame.querySelector('.fapo-cg-live-pill');
+            if (pill) pill.innerHTML = '<span class="fapo-cg-live-dot"></span>▶ 5秒 CG 動畫影片';
+            if (io) io.observe(v);
+        });
+
+        forcePlayVisibleVideos();
+        setTimeout(forcePlayVisibleVideos, 350);
+    }
+
+    // Mount immediately with built-in list (0ms delay), then also sync manifest.json for any new MP4s
+    mountCgVideos(DEFAULT_CG_VIDEOS);
     fetch('/static/videos/manifest.json?v=' + Date.now())
         .then(function(r) { return r.ok ? r.json() : []; })
-        .then(function(list) {
-            if (!Array.isArray(list) || !list.length) return;
-            var set = {};
-            list.forEach(function(name) { set[String(name).replace(/\.mp4$/i, '')] = true; });
-            var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries) {
-                entries.forEach(function(en) {
-                    if (en.isIntersecting) en.target.play().catch(function() {});
-                    else en.target.pause();
-                });
-            }, { threshold: 0.15 }) : null;
-
-            // Upgrade homepage FAPO Baby if fapo_baby_mascot.mp4 exists
-            if (set['fapo_baby_mascot']) {
-                var babyWrap = document.getElementById('fapoBabyAvatar');
-                var babyImg = babyWrap ? babyWrap.querySelector('.fapo-baby-img') : null;
-                if (babyWrap && babyImg) {
-                    var bv = document.createElement('video');
-                    bv.className = 'fapo-baby-video';
-                    bv.src = '/static/videos/fapo_baby_mascot.mp4';
-                    bv.poster = babyImg.src;
-                    bv.autoplay = true; bv.loop = true; bv.muted = true; bv.playsInline = true;
-                    bv.setAttribute('muted', ''); bv.setAttribute('playsinline', '');
-                    babyImg.style.display = 'none';
-                    babyWrap.insertBefore(bv, babyImg);
-                    if (io) io.observe(bv);
-                }
-            }
-
-            // Upgrade any CG frame whose base filename is in manifest.json
-            document.querySelectorAll('.fapo-cg-anim-frame > img[src*="/static/images/"]').forEach(function(img) {
-                var m = (img.getAttribute('src') || '').match(/\/([^\/?#]+)\.(jpg|jpeg|png|webp)/i);
-                if (!m || !set[m[1]]) return;
-                var frame = img.parentElement;
-                if (!frame || frame.classList.contains('has-live-video')) return;
-                var v = document.createElement('video');
-                v.className = 'fapo-cg-video';
-                v.src = '/static/videos/' + m[1] + '.mp4';
-                v.poster = img.src;
-                v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
-                v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-                v.style.maxHeight = img.style.maxHeight || '220px';
-                frame.classList.add('has-live-video');
-                frame.insertBefore(v, img);
-                var pill = frame.querySelector('.fapo-cg-live-pill');
-                if (pill) pill.innerHTML = '<span class="fapo-cg-live-dot"></span>AI 動作影片';
-                if (io) io.observe(v);
-            });
-        })
+        .then(mountCgVideos)
         .catch(function() {});
+
+    // Re-trigger video playback whenever user switches SPA pages or taps screen
+    document.addEventListener('click', function() {
+        setTimeout(forcePlayVisibleVideos, 120);
+    }, { passive: true });
+    window.addEventListener('popstate', function() {
+        setTimeout(forcePlayVisibleVideos, 120);
+    });
+    document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) forcePlayVisibleVideos();
+    });
 })();
 </script>
 </body>
