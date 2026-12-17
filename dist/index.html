@@ -429,7 +429,7 @@
         }
 
         /* ==============================================================
-           全站所有 CG 插畫自動升級為 3D 動態動畫舞台 (Motion CG Engine)
+           全站所有 CG 插畫自動升級為 3D 人物與場景動態動畫舞台
            ============================================================== */
         .fapo-cg-anim-frame {
             position: relative !important;
@@ -438,57 +438,82 @@
             transition: transform 0.28s ease, box-shadow 0.28s ease;
         }
         .fapo-cg-anim-frame:hover {
-            box-shadow: 0 14px 30px rgba(21, 83, 152, 0.18) !important;
+            box-shadow: 0 14px 30px rgba(21, 83, 152, 0.2) !important;
         }
         .fapo-cg-anim-frame > img {
-            animation: fapoCgKenBurnsA 13s ease-in-out infinite !important;
+            animation: fapoCgLivingA 4.8s ease-in-out infinite !important;
             will-change: transform;
-            transform-origin: center center;
+            transform-origin: 50% 62%;
         }
         .fapo-cg-anim-frame.cg-motion-b > img {
-            animation: fapoCgKenBurnsB 15s ease-in-out infinite !important;
+            animation: fapoCgLivingB 5.2s ease-in-out infinite !important;
         }
         .fapo-cg-anim-frame.cg-motion-c > img {
-            animation: fapoCgKenBurnsC 14s ease-in-out infinite !important;
+            animation: fapoCgLivingC 4.5s ease-in-out infinite !important;
         }
         .fapo-cg-anim-frame::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(115deg, transparent 22%, rgba(255, 250, 230, 0.38) 48%, rgba(255, 255, 255, 0.12) 56%, transparent 74%);
+            background: linear-gradient(115deg, transparent 22%, rgba(255, 250, 230, 0.42) 48%, rgba(255, 255, 255, 0.14) 56%, transparent 74%);
             transform: translateX(-130%) skewX(-18deg);
-            animation: fapoCgSheen 6.5s ease-in-out infinite;
+            animation: fapoCgSheen 4.8s ease-in-out infinite;
             pointer-events: none;
             z-index: 2;
+        }
+        .fapo-cg-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3;
+        }
+        .fapo-cg-mini-buddy {
+            position: absolute;
+            right: 8px;
+            bottom: 4px;
+            width: 64px;
+            height: auto;
+            z-index: 5;
+            pointer-events: auto;
+            cursor: pointer;
+            filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.32));
+            transform-origin: 50% 90%;
+            animation: fapoMiniBuddyBounce 2.2s ease-in-out infinite;
+            transition: transform 0.2s ease;
+        }
+        .fapo-cg-mini-buddy:hover {
+            transform: scale(1.16) translateY(-6px);
         }
         .fapo-cg-spark {
             position: absolute;
             pointer-events: none;
-            z-index: 3;
-            font-size: 0.88rem;
+            z-index: 4;
+            font-size: 0.92rem;
             color: #fef08a;
             text-shadow: 0 0 8px rgba(245, 158, 11, 0.85);
-            animation: fapoCgFloatSpark 4.2s ease-in-out infinite;
+            animation: fapoCgFloatSpark 3.2s ease-in-out infinite;
         }
-        .fapo-cg-spark.s1 { right: 12%; bottom: 14%; animation-delay: 0s; }
-        .fapo-cg-spark.s2 { left: 14%; top: 18%; animation-delay: 1.6s; font-size: 0.76rem; }
+        .fapo-cg-spark.s1 { right: 24%; top: 14%; animation-delay: 0s; }
+        .fapo-cg-spark.s2 { left: 12%; top: 20%; animation-delay: 1.2s; font-size: 0.8rem; }
         .fapo-cg-live-pill {
             position: absolute;
             left: 10px;
             bottom: 10px;
-            z-index: 4;
-            padding: 2px 8px;
+            z-index: 5;
+            padding: 3px 9px;
             border-radius: 999px;
-            background: rgba(15, 23, 42, 0.62);
+            background: rgba(15, 23, 42, 0.68);
             backdrop-filter: blur(4px);
             color: #fef3c7;
-            font-size: 0.66rem;
+            font-size: 0.68rem;
             font-weight: 800;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
             pointer-events: none;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
         .fapo-cg-live-dot {
             width: 6px;
@@ -496,23 +521,29 @@
             border-radius: 50%;
             background: #fbbf24;
             box-shadow: 0 0 6px #fbbf24;
-            animation: fapoSparkleTwinkle 1.6s ease-in-out infinite;
+            animation: fapoSparkleTwinkle 1.4s ease-in-out infinite;
         }
-        @keyframes fapoCgKenBurnsA {
-            0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
-            50% { transform: scale(1.11) translate3d(-1.8%, -1.4%, 0); }
+        @keyframes fapoCgLivingA {
+            0%, 100% { transform: scale(1.04) translate3d(0, 0, 0) rotate(-0.8deg); }
+            35% { transform: scale(1.09, 1.11) translate3d(-1.4%, -2.2%, 0) rotate(1.1deg); }
+            70% { transform: scale(1.07, 1.05) translate3d(1.2%, -0.6%, 0) rotate(-0.4deg); }
         }
-        @keyframes fapoCgKenBurnsB {
-            0%, 100% { transform: scale(1.03) translate3d(-1%, 0.6%, 0); }
-            50% { transform: scale(1.12) translate3d(1.8%, -1.2%, 0); }
+        @keyframes fapoCgLivingB {
+            0%, 100% { transform: scale(1.05) translate3d(-1%, 0.5%, 0) rotate(0.9deg); }
+            45% { transform: scale(1.11, 1.08) translate3d(1.6%, -2.0%, 0) rotate(-1.0deg); }
+            75% { transform: scale(1.06, 1.09) translate3d(0.2%, -0.8%, 0) rotate(0.5deg); }
         }
-        @keyframes fapoCgKenBurnsC {
-            0%, 100% { transform: scale(1.09) translate3d(0.8%, -0.8%, 0); }
-            50% { transform: scale(1.01) translate3d(-1.2%, 1%, 0); }
+        @keyframes fapoCgLivingC {
+            0%, 100% { transform: scale(1.08, 1.05) translate3d(0.8%, -0.4%, 0) rotate(-0.6deg); }
+            50% { transform: scale(1.03, 1.09) translate3d(-1.4%, -2.2%, 0) rotate(1.2deg); }
+        }
+        @keyframes fapoMiniBuddyBounce {
+            0%, 100% { transform: translateY(0) rotate(-3deg) scale(1, 1); }
+            50% { transform: translateY(-9px) rotate(4deg) scale(1.04, 0.97); }
         }
         @keyframes fapoCgSheen {
-            0%, 62%, 100% { transform: translateX(-135%) skewX(-18deg); }
-            84% { transform: translateX(155%) skewX(-18deg); }
+            0%, 55%, 100% { transform: translateX(-135%) skewX(-18deg); }
+            82% { transform: translateX(155%) skewX(-18deg); }
         }
         @keyframes fapoCgFloatSpark {
             0%, 100% { opacity: 0.2; transform: translateY(6px) scale(0.75) rotate(0deg); }
@@ -7331,15 +7362,33 @@ function trackYtToastClick() {
 })();
 
 // ==============================================================================
-// CG 法寶寶寶互動動畫與語錄輪播
+// CG 法寶寶寶真幀數揮手眨眼動畫 + 全站所有 CG 人物與場景動態特效引擎
 // ==============================================================================
 (function initFapoBabyMascot() {
     var avatar = document.getElementById('fapoBabyAvatar');
     var speech = document.getElementById('fapoBabySpeech');
     var nextBtn = document.getElementById('fapoBabyNextBtn');
+    var f1 = '/static/images/fapo_baby_mascot.png?v=3';
+    var f2 = '/static/images/fapo_baby_mascot_f2.png?v=3';
+    // Preload Frame 2 so frame-swap waving is instant with zero flicker
+    var preload = new Image();
+    preload.src = f2;
+    var f2Ready = false;
+    preload.onload = function() { f2Ready = true; };
+
+    var frameToggle = false;
+    setInterval(function() {
+        if (!f2Ready) return;
+        frameToggle = !frameToggle;
+        var src = frameToggle ? f2 : f1;
+        document.querySelectorAll('.fapo-baby-img, .fapo-cg-mini-buddy').forEach(function(el) {
+            el.src = src;
+        });
+    }, 680);
+
     if (!avatar || !speech) return;
     var lines = [
-        '嗨！我是法寶寶寶 ✨ 歡迎來到法寶實業！深耕台灣 40 年，台北、台中、台南四廠協同供應 6061、5052、7075 鋁板與鋁扁條，找料都可以問我喔！',
+        '嗨！我是法寶寶寶 🪷 歡迎來到法寶實業！深耕台灣 40 年，台北、台中、台南四廠協同供應 6061、5052、7075 鋁板與鋁扁條，找料都可以問我喔！',
         '想邊玩邊懂鋁合金嗎？快點「⚛️ 玩六大物理實驗室」，親手拉重力天平、開紅外線導熱、丟磁鐵看渦電流慢動作，還有真實金屬敲擊音效喔！🧪',
         '我們現貨專區有「台製鋁扁條 118 項」與「鋁板現貨總表 184 種厚度」，點選規格就能展開等比例斷面圖與即時試算重量！📐',
         '1 片起切也能快速出貨！有工程圖面或急單需求，歡迎點線上詢價或直接加官方 LINE @884klius 找專員報價喔！🚚'
@@ -7372,23 +7421,59 @@ function trackYtToastClick() {
     }, 6500);
 })();
 
-// ==============================================================================
-// 全站所有 CG 插畫自動升級為 3D 動態動畫舞台 (Ken Burns + 光澤掃描 + 懸停 3D 視差)
-// ==============================================================================
 (function initAllCgAnimations() {
     var imgs = document.querySelectorAll('img[src*="/static/images/cg_"]');
     var modes = ['', 'cg-motion-b', 'cg-motion-c'];
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var canvases = [];
+
     imgs.forEach(function(img, i) {
         var frame = img.parentElement;
         if (!frame || frame.classList.contains('fapo-cg-anim-frame')) return;
         frame.classList.add('fapo-cg-anim-frame');
         var mode = modes[i % modes.length];
         if (mode) frame.classList.add(mode);
+        img.style.animationDelay = '-' + ((i * 1.4) % 4.5).toFixed(1) + 's';
 
-        // Stagger animation start so every CG feels organically alive
-        img.style.animationDelay = '-' + ((i * 2.7) % 10).toFixed(1) + 's';
+        // Determine scene particle theme from CG filename
+        var src = img.getAttribute('src') || '';
+        var theme = 'sparkle';
+        if (src.indexOf('cutting') !== -1 || src.indexOf('machining') !== -1) theme = 'sparks';
+        else if (src.indexOf('about') !== -1) theme = 'lotus';
+        else if (src.indexOf('network') !== -1) theme = 'beacons';
+        else if (src.indexOf('tech') !== -1 || src.indexOf('physics') !== -1) theme = 'orbs';
 
-        // Floating golden sparkles + subtle LIVE CG badge
+        // Live particle canvas overlay
+        if (!reduceMotion) {
+            var cv = document.createElement('canvas');
+            cv.className = 'fapo-cg-canvas';
+            cv.width = 360;
+            cv.height = 200;
+            frame.appendChild(cv);
+            var pts = [];
+            var count = theme === 'sparks' ? 18 : 12;
+            for (var p = 0; p < count; p++) {
+                pts.push({
+                    x: Math.random() * 360,
+                    y: Math.random() * 200,
+                    vx: theme === 'sparks' ? (1.2 + Math.random() * 2.4) : ((Math.random() - 0.5) * 0.7),
+                    vy: theme === 'sparks' ? (-1.8 + Math.random() * 1.6) : (-0.4 - Math.random() * 0.7),
+                    r: 1.8 + Math.random() * 3.2,
+                    a: Math.random() * Math.PI * 2
+                });
+            }
+            canvases.push({ cv: cv, ctx: cv.getContext('2d'), theme: theme, pts: pts });
+        }
+
+        // Animated mini Buddhist FAPO Baby waving in every CG frame
+        var buddy = document.createElement('img');
+        buddy.src = '/static/images/fapo_baby_mascot.png?v=3';
+        buddy.alt = '法寶寶寶互動動畫';
+        buddy.className = 'fapo-cg-mini-buddy';
+        buddy.title = '嗨！點我放大看這張動態 CG';
+        buddy.style.animationDelay = '-' + ((i * 0.6) % 2).toFixed(1) + 's';
+        frame.appendChild(buddy);
+
         var s1 = document.createElement('span');
         s1.className = 'fapo-cg-spark s1';
         s1.setAttribute('aria-hidden', 'true');
@@ -7400,22 +7485,81 @@ function trackYtToastClick() {
         var pill = document.createElement('span');
         pill.className = 'fapo-cg-live-pill';
         pill.setAttribute('aria-hidden', 'true');
-        pill.innerHTML = '<span class="fapo-cg-live-dot"></span>3D CG 動態';
+        pill.innerHTML = '<span class="fapo-cg-live-dot"></span>CG 互動動畫中';
         frame.appendChild(s1);
         frame.appendChild(s2);
         frame.appendChild(pill);
 
-        // Subtle interactive 3D tilt parallax on mouse move
         frame.addEventListener('mousemove', function(e) {
             var r = frame.getBoundingClientRect();
             var x = (e.clientX - r.left) / r.width - 0.5;
             var y = (e.clientY - r.top) / r.height - 0.5;
-            frame.style.transform = 'perspective(750px) rotateX(' + (-y * 6).toFixed(2) + 'deg) rotateY(' + (x * 7).toFixed(2) + 'deg)';
+            frame.style.transform = 'perspective(750px) rotateX(' + (-y * 7).toFixed(2) + 'deg) rotateY(' + (x * 8).toFixed(2) + 'deg)';
         });
         frame.addEventListener('mouseleave', function() {
             frame.style.transform = '';
         });
     });
+
+    if (canvases.length && !reduceMotion) {
+        var tick = 0;
+        function drawLoop() {
+            tick += 0.04;
+            for (var c = 0; c < canvases.length; c++) {
+                var item = canvases[c];
+                if (!item.cv.offsetParent) continue; // skip hidden tabs for 0 CPU cost
+                var ctx = item.ctx;
+                ctx.clearRect(0, 0, 360, 200);
+                for (var j = 0; j < item.pts.length; j++) {
+                    var pt = item.pts[j];
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    pt.a += 0.06;
+                    if (item.theme === 'sparks') {
+                        pt.vy += 0.08;
+                        if (pt.x > 360 || pt.y > 200 || pt.y < 0) {
+                            pt.x = 130 + Math.random() * 90;
+                            pt.y = 95 + Math.random() * 45;
+                            pt.vx = 1.2 + Math.random() * 2.5;
+                            pt.vy = -2.2 + Math.random() * 1.4;
+                        }
+                        ctx.fillStyle = 'rgba(255, 224, 102, 0.9)';
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.r * 0.7, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (item.theme === 'lotus') {
+                        if (pt.y < -10) { pt.y = 210; pt.x = Math.random() * 360; }
+                        ctx.save();
+                        ctx.translate(pt.x + Math.sin(pt.a) * 6, pt.y);
+                        ctx.rotate(pt.a * 0.4);
+                        ctx.fillStyle = 'rgba(253, 186, 116, 0.55)';
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, pt.r * 1.6, pt.r * 0.85, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                    } else if (item.theme === 'beacons') {
+                        var pulse = (Math.sin(tick * 1.8 + j) + 1) * 0.5;
+                        ctx.strokeStyle = 'rgba(251, 191, 36, ' + (0.25 + pulse * 0.6).toFixed(2) + ')';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, 4 + pulse * 10, 0, Math.PI * 2);
+                        ctx.stroke();
+                    } else {
+                        if (pt.y < -10) { pt.y = 210; pt.x = Math.random() * 360; }
+                        var glow = 0.35 + 0.5 * Math.abs(Math.sin(pt.a));
+                        ctx.fillStyle = item.theme === 'orbs'
+                            ? 'rgba(125, 211, 252, ' + glow.toFixed(2) + ')'
+                            : 'rgba(254, 240, 138, ' + glow.toFixed(2) + ')';
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+            requestAnimationFrame(drawLoop);
+        }
+        requestAnimationFrame(drawLoop);
+    }
 })();
 </script>
 </body>
