@@ -3922,9 +3922,9 @@
                     </div>
                     <div class="hk-grid" id="hkSeriesGrid">
                         <article class="hk-card" data-tags="warp steel">
-                            <div class="hk-card-media">
-                                <img src="/static/img_hakudo/hk_yh.jpg?v=1" alt="YH 系列超高精度低殘留應力鋁板（YH52 / YH61 / YH75）" loading="lazy">
-                                <span class="hk-card-tag">YH52 / YH61 / YH75</span>
+                            <div class="hk-card-media" onclick="openImageLightbox('/static/images/cg_hk_yh.jpg', 'YH 系列超高精度低殘留應力鋁板')" style="cursor:zoom-in;">
+                                <img src="/static/images/cg_hk_yh.jpg" alt="YH 系列超高精度低殘留應力鋁板 3D CG 可愛插畫" loading="lazy">
+                                <span class="hk-card-tag" style="z-index:6;">YH52 / YH61 / YH75</span>
                             </div>
                             <div class="hk-card-body">
                                 <div class="hk-card-top"><h4>YH 系列<small>ULTRA-HIGH PRECISION · STRESS-RELIEVED</small></h4><span class="hk-card-num">01</span></div>
@@ -3934,9 +3934,9 @@
                             </div>
                         </article>
                         <article class="hk-card" data-tags="milling warp">
-                            <div class="hk-card-media">
-                                <img src="/static/img_hakudo/hk_highspec.jpg?v=1" alt="High Spec 系列緊密公差精密鋁板（5052 / 5083 / 6061）" loading="lazy">
-                                <span class="hk-card-tag">High Spec 5052 / 5083 / 6061</span>
+                            <div class="hk-card-media" onclick="openImageLightbox('/static/images/cg_hk_highspec.jpg', 'High Spec 系列緊密公差精密鋁板')" style="cursor:zoom-in;">
+                                <img src="/static/images/cg_hk_highspec.jpg" alt="High Spec 系列緊密公差精密鋁板 3D CG 可愛插畫" loading="lazy">
+                                <span class="hk-card-tag" style="z-index:6;">High Spec 5052 / 5083 / 6061</span>
                             </div>
                             <div class="hk-card-body">
                                 <div class="hk-card-top"><h4>High Spec 系列<small>TIGHT-TOLERANCE PRECISION PLATES</small></h4><span class="hk-card-num">02</span></div>
@@ -3946,9 +3946,9 @@
                             </div>
                         </article>
                         <article class="hk-card" data-tags="warp">
-                            <div class="hk-card-media">
-                                <img src="/static/img_hakudo/hk_ha.jpg?v=1" alt="HA 系列應力消除退火不鏽鋼與銅合金（HA303 / HA304 / PBC2C）" loading="lazy">
-                                <span class="hk-card-tag">HA303 / HA304 / PBC2C</span>
+                            <div class="hk-card-media" onclick="openImageLightbox('/static/images/cg_hk_ha.jpg', 'HA 系列應力消除退火不鏽鋼與銅合金')" style="cursor:zoom-in;">
+                                <img src="/static/images/cg_hk_ha.jpg" alt="HA 系列應力消除退火不鏽鋼與銅合金 3D CG 可愛插畫" loading="lazy">
+                                <span class="hk-card-tag" style="z-index:6;">HA303 / HA304 / PBC2C</span>
                             </div>
                             <div class="hk-card-body">
                                 <div class="hk-card-top"><h4>HA 系列<small>STRESS-RELIEVED STAINLESS &amp; COPPER</small></h4><span class="hk-card-num">03</span></div>
@@ -3958,9 +3958,9 @@
                             </div>
                         </article>
                         <article class="hk-card" data-tags="eco">
-                            <div class="hk-card-media">
-                                <img src="/static/img_hakudo/hk_eco.jpg?v=1" alt="ECO 系列 RoHS 無鉛黃銅棒與無鈹 Corson 銅合金" loading="lazy">
-                                <span class="hk-card-tag">RoHS / REACH 無鉛無鈹</span>
+                            <div class="hk-card-media" onclick="openImageLightbox('/static/images/cg_hk_eco.jpg', 'ECO 系列 RoHS 無鉛無鈹環保金屬')" style="cursor:zoom-in;">
+                                <img src="/static/images/cg_hk_eco.jpg" alt="ECO 系列 RoHS 無鉛無鈹環保金屬 3D CG 可愛插畫" loading="lazy">
+                                <span class="hk-card-tag" style="z-index:6;">RoHS / REACH 無鉛無鈹</span>
                             </div>
                             <div class="hk-card-body">
                                 <div class="hk-card-top"><h4>ECO 系列<small>ROHS COMPLIANT · ECO-FRIENDLY METALS</small></h4><span class="hk-card-num">04</span></div>
@@ -7425,10 +7425,11 @@ function trackYtToastClick() {
         // Determine scene particle theme from CG filename
         var src = img.getAttribute('src') || '';
         var theme = 'sparkle';
-        if (src.indexOf('cutting') !== -1 || src.indexOf('machining') !== -1) theme = 'sparks';
+        if (src.indexOf('cutting') !== -1 || src.indexOf('machining') !== -1 || src.indexOf('hk_ha') !== -1) theme = 'sparks';
         else if (src.indexOf('about') !== -1) theme = 'lotus';
+        else if (src.indexOf('hk_eco') !== -1) theme = 'eco';
         else if (src.indexOf('network') !== -1) theme = 'beacons';
-        else if (src.indexOf('tech') !== -1 || src.indexOf('physics') !== -1) theme = 'orbs';
+        else if (src.indexOf('tech') !== -1 || src.indexOf('physics') !== -1 || src.indexOf('hk_yh') !== -1) theme = 'orbs';
 
         // Live particle canvas overlay
         if (!reduceMotion) {
@@ -7514,12 +7515,12 @@ function trackYtToastClick() {
                         ctx.beginPath();
                         ctx.arc(pt.x, pt.y, pt.r * 0.7, 0, Math.PI * 2);
                         ctx.fill();
-                    } else if (item.theme === 'lotus') {
+                    } else if (item.theme === 'lotus' || item.theme === 'eco') {
                         if (pt.y < -10) { pt.y = 210; pt.x = Math.random() * 360; }
                         ctx.save();
                         ctx.translate(pt.x + Math.sin(pt.a) * 6, pt.y);
                         ctx.rotate(pt.a * 0.4);
-                        ctx.fillStyle = 'rgba(253, 186, 116, 0.55)';
+                        ctx.fillStyle = item.theme === 'eco' ? 'rgba(74, 222, 128, 0.65)' : 'rgba(253, 186, 116, 0.55)';
                         ctx.beginPath();
                         ctx.ellipse(0, 0, pt.r * 1.6, pt.r * 0.85, 0, 0, Math.PI * 2);
                         ctx.fill();
