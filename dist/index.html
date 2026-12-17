@@ -523,6 +523,28 @@
             box-shadow: 0 0 6px #fbbf24;
             animation: fapoSparkleTwinkle 1.4s ease-in-out infinite;
         }
+        .fapo-cg-anim-frame.has-live-video > img,
+        .fapo-cg-anim-frame.has-live-video::after,
+        .fapo-cg-anim-frame.has-live-video .fapo-cg-canvas {
+            display: none !important;
+        }
+        .fapo-cg-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: inherit;
+        }
+        .fapo-baby-video {
+            width: 146px;
+            height: 146px;
+            object-fit: cover;
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+            border: 3px solid rgba(251, 191, 36, 0.72);
+            box-shadow: 0 10px 24px rgba(184, 51, 42, 0.22);
+        }
         @keyframes fapoCgLivingA {
             0%, 100% { transform: scale(1.04) translate3d(0, 0, 0) rotate(-0.8deg); }
             35% { transform: scale(1.09, 1.11) translate3d(-1.4%, -2.2%, 0) rotate(1.1deg); }
@@ -861,10 +883,12 @@
 
                     <div class="hero-visual">
                         <div class="hero-preview-card glass-card">
-                            <span class="preview-badge-top" data-i18n="hero.preview_badge">實體大型倉儲基地</span>
-                            <img src="/static/img_factory/warehouse_6061_racks.jpg" alt="法寶實業實體倉儲與加工中心"
-                                class="zoomable-img" fetchpriority="high" width="600" height="400" decoding="async"
-                                onclick="openImageLightbox(this.src, '法寶實業 · 北中南 4 大實體倉儲與智慧數控加工基地')">
+                            <span class="preview-badge-top" style="z-index:8;" data-i18n="hero.preview_badge">實體大型倉儲基地</span>
+                            <div onclick="openImageLightbox('/static/images/cg_home_warehouse.jpg', '法寶實業 · 北中南 4 大實體倉儲與智慧數控加工基地')" style="border-radius:14px;overflow:hidden;cursor:zoom-in;margin-bottom:14px;border:1px solid rgba(112,83,42,.18);">
+                                <img src="/static/images/cg_home_warehouse.jpg" alt="法寶實業實體倉儲與加工中心 3D CG 可愛插畫"
+                                    class="zoomable-img" fetchpriority="high" width="600" height="338" decoding="async"
+                                    style="width:100%;height:auto;max-height:260px;object-fit:cover;display:block;margin:0;border-radius:0;">
+                            </div>
                             <div class="preview-info">
                                 <h4 data-i18n="hero_hub_h4">3,000 噸常備現貨與數控裁切中心</h4>
                                 <p data-i18n="hero.hub_desc">台北總部、台中西屯與台南雙廠協同供應，涵蓋 514 項鋁板圓棒現貨與 2,557
@@ -4814,6 +4838,16 @@
                         <h3><span>📋</span> <span data-i18n="iso_title">原廠材料品質與出廠規範說明</span></h3>
                         <p><span data-i18n="tech.iso_p1">法寶實業深耕台灣鋁材批發零售近 40 載，材料皆自國內外合格正規原廠進料，出廠標準品質與規範說明如下：</span></p>
                     </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:center;background:linear-gradient(135deg,#fffaf0 0%,#fffdf8 100%);border:1px solid rgba(180,130,45,.22);border-radius:14px;padding:14px 18px;margin:0 0 20px 0;">
+                        <div onclick="openImageLightbox('/static/images/cg_tech_iso.jpg', '法寶原廠材料品質把關與出廠檢驗')" style="border-radius:12px;overflow:hidden;cursor:zoom-in;border:1px solid rgba(180,130,45,.2);">
+                            <img src="/static/images/cg_tech_iso.jpg" alt="原廠材料品質檢驗 3D CG 可愛插畫" loading="lazy" style="width:100%;max-height:190px;object-fit:cover;display:block;">
+                        </div>
+                        <div>
+                            <span style="display:inline-block;background:#b45309;color:#fff;font-size:0.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:6px;">MILL QUALITY · 原廠正料把關</span>
+                            <h4 style="margin:0 0 6px;font-size:1.1rem;font-weight:900;color:#1f1b16;">每一批鋁板與圓棒，進料到出貨都有專人把關</h4>
+                            <p style="margin:0;font-size:0.86rem;line-height:1.65;color:#475569;">依專案需求可協助確認原廠材質證明（Mill Certificate / MTR）與 JIS／ASTM 化學成分及機械性質規範，讓結構件與外銷訂單更安心。</p>
+                        </div>
+                    </div>
 
                     <div class="iso-cert-grid"
                         style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 24px;">
@@ -5232,6 +5266,16 @@
                         <h3><span>🔬</span> <span data-i18n="tech_series_title">1000 ~ 7000 系列鋁合金選料指南與適用情境</span></h3>
                         <p><span data-i18n="tech_series_desc">依照<span
                                     data-i18n="th_chem_corr">耐蝕性</span>、強度需求、成形深度與焊接切削要求，挑選最符合加工效益之合適鋁系：</span></p>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:center;background:linear-gradient(135deg,#eef6ff 0%,#fffdf8 100%);border:1px solid rgba(21,83,152,.2);border-radius:14px;padding:14px 18px;margin:0 0 20px 0;">
+                        <div onclick="openImageLightbox('/static/images/cg_tech_series.jpg', '1000~7000 系列鋁合金四大產業應用圖解')" style="border-radius:12px;overflow:hidden;cursor:zoom-in;border:1px solid rgba(21,83,152,.18);">
+                            <img src="/static/images/cg_tech_series.jpg" alt="1000~7000 系列鋁合金產業應用 3D CG 可愛插畫" loading="lazy" style="width:100%;max-height:190px;object-fit:cover;display:block;">
+                        </div>
+                        <div>
+                            <span style="display:inline-block;background:#155398;color:#fff;font-size:0.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:6px;">ALLOY SERIES GUIDE · 產業選材圖解</span>
+                            <h4 style="margin:0 0 6px;font-size:1.1rem;font-weight:900;color:#1f1b16;">從航太機翼、遊艇船體到精密手臂，一眼看懂怎麼選牌號</h4>
+                            <p style="margin:0;font-size:0.86rem;line-height:1.65;color:#475569;">5052／5083 主打耐海水腐蝕、6061／6063 兼顧結構與擠型美觀、7075 專攻超高強度航太與精密治具。</p>
+                        </div>
                     </div>
                     <div class="series-grid">
 
@@ -5673,6 +5717,16 @@
                         <h3><span>⚡</span> <span data-i18n="tech_hardness_dict_title">鋁合金熱處理與<span
                                     data-i18n="ft_temper">調質代號辭典</span></span></h3>
                         <p><span data-i18n="tech_hardness_dict_desc">完整解析鋁合金常見之 F / O / H / W / T 熱處理與調質狀態定義：</span></p>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:center;background:linear-gradient(135deg,#fff7ed 0%,#fffdf8 100%);border:1px solid rgba(217,119,6,.22);border-radius:14px;padding:14px 18px;margin:0 0 18px 0;">
+                        <div onclick="openImageLightbox('/static/images/cg_hk_ha.jpg', '鋁合金熱處理與應力消除調質工藝')" style="border-radius:12px;overflow:hidden;cursor:zoom-in;border:1px solid rgba(217,119,6,.2);">
+                            <img src="/static/images/cg_hk_ha.jpg" alt="鋁合金熱處理與調質工藝 3D CG 可愛插畫" loading="lazy" style="width:100%;max-height:190px;object-fit:cover;display:block;">
+                        </div>
+                        <div>
+                            <span style="display:inline-block;background:#d97706;color:#fff;font-size:0.72rem;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:6px;">HEAT TREATMENT · 熱處理調質解說</span>
+                            <h4 style="margin:0 0 6px;font-size:1.1rem;font-weight:900;color:#1f1b16;">T6 與 T651 差在哪？看懂調質代號避免 CNC 加工翹曲</h4>
+                            <p style="margin:0;font-size:0.86rem;line-height:1.65;color:#475569;">同樣是 6061 或 7075，經過固溶熱處理、預拉伸消除內應力（T651）或退火（O 材），強度與加工穩定度完全不同。</p>
+                        </div>
                     </div>
                     <div class="tech-grid" style="grid-template-columns: 1fr;">
                         <!-- Calculator Card (preserved, hidden per request) -->
@@ -7548,6 +7602,63 @@ function trackYtToastClick() {
         }
         requestAnimationFrame(drawLoop);
     }
+
+    // ==========================================================================
+    // 方案 A：自動升級 AI 圖生影片 (.mp4) 無縫循環播放系統
+    // 只要 /static/videos/manifest.json 列出檔名（例如 "cg_hk_yh" 或 "fapo_baby_mascot"），
+    // 自動將對應 CG 切換為 <video autoplay loop muted playsinline>，並隨捲動智慧啟停
+    // ==========================================================================
+    fetch('/static/videos/manifest.json?v=' + Date.now())
+        .then(function(r) { return r.ok ? r.json() : []; })
+        .then(function(list) {
+            if (!Array.isArray(list) || !list.length) return;
+            var set = {};
+            list.forEach(function(name) { set[String(name).replace(/\.mp4$/i, '')] = true; });
+            var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries) {
+                entries.forEach(function(en) {
+                    if (en.isIntersecting) en.target.play().catch(function() {});
+                    else en.target.pause();
+                });
+            }, { threshold: 0.15 }) : null;
+
+            // Upgrade homepage FAPO Baby if fapo_baby_mascot.mp4 exists
+            if (set['fapo_baby_mascot']) {
+                var babyWrap = document.getElementById('fapoBabyAvatar');
+                var babyImg = babyWrap ? babyWrap.querySelector('.fapo-baby-img') : null;
+                if (babyWrap && babyImg) {
+                    var bv = document.createElement('video');
+                    bv.className = 'fapo-baby-video';
+                    bv.src = '/static/videos/fapo_baby_mascot.mp4';
+                    bv.poster = babyImg.src;
+                    bv.autoplay = true; bv.loop = true; bv.muted = true; bv.playsInline = true;
+                    bv.setAttribute('muted', ''); bv.setAttribute('playsinline', '');
+                    babyImg.style.display = 'none';
+                    babyWrap.insertBefore(bv, babyImg);
+                    if (io) io.observe(bv);
+                }
+            }
+
+            // Upgrade any CG frame whose base filename is in manifest.json
+            document.querySelectorAll('.fapo-cg-anim-frame > img[src*="/static/images/"]').forEach(function(img) {
+                var m = (img.getAttribute('src') || '').match(/\/([^\/?#]+)\.(jpg|jpeg|png|webp)/i);
+                if (!m || !set[m[1]]) return;
+                var frame = img.parentElement;
+                if (!frame || frame.classList.contains('has-live-video')) return;
+                var v = document.createElement('video');
+                v.className = 'fapo-cg-video';
+                v.src = '/static/videos/' + m[1] + '.mp4';
+                v.poster = img.src;
+                v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true;
+                v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+                v.style.maxHeight = img.style.maxHeight || '220px';
+                frame.classList.add('has-live-video');
+                frame.insertBefore(v, img);
+                var pill = frame.querySelector('.fapo-cg-live-pill');
+                if (pill) pill.innerHTML = '<span class="fapo-cg-live-dot"></span>AI 動作影片';
+                if (io) io.observe(v);
+            });
+        })
+        .catch(function() {});
 })();
 </script>
 </body>
