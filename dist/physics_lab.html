@@ -2,7 +2,6 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="robots" content="noindex, nofollow">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>鋁合金「六大物理互動實驗室」| 法寶實業有限公司 FAPO</title>
     <meta name="description" content="法寶實業免費線上鋁合金物理互動實驗室：6 大 60fps 即時模擬——鋁vs鋼重力天平、斷面抗彎壓測、FLIR紅外線導熱競賽、CNC掏空防翹曲實測、鋼珠硬度回彈、釹磁鐵無磁性與渦電流磁煞車，含真實金屬敲擊音效。">
@@ -120,29 +119,25 @@
                 </div>
             </a>
             <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                <a href="/staff-hub" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.86rem; text-decoration: none;">🎓 回內部同仁專區</a>
+                <a href="/tech" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.86rem; text-decoration: none;">📚 回技術知識庫</a>
                 <a href="/" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.86rem; text-decoration: none;">🏠 官網首頁</a>
-                <button type="button" onclick="doLabLogout()" style="padding: 8px 14px; font-size: 0.86rem; font-weight: 700; border-radius: 9px; cursor: pointer; color: #b42318; border: 1.5px solid rgba(180,35,24,0.35); background: rgba(180,35,24,0.06);">🚪 登出</button>
+                <a href="/contact" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.86rem; text-decoration: none;">📋 線上詢價</a>
             </div>
         </div>
     </header>
 
-    <!-- Internal Login Overlay (keeps canvases sized beneath while blocking unauthenticated access) -->
-    <div id="labLoginOverlay" style="position:fixed; inset:0; z-index:9999; background:#f6f2ea; display:flex; align-items:center; justify-content:center; padding:20px;">
-        <div style="background:#fffdf8; border:1.5px solid #dfd5c2; border-radius:18px; padding:36px 32px; width:100%; max-width:430px; box-shadow:0 12px 32px rgba(45,34,18,0.12); text-align:center;">
-            <img src="/static/img_crawled/fapo_logo.png?v=10.0" alt="法寶實業" style="width:56px; height:56px; margin-bottom:10px;">
-            <h2 style="font-size:1.35rem; font-weight:900; margin-bottom:6px; color:#1f1b16;">⚛️ 內部物理互動實驗室</h2>
-            <p style="font-size:0.85rem; color:#6b6255; margin-bottom:18px;">本實驗室現供法寶實業內部教育訓練與簡報演示使用，請輸入管理密碼登入</p>
-            <div style="position:relative; margin-bottom:12px;">
-                <input type="password" id="labPwd" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter') doLabLogin()" style="width:100%; padding:11px 44px 11px 14px; border:1.5px solid #dfd5c2; border-radius:10px; font-size:1rem;">
-                <button type="button" onclick="toggleTempPwd('labPwd', this)" title="點擊臨時顯示密碼（8秒後自動隱藏）" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; font-size:1.15rem; padding:4px 8px; color:#6b6255;">👁️</button>
-            </div>
-            <button type="button" onclick="doLabLogin()" style="width:100%; padding:11px; border:none; border-radius:10px; background:linear-gradient(135deg,#a62c22,#7d1e16); color:#fff; font-size:0.95rem; font-weight:800; cursor:pointer;">🔐 登入實驗室</button>
-            <div id="labLoginErr" style="color:#a62c22; font-size:0.82rem; font-weight:700; margin-top:10px;"></div>
-        </div>
-    </div>
-
     <main class="lab-standalone-main">
+        <!-- 物理互動實驗室可愛 CG 橫幅 -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:center;background:linear-gradient(135deg,#fff8eb 0%,#eef6ff 100%);border:1.5px solid rgba(184,51,42,.2);border-radius:18px;padding:16px 20px;margin:14px 0 18px 0;box-shadow:0 8px 22px rgba(21,83,152,.08);">
+            <div style="border-radius:14px;overflow:hidden;border:1px solid rgba(184,51,42,.18);box-shadow:0 4px 12px rgba(0,0,0,.06);">
+                <img src="/static/images/cg_physics_lab.jpg" alt="法寶鋁合金六大物理互動實驗室 3D CG 插畫" style="width:100%;max-height:210px;object-fit:cover;display:block;">
+            </div>
+            <div>
+                <span style="display:inline-block;background:linear-gradient(135deg,#b8332a,#d97706);color:#fff;font-size:0.74rem;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px;">⚛️ FAPO INTERACTIVE PHYSICS LAB · 免費開放體驗</span>
+                <h2 style="margin:0 0 8px;font-size:1.28rem;font-weight:900;color:#1f1b16;line-height:1.35;">邊玩邊懂鋁合金！6 大實時物理模擬 × 真實金屬音效</h2>
+                <p style="margin:0;font-size:0.88rem;line-height:1.65;color:#475569;">免登入、免安裝！直接拖拉砝碼比輕重、開啟 FLIR 熱像儀看導熱、操作 CNC 掏空比對 T651 防翹曲，還有釹磁鐵渦電流慢動作煞車，讓選材變得超有趣。</p>
+            </div>
+        </div>
         <section id="fapoPhysicsLab" class="fapo-physics-lab" aria-labelledby="plabMainTitle">
             <div class="plab-header">
                 <div>
@@ -633,68 +628,12 @@
         } catch(e) {}
     })();
 
-    // Shared Internal Auth Gate + Temporary Password Visibility
-    const _labPwdTimers = {};
-    function toggleTempPwd(inputId, btn) {
-        const el = document.getElementById(inputId);
-        if (!el) return;
-        clearTimeout(_labPwdTimers[inputId]);
-        if (el.type === 'password') {
-            el.type = 'text';
-            btn.textContent = '🙈';
-            _labPwdTimers[inputId] = setTimeout(() => { el.type = 'password'; btn.textContent = '👁️'; }, 8000);
-        } else {
-            el.type = 'password';
-            btn.textContent = '👁️';
-        }
-        el.focus();
+    // Hide standalone top nav when embedded inside an iframe
+    if (window.self !== window.top) {
+        const nav = document.querySelector('.lab-standalone-nav');
+        if (nav) nav.style.display = 'none';
     }
-    function getLabToken() {
-        return localStorage.getItem('fapo_erp_token') || sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
-    }
-    async function verifyLabAuth() {
-        if (window.self !== window.top) {
-            const nav = document.querySelector('.lab-standalone-nav');
-            if (nav) nav.style.display = 'none';
-        }
-        const tok = getLabToken();
-        if (!tok) return;
-        try {
-            const r = await fetch('/api_erp.php?action=dashboard', { headers: { 'Authorization': 'Bearer ' + tok } });
-            const d = await r.json();
-            if (r.status !== 401 && !d.auth_required && d.success) {
-                document.getElementById('labLoginOverlay').style.display = 'none';
-            }
-        } catch (_) {}
-    }
-    async function doLabLogin() {
-        const pwEl = document.getElementById('labPwd');
-        pwEl.type = 'password';
-        const pw = pwEl.value.trim();
-        const err = document.getElementById('labLoginErr');
-        err.textContent = '';
-        try {
-            const r = await fetch('/api_erp.php?action=login', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ password: pw })
-            });
-            const d = await r.json();
-            if (d.success && d.token) {
-                localStorage.setItem('fapo_erp_token', d.token);
-                sessionStorage.setItem('fapo_admin_token', d.token);
-                document.getElementById('labLoginOverlay').style.display = 'none';
-            } else {
-                err.textContent = d.message || '管理密碼錯誤';
-            }
-        } catch (_) { err.textContent = '連線異常，請稍後再試'; }
-    }
-    async function doLabLogout() {
-        ['fapo_erp_token', 'fapo_admin_token'].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); });
-        try { await fetch('/api/admin/logout', { method: 'POST' }); } catch (_) {}
-        document.getElementById('labPwd').value = '';
-        document.getElementById('labLoginOverlay').style.display = 'flex';
-    }
-    verifyLabAuth();
     </script>
+    <script src="/static/js/fapo_track.js?v=1.0" defer></script>
 </body>
 </html>

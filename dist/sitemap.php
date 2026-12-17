@@ -37,6 +37,7 @@ $core_pages = array(
     array('loc' => '/products', 'priority' => '0.9', 'changefreq' => 'weekly'),
     array('loc' => '/machining', 'priority' => '0.85', 'changefreq' => 'weekly'),
     array('loc' => '/tech', 'priority' => '0.85', 'changefreq' => 'weekly'),
+    array('loc' => '/lab', 'priority' => '0.9', 'changefreq' => 'weekly'),
     array('loc' => '/cases', 'priority' => '0.8', 'changefreq' => 'weekly'),
     array('loc' => '/about', 'priority' => '0.8', 'changefreq' => 'weekly'),
     array('loc' => '/contact', 'priority' => '0.9', 'changefreq' => 'daily'),
