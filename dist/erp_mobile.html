@@ -475,6 +475,15 @@
                     <button type="button" class="m-btn m-btn-sm m-btn-blue" onclick="scanDeliveryQr()">📷 掃銷貨單QR</button>
                 </div>
 
+                <!-- Route Optimization Engine (今日多站車趟一鍵順路排序 ＋ Google Maps 多點導航) -->
+                <div style="background:#eff6ff; border:1.5px solid #bfdbfe; border-radius:11px; padding:10px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:0.82rem; font-weight:900; color:#1e40af;">🧭 路線最佳化引擎 · 今日待送順路排程</span>
+                        <button type="button" class="m-btn m-btn-sm m-btn-blue" style="padding:5px 10px; font-size:0.75rem;" onclick="optimizeDriverRoute()">⚡ 一鍵排最順路</button>
+                    </div>
+                    <div id="driverRouteResult" style="margin-top:8px; font-size:0.78rem; color:#334155;"></div>
+                </div>
+
                 <select id="driverOrderSelect" class="m-select" onchange="renderDriverOrderDetail()"></select>
                 <div id="driverOrderInfo" style="font-size:0.85rem; line-height:1.65; background:#faf6ee; border:1px solid var(--border); border-radius:10px; padding:11px; margin-bottom:10px;"></div>
 
@@ -1048,6 +1057,61 @@
             switchMobileView('scan');
             toggleQrCamera();
             toast('請對準出貨單右上角 QR Code 掃描！');
+        }
+
+        // Route Optimization Engine: Sort undelivered stops along Taiwan corridor relative to live GPS & launch multi-stop Google Maps
+        function optimizeDriverRoute() {
+            const pending = (M_DATA.sales_orders || []).filter(o => (o.delivery_status || '待出車') !== '已送達簽收');
+            const box = document.getElementById('driverRouteResult');
+            if (!pending.length) {
+                if (box) box.innerHTML = '<div style="color:#166534; font-weight:800;">✅ 今日所有車趟均已送達簽收！</div>';
+                return;
+            }
+            const TW_LAT = {
+                '基隆':25.13,'台北':25.04,'臺北':25.04,'新北':25.01,'桃園':24.99,'新竹':24.80,'苗栗':24.56,
+                '台中':24.15,'臺中':24.15,'彰化':24.07,'南投':23.91,'雲林':23.70,'嘉義':23.48,
+                '台南':22.99,'臺南':22.99,'麻豆':23.18,'高雄':22.62,'屏東':22.67,'宜蘭':24.75,'花蓮':23.99
+            };
+            const inferLat = (addr) => {
+                const s = String(addr || '');
+                for (const k in TW_LAT) { if (s.includes(k)) return TW_LAT[k]; }
+                return 24.15; // default Taichung hub
+            };
+            let curLat = 24.15;
+            if (CACHED_GPS && CACHED_GPS.includes(',')) {
+                const parsed = parseFloat(CACHED_GPS.split(',')[0]);
+                if (isFinite(parsed)) curLat = parsed;
+            }
+            // Nearest-neighbor greedy TSP along latitude corridor starting from current GPS
+            const pool = pending.map(o => ({ o, lat: inferLat((o.address || '') + ' ' + (o.customer_name || '')) }));
+            const ordered = [];
+            let refLat = curLat;
+            while (pool.length) {
+                let bestIdx = 0, bestDist = Infinity;
+                for (let i = 0; i < pool.length; i++) {
+                    const d = Math.abs(pool[i].lat - refLat);
+                    if (d < bestDist) { bestDist = d; bestIdx = i; }
+                }
+                const picked = pool.splice(bestIdx, 1)[0];
+                ordered.push(picked.o);
+                refLat = picked.lat;
+            }
+            const addrs = ordered.map(o => (o.address || o.customer_name || '').trim()).filter(Boolean);
+            let multiUrl = 'https://www.google.com/maps/dir/?api=1&travelmode=driving';
+            if (addrs.length === 1) {
+                multiUrl += '&destination=' + encodeURIComponent(addrs[0]);
+            } else if (addrs.length > 1) {
+                multiUrl += '&destination=' + encodeURIComponent(addrs[addrs.length - 1]);
+                multiUrl += '&waypoints=' + encodeURIComponent(addrs.slice(0, Math.min(8, addrs.length - 1)).join('|'));
+            }
+            box.innerHTML = ordered.map((o, idx) => `
+                <div onclick="document.getElementById('driverOrderSelect').value='${escHtml(o.id)}'; renderDriverOrderDetail(); toast('已切換至第 ${idx+1} 站：${escHtml(o.customer_name)}');"
+                     style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:6px 8px; background:#fff; border:1px solid #dbeafe; border-radius:8px; margin-bottom:5px; cursor:pointer;">
+                    <div><b style="color:#1d4ed8;">第 ${idx+1} 站</b> · ${escHtml(o.customer_name)} <span style="color:#64748b;">(${escHtml(o.address || '洽業務')})</span></div>
+                    <span class="m-badge blue">${escHtml(o.delivery_status || '待出車')}</span>
+                </div>
+            `).join('') + `<a href="${multiUrl}" target="_blank" class="m-btn m-btn-green" style="margin-top:4px; padding:8px; font-size:0.82rem;">🗺️ 一鍵開啟 Google Maps 多站串聯導航（共 ${ordered.length} 站）</a>`;
+            toast(`🧭 已完成 ${ordered.length} 站最順路排程！`);
         }
         function populateDriverOrders(selectId = '') {
             const sel = document.getElementById('driverOrderSelect');

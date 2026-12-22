@@ -156,10 +156,16 @@
           </div>
         </div>
 
-        <div class="viewer-bar">
+        <div class="viewer-bar" style="flex-wrap:wrap;gap:8px;">
           <span id="fileInfoLbl">尚未載入圖檔</span>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="btn" style="padding:4px 9px;font-size:.75rem;" onclick="resetCamera()">🔄 重設視角</button>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+            <span style="font-size:.72rem;color:#64748b;font-weight:800;">🎨 3D 表面處理預覽：</span>
+            <button type="button" class="btn finish-btn" style="padding:3px 8px;font-size:.72rem;" onclick="apply3dFinish('原材本色',0xbcc4ce,0.55,0.35,this)">🪙 本色</button>
+            <button type="button" class="btn finish-btn" style="padding:3px 8px;font-size:.72rem;" onclick="apply3dFinish('霧銀陽極',0xd7dde5,0.42,0.44,this)">✨ 霧銀</button>
+            <button type="button" class="btn finish-btn" style="padding:3px 8px;font-size:.72rem;background:#1e293b;color:#fff;border-color:#1e293b;" onclick="apply3dFinish('噴砂霧黑陽極',0x262a30,0.35,0.56,this)">🖤 霧黑</button>
+            <button type="button" class="btn finish-btn" style="padding:3px 8px;font-size:.72rem;background:#47554d;color:#fff;border-color:#47554d;" onclick="apply3dFinish('硬質陽極(軍規灰綠)',0x525954,0.40,0.52,this)">🛡️ 硬質陽極</button>
+            <button type="button" class="btn finish-btn" style="padding:3px 8px;font-size:.72rem;background:#fef3c7;color:#92400e;border-color:#f59e0b;" onclick="apply3dFinish('香檳金陽極',0xcbb279,0.65,0.30,this)">🏆 香檳金</button>
+            <button type="button" class="btn" style="padding:3px 8px;font-size:.72rem;" onclick="resetCamera()">🔄 重設視角</button>
           </div>
         </div>
       </div>
@@ -242,6 +248,36 @@
     let EMBED_VIEWER = null;
     let RAW_DIMS = null; // { x, y, z, filename, mode }
     let LAST_TEXT = '';
+    let SELECTED_FINISH = '原材本色';
+
+    function apply3dFinish(label, hexColor, metalness, roughness, btn) {
+      SELECTED_FINISH = label;
+      document.querySelectorAll('.finish-btn').forEach(b => b.style.outline = 'none');
+      if (btn) btn.style.outline = '2px solid #b45309';
+      if (EMBED_VIEWER) {
+        try {
+          const viewer = EMBED_VIEWER.GetViewer();
+          const scene = viewer && viewer.scene ? viewer.scene : null;
+          if (scene && typeof scene.traverse === 'function') {
+            scene.traverse(obj => {
+              if (obj && obj.isMesh && obj.material) {
+                const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+                mats.forEach(m => {
+                  if (m.color && typeof m.color.setHex === 'function') m.color.setHex(hexColor);
+                  if ('metalness' in m) m.metalness = metalness;
+                  if ('roughness' in m) m.roughness = roughness;
+                  m.needsUpdate = true;
+                });
+              }
+            });
+            if (typeof viewer.Render === 'function') viewer.Render();
+          }
+        } catch (e) { console.warn(e); }
+      }
+      const msg = document.getElementById('cadCopyMsg');
+      if (msg) msg.textContent = `🎨 3D 渲染已切換為【${label}】表面質感預覽`;
+      if (RAW_DIMS) recalcBlank();
+    }
 
     function init3dViewer() {
       if (EMBED_VIEWER || typeof OV === 'undefined') return;
@@ -368,7 +404,7 @@
       document.getElementById('blankDimsLbl').textContent = `${Math.ceil(bt)} × ${Math.ceil(bw)} × ${Math.ceil(bl)}`;
       document.getElementById('blankWeightLbl').textContent = totalKg.toFixed(3) + ' kg';
       document.getElementById('blankSubLbl').textContent = `單件毛胚 ${singleKg.toFixed(3)} kg × ${qty} 件｜${alloyName}`;
-      LAST_TEXT = `您好，我剛在法寶 3D CAD 看圖頁量測圖檔《${RAW_DIMS.filename}》：\n・材質：${alloyName}\n・零件淨外框：${RAW_DIMS.t.toFixed(1)} × ${RAW_DIMS.w.toFixed(1)} × ${RAW_DIMS.l.toFixed(1)} mm\n・建議裁切毛胚（單邊預留 ${allow}mm）：${Math.ceil(bt)} × ${Math.ceil(bw)} × ${Math.ceil(bl)} mm\n・需求數量：${qty} 件（總毛胚重約 ${totalKg.toFixed(2)} kg）\n請問現貨與精切報價？`;
+      LAST_TEXT = `您好，我剛在法寶 3D CAD 看圖頁量測圖檔《${RAW_DIMS.filename}》：\n・材質：${alloyName}\n・表面處理預覽：${SELECTED_FINISH}\n・零件淨外框：${RAW_DIMS.t.toFixed(1)} × ${RAW_DIMS.w.toFixed(1)} × ${RAW_DIMS.l.toFixed(1)} mm\n・建議裁切毛胚（單邊預留 ${allow}mm）：${Math.ceil(bt)} × ${Math.ceil(bw)} × ${Math.ceil(bl)} mm\n・需求數量：${qty} 件（總毛胚重約 ${totalKg.toFixed(2)} kg）\n請問現貨與精切報價？`;
     }
 
     async function sendToLineQuote() {
