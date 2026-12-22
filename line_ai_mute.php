@@ -147,7 +147,12 @@ $recent_file = $DATA_DIR . '/line_ai_recent_users.json';
 $recent_map = file_exists($recent_file) ? (json_decode(@file_get_contents($recent_file), true) ?: array()) : array();
 $recent_changed = false;
 
-// Handle actions: send_reply / mute_2h / mute_8h / unmute
+$kb_file = $DATA_DIR . '/human_qa_kb.json';
+$kb_list = file_exists($kb_file) ? (json_decode(@file_get_contents($kb_file), true) ?: array()) : array();
+if (!is_array($kb_list)) $kb_list = array();
+$kb_changed = false;
+
+// Handle actions: send_reply / mute_2h / mute_8h / unmute / add_kb / delete_kb
 $flash = '';
 $flash_err = false;
 if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -157,12 +162,32 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($act === 'send_reply' && $t_uid !== '') {
         $reply_txt = trim($_POST['reply_text'] ?? '');
+        $save_kb = !empty($_POST['save_to_kb']);
         if ($reply_txt === '') {
             $flash = '請輸入回覆內容';
             $flash_err = true;
         } else {
             $send_res = push_single_line_customer($t_uid, $reply_txt, $access_token);
             if ($send_res['ok']) {
+                if ($save_kb) {
+                    $prev_hist = load_chat_history($DATA_DIR, $t_uid);
+                    $last_q = '';
+                    for ($i = count($prev_hist) - 1; $i >= 0; $i--) {
+                        if (($prev_hist[$i]['role'] ?? '') === 'user' && !empty($prev_hist[$i]['text'])) {
+                            $last_q = trim((string)$prev_hist[$i]['text']);
+                            break;
+                        }
+                    }
+                    array_unshift($kb_list, array(
+                        'id' => 'KB-' . date('YmdHis') . '-' . substr(md5($reply_txt . microtime(true)), 0, 4),
+                        'q' => $last_q !== '' ? mb_substr($last_q, 0, 200, 'UTF-8') : ('客戶洽詢（' . $t_name . '）'),
+                        'a' => mb_substr($reply_txt, 0, 600, 'UTF-8'),
+                        'source' => 'LINE真人直聊',
+                        'created_at' => date('Y-m-d H:i:s')
+                    ));
+                    if (count($kb_list) > 300) $kb_list = array_slice($kb_list, 0, 300);
+                    $kb_changed = true;
+                }
                 append_chat_history($DATA_DIR, $t_uid, 'admin', $reply_txt);
                 // Auto-mute AI for 2h so AI does not interrupt human chat
                 $until = $now + 7200;
@@ -176,12 +201,37 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
                     'last_ts' => $now
                 );
                 $recent_changed = true;
-                $flash = '✅ 已透過 @884klius 傳送給「' . $t_name . '」，並自動靜音此客 AI 至 ' . date('H:i', $until) . '！';
+                $flash = '✅ 已透過 @884klius 傳送給「' . $t_name . '」，並自動靜音此客 AI 至 ' . date('H:i', $until) . ($save_kb ? '；🧠 已同步存入 AI 學習知識庫！' : '！');
             } else {
                 $flash = '❌ ' . $send_res['msg'];
                 $flash_err = true;
             }
         }
+    } elseif ($act === 'add_kb') {
+        $q_in = trim($_POST['kb_q'] ?? '');
+        $a_in = trim($_POST['kb_a'] ?? '');
+        if ($q_in === '' || $a_in === '') {
+            $flash = '請填寫「客戶常見問題」與「法寶標準回答」';
+            $flash_err = true;
+        } else {
+            array_unshift($kb_list, array(
+                'id' => 'KB-' . date('YmdHis') . '-' . substr(md5($q_in . microtime(true)), 0, 4),
+                'q' => mb_substr($q_in, 0, 200, 'UTF-8'),
+                'a' => mb_substr($a_in, 0, 600, 'UTF-8'),
+                'source' => '手動建檔',
+                'created_at' => date('Y-m-d H:i:s')
+            ));
+            if (count($kb_list) > 300) $kb_list = array_slice($kb_list, 0, 300);
+            $kb_changed = true;
+            $flash = '🧠 已新增至 AI 學習知識庫！日後 @884klius 與官網 AI 都會自動參考此標準回答。';
+        }
+    } elseif ($act === 'delete_kb') {
+        $del_id = trim($_POST['kb_id'] ?? '');
+        $kb_list = array_values(array_filter($kb_list, function ($item) use ($del_id) {
+            return ($item['id'] ?? '') !== $del_id;
+        }));
+        $kb_changed = true;
+        $flash = '🗑️ 已從 AI 學習知識庫移除該筆紀錄。';
     } elseif ($act === 'mute_2h' && $t_uid !== '') {
         $until = $now + 7200;
         $muted_map[$t_uid] = array('name' => $t_name, 'until' => $until, 'muted_at' => date('Y-m-d H:i:s'));
@@ -202,6 +252,10 @@ if ($authed && $_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($mute_changed) {
     @file_put_contents($mute_file, json_encode($muted_map, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 }
+if ($kb_changed) {
+    @file_put_contents($kb_file, json_encode($kb_list, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+$view_mode = trim($_REQUEST['view'] ?? '');
 
 // Active chat customer (either ?chat_uid=... or came from HMAC card ?uid=..., unless ?list=1 requested directory view)
 $chat_uid = !empty($_REQUEST['list']) ? '' : trim($_REQUEST['chat_uid'] ?? ($hmac_ok ? $uid : ''));
@@ -452,12 +506,15 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
         }
     </style>
 </head>
-<body class="<?= $explicit_chat ? 'mobile-chat-open' : '' ?>">
+<body class="<?= ($explicit_chat || $view_mode === 'kb') ? 'mobile-chat-open' : '' ?>">
     <header class="hdr-bar">
         <h1>💬 @884klius 客服直聊與 AI 靜音控管</h1>
         <div style="display:flex; gap:10px; align-items:center;">
-            <?php if ($authed && $explicit_chat): ?>
-                <a href="/line_ai_mute.php?list=1" class="mobile-back">← 客人總表</a>
+            <?php if ($authed): ?>
+                <a href="/line_ai_mute.php?view=kb<?= $tok_qs ?>" style="background:#0f766e; color:#fff; padding:4px 9px; border-radius:7px; font-size:0.75rem;">🧠 AI學習庫(<?= count($kb_list) ?>)</a>
+            <?php endif; ?>
+            <?php if ($authed && ($explicit_chat || $view_mode === 'kb')): ?>
+                <a href="/line_ai_mute.php?list=1<?= $tok_qs ?>" class="mobile-back">← 客人總表</a>
             <?php endif; ?>
             <a href="/erp-mobile">📱 行動ERP</a>
         </div>
@@ -479,7 +536,7 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
             </div>
         </div>
     <?php else: ?>
-        <div class="split-shell <?= $explicit_chat ? 'mobile-chat-open' : '' ?>">
+        <div class="split-shell <?= ($explicit_chat || $view_mode === 'kb') ? 'mobile-chat-open' : '' ?>">
             <!-- LEFT PANE: COMPACT CUSTOMER DIRECTORY -->
             <aside class="pane-list">
                 <div class="list-head">
@@ -527,7 +584,53 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
                     <div class="flash <?= $flash_err ? 'err' : '' ?>"><?= htmlspecialchars($flash, ENT_QUOTES, 'UTF-8') ?></div>
                 <?php endif; ?>
 
-                <?php if ($active_uid === ''): ?>
+                <?php if ($view_mode === 'kb'): ?>
+                    <div style="padding:16px; overflow-y:auto; flex:1; background:#f4f1ea;">
+                        <div style="max-width:680px; margin:0 auto;">
+                            <div style="background:#fffdf8; border:1.5px solid #e0d7c6; border-radius:14px; padding:16px; margin-bottom:14px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+                                    <b style="font-size:1rem; color:#0f766e;">🧠 真人客服 ➔ AI 學習知識庫（<?= count($kb_list) ?> 筆）</b>
+                                    <a href="/line_ai_mute.php?list=1<?= $tok_qs ?>" class="btn btn-ghost">← 返回客人直聊</a>
+                                </div>
+                                <p style="font-size:0.8rem; color:#64748b; line-height:1.55; margin-bottom:12px;">
+                                    這裡的每一筆問答，都會在客戶於 <b>@884klius LINE 客服</b> 或 <b>官網 AI 聊天室</b> 發問時，由 AI 即時檢索並優先遵循您的口吻與業務原則回答。
+                                </p>
+                                <form method="post" style="background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:12px; display:grid; gap:8px;">
+                                    <?php if ($token_ok && $req_token !== ''): ?><input type="hidden" name="token" value="<?= htmlspecialchars($req_token, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
+                                    <input type="hidden" name="view" value="kb">
+                                    <input type="hidden" name="act" value="add_kb">
+                                    <div style="font-size:0.82rem; font-weight:800; color:#0f766e;">➕ 手動新增一筆「教 AI 的標準問答」</div>
+                                    <input type="text" name="kb_q" class="inp" placeholder="客戶常見問題（例：鋁板裁切會有刮傷嗎？／運費怎麼算？）" required>
+                                    <textarea name="kb_a" class="inp" style="min-height:76px; resize:vertical;" placeholder="法寶資深業務標準回答..." required></textarea>
+                                    <button type="submit" class="btn btn-green">💾 存入 AI 學習知識庫</button>
+                                </form>
+                            </div>
+                            <?php if (empty($kb_list)): ?>
+                                <div style="text-align:center; color:#64748b; padding:24px; font-size:0.86rem; background:#fffdf8; border-radius:12px; border:1px dashed #cbd5e1;">
+                                    尚無學習資料；可於上方新增，或在直聊回覆客人時勾選「🧠 同時存入 AI 學習知識庫」。
+                                </div>
+                            <?php else: ?>
+                                <?php foreach ($kb_list as $kb): ?>
+                                    <div style="background:#fffdf8; border:1.5px solid #e0d7c6; border-radius:12px; padding:12px; margin-bottom:10px;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                            <span class="badge active"><?= htmlspecialchars($kb['source'] ?? '真人回覆', ENT_QUOTES, 'UTF-8') ?></span>
+                                            <span style="font-size:0.72rem; color:#64748b;"><?= htmlspecialchars($kb['created_at'] ?? '', ENT_QUOTES, 'UTF-8') ?></span>
+                                        </div>
+                                        <div style="font-size:0.86rem; font-weight:800; color:#1e3a8a; margin-bottom:4px;">Q：<?= htmlspecialchars($kb['q'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
+                                        <div style="font-size:0.84rem; color:#1f1b16; line-height:1.55; white-space:pre-wrap; margin-bottom:8px;">A：<?= htmlspecialchars($kb['a'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
+                                        <form method="post" style="text-align:right; margin:0;" onsubmit="return confirm('確定移除這筆 AI 學習資料？')">
+                                            <?php if ($token_ok && $req_token !== ''): ?><input type="hidden" name="token" value="<?= htmlspecialchars($req_token, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
+                                            <input type="hidden" name="view" value="kb">
+                                            <input type="hidden" name="act" value="delete_kb">
+                                            <input type="hidden" name="kb_id" value="<?= htmlspecialchars($kb['id'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                            <button type="submit" class="btn btn-ghost" style="padding:4px 10px; font-size:0.74rem; color:#b91c1c;">🗑️ 刪除</button>
+                                        </form>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php elseif ($active_uid === ''): ?>
                     <div style="margin:auto; text-align:center; color:#475569; padding:24px; font-size:0.9rem;">
                         👈 請從左側點選一位客人開始直聊或控管 AI 靜音。
                     </div>
@@ -583,14 +686,20 @@ $chat_history = ($authed && $active_uid !== '') ? load_chat_history($DATA_DIR, $
                     </div>
 
                     <div class="composer-bar">
-                        <form method="post" id="replyForm" class="composer">
+                        <form method="post" id="replyForm">
                             <?php if ($token_ok && $req_token !== ''): ?><input type="hidden" name="token" value="<?= htmlspecialchars($req_token, ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?>
                             <input type="hidden" name="chat_uid" value="<?= htmlspecialchars($active_uid, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="target_uid" value="<?= htmlspecialchars($active_uid, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="target_name" value="<?= htmlspecialchars($chat_name, ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="act" value="send_reply">
-                            <textarea id="replyText" name="reply_text" placeholder="輸入訊息以 @884klius 身分回覆「<?= htmlspecialchars($chat_name, ENT_QUOTES, 'UTF-8') ?>」（送出後自動靜音 AI 2h；Ctrl+Enter 快速送出）..." required></textarea>
-                            <button type="submit" class="btn btn-blue" style="height:42px; padding:0 16px;">送出 📤</button>
+                            <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:800; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; border-radius:8px; padding:5px 9px; margin-bottom:7px; cursor:pointer;">
+                                <input type="checkbox" name="save_to_kb" value="1" style="width:15px; height:15px; accent-color:#0f766e;">
+                                🧠 同時存入「AI 學習知識庫」（供 AI 下次回答其他客戶參考）
+                            </label>
+                            <div class="composer">
+                                <textarea id="replyText" name="reply_text" placeholder="輸入訊息以 @884klius 身分回覆「<?= htmlspecialchars($chat_name, ENT_QUOTES, 'UTF-8') ?>」（送出後自動靜音 AI 2h；Ctrl+Enter 快速送出）..." required></textarea>
+                                <button type="submit" class="btn btn-blue" style="height:42px; padding:0 16px;">送出 📤</button>
+                            </div>
                         </form>
                         <div class="composer-hint">💡 每 6 秒自動更新對話。傳送訊息使用 @884klius 主動推播（每月免費 200 則）；長聊可搭配 LINE Official Account App。</div>
                     </div>

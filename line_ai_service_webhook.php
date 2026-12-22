@@ -293,7 +293,7 @@ function call_groq_ai_fast($prompt, $history, $cfg)
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
-        $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
+        $r = (isset($h['role']) && ($h['role'] === 'model' || $h['role'] === 'admin')) ? 'assistant' : 'user';
         if (!empty($h['text']))
             $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
     }
@@ -340,7 +340,7 @@ function call_github_models_backup($prompt, $history, $cfg)
 
     $messages = array(array('role' => 'system', 'content' => $sys));
     foreach (array_slice($history, -6) as $h) {
-        $r = (isset($h['role']) && $h['role'] === 'model') ? 'assistant' : 'user';
+        $r = (isset($h['role']) && ($h['role'] === 'model' || $h['role'] === 'admin')) ? 'assistant' : 'user';
         if (!empty($h['text']))
             $messages[] = array('role' => $r, 'content' => mb_substr($h['text'], 0, 400, 'UTF-8'));
     }
@@ -1460,7 +1460,55 @@ foreach ($data['events'] as $event) {
                 continue;
             }
 
-            // 3. Conversational AI Reasoning (+ Adaptive Customer Memory & ERP Remnant Matching)
+if (!function_exists('fapo_search_human_qa_kb')) {
+function fapo_search_human_qa_kb($query, $data_dir, $limit = 3)
+{
+    $kb_file = rtrim($data_dir, '/\\') . '/human_qa_kb.json';
+    if (!file_exists($kb_file)) return '';
+    $list = json_decode(@file_get_contents($kb_file), true);
+    if (!is_array($list) || empty($list)) return '';
+
+    $q_norm = mb_strtolower(trim((string)$query), 'UTF-8');
+    if ($q_norm === '') return '';
+
+    // Extract alphanumeric tokens (e.g. 5052, 6061, CNC) + CJK bigrams
+    $tokens = array();
+    if (preg_match_all('/[a-z0-9]{2,}/i', $q_norm, $am)) {
+        foreach ($am[0] as $t) $tokens[$t] = 3;
+    }
+    $cjk = preg_replace('/[^\x{4e00}-\x{9fff}]/u', '', $q_norm);
+    $clen = mb_strlen($cjk, 'UTF-8');
+    for ($i = 0; $i < $clen - 1; $i++) {
+        $bg = mb_substr($cjk, $i, 2, 'UTF-8');
+        $tokens[$bg] = 1;
+    }
+    if (empty($tokens)) return '';
+
+    $scored = array();
+    foreach ($list as $item) {
+        $hay = mb_strtolower(($item['q'] ?? '') . ' ' . ($item['a'] ?? ''), 'UTF-8');
+        $score = 0;
+        foreach ($tokens as $tk => $w) {
+            if (mb_strpos($hay, $tk, 0, 'UTF-8') !== false) $score += $w;
+        }
+        if ($score >= 2) {
+            $scored[] = array('score' => $score, 'q' => $item['q'] ?? '', 'a' => $item['a'] ?? '');
+        }
+    }
+    if (empty($scored)) return '';
+    usort($scored, function ($x, $y) { return $y['score'] - $x['score']; });
+    $top = array_slice($scored, 0, $limit);
+    $lines = array();
+    foreach ($top as $idx => $t) {
+        $lines[] = ($idx + 1) . '. 客戶曾問：「' . $t['q'] . '」 ➔ 真人業務標準答覆：「' . $t['a'] . '」';
+    }
+    return "【法寶資深真人業務歷史標準回答參考（請優先遵循以下真實口吻與業務原則）】\n" . implode("\n", $lines);
+}
+}
+
+// -------------------------------------------------------------
+// 3. Conversational AI Reasoning (+ Adaptive Customer Memory & ERP Remnant Matching & Human QA KB)
+// -------------------------------------------------------------
             $history = get_user_history($user_id);
             $ai_reply = null;
             $mem_ctx_lines = array();
@@ -1502,6 +1550,10 @@ foreach ($data['events'] as $event) {
                         $mem_ctx_lines[] = '【廠內可優先推薦餘料】' . implode('；', $rem_hits) . '（若尺寸合適可主動提供餘料優惠方案）';
                     }
                 }
+            }
+            $kb_ctx = fapo_search_human_qa_kb($user_text, __DIR__ . '/data', 3);
+            if ($kb_ctx !== '') {
+                $mem_ctx_lines[] = $kb_ctx;
             }
             $ai_prompt = !empty($mem_ctx_lines) ? (implode("\n", $mem_ctx_lines) . "\n\n客戶訊息：" . $user_text) : $user_text;
 

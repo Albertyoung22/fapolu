@@ -477,6 +477,42 @@ function call_website_smart_ai($user_msg, $history, $matched_specs, $weight_card
                 . "2. 不可亂報固定單價，也【絕對不可】誇大承諾「一定有現貨」、「當日/隔日必到貨」或「5分鐘必回電」；務必誠實說明：各尺寸庫存動態變動，實際現貨、裁切排程與正式報價，將由業務專員於營業時間（週一至週五 08:30–17:30）依序核對回覆。\n"
                 . "3. 結尾自然引導客戶「留下聯絡電話由業務於上班時間聯繫核對」或「點擊下方開啟官方 LINE 傳圖留案」。";
 
+    // Retrieve relevant Human-in-the-Loop QA knowledge base entries (shared with @884klius)
+    $human_kb_ctx = '';
+    $kb_file = __DIR__ . '/data/human_qa_kb.json';
+    if (file_exists($kb_file)) {
+        $kb_list = json_decode(@file_get_contents($kb_file), true);
+        if (is_array($kb_list) && !empty($kb_list)) {
+            $q_norm = mb_strtolower(trim((string)$user_msg), 'UTF-8');
+            $tokens = array();
+            if (preg_match_all('/[a-z0-9]{2,}/i', $q_norm, $am)) {
+                foreach ($am[0] as $t) $tokens[$t] = 3;
+            }
+            $cjk = preg_replace('/[^\x{4e00}-\x{9fff}]/u', '', $q_norm);
+            $clen = mb_strlen($cjk, 'UTF-8');
+            for ($i = 0; $i < $clen - 1; $i++) $tokens[mb_substr($cjk, $i, 2, 'UTF-8')] = 1;
+            $scored = array();
+            foreach ($kb_list as $item) {
+                $hay = mb_strtolower(($item['q'] ?? '') . ' ' . ($item['a'] ?? ''), 'UTF-8');
+                $sc = 0;
+                foreach ($tokens as $tk => $w) {
+                    if (mb_strpos($hay, $tk, 0, 'UTF-8') !== false) $sc += $w;
+                }
+                if ($sc >= 2) $scored[] = array('sc' => $sc, 'q' => $item['q'] ?? '', 'a' => $item['a'] ?? '');
+            }
+            if (!empty($scored)) {
+                usort($scored, function ($a, $b) { return $b['sc'] - $a['sc']; });
+                $lines = array();
+                foreach (array_slice($scored, 0, 3) as $idx => $it) {
+                    $lines[] = ($idx + 1) . '. 客戶曾問：「' . $it['q'] . '」 ➔ 真人標準回覆：「' . $it['a'] . '」';
+                }
+                $human_kb_ctx = "\n【法寶資深真人業務歷史標準回答參考（請優先遵循）】：\n" . implode("\n", $lines);
+            }
+        }
+    }
+
+    $sys_prompt = $sys_prompt . $human_kb_ctx;
+
     // --- ENGINE 1: GROQ ULTRA-FAST (~0.35s) ---
     if (!empty($groq_key)) {
         $messages = array(array('role' => 'system', 'content' => $sys_prompt));
