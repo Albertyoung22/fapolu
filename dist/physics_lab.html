@@ -143,7 +143,7 @@
             </div>
             <div>
                 <span style="display:inline-block;background:linear-gradient(135deg,#b8332a,#d97706);color:#fff;font-size:0.74rem;font-weight:800;padding:4px 12px;border-radius:999px;margin-bottom:8px;">⚛️ FAPO INTERACTIVE PHYSICS LAB · 免費開放體驗</span>
-                <h2 style="margin:0 0 8px;font-size:1.28rem;font-weight:900;color:#1f1b16;line-height:1.35;">邊玩邊懂鋁合金！6 大實時物理模擬 × 真實金屬音效</h2>
+                <h2 style="margin:0 0 8px;font-size:1.28rem;font-weight:900;color:#1f1b16;line-height:1.35;">邊玩邊懂鋁合金！9 大實時物理模擬 × 真實金屬音效</h2>
                 <p style="margin:0;font-size:0.88rem;line-height:1.65;color:#475569;">免登入、免安裝！直接拖拉砝碼比輕重、開啟 FLIR 熱像儀看導熱、操作 CNC 掏空比對 T651 防翹曲，還有釹磁鐵渦電流慢動作煞車，讓選材變得超有趣。</p>
             </div>
         </div>
@@ -189,6 +189,15 @@
                 </button>
                 <button type="button" role="tab" class="plab-tab" id="plab-tab-magnet" aria-selected="false" tabindex="-1">
                     <span>🧲</span><span>6. 無磁渦電流</span><span class="plab-tab-badge">磁煞車</span>
+                </button>
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-cte" aria-selected="false" tabindex="-1">
+                    <span>🌡️</span><span>7. 熱膨脹公差</span><span class="plab-tab-badge">微米漲縮</span>
+                </button>
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-anodize" aria-selected="false" tabindex="-1">
+                    <span>🧪</span><span>8. 陽極膜厚成長</span><span class="plab-tab-badge">顯微剖面</span>
+                </button>
+                <button type="button" role="tab" class="plab-tab" id="plab-tab-salt" aria-selected="false" tabindex="-1">
+                    <span>🌊</span><span>9. 鹽霧耐蝕加速</span><span class="plab-tab-badge">5083實測</span>
                 </button>
             </div>
 
@@ -591,6 +600,157 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ==================== PANEL 7: Thermal Expansion (CTE) & CNC Tolerance ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-cte" hidden="until-found">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabCteCanvas" class="plab-canvas" aria-label="鋁合金與碳鋼線膨脹係數與微米級公差模擬畫布"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">🌡️ 拖曳右側工件長度與溫升，即時觀察鋁 vs 鋼的微米漲縮差！</span>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">選定材質熱膨脹量 ΔL</span>
+                                    <span class="plab-kpi-value" id="plabCteAlVal">+0.708 mm</span>
+                                    <span class="plab-kpi-sub">公式：ΔL = L × α × ΔT</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">與碳鋼熱漲差值</span>
+                                    <span class="plab-kpi-value" id="plabCteDiffVal">363.0 µm</span>
+                                    <span class="plab-kpi-sub">鋁配鋼軸承／滑軌須預留間隙</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">CNC ±0.02mm 精密公差</span>
+                                    <span class="plab-kpi-value" id="plabCteWarnVal">⚠️ 超出 ±0.02mm</span>
+                                    <span class="plab-kpi-sub">長尺寸精加工建議恆溫量測</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plab-controls-col">
+                            <div class="plab-field">
+                                <label for="plabCteAlloy"><span>測試金屬材質</span></label>
+                                <select id="plabCteAlloy" class="plab-select">
+                                    <option value="6061">6061-T651 鋁板 (α = 23.6 µm/m·°C)</option>
+                                    <option value="7075">7075-T651 超硬鋁 (α = 23.4 µm/m·°C)</option>
+                                    <option value="5052">5052-H32 貼膜鋁 (α = 23.8 µm/m·°C)</option>
+                                    <option value="SUS304">SUS304 不鏽鋼 (α = 17.3 µm/m·°C)</option>
+                                    <option value="S45C">S45C 中碳鋼 (α = 11.5 µm/m·°C)</option>
+                                </select>
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabCteLen"><span>工件基準長度 L</span><span class="plab-field-val" id="plabCteLenVal">1000 mm</span></label>
+                                <input type="range" id="plabCteLen" class="plab-range" min="100" max="3000" step="50" value="1000">
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabCteTemp"><span>溫升 ΔT（相對 20°C 恆溫室）</span><span class="plab-field-val" id="plabCteTempVal">+30 °C</span></label>
+                                <input type="range" id="plabCteTemp" class="plab-range" min="0" max="120" step="2" value="30">
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">📐 為什麼大型鋁治具夏天與冬天量起來差 0.3mm？</div>
+                                <div>鋁合金線膨脹係數約為碳鋼的 <strong>2 倍</strong>！1 米長鋁板只要溫差 15°C 就會伸長 <strong>0.35mm</strong>。精密自動化機台若將鋁座鎖在鋼滑軌上，設計時務必考量熱漲冷縮間隙。</div>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnCteQuote"><span>🛒 詢價高精度預拉伸鋁板</span><span>➔</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 8: Anodizing Film Growth & Bore Tolerance ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-anodize" hidden="until-found">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabAnoCanvas" class="plab-canvas" aria-label="鋁合金陽極氧化膜厚 50% 滲透與 50% 增厚顯微剖面模擬"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">🧪 陽極膜「一半吃進去、一半長出來」——即時試算孔徑縮小量！</span>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">單面淨增厚量</span>
+                                    <span class="plab-kpi-value" id="plabAnoBuildVal">+20.0 µm / 單面</span>
+                                    <span class="plab-kpi-sub">外徑會增加 2 倍單面增厚</span>
+                                </div>
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">內孔直徑縮小量 ΔID</span>
+                                    <span class="plab-kpi-value" id="plabAnoBoreVal">-0.040 mm</span>
+                                    <span class="plab-kpi-sub">精配合軸承孔／牙孔須預先放大</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">預估表面維氏硬度</span>
+                                    <span class="plab-kpi-value" id="plabAnoHvVal">HV 450~550</span>
+                                    <span class="plab-kpi-sub">耐磨、絕緣、防蝕保護層</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plab-controls-col">
+                            <div class="plab-field">
+                                <label for="plabAnoKind"><span>陽極處理製程</span></label>
+                                <select id="plabAnoKind" class="plab-select">
+                                    <option value="clear">本色陽極 (Type II · 約 8~15 µm)</option>
+                                    <option value="black">噴砂霧黑陽極 (Type II · 約 12~20 µm)</option>
+                                    <option value="hard" selected>軍規硬質陽極 (Type III · 約 30~55 µm)</option>
+                                </select>
+                            </div>
+                            <div class="plab-field">
+                                <label for="plabAnoUm"><span>目標總膜厚 (µm)</span><span class="plab-field-val" id="plabAnoUmVal">40 µm</span></label>
+                                <input type="range" id="plabAnoUm" class="plab-range" min="5" max="60" step="1" value="40">
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">🧪 為什麼硬質陽極完，軸承塞不進去、螺牙變緊？</div>
+                                <div>陽極氧化層約 <strong>50% 向鋁材內部滲透、50% 向外長出</strong>。做 40µm 硬陽時，內孔雙邊會各長出 20µm，使孔徑縮小 <strong>0.04mm</strong>！建議精配合孔先留補償公差或請陽極廠塞孔遮蔽。</div>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnAnoQuote"><span>🛒 詢價適合陽極處理之 6061 / 5052 鋁料</span><span>➔</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 9: Salt-Spray Corrosion Accelerated Chamber ==================== -->
+                <div class="plab-panel" role="tabpanel" aria-labelledby="plab-tab-salt" hidden="until-found">
+                    <div class="plab-panel-inner">
+                        <div class="plab-stage-col">
+                            <div class="plab-canvas-wrap">
+                                <canvas id="plabSaltCanvas" class="plab-canvas" aria-label="ASTM B117 鹽霧耐蝕加速模擬畫布"></canvas>
+                                <div class="plab-canvas-toolbar">
+                                    <span class="plab-hint-chip">🌊 3.5% 食鹽水鹽霧加速箱：一秒看懂 5083／5052 為何是海邊與濕製程首選！</span>
+                                    <div class="plab-action-row">
+                                        <button type="button" class="plab-mini-btn accent" id="plabBtnSaltToggle">⏸️ 暫停試驗</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="plab-kpi-grid">
+                                <div class="plab-kpi-card highlight">
+                                    <span class="plab-kpi-label">5083 船用鋁板表現</span>
+                                    <span class="plab-kpi-value" id="plabSalt5083Val">100% 完好</span>
+                                    <span class="plab-kpi-sub">含鎂抗海水耐蝕冠軍</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">7075 航太鋁表現</span>
+                                    <span class="plab-kpi-value" id="plabSalt7075Val">微點蝕（建議陽極）</span>
+                                    <span class="plab-kpi-sub">含鋅銅強度高、須做防蝕處理</span>
+                                </div>
+                                <div class="plab-kpi-card">
+                                    <span class="plab-kpi-label">S45C 碳鋼對照</span>
+                                    <span class="plab-kpi-value" id="plabSaltSteelVal">嚴重剝落腐蝕</span>
+                                    <span class="plab-kpi-sub">無電鍍防鏽極易紅鏽</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="plab-controls-col">
+                            <div class="plab-field">
+                                <label for="plabSaltHours"><span>鹽霧試驗累計時數</span><span class="plab-field-val" id="plabSaltHoursVal">480 小時</span></label>
+                                <input type="range" id="plabSaltHours" class="plab-range" min="0" max="1000" step="10" value="480">
+                            </div>
+                            <div class="plab-advisor-box">
+                                <div class="plab-advisor-title">🌊 沿海設備、遊艇與半導體濕製程怎麼選鋁？</div>
+                                <div><strong>5083</strong> 與 <strong>日本 UACJ 5052</strong> 屬 5xxx 鋁鎂合金，表面可自發生成緻密氧化膜，耐海水與鹽霧能力遠勝一般碳鋼與高銅系 2xxx/7xxx 鋁材，是戶外機箱與船用結構首選！</div>
+                            </div>
+                            <button type="button" class="plab-cta-btn" id="plabBtnSaltQuote"><span>🛒 詢價 5083 耐海水板 / 5052 貼膜板</span><span>➔</span></button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -624,6 +784,7 @@
 
     <script src="/static/js/physics_lab.js?v=2.0" defer></script>
     <script src="/static/js/physics_lab_extra.js?v=2.0" defer></script>
+    <script src="/static/js/physics_lab_pro.js?v=1.0" defer></script>
     <script>
     (function(){
         try {
