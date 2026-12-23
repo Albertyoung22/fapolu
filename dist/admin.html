@@ -275,9 +275,38 @@
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 14px;
             margin-bottom: 24px;
+        }
+        .stat-card.traffic .stat-value { color: #0f766e; }
+        /* Traffic Analytics Dashboard Styles */
+        .tr-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+        .tr-kpi-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px 20px; box-shadow: 0 4px 14px rgba(60,48,28,0.05); }
+        .tr-kpi-lbl { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+        .tr-kpi-main { font-family: var(--font-serif); font-size: 1.85rem; font-weight: 900; color: #0f2d56; line-height: 1.15; }
+        .tr-kpi-sub { font-size: 0.82rem; font-weight: 700; color: #0f766e; margin-top: 4px; }
+        .tr-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px 20px; box-shadow: 0 4px 14px rgba(60,48,28,0.05); margin-bottom: 18px; }
+        .tr-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .tr-card-title { font-size: 1rem; font-weight: 800; color: #1f1b16; }
+        .tr-chart-wrap { display: flex; align-items: flex-end; gap: 6px; height: 210px; padding: 20px 6px 6px; border-bottom: 1.5px solid #e5dccb; overflow-x: auto; }
+        .tr-bar-col { flex: 1 0 28px; min-width: 28px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+        .tr-bar-pair { display: flex; align-items: flex-end; justify-content: center; gap: 3px; width: 100%; height: 155px; }
+        .tr-bar { width: 12px; border-radius: 5px 5px 0 0; transition: height 0.35s ease; position: relative; min-height: 2px; }
+        .tr-bar.pv { background: linear-gradient(180deg, #2563eb, #155398); }
+        .tr-bar.uv { background: linear-gradient(180deg, #14b8a6, #0f766e); }
+        .tr-bar-num { font-size: 0.66rem; font-weight: 800; color: #334155; margin-bottom: 3px; white-space: nowrap; }
+        .tr-bar-lbl { font-size: 0.7rem; color: #64748b; margin-top: 6px; font-weight: 600; white-space: nowrap; }
+        .tr-rank-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+        .tr-rank-row { margin-bottom: 10px; }
+        .tr-rank-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.84rem; margin-bottom: 4px; }
+        .tr-rank-name { font-weight: 700; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tr-rank-val { font-weight: 800; color: #0f766e; white-space: nowrap; }
+        .tr-rank-track { width: 100%; height: 8px; border-radius: 999px; background: #f1ece0; overflow: hidden; }
+        .tr-rank-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #155398, #0f766e); transition: width 0.35s ease; }
+        @media (max-width: 900px) {
+            .tr-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .tr-rank-grid { grid-template-columns: 1fr; }
         }
         .stat-card {
             background: var(--bg-card);
@@ -995,7 +1024,7 @@
             if (!window.__fapoDeepLinkDone) {
                 window.__fapoDeepLinkDone = true;
                 try {
-                    const validTabs = ['inquiries','specs','news','leads','linechat','linecampaigns'];
+                    const validTabs = ['inquiries','traffic','specs','news','leads','linechat','linecampaigns'];
                     const sp = new URLSearchParams(window.location.search);
                     const qTab = sp.get('tab');
                     const hTab = (window.location.hash || '').replace(/^#/, '');
@@ -1010,6 +1039,7 @@
                     }
                 } catch (_) {}
             }
+            setTimeout(() => { if (typeof loadTrafficDashboard === 'function') loadTrafficDashboard(trafficDays, true); }, 180);
         }
         const _adminPwdTimers = {};
         window.toggleTempPwd = function(inputId, btn) {
@@ -1148,6 +1178,10 @@
                 📋 客戶詢價管理 (RFQ CRM)
                 <span class="badge-count" id="tabInqBadge">0</span>
             </button>
+            <button id="tabBtnTraffic" class="admin-tab-btn pill-teal" onclick="switchAdminTab('traffic')">
+                📊 流量與瀏覽統計
+                <span class="badge-count" id="tabTrafficBadge">0</span>
+            </button>
             <button id="tabBtnSpecs" class="admin-tab-btn pill-green" onclick="switchAdminTab('specs')">
                 📦 現貨與模具規格庫
                 <span class="badge-count" id="tabSpecsBadge">3,071</span>
@@ -1232,6 +1266,11 @@
                 <div class="stat-card closed" onclick="setStatusFilter('closed')">
                     <div class="stat-label">✅ 已成交結案</div>
                     <div class="stat-value" id="statClosed">0</div>
+                </div>
+                <div class="stat-card traffic" onclick="switchAdminTab('traffic')" title="點擊進入「流量與瀏覽統計」儀表板">
+                    <div class="stat-label">📊 今日網站瀏覽數 (PV)</div>
+                    <div class="stat-value" id="statTodayPv">0</div>
+                    <div id="statTodayUvSub" style="font-size:0.74rem;color:#0f766e;font-weight:700;margin-top:2px;">獨立訪客 0 人 · 點看明細 ↗</div>
                 </div>
             </div>
 
@@ -1702,6 +1741,111 @@
             </div>
             <div style="background:#fff; border:1.5px solid #e0d7c6; border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.04);">
                 <iframe id="lineChatConsoleFrame" title="@884klius 客服直聊與靜音控管" style="width:100%; height:760px; border:none; display:block;" src="about:blank"></iframe>
+            </div>
+        </div>
+
+        <!-- Panel: Built-in Website Traffic & Pageview Analytics Dashboard (Zero-GA4) -->
+        <div id="panelTraffic" style="display: none;">
+            <div style="background:#fffdf8; border:1.5px solid #e0d7c6; border-radius:14px; padding:14px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <div style="font-size:1.08rem; font-weight:900; color:#1f1b16;">📊 法寶實業 · 網站流量與瀏覽統計儀表板（免 GA4 內建版）</div>
+                    <div style="font-size:0.82rem; color:#6b6154; margin-top:2px;">
+                        自動記錄官網與 SPA 分頁造訪、自動過濾爬蟲機器人，以「IP＋瀏覽器＋日期」雜湊去重計算獨立訪客 (UV)。
+                        <span id="trMetaInfo" style="margin-left:8px; color:#0f766e; font-weight:700;"></span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" onclick="loadTrafficDashboard(trafficDays, false)">🔄 重新整理</button>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="exportTrafficCsv()">📥 匯出流量明細 CSV</button>
+                </div>
+            </div>
+
+            <!-- 4 Period Summary KPI Cards -->
+            <div class="tr-kpi-grid">
+                <div class="tr-kpi-card">
+                    <div class="tr-kpi-lbl">🌅 今日流量 (UTC+8)</div>
+                    <div class="tr-kpi-main" id="trTodayPv">0</div>
+                    <div class="tr-kpi-sub" id="trTodayUv">獨立訪客 (UV)：0</div>
+                </div>
+                <div class="tr-kpi-card">
+                    <div class="tr-kpi-lbl">📅 近 7 日累計</div>
+                    <div class="tr-kpi-main" id="tr7Pv">0</div>
+                    <div class="tr-kpi-sub" id="tr7Uv">獨立訪客 (UV)：0</div>
+                </div>
+                <div class="tr-kpi-card">
+                    <div class="tr-kpi-lbl">📆 近 30 日累計</div>
+                    <div class="tr-kpi-main" id="tr30Pv">0</div>
+                    <div class="tr-kpi-sub" id="tr30Uv">獨立訪客 (UV)：0</div>
+                </div>
+                <div class="tr-kpi-card">
+                    <div class="tr-kpi-lbl">🏆 歷史累計總計</div>
+                    <div class="tr-kpi-main" id="trTotalPv">0</div>
+                    <div class="tr-kpi-sub" id="trTotalUv">獨立訪客 (UV)：0</div>
+                </div>
+            </div>
+
+            <!-- Daily Traffic Trend Bar Chart -->
+            <div class="tr-card">
+                <div class="tr-card-head">
+                    <div class="tr-card-title">📈 每日流量趨勢柱狀圖（瀏覽數 PV vs. 獨立訪客 UV）</div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span style="font-size:0.78rem; font-weight:700; color:#155398;">■ 瀏覽數 (PV)</span>
+                        <span style="font-size:0.78rem; font-weight:700; color:#0f766e;">■ 獨立訪客 (UV)</span>
+                        <div class="filter-chips" id="trDaysChips">
+                            <button type="button" class="chip" data-days="7" onclick="loadTrafficDashboard(7, false)">近 7 天</button>
+                            <button type="button" class="chip active" data-days="14" onclick="loadTrafficDashboard(14, false)">近 14 天</button>
+                            <button type="button" class="chip" data-days="30" onclick="loadTrafficDashboard(30, false)">近 30 天</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="trDailyChart" class="tr-chart-wrap">
+                    <div style="width:100%;text-align:center;color:#94a3b8;padding:60px 0;">載入每日趨勢圖中...</div>
+                </div>
+            </div>
+
+            <!-- 4 Ranking Analysis Cards -->
+            <div class="tr-rank-grid">
+                <div class="tr-card" style="margin-bottom:0;">
+                    <div class="tr-card-head"><div class="tr-card-title">🔥 熱門瀏覽頁面（近 30 日）</div></div>
+                    <div id="trRankPages"></div>
+                </div>
+                <div class="tr-card" style="margin-bottom:0;">
+                    <div class="tr-card-head"><div class="tr-card-title">🌐 訪客語系分布（近 30 日）</div></div>
+                    <div id="trRankLangs"></div>
+                </div>
+                <div class="tr-card" style="margin-bottom:0;">
+                    <div class="tr-card-head"><div class="tr-card-title">🔗 流量來源 Referrer（近 30 日）</div></div>
+                    <div id="trRankRefs"></div>
+                </div>
+                <div class="tr-card" style="margin-bottom:0;">
+                    <div class="tr-card-head"><div class="tr-card-title">📱 訪客裝置比例（近 30 日）</div></div>
+                    <div id="trRankDevices"></div>
+                </div>
+            </div>
+
+            <!-- Recent 30 Real-time Visits Table -->
+            <div class="tr-card">
+                <div class="tr-card-head">
+                    <div class="tr-card-title">🕒 最近 30 筆即時造訪紀錄（台灣時間 UTC+8）</div>
+                    <span style="font-size:0.78rem; color:#64748b;">自動排除爬蟲與後台管理請求</span>
+                </div>
+                <div class="table-wrap" style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:155px;">造訪時間</th>
+                                <th>瀏覽頁面（中文名稱＋路徑）</th>
+                                <th style="width:135px;">真實來源 IP</th>
+                                <th style="width:125px;">訪客語系</th>
+                                <th style="width:80px;">裝置</th>
+                                <th style="width:165px;">流量來源</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trRecentBody">
+                            <tr><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">尚無造訪紀錄</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </main>
@@ -2766,7 +2910,7 @@ function doPost(e) {
         let currentAdminTab = 'inquiries';
 
         function switchAdminTab(tab) {
-            const validTabs = ['inquiries', 'specs', 'news', 'leads', 'linechat', 'linecampaigns'];
+            const validTabs = ['inquiries', 'traffic', 'specs', 'news', 'leads', 'linechat', 'linecampaigns'];
             const normTab = validTabs.includes(tab) ? tab : 'inquiries';
             currentAdminTab = normTab;
             try {
@@ -2777,12 +2921,14 @@ function doPost(e) {
                 history.replaceState(null, '', u.pathname + u.search);
             } catch (_) {}
             const btnInq = document.getElementById('tabBtnInquiries');
+            const btnTraffic = document.getElementById('tabBtnTraffic');
             const btnSpecs = document.getElementById('tabBtnSpecs');
             const btnLeads = document.getElementById('tabBtnLeads');
             const btnNews = document.getElementById('tabBtnNews');
             const btnLineChat = document.getElementById('tabBtnLineChat');
             const btnLineCampaigns = document.getElementById('tabBtnLineCampaigns');
             const pnlInq = document.getElementById('panelInquiries');
+            const pnlTraffic = document.getElementById('panelTraffic');
             const pnlSpecs = document.getElementById('panelSpecs');
             const pnlLeads = document.getElementById('panelLeads');
             const pnlNews = document.getElementById('panelNews');
@@ -2790,6 +2936,7 @@ function doPost(e) {
             const pnlLineCampaigns = document.getElementById('panelLineCampaigns');
 
             btnInq.classList.remove('active');
+            if (btnTraffic) btnTraffic.classList.remove('active');
             btnSpecs.classList.remove('active');
             if (btnLeads) btnLeads.classList.remove('active');
             if (btnNews) btnNews.classList.remove('active');
@@ -2797,13 +2944,18 @@ function doPost(e) {
             if (btnLineCampaigns) btnLineCampaigns.classList.remove('active');
 
             pnlInq.style.display = 'none';
+            if (pnlTraffic) pnlTraffic.style.display = 'none';
             pnlSpecs.style.display = 'none';
             if (pnlLeads) pnlLeads.style.display = 'none';
             if (pnlNews) pnlNews.style.display = 'none';
             if (pnlLineChat) pnlLineChat.style.display = 'none';
             if (pnlLineCampaigns) pnlLineCampaigns.style.display = 'none';
 
-            if (tab === 'specs') {
+            if (tab === 'traffic') {
+                if (btnTraffic) btnTraffic.classList.add('active');
+                if (pnlTraffic) pnlTraffic.style.display = 'block';
+                loadTrafficDashboard(trafficDays, false);
+            } else if (tab === 'specs') {
                 btnSpecs.classList.add('active');
                 pnlSpecs.style.display = 'block';
                 loadSpecsAdmin(1);
@@ -2842,6 +2994,130 @@ function doPost(e) {
                 frame.src = url;
                 frame.setAttribute('data-loaded', '1');
             }
+        }
+
+        // =====================================================================
+        //  Built-in Website Traffic & Pageview Analytics Dashboard
+        // =====================================================================
+        let trafficDays = 14;
+
+        function trEsc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function renderTrafficRank(containerId, items, barColor) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            if (!Array.isArray(items) || !items.length) {
+                el.innerHTML = '<div style="color:#94a3b8;font-size:0.84rem;padding:12px 0;text-align:center;">尚無統計資料</div>';
+                return;
+            }
+            el.innerHTML = items.map(it => {
+                const pct = Math.max(0, Math.min(100, Number(it.pct || 0)));
+                return '<div class="tr-rank-row">'
+                    + '<div class="tr-rank-top">'
+                    + '<span class="tr-rank-name" title="' + trEsc(it.name) + '">' + trEsc(it.name) + '</span>'
+                    + '<span class="tr-rank-val">' + Number(it.count || 0).toLocaleString() + ' 次 (' + pct.toFixed(1) + '%)</span>'
+                    + '</div>'
+                    + '<div class="tr-rank-track"><div class="tr-rank-fill" style="width:' + Math.max(2, pct) + '%;' + (barColor ? 'background:' + barColor + ';' : '') + '"></div></div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        async function loadTrafficDashboard(days = 14, silent = false) {
+            trafficDays = [7, 14, 30].includes(Number(days)) ? Number(days) : 14;
+            document.querySelectorAll('#trDaysChips .chip').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.getAttribute('data-days')) === trafficDays);
+            });
+            try {
+                const res = await fetch('/api_traffic.php?action=dashboard&days=' + trafficDays + '&_=' + Date.now(), {
+                    headers: getAuthHeader()
+                });
+                if (!res.ok) return;
+                const d = await res.json();
+                if (!d || !d.ok) return;
+
+                const s = d.summary || {};
+                const todayPv = Number((s.today && s.today.pv) || 0);
+                const todayUv = Number((s.today && s.today.uv) || 0);
+
+                const elTopPv = document.getElementById('statTodayPv');
+                const elTopUv = document.getElementById('statTodayUvSub');
+                const elBadge = document.getElementById('tabTrafficBadge');
+                if (elTopPv) elTopPv.textContent = todayPv.toLocaleString();
+                if (elTopUv) elTopUv.textContent = '獨立訪客 ' + todayUv.toLocaleString() + ' 人 · 點看明細 ↗';
+                if (elBadge) elBadge.textContent = todayPv.toLocaleString();
+
+                if (silent && currentAdminTab !== 'traffic') return;
+
+                const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+                setTxt('trTodayPv', todayPv.toLocaleString() + ' PV');
+                setTxt('trTodayUv', '獨立訪客 (UV)：' + todayUv.toLocaleString());
+                setTxt('tr7Pv', Number((s.days7 && s.days7.pv) || 0).toLocaleString() + ' PV');
+                setTxt('tr7Uv', '獨立訪客 (UV)：' + Number((s.days7 && s.days7.uv) || 0).toLocaleString());
+                setTxt('tr30Pv', Number((s.days30 && s.days30.pv) || 0).toLocaleString() + ' PV');
+                setTxt('tr30Uv', '獨立訪客 (UV)：' + Number((s.days30 && s.days30.uv) || 0).toLocaleString());
+                setTxt('trTotalPv', Number((s.total && s.total.pv) || 0).toLocaleString() + ' PV');
+                setTxt('trTotalUv', '獨立訪客 (UV)：' + Number((s.total && s.total.uv) || 0).toLocaleString());
+                setTxt('trMetaInfo', '儲存引擎：' + (d.storage === 'sqlite' ? 'SQLite' : 'JSON') + ' · 更新於 ' + (d.updated_at || ''));
+
+                // Render Daily Dual Bar Chart
+                const chartEl = document.getElementById('trDailyChart');
+                const daily = Array.isArray(d.daily) ? d.daily : [];
+                if (chartEl) {
+                    const maxVal = Math.max(1, ...daily.map(x => Math.max(Number(x.pv || 0), Number(x.uv || 0))));
+                    chartEl.innerHTML = daily.map(item => {
+                        const pv = Number(item.pv || 0);
+                        const uv = Number(item.uv || 0);
+                        const pvH = pv > 0 ? Math.max(6, Math.round((pv / maxVal) * 135)) : 2;
+                        const uvH = uv > 0 ? Math.max(6, Math.round((uv / maxVal) * 135)) : 2;
+                        return '<div class="tr-bar-col" title="' + trEsc(item.date + '｜瀏覽數 PV: ' + pv + '｜獨立訪客 UV: ' + uv) + '">'
+                            + '<div class="tr-bar-num">' + (pv > 0 ? (pv + '/' + uv) : '0') + '</div>'
+                            + '<div class="tr-bar-pair">'
+                            + '<div class="tr-bar pv" style="height:' + pvH + 'px;"></div>'
+                            + '<div class="tr-bar uv" style="height:' + uvH + 'px;"></div>'
+                            + '</div>'
+                            + '<div class="tr-bar-lbl">' + trEsc(item.label) + '</div>'
+                            + '</div>';
+                    }).join('');
+                }
+
+                renderTrafficRank('trRankPages', d.top_pages, 'linear-gradient(90deg, #155398, #2563eb)');
+                renderTrafficRank('trRankLangs', d.languages, 'linear-gradient(90deg, #0f766e, #14b8a6)');
+                renderTrafficRank('trRankRefs', d.referrers, 'linear-gradient(90deg, #b45309, #f59e0b)');
+                renderTrafficRank('trRankDevices', d.devices, 'linear-gradient(90deg, #7c3aed, #a855f7)');
+
+                // Render Recent 30 Visits Table
+                const tbody = document.getElementById('trRecentBody');
+                const recent = Array.isArray(d.recent) ? d.recent : [];
+                if (tbody) {
+                    if (!recent.length) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">尚無造訪紀錄，待訪客瀏覽官網後即會即時顯示</td></tr>';
+                    } else {
+                        tbody.innerHTML = recent.map(r => {
+                            const devIcon = r.device === '手機' ? '📱 ' : (r.device === '平板' ? '📲 ' : '💻 ');
+                            return '<tr>'
+                                + '<td style="font-family:monospace;font-size:0.82rem;white-space:nowrap;">' + trEsc(r.visited_at) + '</td>'
+                                + '<td><strong>' + trEsc(r.page_name) + '</strong></td>'
+                                + '<td style="font-family:monospace;font-size:0.82rem;">' + trEsc(r.ip) + '</td>'
+                                + '<td>' + trEsc(r.lang) + '</td>'
+                                + '<td>' + devIcon + trEsc(r.device) + '</td>'
+                                + '<td title="' + trEsc(r.referrer_url || '') + '">' + trEsc(r.referrer_source) + '</td>'
+                                + '</tr>';
+                        }).join('');
+                    }
+                }
+            } catch (e) {
+                console.warn('Traffic dashboard load error:', e);
+            }
+        }
+
+        function exportTrafficCsv() {
+            const tk = getAuthToken();
+            const url = '/api_traffic.php?action=export_csv&days=' + trafficDays + (tk ? ('&token=' + encodeURIComponent(tk)) : '');
+            window.open(url, '_blank');
         }
 
         // =====================================================================
