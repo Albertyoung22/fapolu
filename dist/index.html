@@ -1050,6 +1050,50 @@
                                 <img src="/static/img_factory/case_aerospace_structural.jpg" alt="航太高強度結構鋁件" loading="lazy" style="width:100%;height:148px;object-fit:cover;display:block;">
                                 <figcaption style="padding:8px 10px;font-size:0.8rem;font-weight:700;color:#25221e;">7075 航太高強度結構件</figcaption>
                             </figure>
+                            <!-- 旺萊山風動態 3D CG 寬幅劇場卡（自動填滿第二排右側空白） -->
+                            <style>
+                                .fapo-gallery-cg-span {
+                                    grid-column: 1 / -1;
+                                    position: relative; overflow: hidden;
+                                    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+                                    padding: 14px 20px; border-radius: 12px;
+                                    background: linear-gradient(125deg, #fffdf8 0%, #fef3c7 52%, #fde68a 100%);
+                                    border: 1.5px solid rgba(180, 83, 9, 0.28);
+                                    box-shadow: 0 6px 18px rgba(180, 83, 9, 0.10);
+                                }
+                                @media (min-width: 1120px) {
+                                    .fapo-gallery-cg-span { grid-column: 2 / -1; }
+                                }
+                                .fapo-gal-cg-stage { position: relative; width: 170px; height: 140px; flex-shrink: 0; border-radius: 10px; overflow: hidden; border: 1.5px solid rgba(180,83,9,0.28); box-shadow: 0 4px 12px rgba(90,50,10,0.12); }
+                                .fapo-gal-cg-stage img.bg { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.6s ease; }
+                                .fapo-gallery-cg-span:hover .fapo-gal-cg-stage img.bg { transform: scale(1.06); }
+                                .fapo-gal-cg-buddy { position: absolute; right: 4px; bottom: 2px; width: 68px; height: 68px; animation: fapoFooterFloat 3s ease-in-out infinite; pointer-events: none; }
+                                .fapo-gal-cg-buddy img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(60,30,10,0.35)); }
+                                .fapo-gal-cg-buddy img.f2 { animation: fapoFooterBlink 4s infinite; }
+                            </style>
+                            <div class="fapo-gallery-cg-span">
+                                <span class="fapo-footer-cg-spark" style="top:10px;right:18px;font-size:14px;">✦</span>
+                                <span class="fapo-footer-cg-spark" style="bottom:14px;right:48px;font-size:12px;animation-delay:1.2s;">✦</span>
+                                <div class="fapo-gal-cg-stage">
+                                    <img src="/static/images/cg_home_warehouse.jpg" alt="法寶 3D CG 智慧鋁材倉儲" class="bg" loading="lazy" decoding="async">
+                                    <div class="fapo-gal-cg-buddy" aria-hidden="true">
+                                        <img src="/static/images/fapo_baby_mascot.png" alt="">
+                                        <img src="/static/images/fapo_baby_mascot_f2.png" alt="" class="f2">
+                                    </div>
+                                </div>
+                                <div style="flex:1; min-width:220px;">
+                                    <div style="display:inline-block;font-size:0.72rem;font-weight:900;color:#92400e;background:rgba(255,255,255,0.78);padding:2px 9px;border-radius:999px;border:1px solid rgba(180,83,9,0.22);margin-bottom:6px;">✨ 1986 – 2026 · 台灣鋁材常備現貨基地</div>
+                                    <div style="font-size:1.06rem;font-weight:900;color:#1f1b16;margin-bottom:4px;">法寶小精靈帶您逛倉儲：1 片起切・北中南專車護航</div>
+                                    <div style="font-size:0.82rem;color:#574938;line-height:1.55;margin-bottom:8px;">常備 6061、7075、5083、日本 UACJ 5052 貼膜鋁板與 2,557 項標準斷面鋁擠型，庫存動態由業務專員即時核對報價。</div>
+                                    <div class="fapo-footer-cg-road" style="max-width:340px;margin-bottom:10px;" aria-hidden="true">
+                                        <span class="fapo-footer-cg-truck">🚚💨</span>
+                                    </div>
+                                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                        <a href="/specs" data-nav-page="specs" style="display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:8px;background:#a62c22;color:#fff;font-size:0.8rem;font-weight:800;text-decoration:none;">🔍 查詢現貨規格庫</a>
+                                        <a href="/cad-quote" style="display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:8px;background:#fff;color:#92400e;border:1.5px solid rgba(180,83,9,0.35);font-size:0.8rem;font-weight:800;text-decoration:none;">🧊 3D CAD 看圖算料</a>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
