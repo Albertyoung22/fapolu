@@ -6246,8 +6246,14 @@
                     </div>
 
                     <div class="quote-form-card glass-card" id="quoteFormCard">
-                        <h3 style="font-size: 1.4rem; font-weight:700; margin-bottom: 20px;"
-                            data-i18n="contact.form_title">填寫需求估價單</h3>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
+                            <h3 style="font-size: 1.4rem; font-weight:700; margin:0;"
+                                data-i18n="contact.form_title">填寫需求估價單</h3>
+                            <div style="display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1px solid rgba(180,83,9,0.25); border-radius:999px; padding:4px 12px 4px 6px; box-shadow:0 2px 8px rgba(180,83,9,0.08);">
+                                <img src="/static/images/fapo_baby_mascot.png" alt="法寶小精靈" width="30" height="30" style="width:30px;height:30px;object-fit:contain;animation:fapoFooterFloat 3s ease-in-out infinite;" loading="lazy" decoding="async">
+                                <span style="font-size:0.76rem; font-weight:800; color:#92400e;">傳圖／填規格，專員核對回覆 ✨</span>
+                            </div>
+                        </div>
                         <form id="quoteForm">
                             <!-- Anti-Spam Honeypot & Load Timestamp (invisible to real visitors) -->
                             <input type="text" name="website_hp" value="" tabindex="-1" autocomplete="off" aria-hidden="true"
@@ -6569,6 +6575,13 @@
                         <li><a href="/tech" data-nav-page="tech"><span data-i18n="ft_rohs">出廠規格與檢驗說明</span></a></li>
                         <li><a href="/tech" data-nav-page="tech"><span data-i18n="ft_millsheet">批號出廠資料參考</span></a></li>
                     </ul>
+                    <div style="margin-top:14px; display:inline-flex; align-items:center; gap:9px; background:rgba(255,253,248,0.88); border:1px solid rgba(180,83,9,0.22); border-radius:12px; padding:7px 11px; box-shadow:0 2px 8px rgba(120,80,30,0.06);">
+                        <img src="/static/images/cg_contact_delivery.jpg" alt="法寶專車配送 3D CG" width="44" height="44" style="width:44px;height:44px;object-fit:cover;border-radius:8px;animation:fapoFooterFloat 3.6s ease-in-out infinite;" loading="lazy" decoding="async">
+                        <div style="font-size:0.74rem; line-height:1.4; color:#574938;">
+                            <div style="font-weight:900; color:#92400e;">北中南直營倉儲 ✦</div>
+                            <div>自有車隊・專業防護</div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <!-- Horizontal 3-Column Social QR + Animated FAPO Baby CG Stage (Wang Lai style) -->
@@ -6652,7 +6665,22 @@
                     </div>
                 </div>
             </div>
-            <div class="footer-bottom">
+            <div class="footer-bottom" style="position:relative;">
+                <!-- Wang-Lai Style Corner CG Vignettes (Desktop >= 980px, non-intrusive) -->
+                <style>
+                    .fapo-corner-cg { position:absolute; bottom:6px; pointer-events:none; display:flex; align-items:flex-end; gap:6px; opacity:0.95; }
+                    .fapo-corner-cg.left { left:4px; }
+                    .fapo-corner-cg.right { right:4px; }
+                    .fapo-corner-cg img.cg-thumb { width:62px; height:44px; object-fit:cover; border-radius:10px; border:1.5px solid rgba(180,83,9,0.28); box-shadow:0 4px 12px rgba(60,40,15,0.12); animation:fapoFooterFloat 4s ease-in-out infinite; }
+                    .fapo-corner-cg img.cg-buddy { width:58px; height:58px; object-fit:contain; filter:drop-shadow(0 4px 8px rgba(120,53,15,0.2)); animation:fapoFooterFloat 3.1s ease-in-out infinite; }
+                    @media (max-width: 980px) { .fapo-corner-cg { display:none !important; } }
+                </style>
+                <div class="fapo-corner-cg left" aria-hidden="true">
+                    <img src="/static/images/cg_home_warehouse.jpg" alt="" class="cg-thumb" loading="lazy" decoding="async">
+                </div>
+                <div class="fapo-corner-cg right" aria-hidden="true">
+                    <img src="/static/images/fapo_baby_mascot_f2.png" alt="" class="cg-buddy" loading="lazy" decoding="async">
+                </div>
                 <div class="footer-standards-strip">
                     <span class="std-chip" title="日本工業標準 JIS 鋁合金規範">JIS H4000 / H4040</span>
                     <span class="std-chip" title="美國材料試驗學會 ASTM 規範">ASTM B209 / B221</span>
