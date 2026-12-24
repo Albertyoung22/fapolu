@@ -6571,11 +6571,35 @@
                     </ul>
                 </div>
             </div>
-            <!-- Horizontal 2-Column Social QR Strip (centered compact width + clean bottom spacing) -->
+            <!-- Horizontal 3-Column Social QR + Animated FAPO Baby CG Stage (Wang Lai style) -->
+            <style>
+                @keyframes fapoFooterFloat { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-6px) rotate(1.5deg); } }
+                @keyframes fapoFooterBlink { 0%,84%,100% { opacity: 0; } 88%,96% { opacity: 1; } }
+                @keyframes fapoFooterTruck { 0% { transform: translateX(-28px); opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(190px); opacity: 0; } }
+                @keyframes fapoFooterSpark { 0%,100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.2); } }
+                .fapo-footer-cg-card {
+                    position: relative; overflow: hidden;
+                    display: flex; align-items: center; gap: 12px;
+                    background: linear-gradient(135deg, #fffdf8 0%, #fef3c7 55%, #fde68a 100%);
+                    padding: 10px 14px; border-radius: 12px;
+                    border: 1.5px solid rgba(180, 83, 9, 0.28);
+                    box-shadow: 0 3px 12px rgba(180, 83, 9, 0.10);
+                    cursor: pointer; user-select: none; min-height: 86px;
+                }
+                .fapo-footer-cg-mascot { position: relative; width: 64px; height: 64px; flex-shrink: 0; animation: fapoFooterFloat 3.2s ease-in-out infinite; }
+                .fapo-footer-cg-mascot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(120,53,15,0.22)); }
+                .fapo-footer-cg-mascot img.frame2 { animation: fapoFooterBlink 4.2s infinite; }
+                .fapo-footer-cg-spark { position: absolute; color: #d97706; font-size: 11px; pointer-events: none; animation: fapoFooterSpark 2.4s ease-in-out infinite; }
+                .fapo-footer-cg-road { position: relative; height: 16px; margin-top: 4px; border-bottom: 1.5px dashed rgba(146,64,14,0.35); overflow: hidden; }
+                .fapo-footer-cg-truck { position: absolute; left: 0; bottom: 0; font-size: 13px; animation: fapoFooterTruck 6.5s linear infinite; }
+                @media (prefers-reduced-motion: reduce) {
+                    .fapo-footer-cg-mascot, .fapo-footer-cg-mascot img.frame2, .fapo-footer-cg-truck, .fapo-footer-cg-spark { animation: none !important; }
+                }
+            </style>
             <div class="footer-social-badges"
-                style="max-width: 780px; margin: 20px auto 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+                style="margin: 22px 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; align-items: stretch;">
                 <div class="footer-fb-badge"
-                    style="display: flex; align-items: center; gap: 14px; background: #ffffff; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(120, 96, 58, 0.22); box-shadow: 0 2px 8px rgba(60, 48, 28, 0.06);">
+                    style="display: flex; align-items: center; gap: 14px; background: #ffffff; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(120, 96, 58, 0.22); box-shadow: 0 2px 8px rgba(60, 48, 28, 0.06);">
                     <a href="https://www.facebook.com/1392853940586091" target="_blank" rel="noopener"
                         title="點擊前往 Facebook 粉絲專頁" style="flex-shrink: 0;">
                         <img src="/static/img_crawled/fb_fanpage_qr.png" alt="Facebook 粉絲專頁 QR Code"
@@ -6593,7 +6617,7 @@
                     </div>
                 </div>
                 <div class="footer-line-badge"
-                    style="display: flex; align-items: center; gap: 14px; background: #ffffff; padding: 12px 16px; border-radius: 10px; border: 1.5px solid #06c755; box-shadow: 0 2px 10px rgba(6, 199, 85, 0.12);">
+                    style="display: flex; align-items: center; gap: 14px; background: #ffffff; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #06c755; box-shadow: 0 2px 10px rgba(6, 199, 85, 0.12);">
                     <a href="https://line.me/R/ti/p/@884klius" target="_blank" rel="noopener"
                         title="點擊加入 LINE 官方客服好友" style="flex-shrink: 0;">
                         <img src="/static/img_crawled/line_ai_qr.png" alt="法寶實業 24H 智慧客服 LINE QR Code"
@@ -6608,6 +6632,23 @@
                         <div style="font-size: 0.75rem; color: #334155; margin-top: 3px;">官方 ID：<strong style="color: #059669; font-weight: 800;">@884klius</strong> · 支援語音洽詢</div>
                         <a href="https://line.me/R/ti/p/@884klius" target="_blank" rel="noopener"
                             style="font-size: 0.78rem; font-weight: 800; color: #059669; text-decoration: underline; margin-top: 4px; display: inline-block;">掃碼或點此加好友 ↗</a>
+                    </div>
+                </div>
+                <!-- Animated FAPO Baby 3D CG Footer Card -->
+                <div class="fapo-footer-cg-card" title="點一下跟法寶寶寶打招呼！"
+                    onclick="(function(el){var msgs=['✨ 1986 深耕台灣，北中南專車為您護航！','📐 1 片也能精切，歡迎隨時傳圖估價！','🛡️ 日本 UACJ 5052 貼膜鋁板常備供應！','🤖 24H 智慧客服 @884klius 全天候待命！'];var i=(parseInt(el.dataset.mi||'0',10)+1)%msgs.length;el.dataset.mi=i;var s=el.querySelector('.fapo-cg-msg');if(s)s.textContent=msgs[i];})(this)">
+                    <span class="fapo-footer-cg-spark" style="top:8px;right:14px;">✦</span>
+                    <span class="fapo-footer-cg-spark" style="bottom:24px;right:34px;animation-delay:1.1s;">✦</span>
+                    <div class="fapo-footer-cg-mascot">
+                        <img src="/static/images/fapo_baby_mascot.png" alt="法寶實業 3D CG 吉祥物法寶寶寶" loading="lazy" decoding="async">
+                        <img src="/static/images/fapo_baby_mascot_f2.png" alt="" class="frame2" aria-hidden="true" loading="lazy" decoding="async">
+                    </div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="font-size:0.84rem; font-weight:900; color:#92400e;">法寶小精靈 · 40 年鋁材夥伴</div>
+                        <div class="fapo-cg-msg" style="font-size:0.74rem; color:#78350f; margin-top:2px; font-weight:700;">✨ 1986 深耕台灣，北中南專車為您護航！</div>
+                        <div class="fapo-footer-cg-road" aria-hidden="true">
+                            <span class="fapo-footer-cg-truck">🚚💨</span>
+                        </div>
                     </div>
                 </div>
             </div>
