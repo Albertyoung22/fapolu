@@ -750,9 +750,9 @@
             'crumb.rfq': '📋 線上圖面估價 →',
 
             // Hero Section
-            'hero.badge': '✦ 創立於 1986 · 四十年金屬深耕',
-            'hero.title': '全方位鋁合金材料供應鏈<br><span class="highlight">高階精密加工一站整合</span>',
-            'hero.lead': '結合深厚金屬冶金專業與先進 CNC 精密銑削、大尺寸鋸切及原廠出廠證明，為航太、半導體及精密工業客戶提供可靠夥伴級服務。',
+            'hero.badge': '💎 日系高精密材料核心供應 · 深耕台灣四十年',
+            'hero.title': '日系高精密鋁材在地供應<br><span class="highlight">四十年四廠精密裁切整合</span>',
+            'hero.lead': '主力供應日本原裝 UACJ 5052 雙面貼膜鋁板（4~25mm 在台現貨）與日系高精度低殘留應力特材專案調貨，結合台北、台中、台南四廠定寸鋸切與專車配送，為半導體設備與精密治具提供穩固支援。',
             'hero.btn_quote': '📋 立即線上圖面估價',
         'hero.btn_hub_quote': '📋 傳圖線上估價',
             'hero.btn_specs': '🔍 檢索現貨庫存規格',
