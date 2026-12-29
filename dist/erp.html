@@ -160,39 +160,50 @@
         }
         .wh-pill:hover, .wh-pill.active { background: var(--cinnabar); color: #fff; border-color: var(--cinnabar); }
 
-        /* Main ERP Tabs */
+        /* Main ERP Tabs (Multi-Row Wrap, No Horizontal Scrollbar) */
         .erp-tabs {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
-            overflow-x: auto;
-            border-bottom: 1.5px solid var(--border);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 10px 12px;
             margin-bottom: 18px;
-            padding-bottom: 2px;
+            box-shadow: var(--shadow);
         }
         .erp-tab {
-            flex: none;
+            flex: 0 1 auto;
             appearance: none;
-            border: none;
-            background: transparent;
-            padding: 11px 18px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            padding: 8px 13px;
+            border-radius: 10px;
             font-family: inherit;
-            font-size: 0.92rem;
+            font-size: 0.85rem;
             font-weight: 800;
-            color: var(--muted);
+            color: var(--text);
             cursor: pointer;
             position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 6px;
+            transition: all 0.16s ease;
         }
-        .erp-tab.active { color: var(--cinnabar); }
-        .erp-tab.active::after {
-            content: "";
-            position: absolute;
-            left: 0; right: 0; bottom: -2px;
-            height: 3px;
-            background: var(--cinnabar);
-            border-radius: 3px 3px 0 0;
+        .erp-tab:hover {
+            border-color: var(--cinnabar);
+            color: var(--cinnabar);
+            background: #fff;
+        }
+        .erp-tab.active {
+            background: linear-gradient(135deg, var(--cinnabar), var(--cinnabar-dark));
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(166,44,34,0.22);
+        }
+        .erp-tab.active .badge {
+            background: rgba(255,255,255,0.22);
+            color: #fff;
         }
         .badge {
             font-size: 0.72rem;
