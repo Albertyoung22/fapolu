@@ -356,6 +356,23 @@ function send_line_low_stock_alert($item) {
     return false;
 }
 
+function send_line_cut_audit_alert($audit) {
+    $msg = "🚨 【法寶裁切防弊 · 高風險異常警報】\n"
+         . "單號：{$audit['order_id']}｜廠區：{$audit['warehouse']}\n"
+         . "作業員：{$audit['operator']}\n"
+         . "母料：{$audit['alloy']} {$audit['mother_spec']}（{$audit['mother_kg']}kg）\n"
+         . "成品：{$audit['finished_kg']}kg｜理論餘料：{$audit['theo_rem_kg']}kg｜實磅餘料：{$audit['reported_rem_kg']}kg\n"
+         . "短少重量：{$audit['missing_kg']}kg｜料頭率：{$audit['scrap_pct']}%\n"
+         . "異常原因：{$audit['reasons_text']}\n"
+         . "👉 請立即至 /erp 裁切防弊稽核看板查核！";
+    if (file_exists(__DIR__ . '/line_notify_helper.php')) {
+        require_once __DIR__ . '/line_notify_helper.php';
+        $res = fapo_send_line_whitelist($msg, 'rfq');
+        return !empty($res['ok']);
+    }
+    return false;
+}
+
 function shape_label_tw($shape, $is_remnant = 0) {
     $map = array(
         'plate' => $is_remnant ? '餘料厚板' : '平面厚板',
@@ -538,6 +555,7 @@ if ($action === 'dashboard') {
         'quotes' => $store['quotes'],
         'sales_orders' => $store['sales_orders'],
         'purchase_orders' => $store['purchase_orders'],
+        'cut_audits' => isset($store['cut_audits']) && is_array($store['cut_audits']) ? array_slice($store['cut_audits'], 0, 100) : array(),
         'work_orders' => $store['work_orders'],
         'credit_notes' => $store['credit_notes'],
         'qc_records' => array_slice(isset($store['qc_records']) && is_array($store['qc_records']) ? $store['qc_records'] : array(), 0, 50),
@@ -700,6 +718,11 @@ if ($action === 'cut_remnant') {
     $customer = trim($input['customer'] ?? '精密加工客戶');
     $sell_price = max(0, floatval($input['sell_price'] ?? 195));
     $note = trim($input['note'] ?? '');
+    $operator = trim($input['operator'] ?? '');
+    if ($operator === '') $operator = '未填寫作業員';
+    $actual_rem_kg_in = isset($input['actual_remnant_kg']) && $input['actual_remnant_kg'] !== '' ? max(0, floatval($input['actual_remnant_kg'])) : -1;
+    $actual_scrap_kg_in = isset($input['actual_scrap_kg']) && $input['actual_scrap_kg'] !== '' ? max(0, floatval($input['actual_scrap_kg'])) : -1;
+    $bypass_reason = trim($input['bypass_reason'] ?? '');
 
     $found_idx = -1;
     foreach ($store['items'] as $idx => $it) { if ($it['id'] === $item_id) { $found_idx = $idx; break; } }
@@ -786,14 +809,102 @@ if ($action === 'cut_remnant') {
 
     $rem_kg_sum = 0;
     foreach ($created_remnants as $cr) $rem_kg_sum += $cr['unit_weight_kg'];
-    $scrap_kg = max(0, round($m['unit_weight_kg'] - $finished_total_kg - $rem_kg_sum, 2));
-    $util_pct = $m['unit_weight_kg'] > 0 ? round((($finished_total_kg + $rem_kg_sum) / $m['unit_weight_kg']) * 100, 1) : 100;
+    $rem_kg_sum = round($rem_kg_sum, 2);
+    $mother_kg = round(floatval($m['unit_weight_kg']), 2);
+    $scrap_kg = max(0, round($mother_kg - $finished_total_kg - $rem_kg_sum, 2));
+    $util_pct = $mother_kg > 0 ? round((($finished_total_kg + $rem_kg_sum) / $mother_kg) * 100, 1) : 100;
+
+    // Anti-Theft 4-Point Mass-Balance & Remnant Priority Audit
+    $bypassed_remnant = '';
+    if (empty($m['is_remnant'])) {
+        foreach ($store['items'] as $cand) {
+            if (empty($cand['is_remnant']) || intval($cand['qty']) < 1) continue;
+            if ($cand['alloy'] !== $m['alloy'] || $cand['shape'] !== $m['shape']) continue;
+            if (abs(floatval($cand['thick']) - floatval($m['thick'])) > 0.1) continue;
+            if ($m['shape'] === 'plate') {
+                $fit1 = (floatval($cand['width']) >= $cut_w && floatval($cand['length']) >= $cut_l);
+                $fit2 = (floatval($cand['width']) >= $cut_l && floatval($cand['length']) >= $cut_w);
+                if ($fit1 || $fit2) {
+                    $bypassed_remnant = "{$cand['sku']}（{$cand['warehouse']} {$cand['bin_location']}）";
+                    break;
+                }
+            } else {
+                if (floatval($cand['length']) >= ($cut_l + $kerf)) {
+                    $bypassed_remnant = "{$cand['sku']}（{$cand['warehouse']} {$cand['bin_location']}）";
+                    break;
+                }
+            }
+        }
+    }
+
+    $reported_rem_kg = ($actual_rem_kg_in >= 0) ? round($actual_rem_kg_in, 2) : $rem_kg_sum;
+    $reported_scrap_kg = ($actual_scrap_kg_in >= 0) ? round($actual_scrap_kg_in, 2) : $scrap_kg;
+    $missing_kg = round($mother_kg - $finished_total_kg - $reported_rem_kg - $reported_scrap_kg, 2);
+    $rem_shortage_kg = ($actual_rem_kg_in >= 0) ? round($rem_kg_sum - $actual_rem_kg_in, 2) : 0;
+    $effective_scrap_pct = $mother_kg > 0 ? round((($mother_kg - $finished_total_kg - $reported_rem_kg) / $mother_kg) * 100, 1) : 0;
+
+    $audit_reasons = array();
+    $risk_level = 'ok'; // ok | warn | high
+    if ($missing_kg > 1.5) {
+        $audit_reasons[] = "重量守恆短少 {$missing_kg}kg（疑匿報餘料）";
+        $risk_level = 'high';
+    } elseif ($missing_kg > 0.5) {
+        $audit_reasons[] = "重量微幅短少 {$missing_kg}kg";
+        if ($risk_level === 'ok') $risk_level = 'warn';
+    }
+    if ($rem_shortage_kg > 1.5) {
+        $audit_reasons[] = "餘料實磅比理論少 {$rem_shortage_kg}kg（疑短斤缺兩）";
+        $risk_level = 'high';
+    }
+    if ($effective_scrap_pct > 15.0) {
+        $audit_reasons[] = "料頭/損耗率高達 {$effective_scrap_pct}%（超過 15% 紅線）";
+        $risk_level = 'high';
+    } elseif ($effective_scrap_pct > 8.0) {
+        $audit_reasons[] = "料頭/損耗率 {$effective_scrap_pct}% 偏高";
+        if ($risk_level === 'ok') $risk_level = 'warn';
+    }
+    if ($bypassed_remnant !== '') {
+        $audit_reasons[] = "放著可用餘料 {$bypassed_remnant} 不切，改開新母料" . ($bypass_reason !== '' ? "（理由：{$bypass_reason}）" : '（未填核准理由）');
+        if ($bypass_reason === '') $risk_level = 'high';
+        elseif ($risk_level === 'ok') $risk_level = 'warn';
+    }
+    if ($operator === '未填寫作業員') {
+        $audit_reasons[] = '未實名登記作業員';
+        if ($risk_level === 'ok') $risk_level = 'warn';
+    }
 
     $sub = round($finished_total_kg * $sell_price);
     $tax = round($sub * 0.05);
     $cost_total = round(($finished_total_kg + $scrap_kg) * floatval($m['cost_per_kg']));
     $so_id = 'SO-' . date('Ymd-His');
     $pInfo = find_partner_by_name($store, $customer);
+
+    if (!isset($store['cut_audits']) || !is_array($store['cut_audits'])) $store['cut_audits'] = array();
+    $audit_rec = array(
+        'id' => 'AUD-' . date('ymdHis'),
+        'order_id' => $so_id,
+        'time' => $now,
+        'warehouse' => $m['warehouse'],
+        'operator' => $operator,
+        'alloy' => $m['alloy'],
+        'mother_id' => $m['id'],
+        'mother_spec' => ($m['shape'] === 'plate') ? "{$m['thick']}×{$m['width']}×{$m['length']}" : "Ø{$m['thick']}×L{$m['length']}",
+        'mother_kg' => $mother_kg,
+        'finished_kg' => $finished_total_kg,
+        'theo_rem_kg' => $rem_kg_sum,
+        'reported_rem_kg' => $reported_rem_kg,
+        'reported_scrap_kg' => $reported_scrap_kg,
+        'missing_kg' => $missing_kg,
+        'scrap_pct' => $effective_scrap_pct,
+        'bypassed_remnant' => $bypassed_remnant,
+        'bypass_reason' => $bypass_reason,
+        'risk_level' => $risk_level,
+        'reasons_text' => count($audit_reasons) ? implode('；', $audit_reasons) : '重量守恆正常、餘料完整入庫'
+    );
+    array_unshift($store['cut_audits'], $audit_rec);
+    if ($risk_level === 'high') {
+        send_line_cut_audit_alert($audit_rec);
+    }
 
     array_unshift($store['sales_orders'], array(
         'id' => $so_id, 'date' => date('Y-m-d'), 'billing_month' => date('Y-m'), 'quote_id' => '',
@@ -822,8 +933,9 @@ if ($action === 'cut_remnant') {
 
     save_store($store);
     echo json_encode(array(
-        'success' => true, 'order_id' => $so_id, 'created_remnants' => $created_remnants,
-        'message' => "裁切拆帳成功！已建立銷貨單 {$so_id}（成品 {$finished_total_kg}kg），並自動入庫 " . count($created_remnants) . " 筆餘料（" . round($rem_kg_sum, 2) . "kg）！"
+        'success' => true, 'order_id' => $so_id, 'created_remnants' => $created_remnants, 'audit' => $audit_rec,
+        'message' => ($risk_level === 'high' ? "🚨 防弊異常警報已推播主管！{$audit_rec['reasons_text']}｜" : '')
+            . "裁切拆帳成功！單號 {$so_id}（作業員：{$operator}｜成品 {$finished_total_kg}kg｜餘料入庫 {$rem_kg_sum}kg）"
     ), JSON_UNESCAPED_UNICODE);
     exit;
 }

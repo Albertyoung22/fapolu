@@ -593,13 +593,39 @@
                             </div>
                         </div>
 
+                        <div id="cutRemnantAlertBanner" class="hidden" style="background:rgba(180,35,24,0.09); border:1.5px solid #b42318; border-radius:10px; padding:10px 12px; font-size:0.83rem; color:#841f17; line-height:1.55;"></div>
+
+                        <div style="background:#fff7ed; border:1.5px solid rgba(180,83,9,0.35); border-radius:10px; padding:11px 12px; display:flex; flex-direction:column; gap:10px;">
+                            <div style="font-size:0.82rem; font-weight:900; color:#9a3412;">🛡️ 防弊實名與實磅重量守恆查核（防故意切剩、匿報餘料）</div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="cutOperator">👷 裁切作業員姓名 *</label>
+                                    <input type="text" id="cutOperator" class="input" placeholder="例：王師傅 / 陳組長">
+                                </div>
+                                <div class="field">
+                                    <label for="cutActualRemKg">⚖️ 餘料實磅總重 (kg)</label>
+                                    <input type="number" id="cutActualRemKg" class="input" step="0.1" min="0" placeholder="過磅後填入，自動比對短少">
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="cutActualScrapKg">🗑️ 料頭/鋁屑實磅 (kg)</label>
+                                    <input type="number" id="cutActualScrapKg" class="input" step="0.1" min="0" placeholder="選填，超過 15% 自動警報">
+                                </div>
+                                <div class="field">
+                                    <label for="cutBypassReason">📝 改開新母板核准理由</label>
+                                    <input type="text" id="cutBypassReason" class="input" placeholder="若放著餘料不切須填寫主管核准">
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="field">
                             <label for="cutNote">工令備註（選填）</label>
                             <input type="text" id="cutNote" class="input" placeholder="例如：CM3800 精密切斷、雙面貼膜保護">
                         </div>
 
                         <button type="button" class="btn btn-primary" style="justify-content:center; padding:12px; font-size:0.95rem;" onclick="submitCutOrder()">
-                            ✅ 確認開裁：扣減母料 ＋ 成品出貨 ＋ 餘料自動入庫
+                            ✅ 確認開裁：實名稽核 ＋ 扣母料 ＋ 餘料入庫
                         </button>
                     </div>
 
@@ -611,6 +637,56 @@
                         </div>
                         <div id="cutSvgContainer" style="width:100%; min-height:270px; display:flex; align-items:center; justify-content:center; background:#fff; border:1px solid #e5dfd2; border-radius:10px; padding:10px;"></div>
                         <div id="cutMetricsSummary" style="margin-top:12px; font-size:0.84rem; line-height:1.7; color:var(--text);"></div>
+                    </div>
+                </div>
+
+                <!-- Anti-Theft Cutting Mass-Balance & Operator Yield Audit Dashboard -->
+                <div style="margin-top:22px; border:1.5px solid rgba(166,44,34,0.32); border-radius:14px; padding:16px; background:linear-gradient(135deg, rgba(166,44,34,0.04), rgba(255,253,248,0.98));">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <div>
+                            <h4 style="font-size:1.02rem; font-weight:900; color:var(--cinnabar);">🛡️ 裁切防弊稽核與作業員損耗監控（抓故意切剩・匿報餘料・放著餘料不切）</h4>
+                            <p style="font-size:0.8rem; color:var(--muted);">重量守恆紅線：短少超過 1.5kg、料頭率超過 15%、或放著可用餘料不切改開新母板，系統自動標紅並即時 LINE 推播主管！</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <span class="badge" id="auditTotalBadge">累計稽核 0 筆</span>
+                            <span class="badge" style="background:rgba(180,35,24,0.14); color:#b42318;" id="auditHighBadge">🚨 高風險 0 筆</span>
+                            <span class="badge badge-amber" id="auditMissingBadge">累計短少 0 kg</span>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+                            <strong style="font-size:0.88rem; display:block; margin-bottom:8px;">👷 作業員損耗率與異常排行</strong>
+                            <div class="table-wrap" style="max-height:220px; overflow-y:auto;">
+                                <table style="width:100%; border-collapse:collapse; font-size:0.8rem;">
+                                    <thead>
+                                        <tr style="border-bottom:1px solid var(--border); text-align:left; background:var(--surface-2);">
+                                            <th style="padding:6px;">作業員</th>
+                                            <th style="padding:6px; text-align:right;">裁切次數</th>
+                                            <th style="padding:6px; text-align:right;">平均料頭率</th>
+                                            <th style="padding:6px; text-align:right;">累計短少</th>
+                                            <th style="padding:6px; text-align:right;">高風險次數</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="auditOperatorBody"><tr><td colspan="5" style="padding:10px; text-align:center; color:var(--muted);">尚無裁切稽核紀錄</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+                            <strong style="font-size:0.88rem; display:block; margin-bottom:8px;">📋 裁切防弊稽核永久流水紀錄</strong>
+                            <div class="table-wrap" style="max-height:220px; overflow-y:auto;">
+                                <table style="width:100%; border-collapse:collapse; font-size:0.78rem;">
+                                    <thead>
+                                        <tr style="border-bottom:1px solid var(--border); text-align:left; background:var(--surface-2);">
+                                            <th style="padding:6px;">時間 / 作業員</th>
+                                            <th style="padding:6px;">母料 ➔ 成品/餘料</th>
+                                            <th style="padding:6px; text-align:right;">短少 / 料頭率</th>
+                                            <th style="padding:6px;">稽核判定</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="auditLogBody"><tr><td colspan="4" style="padding:10px; text-align:center; color:var(--muted);">尚無裁切稽核紀錄</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1899,6 +1975,7 @@
             renderStockTable();
             renderRemnantTable();
             populateCutSelect();
+            renderCutAuditDashboard();
             renderLedgerTable();
             updatePurchaseCalc();
         }
@@ -1927,7 +2004,7 @@
                 u.searchParams.set('tab', name);
                 history.replaceState(null, '', u.pathname + u.search);
             } catch (_) {}
-            if (name === 'cut') renderCutPreview();
+            if (name === 'cut') { renderCutPreview(); renderCutAuditDashboard(); }
             if (name === 'engines') loadSmartAnalytics();
             if (name === 'metalplus') initMetalPlusTab();
             if (name === 'cloudsync') loadCloudPortalData(false);
@@ -2286,9 +2363,100 @@
                     <div>🟦 <b>切出成品</b>：L${cl}mm × ${qty} 支 ＝ <b>${finTotalKg.toFixed(2)} kg</b>（預估銷貨額 <b style="color:var(--cinnabar);">NT$ ${Math.round(finTotalKg * sellPrice).toLocaleString()}</b>）</div>
                     <div>🟩 <b>餘料自動入庫</b>：${remL >= 100 ? `1 支 L${Math.round(remL)}mm（${remKg.toFixed(2)} kg，批號 ${m.heat_no}）` : '剩餘不足 100mm（計入料頭）'}</div>`;
             }
+            checkBetterRemnantForCut(m);
+        }
+
+        function checkBetterRemnantForCut(m) {
+            const banner = document.getElementById('cutRemnantAlertBanner');
+            if (!banner || !m) return;
+            if (m.is_remnant) { banner.classList.add('hidden'); return; }
+            const cw = +document.getElementById('cutWidth').value || 0;
+            const cl = +document.getElementById('cutLength').value || 0;
+            const kerf = +document.getElementById('cutKerf').value || 3;
+            const better = (ERP_DATA.items || []).find(it => {
+                if (!it.is_remnant || it.qty < 1) return false;
+                if (it.alloy !== m.alloy || it.shape !== m.shape) return false;
+                if (Math.abs(Number(it.thick) - Number(m.thick)) > 0.1) return false;
+                if (m.shape === 'plate') {
+                    return (it.width >= cw && it.length >= cl) || (it.width >= cl && it.length >= cw);
+                }
+                return it.length >= (cl + kerf);
+            });
+            if (better) {
+                banner.classList.remove('hidden');
+                banner.innerHTML = `🚨 <b>防弊警示：倉庫已有現成可用餘料，禁止任意開新母板！</b><br>
+                    可用餘料：<b>${better.sku}</b>（${better.warehouse} 儲位 ${better.bin_location}，${better.thick}×${better.width}×${better.length}mm，${better.unit_weight_kg}kg）
+                    <div style="margin-top:6px;"><button type="button" class="btn btn-sm btn-emerald" onclick="switchToRemnantMother('${better.id}')">✅ 立即改切這塊餘料</button></div>`;
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function switchToRemnantMother(remId) {
+            const sel = document.getElementById('cutMotherSelect');
+            if (sel) {
+                sel.value = remId;
+                onCutMotherChange();
+                showToast('✅ 已切換為優先消化現有餘料！');
+            }
+        }
+
+        function renderCutAuditDashboard() {
+            const audits = (ERP_DATA && Array.isArray(ERP_DATA.cut_audits)) ? ERP_DATA.cut_audits : [];
+            const highCnt = audits.filter(a => a.risk_level === 'high').length;
+            const totalMiss = audits.reduce((acc, a) => acc + Math.max(0, Number(a.missing_kg || 0)), 0);
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('auditTotalBadge', `累計稽核 ${audits.length} 筆`);
+            setTxt('auditHighBadge', `🚨 高風險 ${highCnt} 筆`);
+            setTxt('auditMissingBadge', `累計短少 ${totalMiss.toFixed(1)} kg`);
+
+            const opMap = {};
+            audits.forEach(a => {
+                const op = a.operator || '未填寫';
+                if (!opMap[op]) opMap[op] = { cnt: 0, scrapSum: 0, missSum: 0, high: 0 };
+                opMap[op].cnt++;
+                opMap[op].scrapSum += Number(a.scrap_pct || 0);
+                opMap[op].missSum += Math.max(0, Number(a.missing_kg || 0));
+                if (a.risk_level === 'high') opMap[op].high++;
+            });
+            const opBody = document.getElementById('auditOperatorBody');
+            const opEntries = Object.entries(opMap).sort((a, b) => (b[1].high - a[1].high) || (b[1].missSum - a[1].missSum));
+            if (opBody) {
+                opBody.innerHTML = opEntries.length ? opEntries.map(([op, st]) => {
+                    const avgScrap = (st.scrapSum / st.cnt).toFixed(1);
+                    return `<tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:6px; font-weight:800;">${op}</td>
+                        <td style="padding:6px; text-align:right;">${st.cnt}</td>
+                        <td style="padding:6px; text-align:right; color:${avgScrap > 12 ? '#b42318' : 'inherit'}; font-weight:700;">${avgScrap}%</td>
+                        <td style="padding:6px; text-align:right; color:${st.missSum > 1.5 ? '#b42318' : 'inherit'}; font-weight:800;">${st.missSum.toFixed(2)} kg</td>
+                        <td style="padding:6px; text-align:right;">${st.high > 0 ? `<span class="badge" style="background:rgba(180,35,24,0.14);color:#b42318;">🚨 ${st.high}</span>` : '0'}</td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="5" style="padding:10px; text-align:center; color:var(--muted);">尚無裁切稽核紀錄</td></tr>';
+            }
+
+            const logBody = document.getElementById('auditLogBody');
+            if (logBody) {
+                logBody.innerHTML = audits.length ? audits.map(a => {
+                    const badge = a.risk_level === 'high'
+                        ? '<span class="badge" style="background:rgba(180,35,24,0.14);color:#b42318;">🚨 高風險</span>'
+                        : (a.risk_level === 'warn' ? '<span class="badge badge-amber">⚠️ 警戒</span>' : '<span class="badge badge-green">✅ 正常</span>');
+                    return `<tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:6px;"><b>${a.operator || '未填'}</b><div style="font-size:0.72rem;color:var(--muted);">${String(a.time || '').slice(5, 16)} · ${a.warehouse || ''}</div></td>
+                        <td style="padding:6px;">${a.alloy} ${a.mother_spec}<div style="font-size:0.72rem;color:var(--muted);">成品 ${a.finished_kg}kg ｜ 餘料實磅 ${a.reported_rem_kg}kg (理論 ${a.theo_rem_kg}kg)</div></td>
+                        <td style="padding:6px; text-align:right; font-weight:800; color:${Number(a.missing_kg) > 1.5 ? '#b42318' : 'inherit'};">${a.missing_kg}kg<div style="font-size:0.72rem;color:var(--muted);">料頭 ${a.scrap_pct}%</div></td>
+                        <td style="padding:6px;">${badge}<div style="font-size:0.72rem;color:#6b6154;margin-top:2px;">${a.reasons_text || ''}</div></td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="4" style="padding:10px; text-align:center; color:var(--muted);">尚無裁切稽核紀錄</td></tr>';
+            }
         }
 
         async function submitCutOrder() {
+            const operator = (document.getElementById('cutOperator')?.value || '').trim();
+            if (!operator) {
+                showToast('⚠️ 防弊規定：請先填寫「裁切作業員姓名」再執行開裁！', true);
+                document.getElementById('cutOperator')?.focus();
+                return;
+            }
             const payload = {
                 item_id: document.getElementById('cutMotherSelect').value,
                 cut_width: +document.getElementById('cutWidth').value,
@@ -2299,14 +2467,21 @@
                 remnant_bin: document.getElementById('cutRemBin').value.trim(),
                 customer: document.getElementById('cutCustomer').value.trim(),
                 sell_price: +document.getElementById('cutSellPrice').value,
+                operator: operator,
+                actual_remnant_kg: document.getElementById('cutActualRemKg')?.value ?? '',
+                actual_scrap_kg: document.getElementById('cutActualScrapKg')?.value ?? '',
+                bypass_reason: (document.getElementById('cutBypassReason')?.value || '').trim(),
                 note: document.getElementById('cutNote').value.trim()
             };
             const res = await apiCall('cut_remnant', payload);
             if (!res) return;
-            showToast(res.message, !res.success);
+            showToast(res.message, !res.success || (res.audit && res.audit.risk_level === 'high'));
             if (res.success) {
                 await loadErpDashboard();
-                switchErpTab('remnants', document.querySelector('[data-tab="remnants"]'));
+                renderCutAuditDashboard();
+                if (!res.audit || res.audit.risk_level !== 'high') {
+                    switchErpTab('remnants', document.querySelector('[data-tab="remnants"]'));
+                }
             }
         }
 
