@@ -1163,6 +1163,7 @@
             <div id="smtpStatusPill" class="smtp-pill off legacy-status-pill" style="display:none !important;" onclick="openSettingsModal()" title="點擊設定 Email 通知">
                 ⚪ Email 通知檢測中...
             </div>
+            <button class="btn" onclick="openLoginLogsModal()" style="border-color:#475569; color:#334155;">🛡️ 登入紀錄 (IP)</button>
             <button class="btn" onclick="fetchInquiries()">🔄 重新整理</button>
             <a href="/" class="btn">🏠 前台官網</a>
             <button class="btn btn-danger" onclick="logoutAdmin()">登出</button>
@@ -4726,7 +4727,124 @@ function doPost(e) {
             [cloudPill, smtpPill].forEach((pill) => pill && new MutationObserver(syncSystemStatus).observe(pill, { attributes: true, childList: true, subtree: true }));
             syncSystemStatus();
         });
+
+        // =====================================================================
+        // Admin Login Audit Logs Modal (IP / Time / Portal / Device)
+        // =====================================================================
+        let ALL_LOGIN_LOGS = [];
+        let LOGIN_LOG_FILTER = 'all';
+
+        async function openLoginLogsModal() {
+            const modal = document.getElementById('loginLogsModal');
+            if (!modal) return;
+            modal.style.display = 'flex';
+            await refreshLoginLogs();
+        }
+        function closeLoginLogsModal() {
+            const modal = document.getElementById('loginLogsModal');
+            if (modal) modal.style.display = 'none';
+        }
+        function setLoginLogFilter(f, btn) {
+            LOGIN_LOG_FILTER = f;
+            document.querySelectorAll('.ll-fbtn').forEach(b => { b.style.background = '#f8fafc'; b.style.color = '#334155'; });
+            if (btn) { btn.style.background = '#1e3a8a'; btn.style.color = '#fff'; }
+            renderLoginLogsTable();
+        }
+        async function refreshLoginLogs() {
+            const tbody = document.getElementById('loginLogsTbody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;">載入登入稽核紀錄中...</td></tr>';
+            try {
+                const tk = sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
+                const r = await fetch('/api/admin/login-logs', {
+                    headers: tk ? { 'Authorization': 'Bearer ' + tk, 'X-Admin-Token': tk } : {}
+                });
+                const d = await r.json();
+                if (!d || !d.success) {
+                    if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#b91c1c;">無法讀取紀錄，請重新登入後台。</td></tr>';
+                    return;
+                }
+                ALL_LOGIN_LOGS = d.logs || [];
+                const st = d.stats || {};
+                const sToday = document.getElementById('llStatIps');
+                const sOk = document.getElementById('llStatOk');
+                const sFail = document.getElementById('llStatFail');
+                if (sToday) sToday.textContent = st.unique_ips_today ?? 0;
+                if (sOk) sOk.textContent = st.success_count ?? 0;
+                if (sFail) sFail.textContent = st.fail_count ?? 0;
+                renderLoginLogsTable();
+            } catch (e) {
+                if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#b91c1c;">連線異常，請稍後再試。</td></tr>';
+            }
+        }
+        function renderLoginLogsTable() {
+            const tbody = document.getElementById('loginLogsTbody');
+            if (!tbody) return;
+            const q = (document.getElementById('llSearchInput')?.value || '').trim().toLowerCase();
+            const rows = ALL_LOGIN_LOGS.filter(r => {
+                if (LOGIN_LOG_FILTER === 'ok' && !r.success) return false;
+                if (LOGIN_LOG_FILTER === 'fail' && r.success) return false;
+                if (!q) return true;
+                return `${r.time} ${r.ip} ${r.portal} ${r.device} ${r.note}`.toLowerCase().includes(q);
+            });
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;">尚無符合條件的登入紀錄</td></tr>';
+                return;
+            }
+            const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            tbody.innerHTML = rows.map(r => `
+                <tr style="border-bottom:1px solid #eef2f6;">
+                    <td style="padding:9px 10px;font-family:Consolas,monospace;font-size:0.82rem;white-space:nowrap;">${esc(r.time)}</td>
+                    <td style="padding:9px 10px;font-family:Consolas,monospace;font-weight:800;color:#0f172a;white-space:nowrap;">${esc(r.ip)}</td>
+                    <td style="padding:9px 10px;font-size:0.82rem;"><span style="background:#f1f5f9;padding:2px 8px;border-radius:999px;font-weight:700;">${esc(r.portal)}</span></td>
+                    <td style="padding:9px 10px;white-space:nowrap;">${r.success
+                        ? '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:0.78rem;font-weight:800;">✅ 成功</span>'
+                        : '<span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:999px;font-size:0.78rem;font-weight:800;">❌ 失敗</span>'}</td>
+                    <td style="padding:9px 10px;font-size:0.8rem;color:#475569;" title="${esc(r.ua)}">${esc(r.device)} ${r.note ? ('｜' + esc(r.note)) : ''}</td>
+                </tr>
+            `).join('');
+        }
     </script>
+
+    <!-- Admin Login Audit Logs Modal -->
+    <div id="loginLogsModal" onclick="if(event.target===this) closeLoginLogsModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fffdf8;border:1.5px solid #e0d7c6;border-radius:16px;width:min(96vw,880px);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;">
+            <div style="padding:14px 18px;background:#1f1b16;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                    <div style="font-size:1rem;font-weight:900;">🛡️ 後台登入稽核紀錄（IP 追蹤 ＋ 防暴力鎖定）</div>
+                    <div style="font-size:0.76rem;color:#d6cfc2;margin-top:2px;">涵蓋 /admin、/erp、/erp-mobile、/line_ai_mute；同 IP 10 分鐘錯 5 次自動鎖定 15 分鐘</div>
+                </div>
+                <button type="button" onclick="closeLoginLogsModal()" style="background:rgba(255,255,255,0.16);color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:800;">✕ 關閉</button>
+            </div>
+            <div style="padding:12px 18px;border-bottom:1px solid #e5dfd2;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.8rem;font-weight:800;">
+                    <span style="background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:999px;">🌐 今日不重複 IP：<b id="llStatIps">0</b></span>
+                    <span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;">✅ 成功：<b id="llStatOk">0</b></span>
+                    <span style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:999px;">❌ 失敗：<b id="llStatFail">0</b></span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <input type="search" id="llSearchInput" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="搜尋 IP / 裝置 / 入口..." oninput="renderLoginLogsTable()" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.82rem;width:180px;">
+                    <button type="button" class="ll-fbtn" onclick="setLoginLogFilter('all', this)" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#1e3a8a;color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;">全部</button>
+                    <button type="button" class="ll-fbtn" onclick="setLoginLogFilter('ok', this)" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:0.78rem;font-weight:800;cursor:pointer;">✅ 成功</button>
+                    <button type="button" class="ll-fbtn" onclick="setLoginLogFilter('fail', this)" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:0.78rem;font-weight:800;cursor:pointer;">❌ 失敗</button>
+                    <button type="button" onclick="refreshLoginLogs()" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;">🔄 刷新</button>
+                </div>
+            </div>
+            <div style="overflow:auto;flex:1;background:#fff;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+                    <thead style="position:sticky;top:0;background:#f8f5ee;border-bottom:1.5px solid #e0d7c6;text-align:left;">
+                        <tr>
+                            <th style="padding:9px 10px;">時間 (台灣)</th>
+                            <th style="padding:9px 10px;">真實 IP</th>
+                            <th style="padding:9px 10px;">登入入口</th>
+                            <th style="padding:9px 10px;">結果</th>
+                            <th style="padding:9px 10px;">裝置 / 瀏覽器</th>
+                        </tr>
+                    </thead>
+                    <tbody id="loginLogsTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
 

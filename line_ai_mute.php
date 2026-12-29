@@ -99,11 +99,19 @@ $token_ok = ($req_token !== '' && ($req_token === $admin_pw || $req_token === $e
 
 $login_err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['act'] ?? '') === 'login') {
-    $pw_in = trim($_POST['password'] ?? '');
-    if ($pw_in !== '' && $pw_in === $admin_pw) {
-        $_SESSION['fapo_line_mute_authed'] = true;
+    if (file_exists(__DIR__ . '/admin_login_audit.php')) require_once __DIR__ . '/admin_login_audit.php';
+    $lock_min = function_exists('fapo_is_ip_login_locked') ? fapo_is_ip_login_locked($DATA_DIR) : 0;
+    if ($lock_min > 0) {
+        $login_err = "密碼連續錯誤次數過多，此 IP 已暫時鎖定 {$lock_min} 分鐘";
     } else {
-        $login_err = '管理密碼錯誤，請再試一次';
+        $pw_in = trim($_POST['password'] ?? '');
+        if ($pw_in !== '' && $pw_in === $admin_pw) {
+            $_SESSION['fapo_line_mute_authed'] = true;
+            if (function_exists('fapo_record_login_attempt')) fapo_record_login_attempt($DATA_DIR, '/line_ai_mute', true, '客服直聊控管登入成功');
+        } else {
+            if (function_exists('fapo_record_login_attempt')) fapo_record_login_attempt($DATA_DIR, '/line_ai_mute', false, '密碼錯誤');
+            $login_err = '管理密碼錯誤，請再試一次';
+        }
     }
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['act'] ?? '') === 'logout') {
     unset($_SESSION['fapo_line_mute_authed']);

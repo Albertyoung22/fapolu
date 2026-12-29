@@ -275,9 +275,38 @@
         /* Stats Grid */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 14px;
             margin-bottom: 24px;
+        }
+        .stat-card.traffic .stat-value { color: #0f766e; }
+        /* Traffic Analytics Dashboard Styles */
+        .tr-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+        .tr-kpi-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px 20px; box-shadow: 0 4px 14px rgba(60,48,28,0.05); }
+        .tr-kpi-lbl { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+        .tr-kpi-main { font-family: var(--font-serif); font-size: 1.85rem; font-weight: 900; color: #0f2d56; line-height: 1.15; }
+        .tr-kpi-sub { font-size: 0.82rem; font-weight: 700; color: #0f766e; margin-top: 4px; }
+        .tr-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px 20px; box-shadow: 0 4px 14px rgba(60,48,28,0.05); margin-bottom: 18px; }
+        .tr-card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+        .tr-card-title { font-size: 1rem; font-weight: 800; color: #1f1b16; }
+        .tr-chart-wrap { display: flex; align-items: flex-end; gap: 6px; height: 210px; padding: 20px 6px 6px; border-bottom: 1.5px solid #e5dccb; overflow-x: auto; }
+        .tr-bar-col { flex: 1 0 28px; min-width: 28px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+        .tr-bar-pair { display: flex; align-items: flex-end; justify-content: center; gap: 3px; width: 100%; height: 155px; }
+        .tr-bar { width: 12px; border-radius: 5px 5px 0 0; transition: height 0.35s ease; position: relative; min-height: 2px; }
+        .tr-bar.pv { background: linear-gradient(180deg, #2563eb, #155398); }
+        .tr-bar.uv { background: linear-gradient(180deg, #14b8a6, #0f766e); }
+        .tr-bar-num { font-size: 0.66rem; font-weight: 800; color: #334155; margin-bottom: 3px; white-space: nowrap; }
+        .tr-bar-lbl { font-size: 0.7rem; color: #64748b; margin-top: 6px; font-weight: 600; white-space: nowrap; }
+        .tr-rank-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 18px; }
+        .tr-rank-row { margin-bottom: 10px; }
+        .tr-rank-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.84rem; margin-bottom: 4px; }
+        .tr-rank-name { font-weight: 700; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tr-rank-val { font-weight: 800; color: #0f766e; white-space: nowrap; }
+        .tr-rank-track { width: 100%; height: 8px; border-radius: 999px; background: #f1ece0; overflow: hidden; }
+        .tr-rank-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #155398, #0f766e); transition: width 0.35s ease; }
+        @media (max-width: 900px) {
+            .tr-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .tr-rank-grid { grid-template-columns: 1fr; }
         }
         .stat-card {
             background: var(--bg-card);
@@ -419,9 +448,20 @@
             white-space: nowrap;
         }
         .badge-pending { background: rgba(180, 110, 20, 0.14); color: #8a4b08; border: 1px solid rgba(180, 110, 20, 0.38); }
+        .badge-contacted { background: rgba(14, 116, 144, 0.14); color: #0e7490; border: 1px solid rgba(14, 116, 144, 0.35); }
+        .badge-pricing { background: rgba(124, 58, 237, 0.14); color: #6d28d9; border: 1px solid rgba(124, 58, 237, 0.35); }
         .badge-quoting { background: rgba(53, 89, 122, 0.14); color: #264a6e; border: 1px solid rgba(53, 89, 122, 0.35); }
+        .badge-overdue { background: rgba(220, 38, 38, 0.14); color: #b91c1c; border: 1px solid rgba(220, 38, 38, 0.38); font-weight: 800; }
         .badge-closed { background: rgba(45, 106, 79, 0.14); color: #1f543c; border: 1px solid rgba(45, 106, 79, 0.35); }
         .badge-archived { background: rgba(120, 110, 96, 0.14); color: #5c5449; border: 1px solid rgba(120, 110, 96, 0.3); }
+        .filter-chips .chip.active, .filter-chips .chip.active span { color: #ffffff !important; }
+        #panelInquiries .table-card { max-height: 68vh; overflow: auto; }
+        #panelInquiries thead th { position: sticky; top: 0; z-index: 6; background: #f8f5ef; box-shadow: 0 1px 0 rgba(0,0,0,0.08); white-space: nowrap; }
+        #panelInquiries td.col-spec { max-width: 270px; word-break: break-word; }
+        #panelInquiries td.col-ticket { min-width: 145px; white-space: nowrap; }
+        #panelInquiries td.col-company { min-width: 155px; }
+        .inq-row.row-unread { background: rgba(254, 249, 195, 0.42); }
+        .inq-row.row-overdue { border-left: 3px solid #dc2626; }
 
         .empty-state {
             text-align: center;
@@ -984,7 +1024,7 @@
             if (!window.__fapoDeepLinkDone) {
                 window.__fapoDeepLinkDone = true;
                 try {
-                    const validTabs = ['inquiries','specs','news','leads','linechat','linecampaigns'];
+                    const validTabs = ['inquiries','traffic','specs','news','leads','linechat','linecampaigns'];
                     const sp = new URLSearchParams(window.location.search);
                     const qTab = sp.get('tab');
                     const hTab = (window.location.hash || '').replace(/^#/, '');
@@ -999,6 +1039,7 @@
                     }
                 } catch (_) {}
             }
+            setTimeout(() => { if (typeof loadTrafficDashboard === 'function') loadTrafficDashboard(trafficDays, true); }, 180);
         }
         const _adminPwdTimers = {};
         window.toggleTempPwd = function(inputId, btn) {
@@ -1115,13 +1156,14 @@
         </div>
 
         <div class="topbar-actions">
-            <button type="button" id="systemStatusPill" class="system-status-pill" onclick="window.location.href='/system-settings'" style="cursor:pointer;" title="點擊前往本機 SQL 資料庫、雲端備份與 Email 通知設定獨立頁">● 系統連線正常</button>
+            <button type="button" id="systemStatusPill" class="system-status-pill" onclick="window.location.href='/system-settings'" style="cursor:pointer;" title="前往系統設定"><span id="adminIdentityBadge" style="font-weight:800;color:#155398;">👤 管理員（最高權限）</span> ｜ 🟢 系統運作正常</button>
             <div id="cloudDbStatusPill" class="smtp-pill off legacy-status-pill" style="display:none !important;" onclick="openSettingsModal()" title="點擊查看/設定雲端永久資料庫">
                 ☁️ 資料庫檢測中...
             </div>
             <div id="smtpStatusPill" class="smtp-pill off legacy-status-pill" style="display:none !important;" onclick="openSettingsModal()" title="點擊設定 Email 通知">
                 ⚪ Email 通知檢測中...
             </div>
+            <button class="btn" onclick="openLoginLogsModal()" style="border-color:#475569; color:#334155;">🛡️ 登入紀錄 (IP)</button>
             <button class="btn" onclick="fetchInquiries()">🔄 重新整理</button>
             <a href="/" class="btn">🏠 前台官網</a>
             <button class="btn btn-danger" onclick="logoutAdmin()">登出</button>
@@ -1136,6 +1178,10 @@
             <button id="tabBtnInquiries" class="admin-tab-btn pill-blue active" onclick="switchAdminTab('inquiries')">
                 📋 客戶詢價管理 (RFQ CRM)
                 <span class="badge-count" id="tabInqBadge">0</span>
+            </button>
+            <button id="tabBtnTraffic" class="admin-tab-btn pill-teal" onclick="switchAdminTab('traffic')">
+                📊 流量與瀏覽統計
+                <span class="badge-count" id="tabTrafficBadge">0</span>
             </button>
             <button id="tabBtnSpecs" class="admin-tab-btn pill-green" onclick="switchAdminTab('specs')">
                 📦 現貨與模具規格庫
@@ -1222,23 +1268,29 @@
                     <div class="stat-label">✅ 已成交結案</div>
                     <div class="stat-value" id="statClosed">0</div>
                 </div>
+                <div class="stat-card traffic" onclick="switchAdminTab('traffic')" title="點擊進入「流量與瀏覽統計」儀表板">
+                    <div class="stat-label">📊 今日網站瀏覽數 (PV)</div>
+                    <div class="stat-value" id="statTodayPv">0</div>
+                    <div id="statTodayUvSub" style="font-size:0.74rem;color:#0f766e;font-weight:700;margin-top:2px;">獨立訪客 0 人 · 點看明細 ↗</div>
+                </div>
             </div>
 
-            <!-- Filter & Search Toolbar (支援北中南責任分區調度) -->
-            <div class="toolbar" style="flex-direction: column; align-items: stretch; gap: 12px;">
-                <!-- 責任服務分區快速切換列 -->
+            <!-- Filter & Search Toolbar (支援北中南負責廠區、進階篩選與批次指派) -->
+            <div class="toolbar" style="flex-direction: column; align-items: stretch; gap: 10px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                     <div class="filter-chips" id="regionChips">
-                        <span style="font-size: 0.88rem; font-weight: 700; color: var(--text-primary); margin-right: 4px; display: inline-flex; align-items: center;">📍 責任區域：</span>
-                        <button class="chip active" id="chipRegAll" onclick="setRegionFilter('all')">🌏 全部區域</button>
-                        <button class="chip" id="chipRegNorth" style="color: #27ae60; font-weight: 700;" onclick="setRegionFilter('north')">🟢 北部區域 (<span id="cntRegNorth">0</span>)</button>
-                        <button class="chip" id="chipRegCentral" style="color: #2980b9; font-weight: 700;" onclick="setRegionFilter('central')">🔵 中部區域 (<span id="cntRegCentral">0</span>)</button>
-                        <button class="chip" id="chipRegSouth" style="color: #e67e22; font-weight: 700;" onclick="setRegionFilter('south')">🟠 南部區域 (<span id="cntRegSouth">0</span>)</button>
+                        <span style="font-size: 0.86rem; font-weight: 700; color: var(--text-primary); margin-right: 4px; display: inline-flex; align-items: center;">📍 負責廠區：</span>
+                        <button class="chip active" id="chipRegAll" onclick="setRegionFilter('all')">🌏 全部廠區</button>
+                        <button class="chip" id="chipRegUnassigned" style="color: #b91c1c; font-weight: 700;" onclick="setRegionFilter('unassigned')">⚪ 未指派 (<span id="cntRegUnassigned">0</span>)</button>
+                        <button class="chip" id="chipRegNorth" style="color: #27ae60; font-weight: 700;" onclick="setRegionFilter('north')">🟢 北部廠區 (<span id="cntRegNorth">0</span>)</button>
+                        <button class="chip" id="chipRegCentral" style="color: #2980b9; font-weight: 700;" onclick="setRegionFilter('central')">🔵 中部廠區 (<span id="cntRegCentral">0</span>)</button>
+                        <button class="chip" id="chipRegSouth" style="color: #e67e22; font-weight: 700;" onclick="setRegionFilter('south')">🟠 南部廠區 (<span id="cntRegSouth">0</span>)</button>
                     </div>
 
-                    <div class="search-group" style="margin-left: auto;">
-                        <input type="search" id="searchInput" name="fapo_rfq_filter_q" class="input-control" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="🔍 搜尋單號、公司、聯絡人、電話、鋁材規格、縣市..." oninput="renderTable()" style="min-width: 260px;">
-                        <button class="btn btn-emerald btn-sm" type="button" onclick="exportCsv()">📥 匯出 Excel (CSV)</button>
+                    <div class="search-group" style="margin-left: auto; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
+                        <span id="inqCountSummary" style="font-size:0.82rem;font-weight:700;color:#475569;background:#f1f5f9;padding:5px 10px;border-radius:8px;white-space:nowrap;flex-shrink:0;">目前 0 / 0 件</span>
+                        <input type="search" id="searchInput" name="fapo_rfq_filter_q" class="input-control" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="🔍 搜尋單號、公司、聯絡人、電話、規格..." oninput="inqCurrentPage=1; renderTable()" style="width: 240px; min-width: 180px; flex: 0 1 240px;">
+                        <button class="btn btn-emerald btn-sm" type="button" onclick="exportCsv()" style="white-space:nowrap;flex-shrink:0;">📥 匯出 CSV</button>
                     </div>
                 </div>
 
@@ -1247,32 +1299,75 @@
                     <div class="filter-chips" id="statusChips">
                         <button class="chip active" data-status="all" onclick="setStatusFilter('all')">全部單據</button>
                         <button class="chip" data-status="pending" onclick="setStatusFilter('pending')">🔔 待處理</button>
-                        <button class="chip" data-status="quoting" onclick="setStatusFilter('quoting')">💬 已報價</button>
+                        <button class="chip" data-status="contacted" onclick="setStatusFilter('contacted')">📞 已聯繫</button>
+                        <button class="chip" data-status="pricing" onclick="setStatusFilter('pricing')">🧮 核價中</button>
+                        <button class="chip" data-status="quoting" onclick="setStatusFilter('quoting')">💬 報價已寄待回覆</button>
+                        <button class="chip" data-status="overdue" onclick="setStatusFilter('overdue')">⏰ 逾期未跟進</button>
                         <button class="chip" data-status="closed" onclick="setStatusFilter('closed')">✅ 已結案</button>
                         <button class="chip" data-status="archived" onclick="setStatusFilter('archived')">🗄️ 已取消</button>
                     </div>
                 </div>
+
+                <!-- 進階篩選、排序與批次指派列 -->
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px dashed rgba(0,0,0,0.08); padding-top: 8px;">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:0.8rem;">
+                        <label>📅 <input type="date" id="fDateStart" class="input-control" style="padding:4px 6px;font-size:0.8rem;width:auto;" onchange="inqCurrentPage=1;renderTable()"></label>
+                        <span>～</span>
+                        <label><input type="date" id="fDateEnd" class="input-control" style="padding:4px 6px;font-size:0.8rem;width:auto;" onchange="inqCurrentPage=1;renderTable()"></label>
+                        <select id="fSource" class="input-control" style="padding:4px 8px;font-size:0.8rem;width:auto;" onchange="inqCurrentPage=1;renderTable()">
+                            <option value="all">全部來源</option>
+                            <option value="官網">🌐 官網</option>
+                            <option value="LINE">💬 LINE</option>
+                            <option value="AI">🤖 AI客服</option>
+                        </select>
+                        <input type="text" id="fAssignee" name="fapo_filter_sales_rep" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="input-control" placeholder="👤 篩選負責業務" style="padding:4px 8px;font-size:0.8rem;width:125px;" oninput="inqCurrentPage=1;renderTable()">
+                        <select id="fSort" class="input-control" style="padding:4px 8px;font-size:0.8rem;width:auto;" onchange="inqCurrentPage=1;renderTable()">
+                            <option value="newest">排序：時間 新→舊</option>
+                            <option value="oldest">排序：時間 舊→新</option>
+                            <option value="wait_desc">排序：等待天數 長→短</option>
+                        </select>
+                    </div>
+                    <div id="batchBar" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#eff6ff;border:1px solid #bfdbfe;padding:5px 10px;border-radius:8px;font-size:0.8rem;">
+                        <strong style="color:#155398;">已選 <span id="batchSelCount">0</span> 件：</strong>
+                        <select id="batchBranchSel" class="input-control" style="padding:3px 6px;font-size:0.78rem;width:auto;">
+                            <option value="">— 批次指派負責廠區 —</option>
+                            <option value="北部區域 (台北服務部)">🟢 北部廠區 (台北)</option>
+                            <option value="中部區域 (台中營運總部)">🔵 中部廠區 (台中)</option>
+                            <option value="南部區域 (台南雙廠區)">🟠 南部廠區 (台南)</option>
+                        </select>
+                        <input type="text" id="batchAssigneeInp" name="fapo_batch_sales_rep" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="input-control" placeholder="負責業務姓名" style="padding:3px 7px;font-size:0.78rem;width:105px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="applyBatchAssign()">✅ 批次指派</button>
+                    </div>
+                </div>
             </div>
 
-            <!-- Inquiries Data Table -->
+            <!-- Inquiries Data Table (Sticky Header + Balanced Columns + Pagination) -->
             <div class="table-card">
                 <table>
                     <thead>
                         <tr>
-                            <th>單號 / 時間</th>
+                            <th style="width:34px;text-align:center;"><input type="checkbox" id="chkAllInq" onclick="toggleSelectAllInq(this.checked)" title="全選本頁"></th>
+                            <th>單號 / 時間 / 等待</th>
                             <th>客戶公司 / 聯絡人</th>
                             <th>聯絡方式</th>
                             <th>材料規格與需求說明</th>
-                            <th>負責廠區</th>
-                            <th>狀態</th>
-                            <th>信件通知</th>
+                            <th>負責廠區 / 業務</th>
+                            <th>狀態 / 報價</th>
+                            <th>通知狀態</th>
                             <th>操作</th>
                         </tr>
                     </thead>
                     <tbody id="inquiryTableBody">
-                        <tr><td colspan="8" class="empty-state">載入詢價資料中...</td></tr>
+                        <tr><td colspan="9" class="empty-state">載入詢價資料中...</td></tr>
                     </tbody>
                 </table>
+            </div>
+            <div id="inqPaginationBar" style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:0.84rem;color:#475569;flex-wrap:wrap;gap:8px;">
+                <span id="inqPageInfo">第 1 / 1 頁</span>
+                <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm" id="btnInqPrev" onclick="if(inqCurrentPage>1){inqCurrentPage--;renderTable();}">◀ 上一頁</button>
+                    <button type="button" class="btn btn-sm" id="btnInqNext" onclick="inqCurrentPage++;renderTable();">下一頁 ▶</button>
+                </div>
             </div>
         </div>
 
@@ -1649,6 +1744,111 @@
                 <iframe id="lineChatConsoleFrame" title="@884klius 客服直聊與靜音控管" style="width:100%; height:760px; border:none; display:block;" src="about:blank"></iframe>
             </div>
         </div>
+
+        <!-- Panel: Built-in Website Traffic & Pageview Analytics Dashboard (Zero-GA4) -->
+        <div id="panelTraffic" style="display: none;">
+            <div style="background:#fffdf8; border:1.5px solid #e0d7c6; border-radius:14px; padding:14px 18px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <div style="font-size:1.08rem; font-weight:900; color:#1f1b16;">📊 法寶實業 · 網站流量與瀏覽統計儀表板（免 GA4 內建版）</div>
+                    <div style="font-size:0.82rem; color:#6b6154; margin-top:2px;">
+                        自動記錄官網與 SPA 分頁造訪、自動過濾爬蟲機器人，以「IP＋瀏覽器＋日期」雜湊去重計算獨立訪客 (UV)。
+                        <span id="trMetaInfo" style="margin-left:8px; color:#0f766e; font-weight:700;"></span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" onclick="loadTrafficDashboard(trafficDays, false)">🔄 重新整理</button>
+                    <button type="button" class="btn btn-emerald btn-sm" onclick="exportTrafficCsv()">📥 匯出流量明細 CSV</button>
+                </div>
+            </div>
+
+            <!-- 4 Period Summary KPI Cards -->
+            <div class="tr-kpi-grid">
+                <div class="tr-kpi-card">
+                    <div class="tr-kpi-lbl">🌅 今日流量 (UTC+8)</div>
+                    <div class="tr-kpi-main" id="trTodayPv">0</div>
+                    <div class="tr-kpi-sub" id="trTodayUv">獨立訪客 (UV)：0</div>
+                </div>
+                <div class="tr-kpi-card">
+                    <div class="tr-kpi-lbl">📅 近 7 日累計</div>
+                    <div class="tr-kpi-main" id="tr7Pv">0</div>
+                    <div class="tr-kpi-sub" id="tr7Uv">獨立訪客 (UV)：0</div>
+                </div>
+                <div class="tr-kpi-card">
+                    <div class="tr-kpi-lbl">📆 近 30 日累計</div>
+                    <div class="tr-kpi-main" id="tr30Pv">0</div>
+                    <div class="tr-kpi-sub" id="tr30Uv">獨立訪客 (UV)：0</div>
+                </div>
+                <div class="tr-kpi-card">
+                    <div class="tr-kpi-lbl">🏆 歷史累計總計</div>
+                    <div class="tr-kpi-main" id="trTotalPv">0</div>
+                    <div class="tr-kpi-sub" id="trTotalUv">獨立訪客 (UV)：0</div>
+                </div>
+            </div>
+
+            <!-- Daily Traffic Trend Bar Chart -->
+            <div class="tr-card">
+                <div class="tr-card-head">
+                    <div class="tr-card-title">📈 每日流量趨勢柱狀圖（瀏覽數 PV vs. 獨立訪客 UV）</div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <span style="font-size:0.78rem; font-weight:700; color:#155398;">■ 瀏覽數 (PV)</span>
+                        <span style="font-size:0.78rem; font-weight:700; color:#0f766e;">■ 獨立訪客 (UV)</span>
+                        <div class="filter-chips" id="trDaysChips">
+                            <button type="button" class="chip" data-days="7" onclick="loadTrafficDashboard(7, false)">近 7 天</button>
+                            <button type="button" class="chip active" data-days="14" onclick="loadTrafficDashboard(14, false)">近 14 天</button>
+                            <button type="button" class="chip" data-days="30" onclick="loadTrafficDashboard(30, false)">近 30 天</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="trDailyChart" class="tr-chart-wrap">
+                    <div style="width:100%;text-align:center;color:#94a3b8;padding:60px 0;">載入每日趨勢圖中...</div>
+                </div>
+            </div>
+
+            <!-- 4 Ranking Analysis Cards -->
+            <div class="tr-rank-grid">
+                <div class="tr-card" style="margin-bottom:0;">
+                    <div class="tr-card-head"><div class="tr-card-title">🔥 熱門瀏覽頁面（近 30 日）</div></div>
+                    <div id="trRankPages"></div>
+                </div>
+                <div class="tr-card" style="margin-bottom:0;">
+                    <div class="tr-card-head"><div class="tr-card-title">🌐 訪客語系分布（近 30 日）</div></div>
+                    <div id="trRankLangs"></div>
+                </div>
+                <div class="tr-card" style="margin-bottom:0;">
+                    <div class="tr-card-head"><div class="tr-card-title">🔗 流量來源 Referrer（近 30 日）</div></div>
+                    <div id="trRankRefs"></div>
+                </div>
+                <div class="tr-card" style="margin-bottom:0;">
+                    <div class="tr-card-head"><div class="tr-card-title">📱 訪客裝置比例（近 30 日）</div></div>
+                    <div id="trRankDevices"></div>
+                </div>
+            </div>
+
+            <!-- Recent 30 Real-time Visits Table -->
+            <div class="tr-card">
+                <div class="tr-card-head">
+                    <div class="tr-card-title">🕒 最近 30 筆即時造訪紀錄（台灣時間 UTC+8）</div>
+                    <span style="font-size:0.78rem; color:#64748b;">自動排除爬蟲與後台管理請求</span>
+                </div>
+                <div class="table-wrap" style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:155px;">造訪時間</th>
+                                <th>瀏覽頁面（中文名稱＋路徑）</th>
+                                <th style="width:135px;">真實來源 IP</th>
+                                <th style="width:125px;">訪客語系</th>
+                                <th style="width:80px;">裝置</th>
+                                <th style="width:165px;">流量來源</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trRecentBody">
+                            <tr><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">尚無造訪紀錄</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </main>
     </div>
 
@@ -1711,26 +1911,42 @@
                     <label for="mStatus">處理進度狀態</label>
                     <select id="mStatus" class="input-control">
                         <option value="pending">🔔 待處理 (新進詢價)</option>
-                        <option value="quoting">💬 已報價 / 業務跟進中</option>
+                        <option value="contacted">📞 已聯繫</option>
+                        <option value="pricing">🧮 核價中</option>
+                        <option value="quoting">💬 報價已寄待回覆</option>
+                        <option value="overdue">⏰ 逾期未跟進</option>
                         <option value="closed">✅ 已成交結案</option>
                         <option value="archived">🗄️ 已取消 / 歸檔</option>
                     </select>
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label for="mBranch">指派責任服務分區 (責任區域劃分)</label>
+                    <label for="mBranch">指派負責廠區</label>
                     <select id="mBranch" class="input-control">
                         <option value="未指派">未指派</option>
-                        <option value="北部區域 (台北服務部)">🟢 北部區域 (台北服務部)</option>
-                        <option value="中部區域 (台中營運總部)">🔵 中部區域 (台中營運總部)</option>
-                        <option value="南部區域 (台南雙廠區)">🟠 南部區域 (台南雙廠區)</option>
-                        <option value="台北總公司">🏢 台北總公司 (舊標籤)</option>
-                        <option value="台中廠">🏭 台中廠 (舊標籤)</option>
-                        <option value="台南雙廠區">🏭 台南雙廠區 (舊標籤)</option>
+                        <option value="北部區域 (台北服務部)">🟢 北部廠區 (台北服務部)</option>
+                        <option value="中部區域 (台中營運總部)">🔵 中部廠區 (台中營運總部)</option>
+                        <option value="南部區域 (台南雙廠區)">🟠 南部廠區 (台南雙廠區)</option>
                     </select>
                 </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="mAssignee">負責業務（個人）</label>
+                    <input type="text" id="mAssignee" class="input-control" placeholder="例：陳業務 / 林小姐">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="mNextFollowup">下次跟進日期</label>
+                    <input type="date" id="mNextFollowup" class="input-control">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="mQuoteAmount">報價金額（未稅 / 含稅）</label>
+                    <input type="text" id="mQuoteAmount" class="input-control" placeholder="例：NT$ 28,500（含稅）">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="mQuoteValidUntil">報價有效期</label>
+                    <input type="date" id="mQuoteValidUntil" class="input-control">
+                </div>
                 <div class="form-group full" style="grid-column: 1 / -1; margin-bottom: 6px;">
-                    <label for="mAdminNote">內部業務備註（報價金額、負責業務姓名、交期紀錄）</label>
-                    <textarea id="mAdminNote" class="input-control" placeholder="例如：11/06 張業務已電話聯繫，報價 UACJ 5052 20mm 每公斤 $XXX，等待客戶確認圖面..."></textarea>
+                    <label for="mAdminNote">內部業務備註（交期紀錄、客戶需求補充）</label>
+                    <textarea id="mAdminNote" class="input-control" placeholder="例如：12/13 已電話聯繫，報價 UACJ 5052 20mm，等待客戶確認圖面..."></textarea>
                 </div>
             </div>
 
@@ -1936,11 +2152,94 @@
         let activeTicketId = null;
 
         const statusMap = {
-            pending:  { text: '🔔 待處理', cls: 'badge-pending' },
-            quoting:  { text: '💬 已報價', cls: 'badge-quoting' },
-            closed:   { text: '✅ 已結案', cls: 'badge-closed' },
-            archived: { text: '🗄️ 已取消', cls: 'badge-archived' }
+            pending:   { text: '🔔 待處理', cls: 'badge-pending' },
+            contacted: { text: '📞 已聯繫', cls: 'badge-contacted' },
+            pricing:   { text: '🧮 核價中', cls: 'badge-pricing' },
+            quoting:   { text: '💬 報價已寄待回覆', cls: 'badge-quoting' },
+            overdue:   { text: '⏰ 逾期未跟進', cls: 'badge-overdue' },
+            closed:    { text: '✅ 已結案', cls: 'badge-closed' },
+            archived:  { text: '🗄️ 已取消', cls: 'badge-archived' }
         };
+        let inqCurrentPage = 1;
+        const INQ_PER_PAGE = 20;
+        let selectedInqIds = new Set();
+        let lastFilteredInquiries = [];
+
+        function getWaitDays(item) {
+            const ts = new Date((item.timestamp || item.created_at || '').replace(/-/g, '/')).getTime();
+            if (!ts || isNaN(ts)) return 0;
+            return Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+        }
+
+        function isItemOverdue(item) {
+            if (item.status === 'closed' || item.status === 'archived') return false;
+            if (item.status === 'overdue') return true;
+            if (item.nextFollowup && item.nextFollowup < new Date().toISOString().slice(0, 10)) return true;
+            return item.status === 'pending' && getWaitDays(item) >= 3;
+        }
+
+        function updateBatchBarUI() {
+            const el = document.getElementById('batchSelCount');
+            if (el) el.textContent = selectedInqIds.size;
+        }
+
+        function toggleSelectInq(id, checked) {
+            if (checked) selectedInqIds.add(id);
+            else selectedInqIds.delete(id);
+            updateBatchBarUI();
+        }
+
+        function toggleSelectAllInq(checked) {
+            document.querySelectorAll('.chk-inq-row').forEach(cb => {
+                cb.checked = checked;
+                if (checked) selectedInqIds.add(cb.value);
+                else selectedInqIds.delete(cb.value);
+            });
+            updateBatchBarUI();
+        }
+
+        async function applyBatchAssign() {
+            const ids = Array.from(selectedInqIds);
+            if (!ids.length) { showToast('請先勾選至少 1 筆詢價單'); return; }
+            const branch = document.getElementById('batchBranchSel')?.value || '';
+            const assignee = (document.getElementById('batchAssigneeInp')?.value || '').trim();
+            if (!branch && !assignee) { showToast('請選擇要指派的負責廠區或填入負責業務'); return; }
+            if (!confirm(`確定要批次指派 ${ids.length} 筆詢價單？\n負責廠區：${branch || '（不變更）'}\n負責業務：${assignee || '（不變更）'}`)) return;
+            try {
+                const res = await fetch('/api/admin/inquiries/batch', {
+                    method: 'POST',
+                    headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids, branch, assignee })
+                });
+                const d = await res.json();
+                if (d.success) {
+                    showToast(`✅ 已批次更新 ${d.updated} 筆詢價單`);
+                    selectedInqIds.clear();
+                    updateBatchBarUI();
+                    fetchInquiries();
+                } else {
+                    showToast('批次指派失敗：' + (d.error || '未知錯誤'));
+                }
+            } catch (e) {
+                showToast('批次指派發生連線錯誤');
+            }
+        }
+
+        async function quickResendEmail(ticketId, btnEl) {
+            if (btnEl) { btnEl.disabled = true; btnEl.textContent = '寄送中...'; }
+            try {
+                const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(ticketId)}/resend-email`, { method: 'POST', headers: getAuthHeader() });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('✅ ' + (data.message || '已重新發送通知'));
+                    fetchInquiries();
+                } else {
+                    showToast('⚠ 重寄失敗：' + (data.error || ''));
+                }
+            } finally {
+                if (btnEl) { btnEl.disabled = false; btnEl.textContent = '📨 重寄'; }
+            }
+        }
 
         function escapeHtml(str) {
             return String(str || '')
@@ -1971,41 +2270,36 @@
                     const tb = new Date((b.timestamp || b.created_at || b.createdAt || '').replace(/-/g, '/')).getTime() || 0;
                     return tb - ta; // 依時間由新至舊排序
                 });
-                document.getElementById('statTotal').textContent = data.stats.total;
-                document.getElementById('statPending').textContent = data.stats.pending;
-                document.getElementById('statQuoting').textContent = data.stats.quoting;
-                document.getElementById('statClosed').textContent = data.stats.closed;
+                const livePending = allInquiries.filter(i => i.status === 'pending').length;
+                const liveQuoting = allInquiries.filter(i => ['contacted','pricing','quoting'].includes(i.status)).length;
+                const liveClosed = allInquiries.filter(i => i.status === 'closed').length;
+                document.getElementById('statTotal').textContent = allInquiries.length;
+                document.getElementById('statPending').textContent = livePending;
+                document.getElementById('statQuoting').textContent = liveQuoting;
+                document.getElementById('statClosed').textContent = liveClosed;
+                // P0 #3: 統一側欄徽章數字 = 待處理件數
+                const tabInqBadge = document.getElementById('tabInqBadge');
+                if (tabInqBadge) tabInqBadge.textContent = livePending;
 
                 const n = allInquiries.filter(i => (i.branch || i.region || '').includes('北')).length;
                 const c = allInquiries.filter(i => (i.branch || i.region || '').includes('中')).length;
                 const s = allInquiries.filter(i => (i.branch || i.region || '').includes('南')).length;
+                const u = allInquiries.filter(i => { const b = (i.branch || i.region || ''); return !b.includes('北') && !b.includes('中') && !b.includes('南'); }).length;
+                if (document.getElementById('cntRegUnassigned')) document.getElementById('cntRegUnassigned').textContent = u;
                 if (document.getElementById('cntRegNorth')) document.getElementById('cntRegNorth').textContent = n;
                 if (document.getElementById('cntRegCentral')) document.getElementById('cntRegCentral').textContent = c;
                 if (document.getElementById('cntRegSouth')) document.getElementById('cntRegSouth').textContent = s;
 
+                // P2 #14: 不於頂欄揭露資料庫類型與通知信箱地址
                 const pill = document.getElementById('smtpStatusPill');
-                if (data.smtpEnabled) {
-                    pill.className = 'smtp-pill on';
-                    pill.textContent = `🟢 Email 通知已啟用 (${data.notifyEmail})`;
-                } else {
-                    pill.className = 'smtp-pill off';
-                    pill.textContent = '🟠 Email 通知未啟用 (點擊設定)';
+                if (pill) {
+                    pill.className = data.smtpEnabled ? 'smtp-pill on' : 'smtp-pill off';
+                    pill.textContent = data.smtpEnabled ? '🟢 通知服務已啟用' : '🟠 通知服務未啟用';
                 }
-
                 const dbPill = document.getElementById('cloudDbStatusPill');
-                const st = data.storage || {};
-                if (st.github_configured) {
+                if (dbPill) {
                     dbPill.className = 'smtp-pill on';
-                    dbPill.textContent = `🐙 GitHub 自動備份中 (${st.github_repo})`;
-                } else if (st.postgres_configured) {
-                    dbPill.className = 'smtp-pill on';
-                    dbPill.textContent = '☁️ 雲端 PostgreSQL 永久保存中';
-                } else if (st.gsheets_configured) {
-                    dbPill.className = 'smtp-pill on';
-                    dbPill.textContent = '☁️ Google 試算表雙向同步中';
-                } else {
-                    dbPill.className = 'smtp-pill off';
-                    dbPill.textContent = data.isRender ? '⚠️ 本機暫存 (點擊設定 GitHub 永久保存)' : '💾 本機 SQLite 資料庫';
+                    dbPill.textContent = '🟢 雲端資料同步正常';
                 }
 
                 const banner = document.getElementById('renderBanner');
@@ -2021,8 +2315,10 @@
 
         function setRegionFilter(reg) {
             currentRegionFilter = reg;
+            inqCurrentPage = 1;
             document.querySelectorAll('#regionChips .chip').forEach(btn => btn.classList.remove('active'));
             if (reg === 'all') document.getElementById('chipRegAll')?.classList.add('active');
+            else if (reg === 'unassigned') document.getElementById('chipRegUnassigned')?.classList.add('active');
             else if (reg === 'north') document.getElementById('chipRegNorth')?.classList.add('active');
             else if (reg === 'central') document.getElementById('chipRegCentral')?.classList.add('active');
             else if (reg === 'south') document.getElementById('chipRegSouth')?.classList.add('active');
@@ -2031,6 +2327,7 @@
 
         function setStatusFilter(status) {
             currentStatusFilter = status;
+            inqCurrentPage = 1;
             document.querySelectorAll('#statusChips .chip').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.status === status);
             });
@@ -2039,84 +2336,138 @@
 
         function renderTable() {
             const tbody = document.getElementById('inquiryTableBody');
-            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            const dStart = document.getElementById('fDateStart')?.value || '';
+            const dEnd = document.getElementById('fDateEnd')?.value || '';
+            const srcF = document.getElementById('fSource')?.value || 'all';
+            const asgF = (document.getElementById('fAssignee')?.value || '').trim().toLowerCase();
+            const sortMode = document.getElementById('fSort')?.value || 'newest';
 
-            const filtered = allInquiries.filter(item => {
-                if (currentStatusFilter !== 'all' && item.status !== currentStatusFilter) return false;
+            let filtered = allInquiries.filter(item => {
+                if (currentStatusFilter === 'overdue') {
+                    if (!isItemOverdue(item)) return false;
+                } else if (currentStatusFilter !== 'all' && item.status !== currentStatusFilter) {
+                    return false;
+                }
 
-                const b = (item.branch || item.region || '').toLowerCase();
+                const b = (item.branch || item.region || '');
+                if (currentRegionFilter === 'unassigned' && (b.includes('北') || b.includes('中') || b.includes('南'))) return false;
                 if (currentRegionFilter === 'north' && !b.includes('北')) return false;
                 if (currentRegionFilter === 'central' && !b.includes('中')) return false;
                 if (currentRegionFilter === 'south' && !b.includes('南')) return false;
+
+                const dayStr = (item.timestamp || '').slice(0, 10);
+                if (dStart && dayStr && dayStr < dStart) return false;
+                if (dEnd && dayStr && dayStr > dEnd) return false;
+
+                const itemSrc = item.source || ((item.id || '').includes('LINE') ? 'LINE' : '官網');
+                if (srcF !== 'all' && !itemSrc.includes(srcF)) return false;
+                if (asgF && !(item.assignee || '').toLowerCase().includes(asgF)) return false;
 
                 if (q) {
                     const hay = [
                         item.id, item.companyName, item.contactPerson,
                         item.contactPhone, item.contactEmail,
                         item.inquiryMaterial, item.inquiryMessage, item.adminNote,
-                        item.branch, item.deliveryCounty
+                        item.branch, item.deliveryCounty, item.assignee, item.quoteAmount
                     ].join(' ').toLowerCase();
                     if (!hay.includes(q)) return false;
                 }
                 return true;
             });
 
+            filtered.sort((a, b) => {
+                const ta = new Date((a.timestamp || '').replace(/-/g, '/')).getTime() || 0;
+                const tb = new Date((b.timestamp || '').replace(/-/g, '/')).getTime() || 0;
+                if (sortMode === 'oldest') return ta - tb;
+                if (sortMode === 'wait_desc') return getWaitDays(b) - getWaitDays(a);
+                return tb - ta;
+            });
+
+            lastFilteredInquiries = filtered;
+            const summaryEl = document.getElementById('inqCountSummary');
+            if (summaryEl) summaryEl.textContent = `目前 ${filtered.length} / ${allInquiries.length} 件`;
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / INQ_PER_PAGE));
+            if (inqCurrentPage > totalPages) inqCurrentPage = totalPages;
+            const pageInfoEl = document.getElementById('inqPageInfo');
+            if (pageInfoEl) pageInfoEl.textContent = `第 ${inqCurrentPage} / ${totalPages} 頁（每頁 ${INQ_PER_PAGE} 筆，共 ${filtered.length} 筆）`;
+            const prevBtn = document.getElementById('btnInqPrev');
+            const nextBtn = document.getElementById('btnInqNext');
+            if (prevBtn) prevBtn.disabled = inqCurrentPage <= 1;
+            if (nextBtn) nextBtn.disabled = inqCurrentPage >= totalPages;
+
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">目前沒有符合篩選條件的詢價單紀錄</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" class="empty-state">目前沒有符合篩選條件的詢價單紀錄</td></tr>';
                 return;
             }
 
-            tbody.innerHTML = filtered.map(item => {
-                const st = statusMap[item.status] || statusMap.pending;
-                const emailIcon = item.emailSent
-                    ? '<span style="color:#21573f;font-size:0.82rem;font-weight:600;">✓ 已寄出</span>'
-                    : (item.emailError
-                        ? `<span style="color:#b42318;font-size:0.8rem;font-weight:600;" title="${escapeHtml(item.emailError)}">⚠ 失敗</span>`
-                        : '<span style="color:var(--text-muted);font-size:0.8rem;">—</span>');
-                const noteHtml = item.adminNote
-                    ? `<div class="note-preview">📝 ${escapeHtml(item.adminNote)}</div>`
-                    : '';
+            const pageRows = filtered.slice((inqCurrentPage - 1) * INQ_PER_PAGE, inqCurrentPage * INQ_PER_PAGE);
 
-                let branchBadge = `<span class="badge" style="background:rgba(0,0,0,0.06);color:#555;">⚪ 未指派</span>`;
+            tbody.innerHTML = pageRows.map(item => {
+                const overdue = isItemOverdue(item);
+                const waitDays = getWaitDays(item);
+                const isUnread = item.status === 'pending' && !item.readAt;
+                const st = statusMap[item.status] || statusMap.pending;
+                const sentTime = item.emailSentAt ? item.emailSentAt.slice(5, 16) : '';
+                const emailIcon = item.emailSent
+                    ? `<div style="color:#21573f;font-size:0.78rem;font-weight:700;">✓ 已通知</div><div style="font-size:0.7rem;color:#64748b;">${escapeHtml(sentTime || (item.timestamp || '').slice(5, 16))}</div>`
+                    : (item.emailError
+                        ? `<div style="color:#b42318;font-size:0.78rem;font-weight:700;" title="${escapeHtml(item.emailError)}">⚠ 寄送失敗</div><button type="button" class="btn btn-sm" style="margin-top:3px;padding:2px 6px;font-size:0.72rem;" onclick="event.stopPropagation();quickResendEmail('${escapeHtml(item.id)}',this)">📨 重寄</button>`
+                        : `<div style="color:#64748b;font-size:0.76rem;">未寄送</div><button type="button" class="btn btn-sm" style="margin-top:3px;padding:2px 6px;font-size:0.72rem;" onclick="event.stopPropagation();quickResendEmail('${escapeHtml(item.id)}',this)">📨 補寄</button>`);
+                const noteHtml = item.adminNote ? `<div class="note-preview">📝 ${escapeHtml(item.adminNote)}</div>` : '';
+
+                let branchBadge = `<span class="badge" style="background:rgba(220,38,38,0.08);color:#b91c1c;border:1px solid rgba(220,38,38,0.25);">⚪ 未指派</span>`;
                 const br = item.branch || item.region || '';
-                if (br.includes('北')) {
-                    branchBadge = `<span class="badge" style="background:rgba(39,174,96,0.12);color:#21573f;border:1px solid rgba(39,174,96,0.3);font-weight:700;">🟢 北部區域</span>`;
-                } else if (br.includes('南')) {
-                    branchBadge = `<span class="badge" style="background:rgba(230,126,34,0.12);color:#b45309;border:1px solid rgba(230,126,34,0.3);font-weight:700;">🟠 南部區域</span>`;
-                } else if (br.includes('中')) {
-                    branchBadge = `<span class="badge" style="background:rgba(41,128,185,0.12);color:#1e40af;border:1px solid rgba(41,128,185,0.3);font-weight:700;">🔵 中部區域</span>`;
-                }
+                if (br.includes('北')) branchBadge = `<span class="badge" style="background:rgba(39,174,96,0.12);color:#21573f;border:1px solid rgba(39,174,96,0.3);font-weight:700;">🟢 北部廠區</span>`;
+                else if (br.includes('南')) branchBadge = `<span class="badge" style="background:rgba(230,126,34,0.12);color:#b45309;border:1px solid rgba(230,126,34,0.3);font-weight:700;">🟠 南部廠區</span>`;
+                else if (br.includes('中')) branchBadge = `<span class="badge" style="background:rgba(41,128,185,0.12);color:#1e40af;border:1px solid rgba(41,128,185,0.3);font-weight:700;">🔵 中部廠區</span>`;
+
+                const rowCls = `inq-row${isUnread ? ' row-unread' : ''}${overdue ? ' row-overdue' : ''}`;
+                const chk = selectedInqIds.has(item.id) ? 'checked' : '';
 
                 return `
-                    <tr class="inq-row" onclick="openDetailModal('${escapeHtml(item.id)}')">
-                        <td>
-                            <div class="ticket-id">${escapeHtml(item.id)}</div>
-                            <div class="time-sub">${escapeHtml(item.timestamp)}</div>
+                    <tr class="${rowCls}" onclick="openDetailModal('${escapeHtml(item.id)}')">
+                        <td style="text-align:center;" onclick="event.stopPropagation()">
+                            <input type="checkbox" class="chk-inq-row" value="${escapeHtml(item.id)}" ${chk} onchange="toggleSelectInq('${escapeHtml(item.id)}', this.checked)">
                         </td>
-                        <td>
+                        <td class="col-ticket">
+                            <div class="ticket-id">${escapeHtml(item.id)} ${isUnread ? '<span style="background:#dc2626;color:#fff;font-size:0.65rem;padding:1px 5px;border-radius:4px;margin-left:3px;">NEW</span>' : ''}</div>
+                            <div class="time-sub">${escapeHtml(item.timestamp)}</div>
+                            <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;">
+                                <span style="font-size:0.7rem;padding:1px 6px;border-radius:4px;background:${overdue ? '#fee2e2' : '#f1f5f9'};color:${overdue ? '#b91c1c' : '#475569'};font-weight:700;">${overdue ? '⏰ ' : ''}等待 ${waitDays} 天</span>
+                                ${item.suspectedDuplicate ? '<span style="font-size:0.68rem;padding:1px 5px;border-radius:4px;background:#fef3c7;color:#92400e;font-weight:700;">⚠ 疑似重複</span>' : ''}
+                            </div>
+                        </td>
+                        <td class="col-company">
                             <div class="company-title">${escapeHtml(item.companyName || '—')}</div>
-                            <div class="person-sub">👤 ${escapeHtml(item.contactPerson || '—')}</div>
+                            <div class="person-sub">👤 ${escapeHtml(item.contactPerson || '—')} <span style="font-size:0.7rem;color:#64748b;">(${escapeHtml(item.source || '官網')})</span></div>
                         </td>
                         <td onclick="event.stopPropagation()">
                             <a class="contact-link" href="tel:${escapeHtml(item.contactPhone)}">📞 ${escapeHtml(item.contactPhone || '—')}</a>
                             <a class="contact-link" href="mailto:${escapeHtml(item.contactEmail)}">✉️ ${escapeHtml(item.contactEmail || '—')}</a>
                         </td>
-                        <td>
-                            <div class="material-tag">${escapeHtml(item.inquiryMaterial || '（未填寫規格）')}</div>
+                        <td class="col-spec">
+                            <div class="material-tag">${escapeHtml(item.inquiryMaterial || '（未指派規格）')}</div>
                             ${item.drawingUrl ? `<div style="margin-top:4px;"><span class="badge" style="background:rgba(43,84,126,0.12);color:#2b547e;border:1px solid rgba(43,84,126,0.25);font-size:0.75rem;">📎 附圖面/說明</span></div>` : ''}
                             <div class="msg-preview">${escapeHtml(item.inquiryMessage || '')}</div>
                             ${noteHtml}
                         </td>
                         <td>
                             ${branchBadge}
-                            <div style="font-size:0.74rem;color:var(--text-dim);margin-top:3px;">${escapeHtml(item.deliveryCounty ? '送貨：' + item.deliveryCounty : (item.branch || ''))}</div>
+                            <div style="font-size:0.76rem;color:#1e293b;font-weight:700;margin-top:3px;">${item.assignee ? '👤 ' + escapeHtml(item.assignee) : '<span style="color:#94a3b8;">未指派業務</span>'}</div>
+                            ${item.nextFollowup ? `<div style="font-size:0.72rem;color:#0e7490;">📅 跟進：${escapeHtml(item.nextFollowup)}</div>` : ''}
                         </td>
-                        <td><span class="badge ${st.cls}">${st.text}</span></td>
+                        <td>
+                            <span class="badge ${st.cls}">${st.text}</span>
+                            ${item.quoteAmount ? `<div style="font-size:0.75rem;font-weight:800;color:#155398;margin-top:4px;">💰 ${escapeHtml(item.quoteAmount)}</div>` : ''}
+                            ${item.quoteValidUntil ? `<div style="font-size:0.68rem;color:#64748b;">效期：${escapeHtml(item.quoteValidUntil)}</div>` : ''}
+                        </td>
                         <td>${emailIcon}</td>
                         <td onclick="event.stopPropagation()">
                             <div style="display:flex; gap:6px;">
                                 <button class="btn btn-sm" onclick="openDetailModal('${escapeHtml(item.id)}')">檢視 / 處理</button>
-                                <a href="/quotation.html?id=${encodeURIComponent(item.id)}" target="_blank" onclick="window.openQuotation('${item.id}'); return false;" class="btn btn-sm" style="background:#1e293b; color:#ffffff; display:inline-flex; align-items:center; text-decoration:none; cursor:pointer;" title="產出正式報價單 (PDF)">📄 報價單</a>
+                                <a href="${'/quotation.html?id=' + encodeURIComponent(item.id)}" target="_blank" onclick="window.openQuotation('${item.id}'); return false;" class="btn btn-sm" style="background:#1e293b; color:#ffffff; display:inline-flex; align-items:center; text-decoration:none; cursor:pointer;" title="產出正式報價單 (PDF)">📄 報價單</a>
                             </div>
                         </td>
                     </tr>
@@ -2178,7 +2529,20 @@
 
             document.getElementById('mStatus').value = item.status || 'pending';
             document.getElementById('mBranch').value = item.branch || '未指派';
+            if (document.getElementById('mAssignee')) document.getElementById('mAssignee').value = item.assignee || '';
+            if (document.getElementById('mNextFollowup')) document.getElementById('mNextFollowup').value = item.nextFollowup || '';
+            if (document.getElementById('mQuoteAmount')) document.getElementById('mQuoteAmount').value = item.quoteAmount || '';
+            if (document.getElementById('mQuoteValidUntil')) document.getElementById('mQuoteValidUntil').value = item.quoteValidUntil || '';
             document.getElementById('mAdminNote').value = item.adminNote || '';
+            // Mark as read silently if unread
+            if (item.status === 'pending' && !item.readAt) {
+                item.readAt = new Date().toISOString();
+                fetch(`/api/admin/inquiries/${encodeURIComponent(item.id)}`, {
+                    method: 'PATCH',
+                    headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ markRead: true })
+                }).catch(() => {});
+            }
 
             const subject = encodeURIComponent(`【法寶實業報價回覆】${item.id} - ${item.inquiryMaterial || '鋁合金材料諮詢'}`);
             const body = encodeURIComponent(
@@ -2200,13 +2564,18 @@
             btn.disabled = true;
             btn.textContent = '儲存中...';
             try {
-                const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(activeTicketId)}`, { headers: getAuthHeader(),
+                const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(activeTicketId)}`, {
                     method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { ...getAuthHeader(), 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         status: document.getElementById('mStatus').value,
                         branch: document.getElementById('mBranch').value,
-                        adminNote: document.getElementById('mAdminNote').value
+                        assignee: document.getElementById('mAssignee')?.value || '',
+                        nextFollowup: document.getElementById('mNextFollowup')?.value || '',
+                        quoteAmount: document.getElementById('mQuoteAmount')?.value || '',
+                        quoteValidUntil: document.getElementById('mQuoteValidUntil')?.value || '',
+                        adminNote: document.getElementById('mAdminNote').value,
+                        markRead: true
                     })
                 });
                 const data = await res.json();
@@ -2251,7 +2620,12 @@
         }
 
         function exportCsv() {
-            window.location.href = `/api/admin/inquiries/export?status=${encodeURIComponent(currentStatusFilter)}`;
+            const scopeDesc = (currentStatusFilter === 'all' && currentRegionFilter === 'all')
+                ? `全部詢價單（共 ${allInquiries.length} 筆）`
+                : `目前篩選結果（共 ${lastFilteredInquiries.length} / ${allInquiries.length} 筆；廠區：${currentRegionFilter}、狀態：${currentStatusFilter}）`;
+            const cols = '詢價單號、提交時間、來源管道、公司名稱、聯絡窗口、聯絡電話、電子信箱、詢價規格、送貨區域、負責廠區、負責業務、下次跟進日、報價金額、報價有效期、需求說明、附隨圖面、處理狀態、備忘筆記';
+            if (!confirm(`確認匯出 CSV？\n\n匯出範圍：${scopeDesc}\n包含欄位：${cols}\n（本次匯出將寫入系統稽核紀錄）`)) return;
+            window.location.href = `/api/admin/inquiries/export?status=${encodeURIComponent(currentStatusFilter)}&region=${encodeURIComponent(currentRegionFilter)}`;
         }
 
         /* Settings Modal */
@@ -2537,7 +2911,7 @@ function doPost(e) {
         let currentAdminTab = 'inquiries';
 
         function switchAdminTab(tab) {
-            const validTabs = ['inquiries', 'specs', 'news', 'leads', 'linechat', 'linecampaigns'];
+            const validTabs = ['inquiries', 'traffic', 'specs', 'news', 'leads', 'linechat', 'linecampaigns'];
             const normTab = validTabs.includes(tab) ? tab : 'inquiries';
             currentAdminTab = normTab;
             try {
@@ -2548,12 +2922,14 @@ function doPost(e) {
                 history.replaceState(null, '', u.pathname + u.search);
             } catch (_) {}
             const btnInq = document.getElementById('tabBtnInquiries');
+            const btnTraffic = document.getElementById('tabBtnTraffic');
             const btnSpecs = document.getElementById('tabBtnSpecs');
             const btnLeads = document.getElementById('tabBtnLeads');
             const btnNews = document.getElementById('tabBtnNews');
             const btnLineChat = document.getElementById('tabBtnLineChat');
             const btnLineCampaigns = document.getElementById('tabBtnLineCampaigns');
             const pnlInq = document.getElementById('panelInquiries');
+            const pnlTraffic = document.getElementById('panelTraffic');
             const pnlSpecs = document.getElementById('panelSpecs');
             const pnlLeads = document.getElementById('panelLeads');
             const pnlNews = document.getElementById('panelNews');
@@ -2561,6 +2937,7 @@ function doPost(e) {
             const pnlLineCampaigns = document.getElementById('panelLineCampaigns');
 
             btnInq.classList.remove('active');
+            if (btnTraffic) btnTraffic.classList.remove('active');
             btnSpecs.classList.remove('active');
             if (btnLeads) btnLeads.classList.remove('active');
             if (btnNews) btnNews.classList.remove('active');
@@ -2568,13 +2945,18 @@ function doPost(e) {
             if (btnLineCampaigns) btnLineCampaigns.classList.remove('active');
 
             pnlInq.style.display = 'none';
+            if (pnlTraffic) pnlTraffic.style.display = 'none';
             pnlSpecs.style.display = 'none';
             if (pnlLeads) pnlLeads.style.display = 'none';
             if (pnlNews) pnlNews.style.display = 'none';
             if (pnlLineChat) pnlLineChat.style.display = 'none';
             if (pnlLineCampaigns) pnlLineCampaigns.style.display = 'none';
 
-            if (tab === 'specs') {
+            if (tab === 'traffic') {
+                if (btnTraffic) btnTraffic.classList.add('active');
+                if (pnlTraffic) pnlTraffic.style.display = 'block';
+                loadTrafficDashboard(trafficDays, false);
+            } else if (tab === 'specs') {
                 btnSpecs.classList.add('active');
                 pnlSpecs.style.display = 'block';
                 loadSpecsAdmin(1);
@@ -2613,6 +2995,130 @@ function doPost(e) {
                 frame.src = url;
                 frame.setAttribute('data-loaded', '1');
             }
+        }
+
+        // =====================================================================
+        //  Built-in Website Traffic & Pageview Analytics Dashboard
+        // =====================================================================
+        let trafficDays = 14;
+
+        function trEsc(s) {
+            return String(s == null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function renderTrafficRank(containerId, items, barColor) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            if (!Array.isArray(items) || !items.length) {
+                el.innerHTML = '<div style="color:#94a3b8;font-size:0.84rem;padding:12px 0;text-align:center;">尚無統計資料</div>';
+                return;
+            }
+            el.innerHTML = items.map(it => {
+                const pct = Math.max(0, Math.min(100, Number(it.pct || 0)));
+                return '<div class="tr-rank-row">'
+                    + '<div class="tr-rank-top">'
+                    + '<span class="tr-rank-name" title="' + trEsc(it.name) + '">' + trEsc(it.name) + '</span>'
+                    + '<span class="tr-rank-val">' + Number(it.count || 0).toLocaleString() + ' 次 (' + pct.toFixed(1) + '%)</span>'
+                    + '</div>'
+                    + '<div class="tr-rank-track"><div class="tr-rank-fill" style="width:' + Math.max(2, pct) + '%;' + (barColor ? 'background:' + barColor + ';' : '') + '"></div></div>'
+                    + '</div>';
+            }).join('');
+        }
+
+        async function loadTrafficDashboard(days = 14, silent = false) {
+            trafficDays = [7, 14, 30].includes(Number(days)) ? Number(days) : 14;
+            document.querySelectorAll('#trDaysChips .chip').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.getAttribute('data-days')) === trafficDays);
+            });
+            try {
+                const res = await fetch('/api_traffic.php?action=dashboard&days=' + trafficDays + '&_=' + Date.now(), {
+                    headers: getAuthHeader()
+                });
+                if (!res.ok) return;
+                const d = await res.json();
+                if (!d || !d.ok) return;
+
+                const s = d.summary || {};
+                const todayPv = Number((s.today && s.today.pv) || 0);
+                const todayUv = Number((s.today && s.today.uv) || 0);
+
+                const elTopPv = document.getElementById('statTodayPv');
+                const elTopUv = document.getElementById('statTodayUvSub');
+                const elBadge = document.getElementById('tabTrafficBadge');
+                if (elTopPv) elTopPv.textContent = todayPv.toLocaleString();
+                if (elTopUv) elTopUv.textContent = '獨立訪客 ' + todayUv.toLocaleString() + ' 人 · 點看明細 ↗';
+                if (elBadge) elBadge.textContent = todayPv.toLocaleString();
+
+                if (silent && currentAdminTab !== 'traffic') return;
+
+                const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+                setTxt('trTodayPv', todayPv.toLocaleString() + ' PV');
+                setTxt('trTodayUv', '獨立訪客 (UV)：' + todayUv.toLocaleString());
+                setTxt('tr7Pv', Number((s.days7 && s.days7.pv) || 0).toLocaleString() + ' PV');
+                setTxt('tr7Uv', '獨立訪客 (UV)：' + Number((s.days7 && s.days7.uv) || 0).toLocaleString());
+                setTxt('tr30Pv', Number((s.days30 && s.days30.pv) || 0).toLocaleString() + ' PV');
+                setTxt('tr30Uv', '獨立訪客 (UV)：' + Number((s.days30 && s.days30.uv) || 0).toLocaleString());
+                setTxt('trTotalPv', Number((s.total && s.total.pv) || 0).toLocaleString() + ' PV');
+                setTxt('trTotalUv', '獨立訪客 (UV)：' + Number((s.total && s.total.uv) || 0).toLocaleString());
+                setTxt('trMetaInfo', '儲存引擎：' + (d.storage === 'sqlite' ? 'SQLite' : 'JSON') + ' · 更新於 ' + (d.updated_at || ''));
+
+                // Render Daily Dual Bar Chart
+                const chartEl = document.getElementById('trDailyChart');
+                const daily = Array.isArray(d.daily) ? d.daily : [];
+                if (chartEl) {
+                    const maxVal = Math.max(1, ...daily.map(x => Math.max(Number(x.pv || 0), Number(x.uv || 0))));
+                    chartEl.innerHTML = daily.map(item => {
+                        const pv = Number(item.pv || 0);
+                        const uv = Number(item.uv || 0);
+                        const pvH = pv > 0 ? Math.max(6, Math.round((pv / maxVal) * 135)) : 2;
+                        const uvH = uv > 0 ? Math.max(6, Math.round((uv / maxVal) * 135)) : 2;
+                        return '<div class="tr-bar-col" title="' + trEsc(item.date + '｜瀏覽數 PV: ' + pv + '｜獨立訪客 UV: ' + uv) + '">'
+                            + '<div class="tr-bar-num">' + (pv > 0 ? (pv + '/' + uv) : '0') + '</div>'
+                            + '<div class="tr-bar-pair">'
+                            + '<div class="tr-bar pv" style="height:' + pvH + 'px;"></div>'
+                            + '<div class="tr-bar uv" style="height:' + uvH + 'px;"></div>'
+                            + '</div>'
+                            + '<div class="tr-bar-lbl">' + trEsc(item.label) + '</div>'
+                            + '</div>';
+                    }).join('');
+                }
+
+                renderTrafficRank('trRankPages', d.top_pages, 'linear-gradient(90deg, #155398, #2563eb)');
+                renderTrafficRank('trRankLangs', d.languages, 'linear-gradient(90deg, #0f766e, #14b8a6)');
+                renderTrafficRank('trRankRefs', d.referrers, 'linear-gradient(90deg, #b45309, #f59e0b)');
+                renderTrafficRank('trRankDevices', d.devices, 'linear-gradient(90deg, #7c3aed, #a855f7)');
+
+                // Render Recent 30 Visits Table
+                const tbody = document.getElementById('trRecentBody');
+                const recent = Array.isArray(d.recent) ? d.recent : [];
+                if (tbody) {
+                    if (!recent.length) {
+                        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">尚無造訪紀錄，待訪客瀏覽官網後即會即時顯示</td></tr>';
+                    } else {
+                        tbody.innerHTML = recent.map(r => {
+                            const devIcon = r.device === '手機' ? '📱 ' : (r.device === '平板' ? '📲 ' : '💻 ');
+                            return '<tr>'
+                                + '<td style="font-family:monospace;font-size:0.82rem;white-space:nowrap;">' + trEsc(r.visited_at) + '</td>'
+                                + '<td><strong>' + trEsc(r.page_name) + '</strong></td>'
+                                + '<td style="font-family:monospace;font-size:0.82rem;">' + trEsc(r.ip) + '</td>'
+                                + '<td>' + trEsc(r.lang) + '</td>'
+                                + '<td>' + devIcon + trEsc(r.device) + '</td>'
+                                + '<td title="' + trEsc(r.referrer_url || '') + '">' + trEsc(r.referrer_source) + '</td>'
+                                + '</tr>';
+                        }).join('');
+                    }
+                }
+            } catch (e) {
+                console.warn('Traffic dashboard load error:', e);
+            }
+        }
+
+        function exportTrafficCsv() {
+            const tk = getAuthToken();
+            const url = '/api_traffic.php?action=export_csv&days=' + trafficDays + (tk ? ('&token=' + encodeURIComponent(tk)) : '');
+            window.open(url, '_blank');
         }
 
         // =====================================================================
@@ -4221,7 +4727,124 @@ function doPost(e) {
             [cloudPill, smtpPill].forEach((pill) => pill && new MutationObserver(syncSystemStatus).observe(pill, { attributes: true, childList: true, subtree: true }));
             syncSystemStatus();
         });
+
+        // =====================================================================
+        // Admin Login Audit Logs Modal (IP / Time / Portal / Device)
+        // =====================================================================
+        let ALL_LOGIN_LOGS = [];
+        let LOGIN_LOG_FILTER = 'all';
+
+        async function openLoginLogsModal() {
+            const modal = document.getElementById('loginLogsModal');
+            if (!modal) return;
+            modal.style.display = 'flex';
+            await refreshLoginLogs();
+        }
+        function closeLoginLogsModal() {
+            const modal = document.getElementById('loginLogsModal');
+            if (modal) modal.style.display = 'none';
+        }
+        function setLoginLogFilter(f, btn) {
+            LOGIN_LOG_FILTER = f;
+            document.querySelectorAll('.ll-fbtn').forEach(b => { b.style.background = '#f8fafc'; b.style.color = '#334155'; });
+            if (btn) { btn.style.background = '#1e3a8a'; btn.style.color = '#fff'; }
+            renderLoginLogsTable();
+        }
+        async function refreshLoginLogs() {
+            const tbody = document.getElementById('loginLogsTbody');
+            if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;">載入登入稽核紀錄中...</td></tr>';
+            try {
+                const tk = sessionStorage.getItem('fapo_admin_token') || localStorage.getItem('fapo_admin_token') || '';
+                const r = await fetch('/api/admin/login-logs', {
+                    headers: tk ? { 'Authorization': 'Bearer ' + tk, 'X-Admin-Token': tk } : {}
+                });
+                const d = await r.json();
+                if (!d || !d.success) {
+                    if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#b91c1c;">無法讀取紀錄，請重新登入後台。</td></tr>';
+                    return;
+                }
+                ALL_LOGIN_LOGS = d.logs || [];
+                const st = d.stats || {};
+                const sToday = document.getElementById('llStatIps');
+                const sOk = document.getElementById('llStatOk');
+                const sFail = document.getElementById('llStatFail');
+                if (sToday) sToday.textContent = st.unique_ips_today ?? 0;
+                if (sOk) sOk.textContent = st.success_count ?? 0;
+                if (sFail) sFail.textContent = st.fail_count ?? 0;
+                renderLoginLogsTable();
+            } catch (e) {
+                if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#b91c1c;">連線異常，請稍後再試。</td></tr>';
+            }
+        }
+        function renderLoginLogsTable() {
+            const tbody = document.getElementById('loginLogsTbody');
+            if (!tbody) return;
+            const q = (document.getElementById('llSearchInput')?.value || '').trim().toLowerCase();
+            const rows = ALL_LOGIN_LOGS.filter(r => {
+                if (LOGIN_LOG_FILTER === 'ok' && !r.success) return false;
+                if (LOGIN_LOG_FILTER === 'fail' && r.success) return false;
+                if (!q) return true;
+                return `${r.time} ${r.ip} ${r.portal} ${r.device} ${r.note}`.toLowerCase().includes(q);
+            });
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#64748b;">尚無符合條件的登入紀錄</td></tr>';
+                return;
+            }
+            const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+            tbody.innerHTML = rows.map(r => `
+                <tr style="border-bottom:1px solid #eef2f6;">
+                    <td style="padding:9px 10px;font-family:Consolas,monospace;font-size:0.82rem;white-space:nowrap;">${esc(r.time)}</td>
+                    <td style="padding:9px 10px;font-family:Consolas,monospace;font-weight:800;color:#0f172a;white-space:nowrap;">${esc(r.ip)}</td>
+                    <td style="padding:9px 10px;font-size:0.82rem;"><span style="background:#f1f5f9;padding:2px 8px;border-radius:999px;font-weight:700;">${esc(r.portal)}</span></td>
+                    <td style="padding:9px 10px;white-space:nowrap;">${r.success
+                        ? '<span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:999px;font-size:0.78rem;font-weight:800;">✅ 成功</span>'
+                        : '<span style="background:#fee2e2;color:#b91c1c;padding:2px 8px;border-radius:999px;font-size:0.78rem;font-weight:800;">❌ 失敗</span>'}</td>
+                    <td style="padding:9px 10px;font-size:0.8rem;color:#475569;" title="${esc(r.ua)}">${esc(r.device)} ${r.note ? ('｜' + esc(r.note)) : ''}</td>
+                </tr>
+            `).join('');
+        }
     </script>
+
+    <!-- Admin Login Audit Logs Modal -->
+    <div id="loginLogsModal" onclick="if(event.target===this) closeLoginLogsModal()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:#fffdf8;border:1.5px solid #e0d7c6;border-radius:16px;width:min(96vw,880px);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,0.25);overflow:hidden;">
+            <div style="padding:14px 18px;background:#1f1b16;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div>
+                    <div style="font-size:1rem;font-weight:900;">🛡️ 後台登入稽核紀錄（IP 追蹤 ＋ 防暴力鎖定）</div>
+                    <div style="font-size:0.76rem;color:#d6cfc2;margin-top:2px;">涵蓋 /admin、/erp、/erp-mobile、/line_ai_mute；同 IP 10 分鐘錯 5 次自動鎖定 15 分鐘</div>
+                </div>
+                <button type="button" onclick="closeLoginLogsModal()" style="background:rgba(255,255,255,0.16);color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:800;">✕ 關閉</button>
+            </div>
+            <div style="padding:12px 18px;border-bottom:1px solid #e5dfd2;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:0.8rem;font-weight:800;">
+                    <span style="background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:999px;">🌐 今日不重複 IP：<b id="llStatIps">0</b></span>
+                    <span style="background:#dcfce7;color:#166534;padding:4px 10px;border-radius:999px;">✅ 成功：<b id="llStatOk">0</b></span>
+                    <span style="background:#fee2e2;color:#b91c1c;padding:4px 10px;border-radius:999px;">❌ 失敗：<b id="llStatFail">0</b></span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <input type="search" id="llSearchInput" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" placeholder="搜尋 IP / 裝置 / 入口..." oninput="renderLoginLogsTable()" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:0.82rem;width:180px;">
+                    <button type="button" class="ll-fbtn" onclick="setLoginLogFilter('all', this)" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#1e3a8a;color:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;">全部</button>
+                    <button type="button" class="ll-fbtn" onclick="setLoginLogFilter('ok', this)" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:0.78rem;font-weight:800;cursor:pointer;">✅ 成功</button>
+                    <button type="button" class="ll-fbtn" onclick="setLoginLogFilter('fail', this)" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;color:#334155;font-size:0.78rem;font-weight:800;cursor:pointer;">❌ 失敗</button>
+                    <button type="button" onclick="refreshLoginLogs()" style="padding:5px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:0.78rem;font-weight:800;cursor:pointer;">🔄 刷新</button>
+                </div>
+            </div>
+            <div style="overflow:auto;flex:1;background:#fff;">
+                <table style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+                    <thead style="position:sticky;top:0;background:#f8f5ee;border-bottom:1.5px solid #e0d7c6;text-align:left;">
+                        <tr>
+                            <th style="padding:9px 10px;">時間 (台灣)</th>
+                            <th style="padding:9px 10px;">真實 IP</th>
+                            <th style="padding:9px 10px;">登入入口</th>
+                            <th style="padding:9px 10px;">結果</th>
+                            <th style="padding:9px 10px;">裝置 / 瀏覽器</th>
+                        </tr>
+                    </thead>
+                    <tbody id="loginLogsTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
 

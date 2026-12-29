@@ -389,12 +389,25 @@ $input = json_decode(file_get_contents('php://input'), true);
 if (!is_array($input)) $input = array();
 
 if ($action === 'login') {
+    if (file_exists(__DIR__ . '/admin_login_audit.php')) require_once __DIR__ . '/admin_login_audit.php';
+    $ref = $_SERVER['HTTP_REFERER'] ?? '';
+    $portal = (stripos($ref, 'erp-mobile') !== false) ? '/erp-mobile' : '/erp';
+    if (function_exists('fapo_is_ip_login_locked')) {
+        $lock_min = fapo_is_ip_login_locked($DATA_DIR);
+        if ($lock_min > 0) {
+            http_response_code(429);
+            echo json_encode(array('success' => false, 'message' => "密碼連續錯誤次數過多，請 {$lock_min} 分鐘後再試"), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
     $pw = isset($input['password']) ? trim($input['password']) : '';
     if ($pw !== '' && $pw === get_admin_password()) {
-        echo json_encode(array('success' => true, 'token' => hash('sha256', 'fapo_erp_' . $pw), 'message' => '登入成功'));
+        if (function_exists('fapo_record_login_attempt')) fapo_record_login_attempt($DATA_DIR, $portal, true, 'ERP 登入成功');
+        echo json_encode(array('success' => true, 'token' => hash('sha256', 'fapo_erp_' . $pw), 'message' => '登入成功'), JSON_UNESCAPED_UNICODE);
     } else {
+        if (function_exists('fapo_record_login_attempt')) fapo_record_login_attempt($DATA_DIR, $portal, false, '密碼錯誤');
         http_response_code(401);
-        echo json_encode(array('success' => false, 'message' => '管理密碼錯誤'));
+        echo json_encode(array('success' => false, 'message' => '管理密碼錯誤'), JSON_UNESCAPED_UNICODE);
     }
     exit;
 }

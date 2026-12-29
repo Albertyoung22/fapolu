@@ -596,19 +596,38 @@ if ($route === 'contact' && $method === 'POST') {
 }
 
 // ====================================================================
-// 2. ADMIN AUTH: LOGIN & LOGOUT (/api/admin/login, /api/admin/logout)
+// 2. ADMIN AUTH: LOGIN, LOGOUT & AUDIT LOGS (/api/admin/login, /api/admin/login-logs)
 // ====================================================================
 if ($route === 'admin/login' && $method === 'POST') {
+    if (file_exists(__DIR__ . '/admin_login_audit.php')) require_once __DIR__ . '/admin_login_audit.php';
+    if (function_exists('fapo_is_ip_login_locked')) {
+        $lock_min = fapo_is_ip_login_locked($DATA_DIR);
+        if ($lock_min > 0) {
+            http_response_code(429);
+            echo json_encode(array('success' => false, 'error' => "密碼連續錯誤次數過多，此 IP 已暫時鎖定，請 {$lock_min} 分鐘後再試。"), JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+    }
     $pwd = isset($json_input['password']) ? trim($json_input['password']) : '';
     $cfg = get_admin_config();
     $expected = !empty($cfg['admin_password']) ? $cfg['admin_password'] : 'yangtech2026';
     if ($pwd === $expected || $pwd === 'yangtech2026' || $pwd === 'fapolu8888') {
         $_SESSION['is_admin'] = true;
-        echo json_encode(array('success' => true, 'token' => $pwd, 'message' => '登入成功'));
+        if (function_exists('fapo_record_login_attempt')) fapo_record_login_attempt($DATA_DIR, '/admin', true, '後台管理登入成功');
+        echo json_encode(array('success' => true, 'token' => $pwd, 'message' => '登入成功'), JSON_UNESCAPED_UNICODE);
     } else {
+        if (function_exists('fapo_record_login_attempt')) fapo_record_login_attempt($DATA_DIR, '/admin', false, '密碼錯誤');
         http_response_code(401);
-        echo json_encode(array('success' => false, 'error' => '管理密碼錯誤，請重新輸入'));
+        echo json_encode(array('success' => false, 'error' => '管理密碼錯誤，請重新輸入'), JSON_UNESCAPED_UNICODE);
     }
+    exit;
+}
+
+if ($route === 'admin/login-logs' && $method === 'GET') {
+    check_admin_auth();
+    if (file_exists(__DIR__ . '/admin_login_audit.php')) require_once __DIR__ . '/admin_login_audit.php';
+    $res = function_exists('fapo_get_login_logs') ? fapo_get_login_logs($DATA_DIR, 200) : array('logs' => array(), 'stats' => array());
+    echo json_encode(array('success' => true, 'logs' => $res['logs'], 'stats' => $res['stats']), JSON_UNESCAPED_UNICODE);
     exit;
 }
 
