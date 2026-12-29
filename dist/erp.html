@@ -102,14 +102,14 @@
         .btn-blue:hover { color: #fff; }
         .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
 
-        .container { max-width: 1360px; margin: 0 auto; padding: 20px 22px 60px; }
+        .container { max-width: 1440px; width: 100%; margin: 0 auto; padding: 16px 20px 60px; }
 
         /* KPI Strip */
         .kpi-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px;
-            margin-bottom: 18px;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
         }
         .kpi-card {
             background: var(--surface);
@@ -407,13 +407,13 @@
 
             <!-- 4-Warehouse Distribution Filter Bar -->
             <div class="wh-bar">
-                <span style="font-weight:800; color:var(--text);">🏭 北中南四廠即時在庫重量分佈：</span>
+                <span style="font-weight:800; color:var(--text);">🏭 台南主力雙廠領銜 · 四廠即時在庫重量分佈：</span>
                 <div class="wh-pills" id="whPills">
                     <span class="wh-pill active" data-wh="ALL" onclick="setWhFilter('ALL', this)">全部廠區</span>
-                    <span class="wh-pill" data-wh="台北總倉" onclick="setWhFilter('台北總倉', this)">台北總倉 <b id="whKgTP">0 kg</b></span>
+                    <span class="wh-pill" data-wh="台南二廠" onclick="setWhFilter('台南二廠', this)">台南二廠(麻豆主力) <b id="whKgTN2">0 kg</b></span>
+                    <span class="wh-pill" data-wh="台南一廠" onclick="setWhFilter('台南一廠', this)">台南一廠(佳里) <b id="whKgTN1">0 kg</b></span>
                     <span class="wh-pill" data-wh="台中廠" onclick="setWhFilter('台中廠', this)">台中廠 <b id="whKgTC">0 kg</b></span>
-                    <span class="wh-pill" data-wh="台南一廠" onclick="setWhFilter('台南一廠', this)">台南一廠 <b id="whKgTN1">0 kg</b></span>
-                    <span class="wh-pill" data-wh="台南二廠" onclick="setWhFilter('台南二廠', this)">台南二廠 <b id="whKgTN2">0 kg</b></span>
+                    <span class="wh-pill" data-wh="台北總倉" onclick="setWhFilter('台北總倉', this)">台北總倉 <b id="whKgTP">0 kg</b></span>
                 </div>
             </div>
 
@@ -4015,6 +4015,5 @@
             document.getElementById('erpLoginScreen').classList.remove('hidden');
         }
     </script>
-    <script src="/static/js/fapo_admin_nav.js?v=2.1"></script>
 </body>
 </html>
