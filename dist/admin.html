@@ -1024,7 +1024,7 @@
             if (!window.__fapoDeepLinkDone) {
                 window.__fapoDeepLinkDone = true;
                 try {
-                    const validTabs = ['inquiries','orderportal','traffic','specs','news','leads','linechat','linecampaigns'];
+                    const validTabs = ['inquiries','traffic','specs','news','leads','linechat','linecampaigns'];
                     const sp = new URLSearchParams(window.location.search);
                     const qTab = sp.get('tab');
                     const hTab = (window.location.hash || '').replace(/^#/, '');
@@ -1179,10 +1179,6 @@
                 📋 客戶詢價管理 (RFQ CRM)
                 <span class="badge-count" id="tabInqBadge">0</span>
             </button>
-            <button id="tabBtnOrderPortal" class="admin-tab-btn pill-amber" onclick="switchAdminTab('orderportal')">
-                📦 庫存與訂單總控 (雲端)
-                <span class="badge-count">15模組</span>
-            </button>
             <button id="tabBtnTraffic" class="admin-tab-btn pill-teal" onclick="switchAdminTab('traffic')">
                 📊 流量與瀏覽統計
                 <span class="badge-count" id="tabTrafficBadge">0</span>
@@ -1215,12 +1211,16 @@
                 🤖 AI 戰隊與熟客記憶中心
                 <span class="badge-count">4代理</span>
             </a>
-            <div class="sidebar-group-label">產銷與庫存</div>
-            <a href="/erp" class="admin-tab-btn pill-green">
-                🏭 金屬進銷存 ERP（餘料・報價・派工）
-                <span class="badge-count">全五期</span>
+            <div class="sidebar-group-label">產銷與庫存 (獨立系統)</div>
+            <a href="/erp-cloud" target="_blank" rel="noopener" class="admin-tab-btn pill-amber">
+                📦 雲端訂單與庫存 ERP
+                <span class="badge-count">獨立頁</span>
             </a>
-            <a href="/erp-mobile" target="_blank" class="admin-tab-btn pill-blue">
+            <a href="/erp" target="_blank" rel="noopener" class="admin-tab-btn pill-green">
+                🏭 金屬進銷存 ERP（餘料・報價・派工）
+                <span class="badge-count">獨立頁</span>
+            </a>
+            <a href="/erp-mobile" target="_blank" rel="noopener" class="admin-tab-btn pill-blue">
                 📱 廠區手機行動版
             </a>
             <div class="sidebar-group-label">官網與內部專區</div>
@@ -1746,27 +1746,6 @@
             </div>
             <div style="background:#fff; border:1.5px solid #e0d7c6; border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.04);">
                 <iframe id="lineChatConsoleFrame" title="@884klius 客服直聊與靜音控管" style="width:100%; height:760px; border:none; display:block;" src="about:blank"></iframe>
-            </div>
-        </div>
-
-        <!-- Panel: Integrated Cloud Inventory & Order Control Portal -->
-        <div id="panelOrderPortal" style="display: none;">
-            <div style="background:#fffdf8; border:1.5px solid #e0d7c6; border-radius:14px; padding:14px 16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                <div>
-                    <div style="font-size:1.06rem; font-weight:900; color:#1f1b16;">📦 法寶實業 · 雲端庫存與訂單總控系統（無縫整合版）</div>
-                    <div style="font-size:0.82rem; color:#6b6154; margin-top:2px;">直接於後台操作訂單總控、庫存快查、業務手動開單、AI 掃圖報價、業績統計與四級客戶定價；官網新詢價單已自動同步拋轉。</div>
-                </div>
-                <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="btn btn-sm" onclick="loadOrderPortalTab('orders', true)">📦 訂單總控</button>
-                    <button type="button" class="btn btn-sm" onclick="loadOrderPortalTab('stock', true)">📊 庫存快查</button>
-                    <button type="button" class="btn btn-sm" onclick="loadOrderPortalTab('quick-order', true)">📝 手動開單</button>
-                    <button type="button" class="btn btn-sm" onclick="loadOrderPortalTab('scan-quote', true)">📸 AI 掃圖報價</button>
-                    <button type="button" class="btn btn-sm" onclick="loadOrderPortalTab('sales-analytics', true)">📈 業績統計</button>
-                    <a id="btnOpenOrderPortalNewTab" href="https://aluminum-order-portal.afishdogs2-0.workers.dev/#tab=orders" target="_blank" rel="noopener" class="btn btn-sm" style="background:#b45309; color:#fff; border-color:#b45309; text-decoration:none;">↗ 另開全螢幕</a>
-                </div>
-            </div>
-            <div style="background:#fff; border:1.5px solid #e0d7c6; border-radius:14px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.05);">
-                <iframe id="orderPortalFrame" title="法寶實業內部庫存與訂單控管系統" style="width:100%; height:820px; border:none; display:block;" src="about:blank"></iframe>
             </div>
         </div>
 
@@ -2936,7 +2915,7 @@ function doPost(e) {
         let currentAdminTab = 'inquiries';
 
         function switchAdminTab(tab) {
-            const validTabs = ['inquiries', 'orderportal', 'traffic', 'specs', 'news', 'leads', 'linechat', 'linecampaigns'];
+            const validTabs = ['inquiries', 'traffic', 'specs', 'news', 'leads', 'linechat', 'linecampaigns'];
             const normTab = validTabs.includes(tab) ? tab : 'inquiries';
             currentAdminTab = normTab;
             try {
@@ -2947,7 +2926,6 @@ function doPost(e) {
                 history.replaceState(null, '', u.pathname + u.search);
             } catch (_) {}
             const btnInq = document.getElementById('tabBtnInquiries');
-            const btnOrderPortal = document.getElementById('tabBtnOrderPortal');
             const btnTraffic = document.getElementById('tabBtnTraffic');
             const btnSpecs = document.getElementById('tabBtnSpecs');
             const btnLeads = document.getElementById('tabBtnLeads');
@@ -2955,7 +2933,6 @@ function doPost(e) {
             const btnLineChat = document.getElementById('tabBtnLineChat');
             const btnLineCampaigns = document.getElementById('tabBtnLineCampaigns');
             const pnlInq = document.getElementById('panelInquiries');
-            const pnlOrderPortal = document.getElementById('panelOrderPortal');
             const pnlTraffic = document.getElementById('panelTraffic');
             const pnlSpecs = document.getElementById('panelSpecs');
             const pnlLeads = document.getElementById('panelLeads');
@@ -2964,7 +2941,6 @@ function doPost(e) {
             const pnlLineCampaigns = document.getElementById('panelLineCampaigns');
 
             btnInq.classList.remove('active');
-            if (btnOrderPortal) btnOrderPortal.classList.remove('active');
             if (btnTraffic) btnTraffic.classList.remove('active');
             btnSpecs.classList.remove('active');
             if (btnLeads) btnLeads.classList.remove('active');
@@ -2973,7 +2949,6 @@ function doPost(e) {
             if (btnLineCampaigns) btnLineCampaigns.classList.remove('active');
 
             pnlInq.style.display = 'none';
-            if (pnlOrderPortal) pnlOrderPortal.style.display = 'none';
             if (pnlTraffic) pnlTraffic.style.display = 'none';
             pnlSpecs.style.display = 'none';
             if (pnlLeads) pnlLeads.style.display = 'none';
@@ -2981,11 +2956,7 @@ function doPost(e) {
             if (pnlLineChat) pnlLineChat.style.display = 'none';
             if (pnlLineCampaigns) pnlLineCampaigns.classList.remove && (pnlLineCampaigns.style.display = 'none');
 
-            if (tab === 'orderportal') {
-                if (btnOrderPortal) btnOrderPortal.classList.add('active');
-                if (pnlOrderPortal) pnlOrderPortal.style.display = 'block';
-                loadOrderPortalTab('orders', false);
-            } else if (tab === 'traffic') {
+            if (tab === 'traffic') {
                 if (btnTraffic) btnTraffic.classList.add('active');
                 if (pnlTraffic) pnlTraffic.style.display = 'block';
                 loadTrafficDashboard(trafficDays, false);
@@ -3014,18 +2985,6 @@ function doPost(e) {
             } else {
                 btnInq.classList.add('active');
                 pnlInq.style.display = 'block';
-            }
-        }
-
-        function loadOrderPortalTab(subTab = 'orders', forceReload = false) {
-            const frame = document.getElementById('orderPortalFrame');
-            const link = document.getElementById('btnOpenOrderPortalNewTab');
-            if (!frame) return;
-            const url = 'https://aluminum-order-portal.afishdogs2-0.workers.dev/#tab=' + encodeURIComponent(subTab || 'orders');
-            if (link) link.href = url;
-            if (forceReload || !frame.getAttribute('data-loaded')) {
-                frame.src = url;
-                frame.setAttribute('data-loaded', '1');
             }
         }
 
