@@ -1286,9 +1286,9 @@
                         <span style="font-size: 0.86rem; font-weight: 700; color: var(--text-primary); margin-right: 4px; display: inline-flex; align-items: center;">📍 負責廠區：</span>
                         <button class="chip active" id="chipRegAll" onclick="setRegionFilter('all')">🌏 全部廠區</button>
                         <button class="chip" id="chipRegUnassigned" style="color: #b91c1c; font-weight: 700;" onclick="setRegionFilter('unassigned')">⚪ 未指派 (<span id="cntRegUnassigned">0</span>)</button>
-                        <button class="chip" id="chipRegNorth" style="color: #27ae60; font-weight: 700;" onclick="setRegionFilter('north')">🟢 北部廠區 (<span id="cntRegNorth">0</span>)</button>
+                        <button class="chip" id="chipRegSouth" style="color: #b45309; font-weight: 800; border-color: rgba(230,126,34,0.45);" onclick="setRegionFilter('south')">🟠 台南主力廠區 (<span id="cntRegSouth">0</span>)</button>
                         <button class="chip" id="chipRegCentral" style="color: #2980b9; font-weight: 700;" onclick="setRegionFilter('central')">🔵 中部廠區 (<span id="cntRegCentral">0</span>)</button>
-                        <button class="chip" id="chipRegSouth" style="color: #e67e22; font-weight: 700;" onclick="setRegionFilter('south')">🟠 南部廠區 (<span id="cntRegSouth">0</span>)</button>
+                        <button class="chip" id="chipRegNorth" style="color: #27ae60; font-weight: 700;" onclick="setRegionFilter('north')">🟢 北部廠區 (<span id="cntRegNorth">0</span>)</button>
                     </div>
 
                     <div class="search-group" style="margin-left: auto; display:flex; align-items:center; gap:8px; flex-wrap:nowrap;">
@@ -1335,9 +1335,9 @@
                         <strong style="color:#155398;">已選 <span id="batchSelCount">0</span> 件：</strong>
                         <select id="batchBranchSel" class="input-control" style="padding:3px 6px;font-size:0.78rem;width:auto;">
                             <option value="">— 批次指派負責廠區 —</option>
-                            <option value="北部區域 (台北服務部)">🟢 北部廠區 (台北)</option>
+                            <option value="南部區域 (台南雙廠區)">🟠 台南主力廠區 (麻豆／佳里)</option>
                             <option value="中部區域 (台中營運總部)">🔵 中部廠區 (台中)</option>
-                            <option value="南部區域 (台南雙廠區)">🟠 南部廠區 (台南)</option>
+                            <option value="北部區域 (台北服務部)">🟢 北部廠區 (台北)</option>
                         </select>
                         <input type="text" id="batchAssigneeInp" name="fapo_batch_sales_rep" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" class="input-control" placeholder="負責業務姓名" style="padding:3px 7px;font-size:0.78rem;width:105px;">
                         <button type="button" class="btn btn-primary btn-sm" onclick="applyBatchAssign()">✅ 批次指派</button>
@@ -1948,9 +1948,9 @@
                     <label for="mBranch">指派負責廠區</label>
                     <select id="mBranch" class="input-control">
                         <option value="未指派">未指派</option>
+                        <option value="南部區域 (台南雙廠區)">🟠 台南主力廠區 (麻豆／佳里)</option>
+                        <option value="中部區域 (台中營運總部)">🔵 中部廠區 (台中廠)</option>
                         <option value="北部區域 (台北服務部)">🟢 北部廠區 (台北服務部)</option>
-                        <option value="中部區域 (台中營運總部)">🔵 中部廠區 (台中營運總部)</option>
-                        <option value="南部區域 (台南雙廠區)">🟠 南部廠區 (台南雙廠區)</option>
                     </select>
                 </div>
                 <div class="form-group" style="margin-bottom: 0;">

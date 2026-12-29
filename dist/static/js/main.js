@@ -2912,22 +2912,22 @@ window.selectRegion = function (regionName) {
             if (st) st.style.color = '#27ae60';
         }
         if (hint) hint.innerHTML = '已為您自動指派【台北服務部】專屬業務團隊（電話：02-2718-3134 ｜ 專車直配基隆/雙北/桃竹宜）。';
-    } else if (regionName === '南部區域') {
-        if (btnS) {
-            btnS.style.border = '2px solid #e67e22';
-            btnS.style.background = 'rgba(230, 126, 34, 0.08)';
-            const st = btnS.querySelector('span:first-child');
-            if (st) st.style.color = '#e67e22';
-        }
-        if (hint) hint.innerHTML = '已為您自動指派【台南雙廠區】專屬業務團隊（電話：06-726-3666 ｜ 專車直配嘉南高屏花東）。';
-    } else {
+    } else if (regionName === '中部區域') {
         if (btnC) {
-            btnC.style.border = '2px solid var(--accent-cinnabar)';
-            btnC.style.background = 'rgba(184, 51, 42, 0.08)';
+            btnC.style.border = '2px solid #2980b9';
+            btnC.style.background = 'rgba(41, 128, 185, 0.08)';
             const st = btnC.querySelector('span:first-child');
+            if (st) st.style.color = '#2980b9';
+        }
+        if (hint) hint.innerHTML = '已為您自動指派【台中廠】專屬業務團隊（電話：04-2258-4931 ｜ 專車直配苗栗/台中/彰投雲）。';
+    } else {
+        if (btnS) {
+            btnS.style.border = '2px solid var(--accent-cinnabar)';
+            btnS.style.background = 'rgba(184, 51, 42, 0.08)';
+            const st = btnS.querySelector('span:first-child');
             if (st) st.style.color = 'var(--accent-cinnabar)';
         }
-        if (hint) hint.innerHTML = '已為您自動指派【台中營運總部】專屬業務團隊（電話：04-2258-4931 ｜ 專車直配苗栗/台中/彰投雲）。';
+        if (hint) hint.innerHTML = '已為您自動指派【台南主力雙廠（麻豆／佳里）】專屬業務團隊（電話：06-726-3666 ｜ 主力調度直配嘉南高屏花東及全台）。';
     }
 };
 
