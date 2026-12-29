@@ -82,7 +82,7 @@ RewriteRule ^quotation/?$ /quotation.html [L,QSA]
 # 5. 業務後台與進銷存 ERP 系統直連 (支援多種路徑防瀏覽器301快取)
 RewriteRule ^(admin|crm|manage|backend)/?$ /admin.html [L,QSA]
 RewriteRule ^erp/?$ /erp.html [L,QSA]
-RewriteRule ^erp-cloud/?$ /erp_cloud.html [L,QSA]
+RewriteRule ^erp-cloud/?$ /erp?tab=cloudsync [R=301,L]
 RewriteRule ^erp-mobile/?$ /erp_mobile.html [L,QSA]
 RewriteRule ^erp-print/?$ /erp_print.html [L,QSA]
 RewriteRule ^iso-guide/?$ /iso_guide.html [L,QSA]

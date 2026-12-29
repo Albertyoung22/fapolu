@@ -360,7 +360,7 @@
                 </div>
             </div>
             <div class="erp-header-actions">
-                <a href="/erp-cloud" target="_blank" rel="noopener" class="btn" style="background:#b45309; color:#fff; border-color:#b45309;">📦 雲端訂單總控 ERP</a>
+                <button type="button" class="btn" style="background:#b45309; color:#fff; border-color:#b45309;" onclick="switchErpTab('cloudsync', document.querySelector('[data-tab=cloudsync]'))">☁️ 雲端客戶・盤價・到貨</button>
                 <a href="/admin" class="btn">📋 詢價後台</a>
                 <button type="button" class="btn btn-emerald" onclick="document.getElementById('apkDownloadModal').showModal()">🤖 下載 Android APK</button>
                 <button type="button" class="btn" onclick="loadErpDashboard()">🔄 即時刷新</button>
@@ -451,6 +451,9 @@
                 </button>
                 <button type="button" class="erp-tab" data-tab="metalplus" onclick="switchErpTab('metalplus', this)">
                     ⚙️ 1D鋸切・陽極託外・實磅・月結 <span class="badge badge-blue">鼎基級</span>
+                </button>
+                <button type="button" class="erp-tab" data-tab="cloudsync" onclick="switchErpTab('cloudsync', this)">
+                    ☁️ 雲端客戶・盤價・到貨 <span class="badge badge-amber" id="badgeCloudCount">同步</span>
                 </button>
             </div>
 
@@ -1425,6 +1428,99 @@
                     </div>
                 </div>
             </section>
+            <!-- TAB 12: Native Cloud Portal Sync (Zero-Iframe Direct API Integration) -->
+            <section id="tabPanelCloudsync" class="panel-card hidden">
+                <div class="toolbar" style="margin-bottom:14px;">
+                    <div>
+                        <h2 style="font-size:1.12rem; font-weight:900; color:var(--text);">☁️ 雲端客戶・分級盤價・新櫃到貨（原生 API 直連）</h2>
+                        <div id="cloudSyncMeta" style="font-size:0.8rem; color:var(--muted); margin-top:2px;">直接串接雲端訂單資料庫，無須另開視窗；支援一鍵將雲端客戶與定價等級寫入本機進銷存客戶檔。</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" onclick="loadCloudPortalData(true)">🔄 即時抓取雲端資料</button>
+                        <button type="button" class="btn btn-emerald" onclick="syncCloudClientsToErp()">📥 一鍵同步客戶到進銷存</button>
+                        <a href="https://aluminum-order-portal.afishdogs2-0.workers.dev/#tab=orders" target="_blank" rel="noopener" class="btn">↗ 開啟外部下單口</a>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" style="margin-bottom:16px;">
+                    <div class="kpi-card">
+                        <div class="kpi-lbl">🏢 雲端客戶總數</div>
+                        <div class="kpi-val" id="cldKpiClients">—</div>
+                        <div class="kpi-sub">含一般 / 量販 / 盤商等級</div>
+                    </div>
+                    <div class="kpi-card emerald">
+                        <div class="kpi-lbl">🚢 新櫃到貨批次</div>
+                        <div class="kpi-val" id="cldKpiArrivals">—</div>
+                        <div class="kpi-sub">日本 UACJ 貼膜板等即時貨況</div>
+                    </div>
+                    <div class="kpi-card amber">
+                        <div class="kpi-lbl">💰 盤價基準系列</div>
+                        <div class="kpi-val" id="cldKpiPricing">—</div>
+                        <div class="kpi-sub" id="cldKpiDensities">實戰比重：—</div>
+                    </div>
+                    <div class="kpi-card blue">
+                        <div class="kpi-lbl">📦 雲端訂單 / 詢價</div>
+                        <div class="kpi-val" id="cldKpiOrders">—</div>
+                        <div class="kpi-sub">官網詢價已自動同步拋轉</div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px; margin-bottom:18px;">
+                    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:14px;">
+                        <h3 style="font-size:0.96rem; font-weight:800; margin-bottom:10px;">🚢 新櫃到貨與現貨公告</h3>
+                        <div id="cldArrivalsBox" style="display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto; font-size:0.84rem;">載入中...</div>
+                    </div>
+                    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:14px;">
+                        <h3 style="font-size:0.96rem; font-weight:800; margin-bottom:10px;">💰 各系列盤價基準與三級定價 (NT$/kg)</h3>
+                        <div style="max-height:320px; overflow:auto;">
+                            <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+                                <thead>
+                                    <tr style="border-bottom:1.5px solid var(--border); text-align:left;">
+                                        <th style="padding:6px;">材質系列</th>
+                                        <th style="padding:6px; text-align:right;">一般</th>
+                                        <th style="padding:6px; text-align:right;">量販</th>
+                                        <th style="padding:6px; text-align:right;">盤商</th>
+                                        <th style="padding:6px; text-align:right; color:var(--cinnabar);">底價</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cldPricingBody"><tr><td colspan="5" style="padding:12px; text-align:center;">載入中...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <h3 style="font-size:0.96rem; font-weight:800;">🏢 雲端客戶檔與定價等級總表</h3>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <input type="text" id="cldClientSearch" class="input" style="min-width:210px;" placeholder="🔍 搜尋代號、公司名、業務、統編..." oninput="renderCloudClientsTable()">
+                            <select id="cldBranchFilter" class="select" onchange="renderCloudClientsTable()">
+                                <option value="ALL">全部廠區</option>
+                                <option value="台南">台南廠</option>
+                                <option value="台中">台中廠</option>
+                                <option value="台北">台北總公司</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+                            <thead>
+                                <tr style="border-bottom:1.5px solid var(--border); text-align:left; background:var(--surface-2);">
+                                    <th style="padding:8px;">代號</th>
+                                    <th style="padding:8px;">客戶名稱</th>
+                                    <th style="padding:8px;">統編</th>
+                                    <th style="padding:8px;">聯絡資訊</th>
+                                    <th style="padding:8px;">負責業務</th>
+                                    <th style="padding:8px;">所屬廠區</th>
+                                    <th style="padding:8px;">定價等級</th>
+                                    <th style="padding:8px;">最近交易日</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cldClientsBody"><tr><td colspan="8" style="padding:14px; text-align:center;">載入中...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -1805,7 +1901,7 @@
         }
 
         function switchErpTab(name, btn) {
-            const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines', 'metalplus'];
+            const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines', 'metalplus', 'cloudsync'];
             if (!valid.includes(name)) name = 'stock';
             document.querySelectorAll('.erp-tab').forEach(t => t.classList.remove('active'));
             const activeBtn = btn || document.querySelector('.erp-tab[data-tab="' + name + '"]');
@@ -1823,16 +1919,128 @@
             if (name === 'cut') renderCutPreview();
             if (name === 'engines') loadSmartAnalytics();
             if (name === 'metalplus') initMetalPlusTab();
+            if (name === 'cloudsync') loadCloudPortalData(false);
         }
         window.addEventListener('DOMContentLoaded', () => {
             try {
-                const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines', 'metalplus'];
+                const valid = ['stock', 'remnants', 'cut', 'purchase', 'ledger', 'quotes', 'billing', 'partners', 'factory', 'engines', 'metalplus', 'cloudsync'];
                 const qTab = new URLSearchParams(window.location.search).get('tab');
                 const sTab = sessionStorage.getItem('fapo_erp_active_tab') || '';
                 const t = [qTab, sTab].find(x => x && valid.includes(x));
                 if (t && t !== 'stock') setTimeout(() => switchErpTab(t), 80);
             } catch (_) {}
         });
+
+        let CLOUD_PORTAL_CACHE = null;
+        async function loadCloudPortalData(force = false) {
+            if (CLOUD_PORTAL_CACHE && !force) {
+                renderCloudPortalUI(CLOUD_PORTAL_CACHE);
+                return;
+            }
+            const meta = document.getElementById('cloudSyncMeta');
+            if (meta) meta.textContent = '⏳ 正在向雲端訂單資料庫即時抓取資料...';
+            try {
+                const res = await erpApi('cloud_portal_state');
+                if (!res || !res.success) {
+                    if (meta) meta.textContent = '⚠️ ' + ((res && res.message) || '抓取失敗');
+                    return;
+                }
+                CLOUD_PORTAL_CACHE = res;
+                renderCloudPortalUI(res);
+                if (force) showToast('✅ 已即時更新雲端客戶、盤價與到貨資料！');
+            } catch (e) {
+                if (meta) meta.textContent = '⚠️ 連線異常：' + e.message;
+            }
+        }
+
+        function renderCloudPortalUI(res) {
+            const clients = Array.isArray(res.clients) ? res.clients : [];
+            const arrivals = Array.isArray(res.arrivals) ? res.arrivals : [];
+            const bases = (res.pricingConfig && Array.isArray(res.pricingConfig.categoryBases)) ? res.pricingConfig.categoryBases : [];
+            const dens = (res.pricingConfig && res.pricingConfig.densities) ? res.pricingConfig.densities : {};
+            const orderCnt = (Array.isArray(res.items) ? res.items.length : 0) + Object.keys(res.orderMeta || {}).length + Object.keys(res.rfqMeta || {}).length;
+
+            const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setText('cldKpiClients', clients.length + ' 家');
+            setText('cldKpiArrivals', arrivals.length + ' 批');
+            setText('cldKpiPricing', bases.length + ' 系列');
+            setText('cldKpiOrders', orderCnt + ' 筆');
+            setText('badgeCloudCount', clients.length + '客');
+            if (dens.d5052_5083) {
+                setText('cldKpiDensities', `實戰比重：5052=${dens.d5052_5083} / 6061=${dens.d6061_6063} / 7075=${dens.d7075_2024}`);
+            }
+            const meta = document.getElementById('cloudSyncMeta');
+            if (meta) meta.textContent = `✅ 已即時直連雲端資料庫（最後更新：${res.updated_at ? res.updated_at.replace('T',' ').slice(0,19) : '剛剛'}），無須另開視窗。`;
+
+            const arrBox = document.getElementById('cldArrivalsBox');
+            if (arrBox) {
+                arrBox.innerHTML = arrivals.length ? arrivals.map(a => {
+                    const specList = (a.items || []).map(it => `${it.material || it.category || ''} ${(it.specs || []).join(' / ')}`).join('；');
+                    return `<div style="background:#fff; border:1px solid var(--border); border-radius:9px; padding:10px 12px;">
+                        <div style="display:flex; justify-content:space-between; gap:8px; font-weight:800;">
+                            <span>${a.title || '新櫃到貨'}</span>
+                            <span class="badge badge-green">${a.status || '到貨'}</span>
+                        </div>
+                        <div style="font-size:0.78rem; color:var(--muted); margin-top:3px;">日期：${a.announceDate || ''} ｜ ETA：${a.eta || ''}</div>
+                        ${specList ? `<div style="font-size:0.8rem; color:var(--text); margin-top:4px;">${specList}</div>` : ''}
+                    </div>`;
+                }).join('') : '<div style="color:var(--muted);">目前尚無到貨公告</div>';
+            }
+
+            const pBody = document.getElementById('cldPricingBody');
+            if (pBody) {
+                pBody.innerHTML = bases.length ? bases.map(b => {
+                    const tp = b.tierPrices || {};
+                    return `<tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:6px; font-weight:700;">${b.label || b.key}</td>
+                        <td style="padding:6px; text-align:right;">${tp.normal ?? b.basePricePerKg ?? '—'}</td>
+                        <td style="padding:6px; text-align:right;">${tp.volume ?? '—'}</td>
+                        <td style="padding:6px; text-align:right; color:var(--emerald); font-weight:700;">${tp.dealer ?? '—'}</td>
+                        <td style="padding:6px; text-align:right; color:var(--cinnabar); font-weight:800;">${b.floorPricePerKg ?? '—'}</td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="5" style="padding:10px; text-align:center;">無盤價資料</td></tr>';
+            }
+            renderCloudClientsTable();
+        }
+
+        function renderCloudClientsTable() {
+            const tbody = document.getElementById('cldClientsBody');
+            if (!tbody || !CLOUD_PORTAL_CACHE) return;
+            const q = (document.getElementById('cldClientSearch')?.value || '').trim().toLowerCase();
+            const br = document.getElementById('cldBranchFilter')?.value || 'ALL';
+            const tierLabels = { normal: '一般價', volume: '量販價', dealer: '盤商價', vip: 'VIP價' };
+            const rows = (CLOUD_PORTAL_CACHE.clients || []).filter(c => {
+                if (br !== 'ALL' && !(String(c.branch || '') + String(c.department || '')).includes(br)) return false;
+                if (q) {
+                    const hay = `${c.erpCode || ''} ${c.name || ''} ${c.shortName || ''} ${c.salesRep || ''} ${c.taxId || ''} ${c.contact || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+            tbody.innerHTML = rows.length ? rows.map(c => {
+                const t = tierLabels[c.priceTier] || c.priceTier || '一般價';
+                return `<tr style="border-bottom:1px solid var(--border);">
+                    <td style="padding:7px; font-weight:800; color:var(--blue);">${c.erpCode || c.id || ''}</td>
+                    <td style="padding:7px; font-weight:700;">${c.name || ''}${c.shortName ? ` <span style="font-size:0.76rem;color:var(--muted);">(${c.shortName})</span>` : ''}</td>
+                    <td style="padding:7px;">${c.taxId || '—'}</td>
+                    <td style="padding:7px;">${c.contact || '—'}</td>
+                    <td style="padding:7px;">${c.salesRep || '—'}</td>
+                    <td style="padding:7px;">${c.branch || '—'}</td>
+                    <td style="padding:7px;"><span class="badge badge-amber">${t}</span></td>
+                    <td style="padding:7px;">${c.lastTradeDate || '—'}</td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="8" style="padding:14px; text-align:center; color:var(--muted);">查無符合條件的雲端客戶</td></tr>';
+        }
+
+        async function syncCloudClientsToErp() {
+            const res = await erpApi('cloud_portal_sync_clients', {}, 'POST');
+            if (res && res.success) {
+                showToast(res.message || '✅ 同步成功！');
+                loadErpDashboard();
+            } else {
+                showToast((res && res.message) || '同步失敗', true);
+            }
+        }
 
         function renderStockTable() {
             const q = (document.getElementById('stockSearch').value || '').trim().toLowerCase();
@@ -3794,7 +4002,7 @@
             const tax = Math.round(sub * 0.05);
             const w = window.open('', '_blank', 'width=860,height=700');
             if (!w) return;
-            w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>月結請款對帳單 ${ym}</title><style>body{font-family:'Microsoft JhengHei',sans-serif;padding:24px;color:#111}h2{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #333;padding:7px 9px}th{background:#f3f4f6}.tot{margin-top:14px;text-align:right;font-size:15px;font-weight:bold}</style></head><body><h2>法寶實業有限公司 · 客戶月結請款對帳單</h2><div>帳款月份：<b>${ym}</b> ｜ 客戶名稱：<b>${cust}</b> ｜ 電話：04-2258-4931 / 06-726-3666</div><table><thead><tr><th>單號</th><th>日期</th><th>客戶</th><th>品項摘要</th><th style="text-align:right;">未稅金額</th></tr></thead><tbody>${trs || '<tr><td colspan="5" style="text-align:center;">無明細</td></tr>'}</tbody></table><div class="tot">未稅合計：NT$${Math.round(sub).toLocaleString()}　｜　5% 營業稅：NT$${tax.toLocaleString()}　｜　本期應付總額：NT$${(Math.round(sub) + tax).toLocaleString()}</div><script>window.print();<\/script></body></html>`);
+            w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>月結請款對帳單 ${ym}</title><style>body{font-family:'Microsoft JhengHei',sans-serif;padding:24px;color:#111}h2{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #333;padding:7px 9px}th{background:#f3f4f6}.tot{margin-top:14px;text-align:right;font-size:15px;font-weight:bold}</style></head><body><h2>法寶實業有限公司 · 客戶月結請款對帳單</h2><div>帳款月份：<b>${ym}</b> ｜ 客戶名稱：<b>${cust}</b> ｜ 台南主力廠：06-726-3666 / 台中廠：04-2258-4931</div><table><thead><tr><th>單號</th><th>日期</th><th>客戶</th><th>品項摘要</th><th style="text-align:right;">未稅金額</th></tr></thead><tbody>${trs || '<tr><td colspan="5" style="text-align:center;">無明細</td></tr>'}</tbody></table><div class="tot">未稅合計：NT$${Math.round(sub).toLocaleString()}　｜　5% 營業稅：NT$${tax.toLocaleString()}　｜　本期應付總額：NT$${(Math.round(sub) + tax).toLocaleString()}</div><script>window.print();<\/script></body></html>`);
             w.document.close();
         }
 

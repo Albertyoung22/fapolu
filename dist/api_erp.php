@@ -2406,4 +2406,161 @@ if ($action === 'approve_quote') {
     exit;
 }
 
-echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4+5 (Smart Engines Suite) API', 'version' => '5.1'));
+// ============================================================================
+// Cloud Order Portal Native Server-to-Server Bridge (Zero-Iframe Integration)
+// ============================================================================
+function fapo_cloud_portal_fetch_state(&$err_out = '') {
+    global $DATA_DIR;
+    $base = 'https://aluminum-order-portal.afishdogs2-0.workers.dev';
+    $cookie_file = $DATA_DIR . '/cloud_portal_cookie.txt';
+    $ua = 'FAPO-ERP-Bridge/1.0';
+
+    $do_get = function() use ($base, $cookie_file, $ua) {
+        $ch = curl_init($base . '/api/state');
+        curl_setopt_array($ch, array(
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 12,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_COOKIEFILE => $cookie_file,
+            CURLOPT_COOKIEJAR => $cookie_file,
+            CURLOPT_HTTPHEADER => array('User-Agent: ' . $ua, 'Accept: application/json')
+        ));
+        $body = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $cerr = curl_error($ch);
+        curl_close($ch);
+        return array($code, $body, $cerr);
+    };
+
+    $do_login = function() use ($base, $cookie_file, $ua) {
+        $ch = curl_init($base . '/api/login');
+        curl_setopt_array($ch, array(
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode(array('username' => 'C01', 'password' => 'C01')),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 12,
+            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_COOKIEFILE => $cookie_file,
+            CURLOPT_COOKIEJAR => $cookie_file,
+            CURLOPT_HTTPHEADER => array('Content-Type: application/json', 'User-Agent: ' . $ua)
+        ));
+        $body = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $cerr = curl_error($ch);
+        curl_close($ch);
+        return array($code, $body, $cerr);
+    };
+
+    list($code, $body, $cerr) = $do_get();
+    $json = ($code === 200 && $body) ? json_decode($body, true) : null;
+    if (!is_array($json) || empty($json['isAdmin'])) {
+        list($lcode, $lbody, $lerr) = $do_login();
+        if ($lcode !== 200) {
+            $err_out = "Cloud Portal 登入失敗 (HTTP {$lcode}) {$lerr}";
+            return null;
+        }
+        list($code, $body, $cerr) = $do_get();
+        $json = ($code === 200 && $body) ? json_decode($body, true) : null;
+    }
+    if (!is_array($json) || empty($json['data'])) {
+        $err_out = "Cloud Portal 讀取失敗 (HTTP {$code}) {$cerr}";
+        return null;
+    }
+    return $json;
+}
+
+if ($action === 'cloud_portal_state') {
+    $err = '';
+    $res = fapo_cloud_portal_fetch_state($err);
+    if (!$res) {
+        echo json_encode(array('success' => false, 'message' => $err ?: '無法連線雲端訂單系統'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $d = $res['data'];
+    echo json_encode(array(
+        'success' => true,
+        'updated_at' => $res['updated_at'] ?? '',
+        'clients' => isset($d['clients']) && is_array($d['clients']) ? $d['clients'] : array(),
+        'arrivals' => isset($d['arrivals']) && is_array($d['arrivals']) ? $d['arrivals'] : array(),
+        'pricingConfig' => isset($d['pricingConfig']) && is_array($d['pricingConfig']) ? $d['pricingConfig'] : array(),
+        'items' => isset($d['items']) && is_array($d['items']) ? $d['items'] : array(),
+        'orderMeta' => isset($d['orderMeta']) && is_array($d['orderMeta']) ? $d['orderMeta'] : array(),
+        'rfqMeta' => isset($d['rfqMeta']) && is_array($d['rfqMeta']) ? $d['rfqMeta'] : array(),
+        'shipments' => isset($d['shipments']) && is_array($d['shipments']) ? $d['shipments'] : array()
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+if ($action === 'cloud_portal_sync_clients') {
+    $err = '';
+    $res = fapo_cloud_portal_fetch_state($err);
+    if (!$res) {
+        echo json_encode(array('success' => false, 'message' => $err ?: '無法連線雲端訂單系統'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    $cloud_clients = isset($res['data']['clients']) && is_array($res['data']['clients']) ? $res['data']['clients'] : array();
+    $store = load_store();
+    if (!isset($store['partners']) || !is_array($store['partners'])) $store['partners'] = array();
+
+    $tier_map = array('normal' => '一般價', 'volume' => '量販價', 'dealer' => '盤商價', 'vip' => 'VIP價');
+    $added = 0;
+    $updated = 0;
+
+    foreach ($cloud_clients as $c) {
+        $cid = trim((string)($c['erpCode'] ?? $c['id'] ?? ''));
+        $cname = trim((string)($c['name'] ?? ''));
+        if ($cname === '') continue;
+        $tier_raw = trim((string)($c['priceTier'] ?? 'normal'));
+        $tier_label = isset($tier_map[$tier_raw]) ? $tier_map[$tier_raw] : $tier_raw;
+        $branch = trim((string)($c['branch'] ?? '台南主力廠'));
+        $rep = trim((string)($c['salesRep'] ?? ''));
+        $contact = trim((string)($c['contact'] ?? ''));
+        $tax_id = trim((string)($c['taxId'] ?? ''));
+        $note_str = "【雲端同步】等級：{$tier_label}" . ($rep ? "｜業務：{$rep}" : '') . ($branch ? "｜廠區：{$branch}" : '') . (!empty($c['lastTradeDate']) ? "｜最近交易：{$c['lastTradeDate']}" : '');
+
+        $found_idx = -1;
+        foreach ($store['partners'] as $idx => $p) {
+            if (($cid !== '' && isset($p['id']) && $p['id'] === $cid) || (isset($p['name']) && $p['name'] === $cname)) {
+                $found_idx = $idx;
+                break;
+            }
+        }
+        if ($found_idx >= 0) {
+            if ($tax_id !== '' && empty($store['partners'][$found_idx]['tax_id'])) $store['partners'][$found_idx]['tax_id'] = $tax_id;
+            if ($contact !== '' && empty($store['partners'][$found_idx]['contact'])) $store['partners'][$found_idx]['contact'] = $contact;
+            $store['partners'][$found_idx]['price_tier'] = $tier_raw;
+            $store['partners'][$found_idx]['sales_rep'] = $rep;
+            $store['partners'][$found_idx]['branch'] = $branch;
+            $store['partners'][$found_idx]['note'] = $note_str;
+            $updated++;
+        } else {
+            $store['partners'][] = array(
+                'id' => $cid !== '' ? $cid : ('CLD-' . strtoupper(substr(md5($cname), 0, 6))),
+                'role' => 'customer',
+                'name' => $cname,
+                'tax_id' => $tax_id,
+                'contact' => $contact,
+                'phone' => '',
+                'address' => $branch,
+                'payment_terms' => '月結 30 天',
+                'credit_limit' => 500000,
+                'price_tier' => $tier_raw,
+                'sales_rep' => $rep,
+                'branch' => $branch,
+                'note' => $note_str
+            );
+            $added++;
+        }
+    }
+    save_store($store);
+    echo json_encode(array(
+        'success' => true,
+        'added' => $added,
+        'updated' => $updated,
+        'total_cloud' => count($cloud_clients),
+        'message' => "✅ 雲端客戶同步完成：新增 {$added} 家、更新 {$updated} 家（共 " . count($cloud_clients) . " 家）"
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4+5 (Smart Engines Suite) API', 'version' => '5.2'));
