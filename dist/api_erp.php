@@ -556,6 +556,7 @@ if ($action === 'dashboard') {
         'sales_orders' => $store['sales_orders'],
         'purchase_orders' => $store['purchase_orders'],
         'cut_audits' => isset($store['cut_audits']) && is_array($store['cut_audits']) ? array_slice($store['cut_audits'], 0, 100) : array(),
+        'scrap_pickups' => isset($store['scrap_pickups']) && is_array($store['scrap_pickups']) ? array_slice($store['scrap_pickups'], 0, 80) : array(),
         'work_orders' => $store['work_orders'],
         'credit_notes' => $store['credit_notes'],
         'qc_records' => array_slice(isset($store['qc_records']) && is_array($store['qc_records']) ? $store['qc_records'] : array(), 0, 50),
@@ -2675,4 +2676,98 @@ if ($action === 'cloud_portal_sync_clients') {
     exit;
 }
 
-echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4+5 (Smart Engines Suite) API', 'version' => '5.2'));
+// ============================================================================
+// Monthly Scrap / Offcut Weighbridge Reconciliation (廢鋁集中封存月結核銷)
+// ============================================================================
+if ($action === 'record_scrap_pickup') {
+    $store = load_store();
+    $month = trim($input['month'] ?? date('Y-m'));
+    $warehouse = trim($input['warehouse'] ?? '台南二廠');
+    $recycler = trim($input['recycler_name'] ?? '');
+    $weighed_kg = max(0, floatval($input['weighed_kg'] ?? 0));
+    $unit_price = max(0, floatval($input['unit_price'] ?? 0));
+    $ticket_no = trim($input['ticket_no'] ?? '');
+    $supervisor = trim($input['supervisor'] ?? '');
+    $note = trim($input['note'] ?? '');
+
+    if ($recycler === '' || $weighed_kg <= 0) {
+        echo json_encode(array('success' => false, 'message' => '請填寫指定合法回收商名稱與地磅實收重量 (kg)'), JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $book_scrap_kg = 0.0;
+    $audits = isset($store['cut_audits']) && is_array($store['cut_audits']) ? $store['cut_audits'] : array();
+    foreach ($audits as $a) {
+        if (substr((string)($a['time'] ?? ''), 0, 7) !== $month) continue;
+        if ($warehouse !== '全部廠區' && ($a['warehouse'] ?? '') !== $warehouse) continue;
+        $book_scrap_kg += max(0, floatval($a['reported_scrap_kg'] ?? 0));
+    }
+    $book_scrap_kg = round($book_scrap_kg, 2);
+
+    // Sum previous pickups in same month & warehouse
+    $prev_picked_kg = 0.0;
+    if (!isset($store['scrap_pickups']) || !is_array($store['scrap_pickups'])) $store['scrap_pickups'] = array();
+    foreach ($store['scrap_pickups'] as $sp) {
+        if (($sp['month'] ?? '') === $month && ($sp['warehouse'] ?? '') === $warehouse) {
+            $prev_picked_kg += max(0, floatval($sp['weighed_kg'] ?? 0));
+        }
+    }
+    $cum_weighed_kg = round($prev_picked_kg + $weighed_kg, 2);
+    $variance_kg = round($book_scrap_kg - $cum_weighed_kg, 2); // positive = shortage (missing scrap!)
+    $recovered_ntd = round($weighed_kg * $unit_price);
+
+    $risk_level = 'ok';
+    $verdict = '✅ 帳實相符';
+    if ($book_scrap_kg > 0 && ($variance_kg > 5.0 || ($variance_kg / $book_scrap_kg) > 0.10)) {
+        $risk_level = 'high';
+        $verdict = "🚨 短少異常（帳面少 {$variance_kg}kg）";
+    } elseif ($book_scrap_kg > 0 && $variance_kg > 1.5) {
+        $risk_level = 'warn';
+        $verdict = "⚠️ 輕微短少（{$variance_kg}kg）";
+    } elseif ($book_scrap_kg == 0) {
+        $verdict = '📦 已過磅登錄（本月尚無帳面裁切料頭）';
+    }
+
+    $rec = array(
+        'id' => 'SCR-' . date('ymdHis'),
+        'time' => date('Y-m-d H:i:s'),
+        'month' => $month,
+        'warehouse' => $warehouse,
+        'recycler_name' => $recycler,
+        'ticket_no' => $ticket_no,
+        'supervisor' => $supervisor !== '' ? $supervisor : '未填監磅',
+        'book_scrap_kg' => $book_scrap_kg,
+        'weighed_kg' => round($weighed_kg, 2),
+        'cum_weighed_kg' => $cum_weighed_kg,
+        'variance_kg' => $variance_kg,
+        'unit_price' => $unit_price,
+        'recovered_ntd' => $recovered_ntd,
+        'risk_level' => $risk_level,
+        'verdict' => $verdict,
+        'note' => $note
+    );
+    array_unshift($store['scrap_pickups'], $rec);
+    save_store($store);
+
+    if ($risk_level === 'high' && file_exists(__DIR__ . '/line_notify_helper.php')) {
+        require_once __DIR__ . '/line_notify_helper.php';
+        $msg = "🚨 【法寶廢鋁月結核銷 · 短少異常警報】\n"
+             . "月份：{$month}｜廠區：{$warehouse}\n"
+             . "指定回收商：{$recycler}（磅單：{$ticket_no}）\n"
+             . "帳面應有廢鋁：{$book_scrap_kg} kg\n"
+             . "累計過磅實收：{$cum_weighed_kg} kg（本次 {$weighed_kg} kg）\n"
+             . "短少差額：{$variance_kg} kg\n"
+             . "監磅主管：{$rec['supervisor']}\n"
+             . "👉 請立即查核廢鋁封存區與裁切稽核紀錄！";
+        fapo_send_line_whitelist($msg, 'rfq');
+    }
+
+    echo json_encode(array(
+        'success' => true,
+        'pickup' => $rec,
+        'message' => ($risk_level === 'high' ? "🚨 廢鋁核銷短少 {$variance_kg}kg，已推播 LINE 警報！" : "✅ 廢鋁清運過磅已核銷登錄（本次 {$weighed_kg}kg，收回 NT$" . number_format($recovered_ntd) . "）")
+    ), JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
+echo json_encode(array('success' => true, 'service' => 'FAPO Metal ERP Phase 1+2+3+4+5 (Smart Engines Suite) API', 'version' => '5.3'));

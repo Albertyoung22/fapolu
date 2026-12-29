@@ -690,6 +690,101 @@
                     </div>
                 </div>
 
+                <!-- Monthly Scrap / Offcut Weighbridge Reconciliation (廢鋁集中封存月結核銷) -->
+                <div style="margin-top:20px; border:1.5px solid rgba(45,106,79,0.32); border-radius:14px; padding:16px; background:linear-gradient(135deg, rgba(45,106,79,0.05), rgba(255,253,248,0.98));">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                        <div>
+                            <h4 style="font-size:1.02rem; font-weight:900; color:var(--emerald);">♻️ 下腳料／廢鋁集中封存月結核銷（帳面累計 vs. 指定回收商過磅單）</h4>
+                            <p style="font-size:0.8rem; color:var(--muted);">系統自動加總該月該廠所有裁切料頭／鋁屑重，月底由公司指定合法回收商統一過磅清運；只要短少超過 5kg 或 10%，自動標紅並 LINE 推播主管！</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <span class="badge badge-blue" id="scrapBookBadge">帳面應有 0 kg</span>
+                            <span class="badge badge-green" id="scrapWeighedBadge">實磅已收 0 kg</span>
+                            <span class="badge badge-amber" id="scrapVarBadge">差額 0 kg</span>
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:14px;">
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:10px;">
+                            <strong style="font-size:0.88rem;">⚖️ 登錄回收商過磅清運單</strong>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="scrapMonth">核銷月份</label>
+                                    <input type="month" id="scrapMonth" class="input" onchange="renderScrapReconcileUI()">
+                                </div>
+                                <div class="field">
+                                    <label for="scrapWh">清運廠區</label>
+                                    <select id="scrapWh" class="select" onchange="renderScrapReconcileUI()">
+                                        <option value="台南二廠">台南二廠（麻豆主力）</option>
+                                        <option value="台南一廠">台南一廠（佳里）</option>
+                                        <option value="台中廠">台中廠（西屯）</option>
+                                        <option value="台北總倉">台北總倉</option>
+                                        <option value="全部廠區">全部廠區合併</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="scrapRecycler">指定合法回收商 *</label>
+                                    <input type="text" id="scrapRecycler" class="input" list="scrapRecyclerPresets" placeholder="例：大南方資源再生 / 克強資源回收社">
+                                    <datalist id="scrapRecyclerPresets">
+                                        <option value="大南方資源再生（麻豆工業區）"></option>
+                                        <option value="克強資源回收社（台南麻豆）"></option>
+                                        <option value="永續環保企業社（台南麻豆）"></option>
+                                        <option value="全一清除有限公司（台中沙鹿）"></option>
+                                        <option value="大豐環保科技（台中）"></option>
+                                    </datalist>
+                                </div>
+                                <div class="field">
+                                    <label for="scrapWeighedKg">地磅實收總重 (kg) *</label>
+                                    <input type="number" id="scrapWeighedKg" class="input" step="0.1" min="0.1" placeholder="依地磅單實重填寫">
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="scrapUnitPrice">廢鋁回收單價 (NT$/kg)</label>
+                                    <input type="number" id="scrapUnitPrice" class="input" value="55" min="0" step="1">
+                                </div>
+                                <div class="field">
+                                    <label for="scrapTicketNo">地磅單號 / 收據號</label>
+                                    <input type="text" id="scrapTicketNo" class="input" placeholder="例：WB-20261230-01">
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="scrapSupervisor">監磅主管姓名</label>
+                                    <input type="text" id="scrapSupervisor" class="input" placeholder="例：廠長 / 倉管主管">
+                                </div>
+                                <div class="field">
+                                    <label for="scrapNote">備註</label>
+                                    <input type="text" id="scrapNote" class="input" placeholder="例：6061/5052 純鋁屑與料頭集中清運">
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-emerald" style="justify-content:center; padding:10px;" onclick="submitScrapPickup()">
+                                💾 登錄過磅單並自動核銷對帳
+                            </button>
+                        </div>
+
+                        <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px;">
+                            <strong style="font-size:0.88rem; display:block; margin-bottom:8px;">📋 歷次廢鋁月結核銷紀錄</strong>
+                            <div class="table-wrap" style="max-height:290px; overflow-y:auto;">
+                                <table style="width:100%; border-collapse:collapse; font-size:0.78rem;">
+                                    <thead>
+                                        <tr style="border-bottom:1px solid var(--border); text-align:left; background:var(--surface-2);">
+                                            <th style="padding:6px;">月份 / 廠區</th>
+                                            <th style="padding:6px;">回收商 / 磅單</th>
+                                            <th style="padding:6px; text-align:right;">帳面 vs 實磅</th>
+                                            <th style="padding:6px; text-align:right;">收回金額</th>
+                                            <th style="padding:6px;">核銷判定</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="scrapPickupBody"><tr><td colspan="5" style="padding:12px; text-align:center; color:var(--muted);">尚無廢鋁清運核銷紀錄</td></tr></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Phase 4 (DinGey succ_c04 Parity): Multi-Part 2D Nesting & Remnant Priority Matcher -->
                 <div style="margin-top:24px; border:1.5px solid rgba(37,99,235,0.28); border-radius:14px; padding:18px; background:linear-gradient(135deg, rgba(37,99,235,0.05), rgba(255,253,248,0.98));">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -2447,6 +2542,84 @@
                         <td style="padding:6px;">${badge}<div style="font-size:0.72rem;color:#6b6154;margin-top:2px;">${a.reasons_text || ''}</div></td>
                     </tr>`;
                 }).join('') : '<tr><td colspan="4" style="padding:10px; text-align:center; color:var(--muted);">尚無裁切稽核紀錄</td></tr>';
+            }
+            renderScrapReconcileUI();
+        }
+
+        function renderScrapReconcileUI() {
+            const mInp = document.getElementById('scrapMonth');
+            if (mInp && !mInp.value) mInp.value = new Date().toISOString().slice(0, 7);
+            const ym = (mInp && mInp.value) ? mInp.value : new Date().toISOString().slice(0, 7);
+            const wh = document.getElementById('scrapWh')?.value || '台南二廠';
+
+            const audits = (ERP_DATA && Array.isArray(ERP_DATA.cut_audits)) ? ERP_DATA.cut_audits : [];
+            const pickups = (ERP_DATA && Array.isArray(ERP_DATA.scrap_pickups)) ? ERP_DATA.scrap_pickups : [];
+
+            let bookKg = 0;
+            audits.forEach(a => {
+                if (String(a.time || '').slice(0, 7) !== ym) return;
+                if (wh !== '全部廠區' && a.warehouse !== wh) return;
+                bookKg += Math.max(0, Number(a.reported_scrap_kg || 0));
+            });
+            let weighedKg = 0;
+            pickups.forEach(p => {
+                if (p.month !== ym) return;
+                if (wh !== '全部廠區' && p.warehouse !== wh) return;
+                weighedKg += Math.max(0, Number(p.weighed_kg || 0));
+            });
+            const diffKg = +(bookKg - weighedKg).toFixed(2);
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('scrapBookBadge', `帳面應有 ${bookKg.toFixed(1)} kg`);
+            setTxt('scrapWeighedBadge', `實磅已收 ${weighedKg.toFixed(1)} kg`);
+            const varEl = document.getElementById('scrapVarBadge');
+            if (varEl) {
+                varEl.textContent = diffKg > 0 ? `短少/待收 ${diffKg.toFixed(1)} kg` : `差額 ${diffKg.toFixed(1)} kg`;
+                varEl.style.background = diffKg > 5 ? 'rgba(180,35,24,0.16)' : '';
+                varEl.style.color = diffKg > 5 ? '#b42318' : '';
+            }
+
+            const tbody = document.getElementById('scrapPickupBody');
+            if (tbody) {
+                tbody.innerHTML = pickups.length ? pickups.map(p => {
+                    const cls = p.risk_level === 'high'
+                        ? 'background:rgba(180,35,24,0.14);color:#b42318;'
+                        : (p.risk_level === 'warn' ? 'background:rgba(180,83,9,0.14);color:#b45309;' : 'background:rgba(45,106,79,0.14);color:#2d6a4f;');
+                    return `<tr style="border-bottom:1px solid var(--border);">
+                        <td style="padding:6px;"><b>${p.month}</b><div style="font-size:0.72rem;color:var(--muted);">${p.warehouse} · ${p.supervisor || ''}</div></td>
+                        <td style="padding:6px;">${p.recycler_name}<div style="font-size:0.72rem;color:var(--muted);">${p.ticket_no || '無磅單號'}</div></td>
+                        <td style="padding:6px; text-align:right;">帳 ${p.book_scrap_kg}kg<div style="font-size:0.72rem;font-weight:800;color:var(--emerald);">磅 ${p.weighed_kg}kg</div></td>
+                        <td style="padding:6px; text-align:right; font-weight:800;">NT$${Number(p.recovered_ntd || 0).toLocaleString()}</td>
+                        <td style="padding:6px;"><span class="badge" style="${cls}">${p.verdict || ''}</span></td>
+                    </tr>`;
+                }).join('') : '<tr><td colspan="5" style="padding:12px; text-align:center; color:var(--muted);">尚無廢鋁清運核銷紀錄</td></tr>';
+            }
+        }
+
+        async function submitScrapPickup() {
+            const recycler = (document.getElementById('scrapRecycler')?.value || '').trim();
+            const weighed = +(document.getElementById('scrapWeighedKg')?.value || 0);
+            if (!recycler || weighed <= 0) {
+                showToast('⚠️ 請填寫指定合法回收商與地磅實收總重 (kg)！', true);
+                return;
+            }
+            const payload = {
+                month: document.getElementById('scrapMonth')?.value || new Date().toISOString().slice(0, 7),
+                warehouse: document.getElementById('scrapWh')?.value || '台南二廠',
+                recycler_name: recycler,
+                weighed_kg: weighed,
+                unit_price: +(document.getElementById('scrapUnitPrice')?.value || 0),
+                ticket_no: (document.getElementById('scrapTicketNo')?.value || '').trim(),
+                supervisor: (document.getElementById('scrapSupervisor')?.value || '').trim(),
+                note: (document.getElementById('scrapNote')?.value || '').trim()
+            };
+            const res = await apiCall('record_scrap_pickup', payload);
+            if (!res) return;
+            showToast(res.message, !res.success || (res.pickup && res.pickup.risk_level === 'high'));
+            if (res.success) {
+                document.getElementById('scrapWeighedKg').value = '';
+                document.getElementById('scrapTicketNo').value = '';
+                await loadErpDashboard();
+                renderScrapReconcileUI();
             }
         }
 
