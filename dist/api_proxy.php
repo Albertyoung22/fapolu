@@ -582,6 +582,36 @@ if ($route === 'contact' && $method === 'POST') {
     array_unshift($inquiries, $record);
     save_json_data($INQUIRIES_FILE, $inquiries);
 
+    // Auto-forward copy of website inquiry to Cloud Inventory & Order Control Portal (non-blocking, 3s timeout)
+    try {
+        $portal_payload = array(
+            'clientId' => '',
+            'clientName' => trim($c_company . ($c_person ? " ({$c_person})" : '')),
+            'clientPhone' => $c_phone,
+            'contactNote' => "【官網詢價單 {$ticket_id}】區域：{$c_branch}｜縣市：{$c_county}｜Email：{$c_email}" . ($c_msg ? "｜備註：{$c_msg}" : '') . ($c_drawing ? "｜圖檔：{$c_drawing}" : ''),
+            'lines' => array(
+                array(
+                    'category' => '官網詢價',
+                    'material' => mb_substr($c_mat !== '' ? $c_mat : '鋁合金材料詢價', 0, 120, 'UTF-8'),
+                    'spec' => mb_substr($c_msg, 0, 160, 'UTF-8'),
+                    'qty' => 1,
+                    'unit' => '批',
+                    'note' => "官網單號 {$ticket_id}"
+                )
+            )
+        );
+        $ch_p = curl_init('https://aluminum-order-portal.afishdogs2-0.workers.dev/api/rfq-submit');
+        curl_setopt($ch_p, CURLOPT_POST, true);
+        curl_setopt($ch_p, CURLOPT_POSTFIELDS, json_encode($portal_payload, JSON_UNESCAPED_UNICODE));
+        curl_setopt($ch_p, CURLOPT_HTTPHEADER, array('Content-Type: application/json', 'User-Agent: FapoWebsiteSync/1.0'));
+        curl_setopt($ch_p, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch_p, CURLOPT_CONNECTTIMEOUT, 2);
+        curl_setopt($ch_p, CURLOPT_TIMEOUT, 4);
+        curl_setopt($ch_p, CURLOPT_SSL_VERIFYPEER, false);
+        @curl_exec($ch_p);
+        curl_close($ch_p);
+    } catch (Exception $e) {}
+
     // Send LINE Flex Message Card (Rich layout with direct-dial button)
     $flex_card = build_inquiry_flex_card($record);
     @trigger_line_notification($flex_card);
